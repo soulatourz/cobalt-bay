@@ -1,0 +1,306 @@
+<title>Cobalt Bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a full-bleed 3D city; HUD lives on street-sign plates pinned to the corners, the centre stays clear for driving. */
+:root{
+  --asphalt:#0e1116;
+  --plate:rgba(12,15,21,.80);
+  --plate-solid:#141922;
+  --line:rgba(255,255,255,.12);
+  --chalk:#f2efe6;
+  --muted:#a0a8b8;
+  --sodium:#ffb547;
+  --cobalt:#2f5dff;
+  --cobalt-deep:#1a3399;
+  --siren-r:#ff3d3d;
+  --siren-b:#3d8bff;
+  --ok:#7be093;
+  --bad:#ff5a4f;
+  --f-display:"Big Shoulders Display","Barlow Semi Condensed","Arial Narrow",Impact,sans-serif;
+  --f-ui:"Barlow Semi Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--asphalt);color:var(--chalk);font-family:var(--f-ui);font-size:15px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;overflow:hidden;background:var(--asphalt)}
+#app canvas.view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font-family:var(--f-ui);cursor:pointer}
+button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none}
+.plate{background:var(--plate);border:1px solid var(--line);border-radius:4px}
+.hud-tr{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cash{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1;letter-spacing:.5px;color:var(--sodium);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35)}
+.cash.bump{animation:bump .35s ease-out}
+@keyframes bump{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+.heat{display:flex;align-items:center;gap:4px;padding:5px 8px 5px 10px}
+.heat .lbl{font-weight:700;font-size:11px;letter-spacing:1.6px;color:var(--muted);margin-right:4px}
+.heat i{display:block;width:9px;height:16px;transform:skewX(-14deg);background:rgba(255,255,255,.14);border-radius:1px}
+.heat i.on{background:var(--siren-r)}
+.heat.seen i.on:nth-child(odd){animation:sirenA .5s steps(1) infinite}
+.heat.seen i.on:nth-child(even){animation:sirenB .5s steps(1) infinite}
+.heat.hidden i.on{background:#d9d4c8;opacity:.75;animation:none}
+@keyframes sirenA{0%{background:var(--siren-r)}50%{background:var(--siren-b)}}
+@keyframes sirenB{0%{background:var(--siren-b)}50%{background:var(--siren-r)}}
+.evade{width:96px;height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+.evade b{display:block;height:100%;width:0;background:var(--chalk)}
+.clock{font-weight:600;font-size:13px;letter-spacing:1px;color:var(--muted);font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+
+.hud-bl{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;width:188px}
+#minimap{width:188px;height:188px;border-radius:6px;border:2px solid rgba(255,255,255,.18);background:#0b0f15;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.district{font-family:var(--f-display);font-weight:800;font-size:17px;letter-spacing:1.4px;text-transform:uppercase;color:var(--chalk);text-shadow:0 2px 3px rgba(0,0,0,.8)}
+.bar{height:6px;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.bar b{display:block;height:100%;width:100%;background:var(--ok);transition:width .2s}
+.bar.low b{background:var(--bad)}
+
+.hud-br{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:150px}
+.car-name{font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.speed{font-family:var(--f-display);font-weight:900;font-size:64px;line-height:.9;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.speed small{font-family:var(--f-ui);font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--muted);margin-left:6px}
+.hud-br .bar{width:150px}
+.bar.boost b{background:var(--cobalt)}
+.bar.car b{background:var(--sodium)}
+
+/* mission sign: modelled on an enamel street-name plate */
+.mission{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));max-width:min(360px,calc(100% - 200px));background:var(--cobalt-deep);border-radius:6px;padding:3px}
+.mission .in{border:2px solid rgba(255,255,255,.85);border-radius:4px;padding:8px 12px 9px}
+.mission .t{font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:1.6px;text-transform:uppercase;color:#fff;opacity:.85}
+.mission .o{font-size:17px;font-weight:600;line-height:1.25;margin-top:2px;color:#fff;text-wrap:balance}
+.mission .tm{font-family:var(--f-display);font-weight:800;font-size:22px;margin-top:4px;color:var(--sodium);font-variant-numeric:tabular-nums}
+.mission .pg{height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin-top:7px;overflow:hidden}
+.mission .pg b{display:block;height:100%;width:0;background:#fff}
+
+.prompt{position:absolute;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:7px 14px;font-weight:600;font-size:16px;white-space:nowrap}
+.key{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:4px;background:var(--chalk);color:#111;font-weight:700;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.subtitle{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(680px,calc(100% - 32px));text-align:center;font-size:19px;font-weight:600;line-height:1.3;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6);text-wrap:balance}
+.subtitle b{color:var(--sodium)}
+.toasts{position:absolute;top:calc(130px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.toast{padding:7px 12px;font-weight:600;font-size:15px;animation:toastIn .25s ease-out}
+.toast.money{color:var(--sodium)}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.big{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none}
+.big h2{margin:0;font-family:var(--f-display);font-weight:900;font-size:clamp(46px,9vw,104px);line-height:.92;letter-spacing:2px;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.45),0 0 30px rgba(0,0,0,.5)}
+.big p{margin:8px 0 0;font-size:20px;font-weight:600;text-shadow:0 2px 4px rgba(0,0,0,.9)}
+.big.good h2{color:var(--sodium)}
+.big.bad h2{color:var(--bad)}
+.big.show{animation:bigIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bigIn{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
+.radio{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:6px 14px;font-weight:700;letter-spacing:1.5px;font-size:13px;text-transform:uppercase}
+.radio span{color:var(--sodium)}
+.arrest{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:220px;padding:8px 12px;text-align:center;font-weight:700;letter-spacing:1px;font-size:13px;text-transform:uppercase}
+.arrest .bar{margin-top:6px}
+.arrest .bar b{background:var(--siren-b);width:0}
+.hint{position:absolute;left:50%;top:calc(max(122px,22%) + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:8px 14px;font-size:15px;font-weight:600;max-width:calc(100% - 32px);text-align:center;line-height:1.35}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
+#flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,40,.45));opacity:0;pointer-events:none;transition:opacity .25s}
+
+/* ---------- shop ---------- */
+.shop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));padding:16px;pointer-events:auto;background:var(--plate-solid)}
+.shop h3{margin:0 0 2px;font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:1px;text-transform:uppercase}
+.shop .sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.shop .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.shop .row .nm{font-weight:700;font-size:16px}
+.shop .row .ds{color:var(--muted);font-size:13px}
+.shop .row button{background:var(--sodium);color:#1a1205;border:0;border-radius:4px;padding:7px 12px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.shop .row button:disabled{background:#3a3f49;color:#8b919c;cursor:default}
+.shop .close{margin-top:10px;width:100%;background:transparent;border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:8px;font-weight:600}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#title{background:linear-gradient(180deg,rgba(8,10,16,.10) 0%,rgba(8,10,16,.0) 40%,rgba(8,10,16,.72) 100%);flex-direction:column;align-items:flex-start;justify-content:flex-start;overflow-y:auto;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.title-wrap{max-width:720px;width:100%;display:flex;flex-direction:column;gap:14px;margin-top:auto}
+.title-wrap .eyebrow{display:inline-flex;align-self:flex-start;background:var(--cobalt-deep);padding:3px;border-radius:5px}
+.title-wrap .eyebrow span{border:2px solid rgba(255,255,255,.85);border-radius:3px;padding:3px 10px;font-weight:700;font-size:12px;letter-spacing:2.4px;text-transform:uppercase}
+.title-wrap h1{margin:0;font-family:var(--f-display);font-weight:900;font-size:clamp(68px,15vw,168px);line-height:.82;letter-spacing:1px;text-transform:uppercase;text-shadow:0 6px 0 rgba(0,0,0,.35);text-wrap:balance}
+.title-wrap h1 em{font-style:normal;color:var(--sodium)}
+.title-wrap p{margin:0;font-size:19px;font-weight:600;line-height:1.35;max-width:46ch;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.btn{border:0;border-radius:5px;padding:13px 26px;font-size:18px;font-weight:700;letter-spacing:.5px}
+.btn.primary{background:var(--sodium);color:#1b1306;box-shadow:0 4px 0 #a86a12}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #a86a12}
+.btn.ghost{background:rgba(12,15,21,.7);color:var(--chalk);border:1px solid var(--line)}
+.fine{font-size:13px;color:var(--muted);text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;padding:14px 16px;font-size:14px}
+.controls div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}
+.controls div span:last-child{color:var(--muted);text-align:right}
+.controls h4{grid-column:1/-1;margin:6px 0 2px;font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:1.6px;text-transform:uppercase;color:var(--sodium)}
+#loadMsg{font-weight:600;color:var(--muted)}
+
+#pause{background:rgba(6,8,12,.72)}
+.menu{width:min(560px,100%);max-height:calc(100% - 16px);overflow:auto;padding:20px;background:var(--plate-solid)}
+.menu h2{margin:0;font-family:var(--f-display);font-weight:900;font-size:44px;letter-spacing:1px;text-transform:uppercase}
+.menu .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}
+.menu .stat{padding:8px 10px;border:1px solid var(--line);border-radius:4px}
+.menu .stat b{display:block;font-family:var(--f-display);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+.menu .stat span{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.menu .opts{display:grid;gap:10px;margin:12px 0}
+.menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.menu input[type=range]{width:55%;accent-color:var(--sodium)}
+.menu select{background:#0d1117;color:var(--chalk);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-family:var(--f-ui);font-size:15px}
+.menu .row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.menu .danger{background:transparent;border:1px solid rgba(255,90,79,.5);color:var(--bad)}
+.menu .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--bad)}
+
+#mapScreen{background:rgba(6,8,12,.86);flex-direction:column;gap:10px}
+#bigmap{max-width:100%;max-height:calc(100% - 70px);border-radius:6px;border:2px solid var(--line);touch-action:none;cursor:crosshair}
+.map-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:13px;font-weight:600;color:var(--muted)}
+.map-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+/* ---------- touch ---------- */
+#touch{position:absolute;inset:0;pointer-events:none}
+.stick{position:absolute;left:calc(24px + env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none}
+.stick .knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.4)}
+.tbtns{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto}
+.tbtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(12,15,21,.55);color:var(--chalk);font-weight:700;font-size:13px;letter-spacing:.5px;touch-action:none}
+.tbtn.on{background:rgba(255,181,71,.35)}
+.tbtn.accent{border-color:var(--sodium);color:var(--sodium)}
+.ttop{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.ttop button{background:rgba(12,15,21,.65);border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:6px 12px;font-weight:700;font-size:13px}
+/* phones: map + money in a right-hand column, mission sign top-left, readouts stacked above the thumbs */
+body.touch .hud-tr{top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+body.touch .cash{font-size:24px}
+body.touch .hud-bl{left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:auto;top:calc(102px + env(safe-area-inset-top,0px));width:112px;align-items:flex-end}
+body.touch #minimap{width:112px;height:112px}
+body.touch .district{font-size:12px;text-align:right}
+body.touch .hud-bl .bar{width:112px}
+body.touch .mission{left:calc(12px + env(safe-area-inset-left,0px));max-width:calc(100% - 150px)}
+body.touch .mission .o{font-size:14px}
+body.touch .mission .t{font-size:13px}
+body.touch .hud-br{right:auto;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(172px + env(safe-area-inset-bottom,0px));align-items:flex-start;min-width:0}
+body.touch .hud-br .bar{width:120px}
+body.touch .speed{font-size:38px}
+body.touch .subtitle{bottom:calc(252px + env(safe-area-inset-bottom,0px));font-size:15px}
+body.touch .prompt{bottom:calc(312px + env(safe-area-inset-bottom,0px));font-size:14px;pointer-events:auto}
+body.touch .hint{top:calc(262px + env(safe-area-inset-top,0px));font-size:14px}
+body.touch .toasts{top:calc(262px + env(safe-area-inset-top,0px))}
+body.touch .radio{top:auto;bottom:calc(214px + env(safe-area-inset-bottom,0px))}
+body.touch .ttop{top:auto;bottom:calc(22px + env(safe-area-inset-bottom,0px));flex-direction:column;gap:6px}
+body.touch .ttop button{padding:6px 10px;font-size:12px;min-width:66px}
+@media (orientation:landscape){
+  body.touch .ttop{flex-direction:row;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}
+  body.touch .mission{max-width:min(30%,300px)}
+  body.touch .subtitle{bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(52%,560px)}
+  body.touch .prompt{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body.touch .hud-br{bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+  body.touch .hint{top:calc(58px + env(safe-area-inset-top,0px));max-width:50%}
+  body.touch .toasts{top:calc(58px + env(safe-area-inset-top,0px));right:calc(140px + env(safe-area-inset-right,0px))}
+  body.touch .radio{bottom:auto;top:calc(52px + env(safe-area-inset-top,0px))}
+  body.touch .hud-bl{top:calc(88px + env(safe-area-inset-top,0px));width:92px}
+  body.touch #minimap{width:92px;height:92px}
+  body.touch .hud-bl .bar{width:92px}
+}
+
+@media (max-width:640px){
+  .cash{font-size:26px}
+  .mission .o{font-size:15px}
+  .title-wrap p{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  .big.show,.toast,.cash.bump{animation:none}
+  .heat.seen i.on{animation:none!important}
+}
+</style>
+
+<div id="app">
+  <div id="hud" hidden>
+    <div class="mission" id="mission" hidden><div class="in">
+      <div class="t" id="mTitle"></div>
+      <div class="o" id="mObj"></div>
+      <div class="tm" id="mTimer" hidden></div>
+      <div class="pg" id="mProg" hidden><b></b></div>
+    </div></div>
+    <div class="hud-tr">
+      <div class="cash" id="cash">$0</div>
+      <div class="heat plate" id="heat"><span class="lbl">HEAT</span><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="evade" id="evade" hidden><b></b></div>
+      <div class="clock" id="clock">18:00</div>
+    </div>
+    <div class="toasts" id="toasts"></div>
+    <div class="hud-bl">
+      <canvas id="minimap" width="188" height="188"></canvas>
+      <div class="district" id="district">Cobalt Bay</div>
+      <div class="bar" id="hpWrap"><b id="hpBar"></b></div>
+    </div>
+    <div class="hud-br" id="carHud" hidden>
+      <div class="car-name" id="carName"></div>
+      <div class="speed"><span id="speed">0</span><small>KM/H</small></div>
+      <div class="bar car" id="carBarWrap"><b id="carBar"></b></div>
+      <div class="bar boost" id="boostWrap" hidden><b id="boostBar"></b></div>
+    </div>
+    <div class="prompt plate" id="prompt" hidden></div>
+    <div class="hint plate" id="hint" hidden></div>
+    <div class="subtitle" id="subtitle" hidden></div>
+    <div class="radio plate" id="radio" hidden></div>
+    <div class="arrest plate" id="arrest" hidden>Getting cuffed<div class="bar"><b></b></div></div>
+    <div class="big" id="big" hidden><h2></h2><p></p></div>
+  </div>
+
+  <div class="shop plate" id="shop" hidden>
+    <h3>Marlow Motors</h3>
+    <div class="sub" id="shopSub">Dee works on anything you bring in. Upgrades stay with you in every car.</div>
+    <div id="shopRows"></div>
+    <button class="close" id="shopClose">Close <span class="fine">(Esc)</span></button>
+  </div>
+
+  <div id="touch" hidden>
+    <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+    <div class="tbtns">
+      <button class="tbtn accent" id="tEnter">Car</button>
+      <button class="tbtn" id="tAct">Punch</button>
+      <button class="tbtn" id="tRun">Run</button>
+      <button class="tbtn" id="tJump">Jump</button>
+    </div>
+    <div class="ttop"><button id="tMap">Map</button><button id="tCam">Cam</button><button id="tRadio">Radio</button><button id="tPause">Pause</button></div>
+  </div>
+
+  <div class="screen" id="title">
+    <div class="title-wrap">
+      <div class="eyebrow"><span>Open city · Tonight</span></div>
+      <h1>Cobalt <em>Bay</em></h1>
+      <p>Take any car on the street, run jobs for cash, and stay one block ahead of the sirens.</p>
+      <div class="btns">
+        <button class="btn primary" id="playBtn" disabled>Loading the city…</button>
+        <button class="btn ghost" id="howBtn">How to play</button>
+      </div>
+      <div class="controls plate" id="howCard" hidden></div>
+      <div class="fine" id="loadMsg">Progress saves in this browser.</div>
+    </div>
+  </div>
+
+  <div class="screen" id="pause" hidden>
+    <div class="menu plate">
+      <h2>Paused</h2>
+      <div class="stats" id="stats"></div>
+      <div class="opts">
+        <label for="optQuality">Graphics<select id="optQuality"><option value="high">High</option><option value="low">Fast</option></select></label>
+        <label for="optVol">Sound effects<input type="range" id="optVol" min="0" max="1" step="0.05"></label>
+        <label for="optMusic">Radio volume<input type="range" id="optMusic" min="0" max="1" step="0.05"></label>
+        <label for="optSens">Look sensitivity<input type="range" id="optSens" min="0.3" max="2" step="0.05"></label>
+        <label for="optInvert">Invert look up/down<input type="checkbox" id="optInvert"></label>
+      </div>
+      <div class="row-btns">
+        <button class="btn primary" id="resumeBtn">Resume</button>
+        <button class="btn ghost" id="mapBtn">Map</button>
+        <button class="btn ghost" id="helpBtn">Controls</button>
+        <button class="btn ghost danger" id="resetBtn">Start over</button>
+      </div>
+      <div class="confirm" id="resetConfirm" hidden>Wipe cash, upgrades and story progress?<button class="btn ghost danger" id="resetYes">Yes, start over</button><button class="btn ghost" id="resetNo">Keep playing</button></div>
+      <div class="controls" id="pauseHelp" hidden></div>
+    </div>
+  </div>
+
+  <div class="screen" id="mapScreen" hidden>
+    <canvas id="bigmap" width="900" height="800"></canvas>
+    <div class="map-legend" id="mapLegend"></div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="fade"></div>
+</div>
+<script>
+  // If the 3D engine never loads (offline or blocked), say so instead of hanging on the title.
+  setTimeout(function(){ if(!window.__cbReady){ var m=document.getElementById('loadMsg'); var b=document.getElementById('playBtn'); if(m) m.textContent='The 3D engine did not load. Check your connection and reload the page.'; if(b) b.textContent='Could not load'; } }, 15000);
+</script>
