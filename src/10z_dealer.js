@@ -359,7 +359,7 @@ Object.assign(Dealer, {
   buy() {
     const S = this.session, type = S.type, p = this.price(type), T = VTYPES[type];
     const bay = this.freeBay();
-    if (bay < 0) { this.flash('Your garage at home is full (8 cars). Sell one of yours first.', 'bad'); Audio.dry(); return; }
+    if (bay < 0) { this.flash(`Your garage at home is full (${EST.bays.length} cars). Sell one of yours first.`, 'bad'); Audio.dry(); return; }
     if (!Money.can(p)) { this.flash(`Not enough in your account (${fmtMoney(p)})`, 'bad'); Audio.dry(); return; }
     Money.pay(p);
     const H = Save.d.home, c = { id: H.nextId++, type, color: S.col, bay, fuel: 1 };

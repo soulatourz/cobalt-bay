@@ -166,6 +166,9 @@ const Staff = {
         mx = ax; mz = az;
       }
       g.x = st.x; g.z = st.z;
+      // (V64: the stride is timed from how far someone moves inside Ped.update, and they're moved here: give it the
+      // pace, ahead of its damping, or they glide)
+      g.gs = Math.min(stp / Math.max(dt, 1e-4), 9) * Math.exp(12 * dt);
       g.wantH = d > 0.5 ? Math.atan2(mx, mz) : (face !== undefined ? face : g.wantH);
     } else if (face !== undefined) g.wantH = face;
     return d;

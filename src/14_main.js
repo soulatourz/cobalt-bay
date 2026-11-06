@@ -1029,7 +1029,8 @@ const Game = {
     } else sp.intensity = 0;
   },
   frame(dt) {
-    if (this.state === 'play') this.update(dt);
+    // (if something throws mid-frame, the key presses are still cleared: a stuck E would throw every frame after)
+    if (this.state === 'play') { try { this.update(dt); } catch (e) { Input.endFrame(); throw e; } }
     else if (this.state === 'title') {
       this.time += dt;
       CameraRig.title(this.time);

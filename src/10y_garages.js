@@ -580,7 +580,9 @@ Object.assign(Garages, {
       if (dz > 1e-4) d = Math.min(d, (r.z1 - m - L[2]) / dz); else if (dz < -1e-4) d = Math.min(d, (r.z0 + m - L[2]) / dz);
       d = Math.max(1.2, d);
     }
-    const x = C.look[0] + dx * d, y = clamp(C.look[1] + dy * d, CURB + 0.3, CURB + GAR.CL - 0.3), z = C.look[2] + dz * d;
+    // (your workshop at home stands on the estate's terrace, its ceiling under the gallery's roof)
+    const fy = g.home ? EST.y : CURB, cl = g.home ? EST.gallery.h - 0.3 : GAR.CL;
+    const x = C.look[0] + dx * d, y = clamp(C.look[1] + dy * d, fy + 0.3, fy + cl - 0.3), z = C.look[2] + dz * d;
     camera.position.set(x, y, z);
     camera.lookAt(C.look[0], C.look[1], C.look[2]);
     // the car in the clear part of the screen beside the menu (a lens shift, so the verticals stay vertical)
@@ -598,8 +600,9 @@ Object.assign(Garages, {
   keyLight(sp) {
     const S = this.session; if (!S || S.ph === 'in' || S.ph === 'open') return false;
     const g = S.g;
-    sp.position.set(g.tt[0], CURB + GAR.CL - 0.25, g.tt[1]);
-    sp.target.position.set(g.tt[0], CURB, g.tt[1]); sp.target.updateMatrixWorld();
+    const fy = g.home ? EST.y : CURB, cl = g.home ? EST.gallery.h - 0.3 : GAR.CL;
+    sp.position.set(g.tt[0], fy + cl - 0.25, g.tt[1]);
+    sp.target.position.set(g.tt[0], fy, g.tt[1]); sp.target.updateMatrixWorld();
     sp.angle = 1.05; sp.penumbra = 0.85; sp.distance = 16; sp.decay = 1.2;
     sp.intensity = damp(sp.intensity, 34, 3, Game.rawDt || 1 / 60);
     return true;

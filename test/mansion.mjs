@@ -115,6 +115,8 @@ export async function mansion({ ev, shot, step, press }) {
     return bad.slice(0, 10);
   });
   ok('every car in the gallery has a clear way out to the driveway', clear.length === 0, clear);
+  const gift = await ev(() => window.__cb.Homes.giftBay());
+  ok('a car bought at the dealer goes in the gallery once the old garage is full', gift >= 8, gift);
   // the 25th: parked in the last free bay, it's yours; a 26th: the garage is full
   const s25 = await ev(() => {
     const cb = window.__cb, Hm = cb.Homes, E = cb.EST;
@@ -192,10 +194,18 @@ export async function mansion({ ev, shot, step, press }) {
   ok('...and back in: all seven at work again', back === -1, back);
   await ev(() => window.__cb.Dating.endTalk());
 
+  // walking: their legs move (the stride comes from their pace)
+  const walk = await ev(() => { const cb = window.__cb, r = cb.Household.rec('house2'); if (!r) return null; const st = r.R.stations[0], far = r.R.stations[2]; r.p.x = st.x; r.p.z = st.z; r.st = far; r.t = 1e6; r.path = cb.Household.route(r.p, [far.x, far.z]); return { x: r.p.x, z: r.p.z }; });
+  await step(1.5);
+  const walk2 = await ev(() => { const r = window.__cb.Household.rec('house2'); return r ? { gs: +r.p.gs.toFixed(2), amp: +(r.p.anim.amp || 0).toFixed(3), x: r.p.x, z: r.p.z } : null; });
+  ok('the staff walk on their legs (no gliding)', walk && walk2 && walk2.gs > 0.8 && Math.hypot(walk2.x - walk.x, walk2.z - walk.z) > 1, { walk, walk2 });
   // ===== D. the women: Rosa's no, Camille's number =====
   const n0 = await ev(() => window.__cb.Dating.people.length);
   t = await talkTo('house1');
   ok('Rosa: her work (the house is spotless, the laundry), the usual things, and no flirting', t.who === 'house1' && opt(t, /spotless/) && opt(t, /laundry/) && opt(t, /Compliment/) && !opt(t, /Flirt/), t);
+  await say(/Compliment/);
+  const rc = await line();
+  ok('a compliment to Rosa gets a polite, professional answer', /kind of you|Go on with you|get back to it/.test(rc), rc);
   await ev(() => { window.__cb.Dating.talk.rap = 95; });
   await say(/number/);
   const rn = await ev(() => { const cb = window.__cb, T = cb.Dating.talk; return { line: T && T.line, n: cb.Dating.people.length, asked: T && T.said.asked }; });
@@ -242,6 +252,10 @@ export async function mansion({ ev, shot, step, press }) {
   const ov1 = await ev(([aid, bid]) => { const cb = window.__cb, H = cb.Save.d.home, a = H.cars.find(c => c.id === aid), vb = cb.Homes.cars.get(bid); return { tr: a.wear && a.wear.tr, hp: vb.health, line: cb.Dating.talk && cb.Dating.talk.line }; }, [ov0.a, ov0.b]);
   const said = +((ov1.line || '').match(/\$([\d,]+)/) || [0, '0'])[1].replace(/,/g, '');
   ok('Ray goes over them: new tyres on the worn ones, the dent out, the parts at cost (a quarter off)', ov1.tr && ov1.tr.every(x => x === 1) && ov1.hp >= 999 && m0 - m1 === said && said >= ov0.tyres && said < ov0.full + 2000, { ov1, paid: m0 - m1, said, ov0 });
+  const broke = await ev(([aid]) => { const cb = window.__cb, H = cb.Save.d.home, a = H.cars.find(c => c.id === aid), va = cb.Homes.cars.get(aid), W = cb.Wear.seed(va); W.tr = [0.3, 0.3, 0.3, 0.3]; cb.Wear.store(va, a); const m = [cb.Save.d.cash, cb.Save.d.bank]; cb.Save.d.cash = 0; cb.Save.d.bank = 0; window.__m = m; return true; }, [ov0.a]);
+  await say(/Go over all my cars/, 1.8);
+  const br2 = await ev(([aid]) => { const cb = window.__cb, a = cb.Save.d.home.cars.find(c => c.id === aid), out = { tr: a.wear.tr.slice(), line: cb.Dating.talk && cb.Dating.talk.line, cash: cb.Save.d.cash + cb.Save.d.bank }; cb.Save.d.cash = window.__m[0]; cb.Save.d.bank = window.__m[1]; return out; }, [ov0.a]);
+  ok('with nothing in the account, Ray says so and touches nothing', broke && /account says no/.test(br2.line) && br2.tr.every(x => x < 0.5) && br2.cash === 0, br2);
   await say(/Wash all my cars/);
   const wa = await ev(([aid, bid]) => { const H = window.__cb.Save.d.home, a = H.cars.find(c => c.id === aid), b = H.cars.find(c => c.id === bid); return { a: [a.dirt, a.mud], b: [b.dirt, b.mud], line: window.__cb.Dating.talk && window.__cb.Dating.talk.line }; }, [ov0.a, ov0.b]);
   ok('...and washes them all', wa.a.every(x => !x) && wa.b.every(x => !x) && /needed it/.test(wa.line), wa);
@@ -272,6 +286,8 @@ export async function mansion({ ev, shot, step, press }) {
   if (!s1 || s1.ph !== 'menu') { await ev(() => { const cb = window.__cb; if (cb.Player.vehicle) cb.Game.exitVehicle(true); }); }
   else {
   await step(1.2);
+  const camY = await ev(() => +(window.__cb.camera.position.y - window.__cb.EST.y).toFixed(2));
+  ok('the camera in the workshop is in the room (above the floor, under the roof)', camY > 0.3 && camY < 5.2, camY);
   await shot('workshop-menu');
   const rows = () => ev(() => window.__cb.Garages.rows().map(r => r.text ? 'TEXT' : { name: r.name, right: r.right }));
   const R0 = await rows();

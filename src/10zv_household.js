@@ -25,7 +25,7 @@ const HOUSE_STAFF = [
     hi: ['Hi.', 'Almost done in here.', 'Oh, hello. Didn\'t hear you come in.'], work: 'I clean. Mostly the kitchen and the living room; Rosa does the bedrooms. And I water your plants, since nobody else does.' },
   { id: 'garden', name: 'Imani', role: 'gardener', title: 'your gardener', job: 'gardener', fem: true, wage: 900, from: 7, to: 16, open: true, years: 29,
     look: { fem: true, age: 0.28, skin: SKIN[5], hair: '#141110', hairStyle: 'afro', jacket: false, shirt: '#4a5a3a', pants: '#7b6a55', skirt: null, shorts: false, long: true, shoe: 'boot', shoes: '#5a4030', sole: '#2a2420', hat: 'cap', hatCol: '#4a5a3a', glasses: false, carry: null, phone: false, noPhone: true, backpack: false, seed: 6404 },
-    home: 'out', stations: [HS(292.3, -188, Math.PI / 2, 'low', [14, 26]), HS(316.8, -172.4, -Math.PI / 4, 'low', [14, 26]), HS(326.2, -182.4, Math.PI * 0.75, 'low', [12, 22]), HS(342.4, -180, Math.PI / 2, 'low', [14, 26]), HS(342.4, -146, Math.PI / 2, 'low', [12, 22]), HS(296.8, -136.5, -Math.PI / 2, 'low', [10, 20]), HS(292.3, -165, Math.PI / 2, 'reach', [10, 18])],
+    home: 'out', stations: [HS(292.3, -188, Math.PI / 2, 'low', [14, 26]), HS(316.8, -172.4, -Math.PI / 4, 'low', [14, 26]), HS(326.2, -182.4, Math.PI * 0.75, 'low', [12, 22]), HS(342.4, -177, Math.PI / 2, 'low', [14, 26]), HS(342.4, -146, Math.PI / 2, 'low', [12, 22]), HS(296.8, -136.5, -Math.PI / 2, 'low', [10, 20]), HS(292.3, -165, Math.PI / 2, 'reach', [10, 18])],
     hi: ['Watch the roses.', 'Hey you.', 'It\'s a good day for it.'], work: 'The gardens: the lawns, the hedges, the palms, the beds by the door. I keep it looking like nobody has to work on it.' },
   { id: 'trainer', name: 'Kayla', role: 'trainer', title: 'your trainer', job: 'trainer', fem: true, wage: 1200, from: 9, to: 19, open: true, years: 26,
     look: { fem: true, age: 0.24, skin: SKIN[1], hair: '#8a6a3a', hairStyle: 'ponytail', jacket: false, shirt: '#1d2c4a', topKind: 0, sleeve: -0.12, pants: '#16171a', skirt: null, shorts: false, long: true, shoe: 'sneaker', shoes: '#f2f0ea', sole: '#f2f0ea', hat: false, glasses: false, carry: null, phone: false, noPhone: true, backpack: false, seed: 6405 },
@@ -37,7 +37,7 @@ const HOUSE_STAFF = [
     hi: ['Sir.', 'Welcome home, sir.', 'Good to see you, sir.'], work: 'I run the house, sir: the staff, the household accounts, the cars brought round, dinner when you want it. Anything you need, ask me.' },
   { id: 'mech', name: 'Ray', role: 'mechanic', title: 'your mechanic', job: 'mechanic', fem: false, wage: 1600, from: 7.5, to: 20, open: false, years: 46,
     look: { fem: false, age: 0.46, skin: SKIN[4], hair: '#141110', hairStyle: 'buzz', jacket: false, shirt: '#2a3a5a', pants: '#2a3a5a', long: true, shoe: 'boot', shoes: '#2a2420', sole: '#1a1a1a', hat: 'cap', hatCol: '#b0161a', glasses: false, beardAmt: 0.6, carry: null, phone: false, noPhone: true, backpack: false, seed: 6407 },
-    home: 'work', stations: [HS(212.4, -230.2, Math.PI, 'reach', [12, 24]), HS(220.3, -246, Math.PI / 2, 'reach', [12, 24]), HS(205, -255.6, Math.PI, 'low', [8, 16]), HS(199.9, -249.7, -Math.PI / 2, 'reach', [8, 16]), HS(200.5, -217.8, -Math.PI / 2, 'stand', [8, 14])],
+    home: 'work', stations: [HS(212.4, -230.2, Math.PI, 'reach', [12, 24]), HS(220.3, -246, Math.PI / 2, 'reach', [12, 24]), HS(205, -255.6, Math.PI, 'low', [8, 16]), HS(199.9, -249.7, -Math.PI / 2, 'reach', [8, 16]), HS(202.3, -217.8, -Math.PI / 2, 'stand', [8, 14])],
     hi: ['Hey, boss.', 'She\'s running sweet.', 'Bring me something with an engine.'], work: 'Anything with an engine. Drive it in through my door and onto the lift: repairs, tyres, a service, paint, the lot. At cost.' },
 ];
 const HOUSE = { near: 165, far: 215, week: 168, mealT: 50 };
@@ -51,11 +51,13 @@ const Household = {
   def(id) { return HOUSE_STAFF.find(R => R.id === id); },
   mechName() { return 'Ray'; },
   init() { this.S(); },
-  reset() { for (const r of this.list) if (r.p && !r.p.removed) r.p.remove(); this.list = []; this.mealAt = null; this.carOut = null; },
+  reset() { for (const r of this.list) if (r.p && !r.p.removed) r.p.remove(); this.list = []; this.mealAt = null; this.carOut = null; this.trainBoost = false; },
   clock() { return (Save.d.day || 0) * 24 + Time.hour; },
   // at work now? (the shift, and not given the night off)
   onDuty(R) {
     const h = Time.hour, H = this.S();
+    // (someone killed: no one in that job for a day)
+    if (H.gone && H.gone[R.id] > this.clock()) return false;
     if (H.off > this.clock()) return R.id === 'butler' && h >= 6;
     return R.to > 24 ? (h >= R.from || h < R.to - 24) : h >= R.from && h < R.to;
   },
@@ -70,10 +72,15 @@ const Household = {
     this.payroll();
     for (const R of HOUSE_STAFF) {
       let r = this.rec(R.id);
-      const want = dd < HOUSE.near * HOUSE.near && this.onDuty(R);
+      // (not while she's out with you: there's only one of her)
+      const DD = Dating.date, want = dd < HOUSE.near * HOUSE.near && this.onDuty(R) && !(DD && DD.c && DD.c.pid === 'house:' + R.id);
       if (!r) { if (want) this.spawn(R); continue; }
       const p = r.p;
-      if (!p || p.removed || p.dead) { this.list.splice(this.list.indexOf(r), 1); continue; }
+      // (killed: the body stays where it fell, and nobody new comes in that day)
+      if (p && p.dead && !p.removed) { (H.gone || (H.gone = {}))[R.id] = this.clock() + 24; continue; }
+      if (!p || p.removed) { this.list.splice(this.list.indexOf(r), 1); continue; }
+      // (on the way out and wanted back: back to work)
+      if (want && r.leaving) { r.leaving = false; r.path = this.route(p, [r.st.x, r.st.z]); }
       if (dd > HOUSE.far * HOUSE.far) { p.remove(); this.list.splice(this.list.indexOf(r), 1); continue; }
       // the end of the day: out of the door (or gone while nobody's looking)
       if (!want && !r.leaving) { r.leaving = true; r.path = this.route(p, R.home === 'work' ? [210, -212.5] : R.home === 'gym' ? [312, -203] : R.home === 'out' ? [331, -128] : [292.2, -176]); }
@@ -102,21 +109,34 @@ const Household = {
     if (!a && b) out.push([292.4, -176], [287.6, -176]);
     if (b && to[0] < 220.2 && !(a && p.x < 220.2)) out.push([221.2, -182]);
     out.push(to);
-    return out;
+    // (the stairs: round them, by the gap at their top or round their foot, never into them)
+    const S = EST.stair, cx = (S.x0 + S.x1) / 2, res = [];
+    let ax = p.x, az = p.z;
+    for (const [bx, bz] of out) {
+      if ((ax - cx) * (bx - cx) < 0) {
+        const zc = az + (bz - az) * (cx - ax) / (bx - ax);
+        if (zc > S.zHi - 0.6 && zc < S.zLo + 0.6) { const zz = zc < (S.zHi + S.zLo) / 2 ? S.zHi - 0.9 : S.zLo + 1.0, w = S.x0 - 0.8, e = S.x1 + 0.8; res.push(ax < cx ? [w, zz] : [e, zz], ax < cx ? [e, zz] : [w, zz]); }
+      }
+      res.push([bx, bz]); ax = bx; az = bz;
+    }
+    return res;
   },
   // walking (the same way the bodyguard does: along a wall when it's in the way)
   walk(p, tx, tz, dt, sp = 1.35) {
     const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
-    if (d < 0.15) return true;
+    if (d < 0.15) { p.slideSd = 0; p.freeT = 0; return true; }
     const stp = Math.min(d, sp * dt), st = Vehicles._st;
     let mx = dx / d, mz = dz / d;
     st.x = p.x + mx * stp; st.z = p.z + mz * stp;
     if (resolveCircle(st, 0.3, p.y, null) && (st.px || st.pz)) {
       const pl = Math.hypot(st.px, st.pz), nx = st.px / pl, nz = st.pz / pl;
       let ax = -nz, az = nx; const k = ax * mx + az * mz;
-      if (Math.abs(k) < 0.12) { const sd = p.id % 2 ? 1 : -1; ax *= sd; az *= sd; } else if (k < 0) { ax = -ax; az = -az; }
+      // (round something, keep to the side you started on till you've been clear of it a moment: deciding afresh
+      // each step, they'd turn back and forth on the spot at the face of the kitchen island)
+      if (!p.slideSd) p.slideSd = Math.abs(k) < 0.12 ? (p.id % 2 ? 1 : -1) : k < 0 ? -1 : 1;
+      p.freeT = 0; ax *= p.slideSd; az *= p.slideSd;
       st.x = p.x + ax * stp; st.z = p.z + az * stp; resolveCircle(st, 0.3, p.y, null); mx = ax; mz = az;
-    }
+    } else if ((p.freeT = (p.freeT || 0) + dt) > 0.6) p.slideSd = 0;
     p.x = st.x; p.z = st.z; p.wantH = Math.atan2(mx, mz);
     return false;
   },
@@ -132,6 +152,9 @@ const Household = {
     if (r.path && r.path.length) {
       p.crouched = false; a.reach = damp(a.reach || 0, 0, 6, dt); a.gest = 0;
       const [tx, tz] = r.path[0], sp = r.leaving ? 1.45 : 1.3;
+      // (the stride is timed from how far someone moves inside Ped.update, and they're moved here: give it the pace,
+      // ahead of its damping)
+      p.gs = sp * Math.exp(12 * dt);
       if (this.walk(p, tx, tz, dt, sp)) {
         r.path.shift();
         if (!r.path.length && r.leaving) { p.remove(); return; }
@@ -191,7 +214,7 @@ const Household = {
     const c = Dating.known(p);
     const opener = c ? pick(['Hey you.', 'There you are.', 'I was hoping you\'d come by.']) : pick(R.hi);
     // (who they are goes in with them: the panel asks for their options as it opens)
-    Dating.startTalk(p, { mode: 'staff', opener, bonus: 10 + rel * 0.4, named: true, staff: R });
+    Dating.startTalk(p, { mode: 'staff', opener, bonus: rel * 0.4, named: true, staff: R });
     const T = Dating.talk;
     if (T) { T.staff = R; T.knowName = true; }
     return true;
@@ -222,22 +245,22 @@ const Household = {
       return o;
     }
     // the women: their work
-    if (R.id === 'chef') { o.push({ text: 'What\'s cooking?', fn: () => Dating.you('What\'s cooking?', () => { Dating.say(pick(['Short ribs, braised since this morning. Tonight they\'ll fall off the bone.', 'A fish came in from the market. Lemon, capers, butter. You\'ll see.', 'Fresh pasta. Don\'t tell anyone, but it\'s my grandmother\'s.'])); this.rel(R, 2); Dating.next(); }) }); o.push({ text: 'Make me something to eat', fn: () => this.askMeal(T) }); }
-    if (R.role === 'housekeeper') { o.push({ text: 'The house looks spotless', fn: () => Dating.you('The house looks spotless.', () => { Dating.say(pick(['Thank you. Nobody ever notices.', 'That\'s the idea.', 'Tell that to the dog.'])); this.rel(R, 4); T.rap += 4; Dating.next(); }) }); o.push({ text: 'Could you see to my laundry?', fn: () => this.laundry(T) }); }
-    if (R.id === 'garden') o.push({ text: 'The garden looks beautiful', fn: () => Dating.you('The garden looks beautiful.', () => { Dating.say(pick(['It\'s the palms. Everyone loves the palms.', 'Wait till the jasmine comes out by the door.', 'Thank you. I like it out here: no one in a hurry.'])); this.rel(R, 4); T.rap += 4; Dating.next(); }) });
+    if (R.id === 'chef') { o.push({ text: 'What\'s cooking?', fn: () => Dating.you('What\'s cooking?', () => { Dating.say(pick(['Short ribs, braised since this morning. Tonight they\'ll fall off the bone.', 'A fish came in from the market. Lemon, capers, butter. You\'ll see.', 'Fresh pasta. Don\'t tell anyone, but it\'s my grandmother\'s.'])); if (!T.said.work) { T.said.work = 1; this.rel(R, 2); } Dating.next(); }) }); o.push({ text: 'Make me something to eat', fn: () => this.askMeal(T) }); }
+    if (R.role === 'housekeeper') { o.push({ text: 'The house looks spotless', fn: () => Dating.you('The house looks spotless.', () => { if (T.said.work) { T.rap -= 3; Dating.say('You said.'); } else { T.said.work = 1; this.rel(R, 4); T.rap += 4; Dating.say(pick(['Thank you. Nobody ever notices.', 'That\'s the idea.', 'Tell that to the dog.'])); } Dating.next(); }) }); o.push({ text: 'Could you see to my laundry?', fn: () => this.laundry(T) }); }
+    if (R.id === 'garden') o.push({ text: 'The garden looks beautiful', fn: () => Dating.you('The garden looks beautiful.', () => { if (T.said.work) { T.rap -= 3; Dating.say('You mentioned.'); } else { T.said.work = 1; this.rel(R, 4); T.rap += 4; Dating.say(pick(['It\'s the palms. Everyone loves the palms.', 'Wait till the jasmine comes out by the door.', 'Thank you. I like it out here: no one in a hurry.'])); } Dating.next(); }) });
     if (R.id === 'trainer') {
       o.push({ text: 'Let\'s train', fn: () => this.train(T) });
       o.push({ text: 'How am I doing?', fn: () => Dating.you('How am I doing?', () => { const sk = Save.d.skills; Dating.say(`Strength ${Math.round(sk.strength)}, stamina ${Math.round(sk.stamina)}. ${sk.strength + sk.stamina > 120 ? 'Honestly? Better than most of my clients.' : 'Better than last month. Keep coming.'}`); Dating.next(); }) });
     }
     // and everything you'd say to anyone (she can say no to any of it)
     const W = T.W;
-    o.push({ text: `Compliment ${pr}`, fn: () => Dating.tCompliment() });
+    o.push({ text: `Compliment ${pr}`, fn: () => R.open ? Dating.tCompliment() : Dating.you(pick(DATE_YOU.compliment), () => { Dating.say(pick(['That\'s kind of you. Now, is there anything you need?', 'Go on with you.', 'Thank you. I\'ll get back to it.'])); Dating.next(); }) });
     o.push({ text: 'Make a joke', fn: () => Dating.tJoke() });
     o.push({ text: Dating.aboutText(T), fn: () => Dating.tAbout() });
     if (R.open) o.push({ text: 'Flirt', fn: () => Dating.tFlirt() });
     if (!T.known) o.push({ text: 'Ask for her number', fn: () => R.open ? Dating.tNumber() : this.noMix(T) });
     // (someone you've been seeing: stay tonight)
-    else if (!T.said.invite && (Time.hour >= 17 || Time.hour < 3) && (T.known.rel || 0) >= 45) o.push({ text: R.id === 'chef' ? 'Stay for dinner tonight? With me.' : 'Stay tonight?', fn: () => this.stay(T) });
+    else if (!T.said.invite && (Time.hour >= 19 || Time.hour < 3) && (T.known.rel || 0) >= 45) o.push({ text: R.id === 'chef' ? 'Stay for dinner tonight? With me.' : 'Stay tonight?', fn: () => this.stay(T) });
     if (Loot.canGift(T) && o.length < 10) o.push({ text: `Give ${pr} something ▸`, fn: () => Loot.giftMenu(T) });
     o.push({ text: 'That\'s all', fn: () => Dating.endTalk() });
     return o;
@@ -251,7 +274,9 @@ const Household = {
   stay(T) {
     T.said.invite = true;
     Dating.you(T.staff.id === 'chef' ? 'Stay for dinner tonight? Just us.' : 'Stay tonight?', () => {
-      if (T.rap >= 70) { Dating.say(pick(['I was hoping you\'d ask.', 'Give me ten minutes to change.', 'Only if you open the good wine.'])); T.done = 2.0; T.after = () => { T.known.staff = T.staff.id; Dating.partyNight(T); }; }
+      const c = T.known, again = c && c.stayAt !== undefined && this.clock() - c.stayAt < 40;
+      if (again) { Dating.say(pick(['Two nights running? I do have a home of my own, you know.', 'Not tonight. I need a night in my own bed.'])); Dating.next(); }
+      else if (T.rap >= 70) { Dating.say(pick(['I was hoping you\'d ask.', 'Give me ten minutes to change.', 'Only if you open the good wine.'])); T.done = 2.0; T.after = () => { T.known.staff = T.staff.id; T.known.stayAt = this.clock(); Dating.partyNight(T); }; }
       else { T.rap -= 5; Dating.say(pick(['Not tonight. But ask me again.', 'I\'m beat. Another night?'])); Dating.next(); }
       Dating.renderTalk();
     });
@@ -263,7 +288,7 @@ const Household = {
     Dating.endTalk();
     HUD.openShop('custom', {
       title: 'Bring a car round', sub: 'Whitmore has it brought to the front door',
-      items: () => cars.slice(0, 9).map(c => ({ id: 'car' + c.id, name: VTYPES[c.type].name, desc: (c.mods ? 'tuned · ' : '') + (c.color || ''), price: 0, btnText: 'Bring it', custom: () => { this.bringCar(c); return true; } })),
+      items: () => cars.map(c => ({ id: 'car' + c.id, name: VTYPES[c.type].name, desc: (c.mods ? 'tuned · ' : '') + (MOD_COLORS.find(m => m[1] === c.color) || ['its own colour'])[0], price: 0, btnText: 'Bring it', custom: () => { this.bringCar(c); return true; } })),
     });
   },
   // the car brought to the front: it rolls up out of the garage and stops under the trees by the door
@@ -272,7 +297,7 @@ const Household = {
     const spot = { x: 299.6, z: -176, h: 0 }, T = VTYPES[c.type];
     for (const o of Vehicles.list) if (!o.removed && o !== Player.vehicle && d2(o.cx, o.cz, spot.x, spot.z) < 4 * 4) { HUD.toast('Whitmore: something\'s in the way out front, sir.'); return; }
     let v = Homes.cars.get(c.id);
-    if (!v || v.removed) { v = Vehicles.spawn(c.type, spot.x, spot.z, spot.h, { parked: true, color: c.color }); if (c.mods) Mods.apply(v, JSON.parse(JSON.stringify(c.mods))); Homes.own(v, c); }
+    if (!v || v.removed || v.dead) { if (v && !v.removed) v.remove(); v = Vehicles.spawn(c.type, spot.x, spot.z, spot.h, { parked: true, color: c.color }); if (c.mods) Mods.apply(v, JSON.parse(JSON.stringify(c.mods))); Homes.own(v, c); }
     if (v.isPlayer) return;
     v.h = spot.h; v.x = spot.x - Math.sin(spot.h) * T.mo; v.z = spot.z - Math.cos(spot.h) * T.mo; v.vx = v.vz = v.w = 0; v.y = EST.y;
     this.carOut = v.id;
@@ -282,7 +307,7 @@ const Household = {
   askMeal(T) {
     const chef = this.ped('chef');
     Dating.you(T.staff.id === 'chef' ? 'Make me something to eat?' : 'I\'d like something to eat.', () => {
-      if (this.mealAt) { Dating.say('It\'s on its way, sir.'); Dating.next(); return; }
+      if (this.mealAt) { Dating.say(this.mealAt.ready ? 'It\'s on the table, sir.' : 'It\'s on its way, sir.'); Dating.next(); return; }
       if (chef) { const h = Time.hour; this.mealAt = { t: Game.time + HOUSE.mealT, what: h < 11 ? 'Breakfast' : h < 16 ? 'Lunch' : 'Dinner' }; Dating.say(T.staff.id === 'chef' ? 'Give me a few minutes. Sit, I\'ll bring it to the table.' : `I'll tell Camille. ${this.mealAt.what} at the table in a few minutes, sir.`); }
       else { this.mealAt = { t: Game.time + 8, what: 'A sandwich' }; Dating.say('Camille has gone home, sir. I\'ll make you a sandwich myself.'); }
       Dating.next();
@@ -292,6 +317,8 @@ const Household = {
   mealTick() {
     const M = this.mealAt;
     if (!M || M.ready || Game.time < M.t) return;
+    // (you've gone out: it goes back in the kitchen)
+    if (!inEstate(Player.x, Player.z)) { this.mealAt = null; return; }
     M.ready = true;
     HUD.toast(`${M.what === 'A sandwich' ? 'Whitmore' : 'Camille'}: ${M.what === 'A sandwich' ? 'your sandwich is on the table, sir.' : M.what.toLowerCase() + '\'s on the table.'}`, 'good');
   },
@@ -323,7 +350,7 @@ const Household = {
     Dating.you(T.staff.id === 'butler' ? 'See to my laundry, would you?' : 'Could you see to my laundry?', () => {
       const H = Save.d.home, n = H.dirt ? Object.keys(H.dirt).length : 0;
       if (H.dirt) for (const k in H.dirt) { const r = H.dirt[k]; if (r && typeof r === 'object') { for (const q in r) if (typeof r[q] === 'number') r[q] = 0; } }
-      Laundry.dress && Player.look && Laundry.dress(Player.look, Laundry.rec(Laundry.keyOf(H.outfit)));
+      if (Laundry.dress && Player.look) { Laundry.dress(Player.look, Laundry.rec(Laundry.keyOf(H.outfit))); if (Player.slot >= 0) Humans.paint(Player.slot, Player.look); }
       Dating.say(T.staff.id === 'butler' ? 'Rosa will have everything washed and pressed by this evening, sir. Consider it done.' : n ? 'Washed, dried, folded, put away. Consider it done.' : 'It\'s all clean already. I did it this morning.');
       this.rel(T.staff, 1); Dating.next();
     });
@@ -373,19 +400,26 @@ const Household = {
     Dating.you('Go over all my cars, would you?', () => {
       const H = Save.d.home, cars = (H.cars || []).filter(c => c.bay !== 'pad' && !c.impound && !c.papers);
       let tyres = 0, svc = 0, fixed = 0, cost = 0;
+      // (what each one needs and what it comes to, first: nothing's touched till the account says yes)
+      const jobs = [];
       for (const c of cars) {
-        const v = Homes.cars.get(c.id);
-        if (v && !v.removed && !v.isPlayer && v.health < 999) { v.repair(); fixed++; }
-        const W = c.wear;
+        const v = Homes.cars.get(c.id), live = v && !v.removed && !v.isPlayer ? v : null, W = c.wear, j = { c, v: live, fix: !!(live && live.health < 999), ty: false, sv: false };
         if (W && W.tr) {
           const sty = VTYPES[c.type] ? VTYPES[c.type].style : '', cls = KIT_STYLES.includes(sty) ? 'exotic' : SPORT_STYLES.includes(sty) ? 'sport' : 'std';
-          if (Math.min(...W.tr) < 0.45) { for (let i = 0; i < 4; i++) { W.tr[i] = 1; if (W.pr) W.pr[i] = 1; } tyres++; cost += 4 * Math.round(TYRE.price[cls] * 0.75); }
-          if (W.odo !== undefined && W.svc !== undefined && W.odo - W.svc >= TYRE.svcKm * 0.8) { W.svc = W.odo; svc++; cost += Math.round(TYRE.svc[cls] * 0.75); }
+          if (Math.min(...W.tr) < 0.45 || W.sp >= 0 || (W.pr || []).some(q => q < 0.75) || (W.leak || []).some(q => q > 0)) { j.ty = true; cost += 4 * Math.round(TYRE.price[cls] * 0.75); }
+          if (W.odo !== undefined && W.svc !== undefined && W.odo - W.svc >= TYRE.svcKm * 0.8) { j.sv = true; cost += Math.round(TYRE.svc[cls] * 0.75); }
         }
-        if (v && !v.removed && !v.isPlayer && W) Wear.load(v, c);
+        jobs.push(j);
       }
       if (cost && !Money.can(cost)) { Dating.say(`Parts come to ${fmtMoney(cost)}, boss, and the account says no.`); Dating.next(); return; }
       if (cost) Money.pay(cost);
+      for (const { c, v, fix, ty, sv } of jobs) {
+        const W = c.wear;
+        if (fix) { v.repair(); fixed++; }
+        if (ty) { for (let i = 0; i < 4; i++) { W.tr[i] = 1; if (W.pr) W.pr[i] = 1; if (W.leak) W.leak[i] = 0; if (W.sh) W.sh[i] = 0; if (W.cause) W.cause[i] = null; } W.sp = -1; W.spKm = 0; if (W.kit) W.kitUsed = false; else W.spare = true; tyres++; }
+        if (sv) { W.svc = W.odo; svc++; }
+        if (v && W) Wear.load(v, c);
+      }
       Dating.say(fixed + tyres + svc === 0 ? `All ${cars.length} of them are in good shape. I check them every morning.` : `Done. ${fixed ? fixed + ' straightened out, ' : ''}${tyres ? 'new tyres on ' + tyres + ', ' : ''}${svc ? svc + ' serviced, ' : ''}parts at cost: ${fmtMoney(cost)}.`);
       Save.write(); Dating.next();
     });
@@ -393,7 +427,7 @@ const Household = {
   washAll(T) {
     Dating.you('Wash all my cars.', () => {
       const H = Save.d.home; let n = 0;
-      for (const c of H.cars || []) { if (c.bay === 'pad') continue; if ((c.dirt || 0) > 0.02 || (c.mud || 0) > 0.02) n++; c.dirt = 0; c.mud = 0; const v = Homes.cars.get(c.id); if (v && !v.removed && !v.isPlayer) Dirt.clean(v); }
+      for (const c of H.cars || []) { if (c.bay === 'pad' || c.impound || c.papers) continue; if ((c.dirt || 0) > 0.02 || (c.mud || 0) > 0.02) n++; c.dirt = 0; c.mud = 0; const v = Homes.cars.get(c.id); if (v && !v.removed && !v.isPlayer) Dirt.clean(v); }
       Dating.say(n ? `${n} of them needed it. Washed, dried, waxed. Give me an hour.` : 'They\'re all clean. Nobody drives them but you.');
       Save.write(); Dating.next();
     });
@@ -404,7 +438,7 @@ const Household = {
       const why = Homes.trainBlock ? Homes.trainBlock() : null;
       if (why) { Dating.say(why.replace(/^You /, 'You ')); Dating.next(); return; }
       Dating.say('Treadmill first. Then we lift. Don\'t make that face.');
-      T.done = 1.6; T.after = () => { this.trainBoost = true; Homes.workout(); };
+      T.done = 1.6; T.after = () => { this.trainBoost = true; Homes.workout(); if (!Acts.cur || Acts.cur.def.name !== 'Workout') this.trainBoost = false; };
       this.rel(T.staff, 3);
       Dating.renderTalk();
     });
@@ -412,7 +446,7 @@ const Household = {
   // ---------- the laptop in the study: the household accounts ----------
   accounts() {
     const H = Save.d.home, cars = (H.cars || []).filter(c => c.bay !== 'pad').length, tot = HOUSE_STAFF.reduce((s, R) => s + R.wage, 0);
-    const worth = (H.cars || []).reduce((s, c) => s + ((Dealer && Dealer.prices && Dealer.prices[c.type]) || 0), 0);
+    const worth = (H.cars || []).reduce((s, c) => s + ((DEALER.prices[c.type]) || 0), 0);
     HUD.openShop('custom', {
       title: 'Your accounts', sub: `Cash ${fmtMoney(Save.d.cash)} · bank ${fmtMoney(Money.bank())}`,
       items: () => [
