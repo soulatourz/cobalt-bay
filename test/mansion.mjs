@@ -153,6 +153,7 @@ export async function mansion({ ev, shot, step, press }) {
   });
   ok('...it\'s brought out front, by the door', br.v === br.name && /out front/.test(br.toast), br);
   if (br.shop) await ev(() => window.__cb.HUD.closeShop());
+  await step(0.2);
   await cam('car-out-front', [306, Y + 1.8, -168], [298, Y + 1.0, -177]);
   // something to eat
   t = await talkTo('butler');
