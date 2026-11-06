@@ -2942,6 +2942,7 @@ export { meals } from './meals.mjs';
 export { resort } from './resort.mjs';
 export { eastside } from './eastside.mjs';
 export { fingerprint } from './fingerprint.mjs';
+export { groundshots } from './groundshots.mjs';
 export { fpdiff } from './fpdiff.mjs';
 export { stdbg } from './stdbg.mjs';
 export { gfx2, fdup, fdbg, gfx3, arcdbg } from './gfx.mjs';
