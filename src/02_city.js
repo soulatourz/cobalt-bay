@@ -4,7 +4,10 @@
 const P = 80;          // block pitch (road centre to road centre)
 const HR = 7;          // half road width
 const SW = 4;          // sidewalk width
-const NX = 14, NZ = 12;
+const NX = 18, NZ = 12;
+// the first 14 columns are the old city, laid out with the shared random stream exactly as before; the four to the
+// east (Crescent Hill, Eastgate with the stadium, Harbor Point and the new docks) come after it with their own
+const OLD_NX = 14;
 const W = NX * P, H = NZ * P;
 const LANE = 3.2;      // lane centre offset from road centre
 const JX0 = 11 * P - HR - 8, JX1 = JX0 + 8;   // jetty strip
@@ -13,21 +16,23 @@ const SHORE_Z = BEACH_Z0 + (-WATER_Y / BEACH_DEPTH) * (BEACH_Z1 - BEACH_Z0);
 const QUAY_S = H + 40, QUAY_E = W + 40, JETTY_END = H + 130;
 const WALL_W = -60, WALL_N = -60, WALL_BEACH = H + 62;
 const PARK = { x0: 4 * P + HR, z0: 4 * P + HR, x1: 6 * P - HR, z1: 6 * P - HR, cx: 5 * P, cz: 5 * P };
+// the stadium in Eastgate: like the park, four blocks with the crossing in the middle taken out
+const STAD = { i0: 15, j0: 5, x0: 15 * P + HR, z0: 5 * P + HR, x1: 17 * P - HR, z1: 7 * P - HR, cx: 16 * P, cz: 6 * P };
 const POND = { x: 5 * P + 25, z: 5 * P - 25, r: 16 };
 
 const DMAP = [
-  'NNNNNNNNNNNNNN',
-  'NNNNNNNNNNNNNN',
-  'IINNNOOOONNNNN',
-  'IIIOOOOOOOOOON',
-  'IIIOGGODDDOOOO',
-  'IIIOGGODDDDOOO',
-  'IIIOOODDDDDOOK',
-  'IIIOOOODDDOOKK',
-  'IIIOOOOOOOOKKK',
-  'IIOSSSSSSSOKKK',
-  'IISSSSSSSSSKKK',
-  'IISSSSSSSSSKKK',
+  'NNNNNNNNNNNNNNNNNN',
+  'NNNNNNNNNNNNNNNNNN',
+  'IINNNOOOONNNNNNNNN',
+  'IIIOOOOOOOOOONDDDD',
+  'IIIOGGODDDOOOODDDD',
+  'IIIOGGODDDDOOODDDD',
+  'IIILLLDDDDDOOKDDDD',
+  'IIILLLODDDOOKKDDDD',
+  'IIILLLOOOOOKKKSSKK',
+  'IILSSSSSSSOKKKSSKK',
+  'IISSSSSSSSSKKKSSKK',
+  'IISSSSSSSSSKKKSSKK',
 ];
 const DIST = {
   N: { name: 'Northridge', ground: 1, peds: 0.55, traffic: 0.7 },
@@ -37,7 +42,26 @@ const DIST = {
   I: { name: 'Ironworks', ground: 3, peds: 0.3, traffic: 0.6 },
   S: { name: 'Sandline', ground: 4, peds: 1.0, traffic: 0.85 },
   K: { name: 'Cobalt Docks', ground: 5, peds: 0.25, traffic: 0.55 },
+  L: { name: 'Calder Flats', ground: 7, peds: 0.85, traffic: 0.8 },
 };
+// how well-off a place is: 0 hard up (Calder Flats, the yards), 1 getting by, 2 money (the hills of Northridge, the beach)
+function wealthAt(x, z) {
+  const d = districtAt(x, z);
+  if (d === 'L' || d === 'I' || d === 'K') return 0;
+  if (d === 'N') return z < 2 * P || x > OLD_NX * P ? 2 : 1;
+  if (d === 'S' || d === 'D') return 2;
+  return 1;
+}
+// the name on the HUD: the district's, or for the new columns to the east, the neighbourhood's own
+function districtName(x, z) {
+  if (x > OLD_NX * P + HR && x < W + HR && z > -HR && z < H + HR) {
+    const j = Math.floor(z / P);
+    if (j <= 2) return 'Crescent Hill';
+    if (j <= 7) return 'Eastgate';
+    return x < 16 * P ? 'Harbor Point' : 'Cobalt Docks';
+  }
+  return (DIST[districtAt(x, z)] || DIST.O).name;
+}
 function districtAt(x, z) {
   if (z > H + HR) return x > JX0 ? 'K' : 'S';
   if (x > W + HR) return z > 5 * P ? 'K' : 'O';
@@ -49,7 +73,7 @@ function districtAt(x, z) {
 
 // ---------- road graph ----------
 const NW = NX + 1, NH = NZ + 1;
-const nodeRemoved = (i, j) => i === 5 && j === 5;
+const nodeRemoved = (i, j) => (i === 5 && j === 5) || (i === 16 && j === 6);
 const nodeValid = (i, j) => i >= 0 && i <= NX && j >= 0 && j <= NZ && !nodeRemoved(i, j);
 const NODE_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function nodeNeighbors(i, j) {
@@ -61,7 +85,7 @@ function nearestNode(x, z) {
   let i = clamp(Math.round(x / P), 0, NX), j = clamp(Math.round(z / P), 0, NZ);
   if (nodeRemoved(i, j)) {
     let best = null, bd = Infinity;
-    for (const [a, b] of [[4, 5], [6, 5], [5, 4], [5, 6]]) {
+    for (const [a, b] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]) {
       const dd = d2(x, z, a * P, b * P); if (dd < bd) { bd = dd; best = [a, b]; }
     }
     return best;
@@ -96,6 +120,7 @@ function gridRoute(a, b) {
 // Is (x,z) on a drivable road surface?
 function onRoad(x, z) {
   if (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1) return false;
+  if (x > STAD.x0 && x < STAD.x1 && z > STAD.z0 && z < STAD.z1) return false;
   const lx = Math.round(x / P), lz = Math.round(z / P);
   const dx = Math.abs(x - lx * P), dz = Math.abs(z - lz * P);
   const rx = dx < HR && lx >= 0 && lx <= NX && z > -HR && z < H + HR;
@@ -108,7 +133,17 @@ const City = {
   bldg: [], houses: [], boxes: [], circles: [], lamps: [], trees: [], small: [],
   containers: [], tanks: [], chimneys: [], pools: [], cranes: [], details: [], cyls: [],
   ramps: [], parking: [], blocks: [], places: {}, tapes: [], races: [], beacons: [],
+  // walkable floors above the ground (the house's upper storey and roof, its stairs): see floorAt
+  slabs: [],
+  // the neighbourhoods: chain-link and garden walls, empty lots, courts, gates, hedges, junk
+  fences: [], lots: [], courts: [], gates: [], gardenWalls: [], richShrubs: [], junk: [], poles: [],
+  // gas stations (02j_stations.js), the drive-thru (02o_drivethru.js)
+  stations: [], driveThrus: [], markets: [],
+  // driveways across the sidewalks (the gas stations', the drive-thru's): { x0, x1, z0, z1, side, bi, bj }, a short
+  // ramp up from the gutter on the street side (side -1: the block's west edge, 1: its east edge)
+  drives: [],
 };
+City.blockGround = new Array(NX * NZ).fill(0);
 
 const PAL = {
   brick: ['#c9a27e', '#b5654a', '#d8c3a5', '#9c5b47', '#e3d5b8', '#a7746a', '#c4b39a', '#8f6e5a', '#d9b48f', '#b08d6e', '#c98f6b', '#7f8a96'],
@@ -131,15 +166,17 @@ function genCity() {
   const circle = (x, z, r, h, kind = 'solid', ref = null) => { const c = { x, z, r, h, kind, ref }; City.circles.push(c); return c; };
   const detail = (x0, x1, y0, y1, z0, z1, c) => City.details.push({ x0, x1, y0, y1, z0, z1, c: typeof c === 'string' ? hex(c) : c });
   const cyl = (x, z, r, y0, y1, c, seg = 10, r2 = r) => City.cyls.push({ x, z, r, r2, y0, y1, c: typeof c === 'string' ? hex(c) : c, seg });
-  const tree = (x, z, s = 1, kind = 0) => { const t = { x, z, s, kind, rot: R() * TAU }; City.trees.push(t); circle(x, z, 0.45 * s, 6, 'tree', t); };
+  const tree = (x, z, s = 1, kind = 0, RR = R) => { const t = { x, z, s, kind, rot: RR() * TAU }; City.trees.push(t); circle(x, z, 0.45 * s, 6, 'tree', t); };
 
-  function building(o) {
-    const b = Object.assign({ mat: 'brick', store: false, color: hex(rp(PAL.brick)), roof: 0x5d6168, seed: R() }, o);
+  function building(o, RR = R) {
+    const rr = (a, b) => a + RR() * (b - a), ri = (a, b) => Math.floor(rr(a, b + 1));
+    const b = Object.assign({ mat: 'brick', store: false, color: hex(PAL.brick[Math.floor(RR() * PAL.brick.length)]), roof: 0x5d6168, seed: RR() }, o);
     if (typeof b.color === 'string') b.color = hex(b.color);
     if (typeof b.roof === 'string') b.roof = hex(b.roof);
     if (!b.tiers) b.tiers = [{ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, y0: 0, y1: b.h }];
     City.bldg.push(b);
     box(b.x0, b.x1, b.z0, b.z1, b.h);
+    b.box = City.boxes[City.boxes.length - 1];
     // rooftop clutter
     const top = b.tiers[b.tiers.length - 1];
     const tw = top.x1 - top.x0, td = top.z1 - top.z0;
@@ -161,6 +198,7 @@ function genCity() {
   function house(o) {
     City.houses.push(o);
     box(o.x0, o.x1, o.z0, o.z1, o.wallH + o.roofH, 'house');
+    o.box = City.boxes[City.boxes.length - 1];
   }
   function parking(x, z, h, d, kind = 'curb', tag = null) { City.parking.push({ x, z, h, d, kind, tag }); }
   function small(x, z, kind, rot = 0) {
@@ -171,8 +209,9 @@ function genCity() {
   }
 
   // ----- blocks -----
-  for (let bj = 0; bj < NZ; bj++) for (let bi = 0; bi < NX; bi++) {
+  for (let bj = 0; bj < NZ; bj++) for (let bi = 0; bi < OLD_NX; bi++) {
     const dch = DMAP[bj][bi];
+    City.blockGround[bj * NX + bi] = DIST[dch].ground;
     const bx0 = bi * P + HR, bx1 = (bi + 1) * P - HR, bz0 = bj * P + HR, bz1 = (bj + 1) * P - HR;
     const x0 = bx0 + SW, x1 = bx1 - SW, z0 = bz0 + SW, z1 = bz1 - SW;
     if (dch === 'G') {
@@ -181,7 +220,26 @@ function genCity() {
     }
     City.blocks.push({ bi, bj, x0: bx0, x1: bx1, z0: bz0, z1: bz1, d: dch });
     const key = bi + ',' + bj;
-
+    const scratch = (fn) => {
+      const saved = {};
+      for (const k of Object.keys(City)) if (Array.isArray(City[k])) { saved[k] = City[k]; City[k] = []; }
+      fn();
+      for (const k of Object.keys(saved)) City[k] = saved[k];
+    };
+    const HOOD = { building, house, tree, parking, small, box, circle, detail, rnd: mulberry32(bi * 7919 + bj * 104729 + 17) };
+    if (dch === 'L') { scratch(() => oldBlock('O')); genLowBlock(bi, bj, x0, x1, z0, z1, key, HOOD); continue; }
+    if (dch === 'N' && bj < 2) { scratch(() => oldBlock('N')); genRichBlock(bi, bj, x0, x1, z0, z1, key, HOOD); City.blockGround[bj * NX + bi] = 8; continue; }
+    if (key === '3,5') { scratch(() => oldBlock('O')); policeHQLayout(); continue; }
+    if (key === '6,11') { scratch(() => oldBlock('S')); casinoResortLayout(); continue; }
+    // (the cinema, 02q_cinema.js: the downtown towers this block had are still drawn from the shared random stream,
+    // so every block after it comes out the same, and set aside)
+    if (typeof CINEMA_SITES !== 'undefined' && CINEMA_SITES[key]) { scratch(() => oldBlock(dch)); cinemaLayout(); continue; }
+    // (the bowling alley, 02r_bowling.js: the same, the Old Quarter's storefronts drawn and set aside)
+    if (typeof BOWL_SITES !== 'undefined' && BOWL_SITES[key]) { scratch(() => oldBlock(dch)); bowlingLayout(bi, bj, x0, x1, z0, z1); continue; }
+    // (the hotel, 02s_hotel.js: the same, the beach block's apartments drawn and set aside)
+    if (typeof HOTEL_SITES !== 'undefined' && HOTEL_SITES[key]) { scratch(() => oldBlock(dch)); hotelLayout(bi, bj, x0, x1, z0, z1); continue; }
+    oldBlock(dch);
+    function oldBlock(dch) {
     if (dch === 'N') {
       const lw = (x1 - x0) / 3;
       for (const side of [0, 1]) for (let k = 0; k < 3; k++) {
@@ -192,7 +250,7 @@ function genCity() {
         const sb = rr(5.5, 7.5);
         const hz0 = side === 0 ? z0 + sb : z1 - sb - hd;
         const floors = R() < 0.45 ? 2 : 1;
-        const hs = { x0: cx - hw / 2, x1: cx + hw / 2, z0: hz0, z1: hz0 + hd, wallH: floors === 2 ? 6.2 : 3.3, roofH: rr(2, 2.8), color: hex(rp(PAL.house)), roof: hex(rp(PAL.roof)) };
+        const hs = { x0: cx - hw / 2, x1: cx + hw / 2, z0: hz0, z1: hz0 + hd, wallH: floors === 2 ? 6.2 : 3.3, roofH: rr(2, 2.8), color: hex(rp(PAL.house)), roof: hex(rp(PAL.roof)), front: side === 0 ? -1 : 1, lot: [lx0, lx1] };
         house(hs);
         const gl = hs.x0 - lx0, gr = lx1 - hs.x1;
         if (R() < 0.6 && Math.max(gl, gr) > 3.0) {
@@ -216,13 +274,19 @@ function genCity() {
         // parking lot with a small building along the north edge
         const bw = rr(18, 26);
         building({ x0: x0, x1: x0 + bw, z0: z0, z1: z0 + 14, h: 4.5 + ri(1, 2) * 3.4, store: true });
-        for (let r = 0; r < 2; r++) {
+        // (or a gas station's forecourt: 02j_stations.js, which draws nothing from the random stream)
+        const gas = STATION_SITES[key] ? stationLayout(key, bi, bj, x0, x1, z0, z1) : null;
+        // (or the drive-thru, 02o_drivethru.js: its own parking and lights)
+        const drv = !gas && DRIVE_SITES[key] ? driveThruLayout(key, bi, bj, x0, x1, z0, z1) : null;
+        if (!gas && !drv) for (let r = 0; r < 2; r++) {
           const rz = r === 0 ? z0 + 25 : z1 - 5;
           for (let px = x0 + 3; px < x1 - 2; px += 3.4) parking(px, rz, r === 0 ? 0 : Math.PI, 'O', 'lot', key === '9,8' ? 'taxi' : null);
         }
-        const lotLamp = { x: x0 + 29, z: z0 + 36, h: 0 };
-        City.lamps.push(lotLamp);
-        circle(lotLamp.x, lotLamp.z, 0.22, 6, 'lamp', lotLamp);
+        if (!drv) {
+          const lotLamp = gas ? { x: x0 + 1.5, z: z1 - 1.5, h: Math.PI * 0.75 } : { x: x0 + 29, z: z0 + 36, h: 0 };
+          City.lamps.push(lotLamp);
+          circle(lotLamp.x, lotLamp.z, 0.22, 6, 'lamp', lotLamp);
+        }
       } else if (variant < 0.26) {
         // plaza block with one civic building
         let o = { x0: x0 + 10, x1: x1 - 10, z0: z0 + 9, z1: z1 - 11, h: rr(20, 34), mat: 'brick', store: false, color: rp(PAL.stucco) };
@@ -377,6 +441,7 @@ function genCity() {
         }
       }
     }
+    }
   }
 
   // ----- Central Green -----
@@ -404,7 +469,8 @@ function genCity() {
 
   // ----- streetside furniture & curb parking -----
   const sideFurniture = (blk) => {
-    const { x0: bx0, x1: bx1, z0: bz0, z1: bz1, d } = blk;
+    const { x0: bx0, x1: bx1, z0: bz0, z1: bz1 } = blk;
+    const d = blk.d === 'L' ? 'O' : blk.d, pd = blk.d === 'N' && blk.bj < 2 ? 'R' : blk.d;
     const urban = d === 'O' || d === 'D' || d === 'S';
     const sides = [
       { ax: 1, az: 0, ox: bx0, oz: bz0 + 0.8, nx: 0, nz: -1, len: bx1 - bx0, lamp: Math.PI },
@@ -439,11 +505,12 @@ function genCity() {
         const px = x + s.nx * (0.8 + lanePos), pz = z + s.nz * (0.8 + lanePos);
         // travel direction of the lane adjacent to this curb
         const h = s.nz === -1 ? Math.PI / 2 : s.nz === 1 ? -Math.PI / 2 : s.nx === -1 ? Math.PI : 0;
-        parking(px, pz, h, d, 'curb');
+        parking(px, pz, h, pd, 'curb');
       }
     }
   };
   for (const blk of City.blocks) sideFurniture(blk);
+  if (typeof bowlingTidy === 'function') bowlingTidy(); if (typeof hotelTidy === 'function') hotelTidy();
 
   // ----- outer edges: grass strips, promenade, quays -----
   for (let t = 20; t < W; t += 40) { City.lamps.push({ x: t, z: -HR - 0.8, h: 0 }); circle(t, -HR - 0.8, 0.22, 6, 'lamp', City.lamps[City.lamps.length - 1]); }
@@ -457,11 +524,13 @@ function genCity() {
   // pines on the grass strips (north & west)
   for (let k = 0; k < 90; k++) {
     let x, z;
-    if (k % 2) { x = rr(-56, -16); z = rr(-56, H - 20); } else { x = rr(-56, W + 30); z = rr(-56, -16); }
+    if (k % 2) { x = rr(-56, -16); z = rr(-56, H - 20); } else { x = rr(-56, OLD_NX * P + 30); z = rr(-56, -16); }
     if (Math.abs(x + 35) < 6 && z > 4 * P && z < 7.5 * P) continue;
     if (Math.abs(z + 32) < 6 && x > 3 * P && x < 6 * P) continue;
     tree(x, z, rr(0.9, 1.5), 2);
   }
+  // (and along the strip north of the new columns, from their own stream)
+  { const R2 = mulberry32(4242); for (let k = 0; k < 16; k++) tree(OLD_NX * P + 30 + R2() * (W - OLD_NX * P), -56 + R2() * 40, 0.9 + R2() * 0.6, 2, R2); }
   // beach palms
   for (let k = 0; k < 26; k++) {
     const x = rr(-50, JX0 - 12), z = rr(H + 14, H + 26);
@@ -506,6 +575,12 @@ function genCity() {
   box(JX1, JX1 + 4, QUAY_S, JETTY_END + 4, 50, 'wall');
   box(JX0 - 4, JX1 + 4, JETTY_END, JETTY_END + 4, 50, 'wall');
   box(-400, JX0 - 4, WALL_BEACH, WALL_BEACH + 4, 50, 'wall');
+  // boats may pass the line out to sea (on foot or on wheels it's the edge of the world)
+  City.boxes[City.boxes.length - 1].sea = true;
+  // ----- Beacon Pier, off the beach west of the jetty (02t_pier.js) -----
+  if (typeof pierLayout === 'function') { pierLayout(); pierTidy(); }
+  // ----- Lighthouse Marina, east of the jetty (02u_marina.js) -----
+  if (typeof marinaLayout === 'function') { marinaLayout(); marinaTidy(); }
 
   // ----- stunt ramps -----
   const ramp = (x, z, h, id) => City.ramps.push({ x, z, h, len: 12, wid: 6, ht: 2.6, id });
@@ -527,6 +602,13 @@ function genCity() {
   City.places.ivo = { x: 10 * P + 40, z: 2 * P + HR + 2.2, h: Math.PI };
   City.places.juno = { x: 6 * P + 40, z: 10 * P + HR + 2.2, h: Math.PI };
   City.places.jewel = { x: 9 * P + HR + 2.2, z: 3 * P + 40, h: -Math.PI / 2 };
+  // places in the heist story (all on sidewalks; `face` is the heading that looks at the street)
+  City.places.tireshop = { x: 2 * P + 40, z: 6 * P + HR + 2.2, h: Math.PI, face: Math.PI };
+  City.places.gunshop = { x: 4 * P + 40, z: 8 * P + HR + 2.2, h: Math.PI, face: Math.PI };
+  City.places.bank = { x: 8 * P + 40, z: 5 * P + HR + 2.2, h: Math.PI, face: Math.PI };
+  City.places.bankBay = { x: 8 * P + HR + 2.2, z: 5 * P + 52, h: -Math.PI / 2, face: -Math.PI / 2 };
+  City.places.lockup = { x: 12 * P + 40, z: 8 * P + HR + 2.2, h: Math.PI, face: Math.PI };
+  City.places.depot = { x: 13 * P + 40, z: 10 * P + HR + 2.2, h: Math.PI, face: Math.PI };
 
   // ----- collectible cassettes -----
   const T = [
@@ -540,4 +622,127 @@ function genCity() {
   City.races.push({ id: 'harbor', name: 'Harbor Sprint', nodes: [[12, 6], [13, 6], [13, 9], [11, 9], [11, 12], [7, 12], [7, 10], [4, 10], [3, 12]] });
   City.races.push({ id: 'northridge', name: 'Northridge Loop', nodes: [[2, 3], [2, 0], [6, 0], [6, 2], [10, 2], [10, 0], [14, 0], [14, 3], [9, 3]] });
   City.races.push({ id: 'downtown', name: 'Downtown Dash', nodes: [[6, 3], [11, 3], [11, 6], [8, 6], [8, 4], [6, 4], [6, 8], [10, 8], [10, 7]] });
+
+  // ----- the new columns to the east, last, so nothing above draws differently -----
+  for (let bj = 0; bj < NZ; bj++) for (let bi = OLD_NX; bi < NX; bi++) {
+    const dch = DMAP[bj][bi], key = bi + ',' + bj;
+    City.blockGround[bj * NX + bi] = DIST[dch].ground;
+    if (bi >= STAD.i0 && bi < STAD.i0 + 2 && bj >= STAD.j0 && bj < STAD.j0 + 2) {
+      City.blockGround[bj * NX + bi] = 6;
+      if (bi === STAD.i0 && bj === STAD.j0) { City.blocks.push({ bi, bj, x0: STAD.x0, x1: STAD.x1, z0: STAD.z0, z1: STAD.z1, d: 'D', stadium: true, east: true, cells: [[15, 5], [16, 5], [15, 6], [16, 6]] }); stadiumLayout(); }
+      continue;
+    }
+    const bx0 = bi * P + HR, bx1 = (bi + 1) * P - HR, bz0 = bj * P + HR, bz1 = (bj + 1) * P - HR;
+    const x0 = bx0 + SW, x1 = bx1 - SW, z0 = bz0 + SW, z1 = bz1 - SW;
+    const blk = { bi, bj, x0: bx0, x1: bx1, z0: bz0, z1: bz1, d: dch, east: true };
+    City.blocks.push(blk);
+    const HOOD = { building, house, tree, parking, small, box, circle, detail, rnd: mulberry32(bi * 7919 + bj * 104729 + 17) };
+    if (dch === 'N') { genRichBlock(bi, bj, x0, x1, z0, z1, key, HOOD); City.blockGround[bj * NX + bi] = 8; }
+    else if (dch === 'D') genEastgateBlock(bi, bj, x0, x1, z0, z1, key, HOOD);
+    else if (dch === 'S' && MARKET_SITES[key]) {
+      // (the supermarket, 02p_market.js: Harbor Point's own layout still runs, so the shared random stream moves on
+      // exactly as it did, and what it put down is taken up again)
+      const keep = {}; for (const k in City) if (Array.isArray(City[k])) keep[k] = City[k].length;
+      genHarborBlock(bi, bj, x0, x1, z0, z1, key, HOOD);
+      for (const k in keep) City[k].length = keep[k];
+      marketLayout(bi, bj, x0, x1, z0, z1, key);
+    }
+    else if (dch === 'S') genHarborBlock(bi, bj, x0, x1, z0, z1, key, HOOD);
+    else if (dch === 'K' && STATION_SITES[key]) eastStation(bi, bj, x0, x1, z0, z1, key, HOOD);
+    else if (dch === 'K') genDockBlock(bi, bj, x0, x1, z0, z1, key, HOOD);
+    sideFurniture(blk);
+  }
+}
+
+// ---------- Los Angeles dressing ----------
+// Runs after genCity with its own random stream, so the base layout (and every mission place) is unchanged:
+// rows of tall fan palms along the avenues, front-yard trees and hedges, wheelie bins on the curb,
+// parking meters downtown.
+const PALM_AVE_Z = [1, 4, 7, 10], PALM_AVE_X = [2, 6, 10, 13, 16];
+function decorateCity() {
+  estateLayout();
+  baseLayout();
+  const R = mulberry32(90210);
+  const rr = (a, b) => a + R() * (b - a);
+  City.shrubs = [...City.richShrubs]; City.bougs = [];
+  const circle = (x, z, r, h, kind, ref) => { const c = { x, z, r, h, kind, ref }; City.circles.push(c); return c; };
+  const tree = (x, z, s, kind) => { const t = { x, z, s, kind, rot: R() * TAU }; City.trees.push(t); circle(x, z, 0.45 * s, 6, 'tree', t); return t; };
+  const small = (x, z, kind, rot = 0) => { const s = { x, z, kind, rot, alive: true, t: 0 }; City.small.push(s); s.col = circle(x, z, kind === 'cart' ? 0.4 : 0.18, 1, 'prop', s); return s; };
+  const clear = (x, z, r) => {
+    for (const c of City.circles) if (d2(c.x, c.z, x, z) < (c.r + r) * (c.r + r)) return false;
+    for (const b of City.boxes) if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) return false;
+    return true;
+  };
+  // (the old city first, as it always was, then the new columns: the random stream reaches the old city's
+  // palms, yards and bougainvillea in the same order as before the east side existed)
+  const dress = east => {
+  for (const blk of City.blocks) {
+    if (!!blk.east !== east) continue;
+    const { x0: bx0, x1: bx1, z0: bz0, z1: bz1, d } = blk;
+    if (d === 'G') continue;
+    const sides = [
+      { ax: 1, az: 0, ox: bx0, oz: bz0, nx: 0, nz: -1, len: bx1 - bx0, ave: PALM_AVE_Z.includes(Math.round(bz0 / P)) },
+      { ax: 1, az: 0, ox: bx0, oz: bz1, nx: 0, nz: 1, len: bx1 - bx0, ave: PALM_AVE_Z.includes(Math.round(bz1 / P)) },
+      { ax: 0, az: 1, ox: bx0, oz: bz0, nx: -1, nz: 0, len: bz1 - bz0, ave: PALM_AVE_X.includes(Math.round(bx0 / P)) },
+      { ax: 0, az: 1, ox: bx1, oz: bz0, nx: 1, nz: 0, len: bz1 - bz0, ave: PALM_AVE_X.includes(Math.round(bx1 / P)) },
+    ];
+    for (const sd of sides) {
+      // a point `t` along this side, `inset` metres in from the curb
+      const at = (t, inset) => [sd.ox + sd.ax * t - sd.nx * inset, sd.oz + sd.az * t - sd.nz * inset];
+      if (sd.len > 100) continue;
+      // palm avenues: tall fan palms close to the curb
+      if (sd.ave && d !== 'I' && d !== 'K') {
+        for (const t of [5.5, 38.5, sd.len - 5.5]) { const [x, z] = at(t, 0.9); if (clear(x, z, 0.6)) tree(x, z, rr(0.95, 1.15), 3); }
+      }
+      // parking meters along busy streets
+      if (d === 'O' || d === 'D') {
+        for (const t of [8, 18, 30, 39, 48, 58]) { if (R() < 0.35) continue; const [x, z] = at(t, 0.5); if (clear(x, z, 0.3)) small(x, z, 'meter', Math.atan2(sd.nx, sd.nz)); }
+      }
+    }
+  }
+  // front yards
+  for (const h of City.houses) {
+    if ((h.x0 > OLD_NX * P) !== east) continue;
+    const front = h.front || 1;
+    const zf = front > 0 ? h.z1 : h.z0;
+    const blk = City.blocks.find(b => (h.x0 + h.x1) / 2 > b.x0 && (h.x0 + h.x1) / 2 < b.x1 && (h.z0 + h.z1) / 2 > b.z0 && (h.z0 + h.z1) / 2 < b.z1);
+    if (!blk) continue;
+    const zc = front > 0 ? blk.z1 : blk.z0;
+    const yard = Math.abs(zc - zf);
+    const r = R();
+    // a tree or a palm in the front yard
+    if (yard > 4.5 && r < 0.75) {
+      const x = R() < 0.5 ? h.x0 + rr(0.8, 2.2) : h.x1 - rr(0.8, 2.2);
+      const z = zf + front * rr(2.0, Math.max(2.1, yard - 2.2));
+      if (clear(x, z, 1.2)) tree(x, z, rr(0.85, 1.2), r < 0.35 ? 1 : r < 0.45 ? 3 : 0);
+    }
+    // cypress pair by the door on some houses
+    if (R() < 0.12) {
+      const x = (h.x0 + h.x1) / 2 + rr(-2, 2), z = zf + front * 0.9;
+      for (const dx of [-1.6, 1.6]) if (clear(x + dx, z, 0.5)) tree(x + dx, z, rr(0.7, 0.9), 4);
+    }
+    // hedges along the front of the house and the side lot lines
+    const nh = 2 + Math.floor(R() * 3);
+    for (let k = 0; k < nh; k++) City.shrubs.push({ x: lerp(h.x0 + 0.8, h.x1 - 0.8, (k + 0.5) / nh) + rr(-0.4, 0.4), z: zf + front * 0.75, rot: R() * TAU, s: rr(0.7, 1.0), h: rr(0.7, 1.1) });
+    if (h.lot && R() < 0.5) {
+      const lx = R() < 0.5 ? h.lot[0] + 0.5 : h.lot[1] - 0.5;
+      for (let k = 0; k < 4; k++) City.shrubs.push({ x: lx, z: zf + front * (1.5 + k * 1.6), rot: R() * TAU, s: rr(0.8, 1.0), h: rr(1.1, 1.6) });
+    }
+    if (R() < 0.18) City.bougs.push({ x: R() < 0.5 ? h.x0 - 0.3 : h.x1 + 0.3, z: (h.z0 + h.z1) / 2 + rr(-2, 2), rot: R() * TAU, s: rr(0.9, 1.3) });
+    // bins out on the curb for collection day
+    if (R() < 0.3 && yard > 3) {
+      const x = R() < 0.5 ? h.x0 + 1 : h.x1 - 1, z = zc - front * 0.7;
+      for (let k = 0; k < 3; k++) if (clear(x + k * 0.8, z, 0.45)) { const s = small(x + k * 0.8, z, 'cart', front > 0 ? 0 : Math.PI); s.tint = k; }
+    }
+  }
+  // bougainvillea on some low stucco buildings by the beach and in the Old Quarter
+  for (const b of City.bldg) {
+    if ((b.x0 > OLD_NX * P) !== east) continue;
+    const dd = districtAt((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2);
+    if ((dd === 'S' || dd === 'O') && b.h < 25 && R() < 0.15) City.bougs.push({ x: R() < 0.5 ? b.x0 - 0.4 : b.x1 + 0.4, z: R() < 0.5 ? b.z0 - 0.4 : b.z1 + 0.4, rot: R() * TAU, s: rr(1.0, 1.5) });
+  }
+  };
+  dress(false); dress(true);
+  policeHQFinish();
+  stationsFinish();
 }

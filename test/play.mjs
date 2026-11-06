@@ -9,29 +9,40 @@ const root = new URL('../dist/', import.meta.url).pathname;
 const threeSrc = readFileSync(new URL('../node_modules/three/build/three.module.min.js', import.meta.url));
 const scenario = process.argv[2] || 'smoke';
 const W = Number(process.argv[3] || 960), H = Number(process.argv[4] || 540);
-const out = '/tmp/claude-0/shots/' + scenario + (process.argv[3] ? '-' + W + 'x' + H : '');
+const out = '/tmp/claude-0/shots/' + scenario + (process.argv[3] ? '-' + W + 'x' + H : '') + (process.env.TAG ? '-' + process.env.TAG : '');
 mkdirSync(out, { recursive: true });
 const server = http.createServer((req, res) => { const p = path.join(root, req.url.split('?')[0]); try { res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); res.end(readFileSync(p)); } catch (e) { res.writeHead(404); res.end(); } });
 await new Promise(r => server.listen(0, r));
 const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const mobile = scenario.startsWith('mobile');
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: mobile, isMobile: mobile });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: mobile || !!process.env.TOUCH, isMobile: mobile || !!process.env.TOUCH, deviceScaleFactor: Number(process.env.DPR || 1) });
 const page = await ctx.newPage();
 const logs = [];
 page.on('console', m => { const t = m.type(); if (t === 'error' || t === 'warning') logs.push(`[${t}] ${m.text().slice(0, 400)}`); });
 page.on('pageerror', e => logs.push('[pageerror] ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
-await page.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ status: 200, body: threeSrc, headers: { 'content-type': 'application/javascript', 'access-control-allow-origin': '*' } }));
+await page.route('https://cdn.jsdelivr.net/**', r => {
+  const u = r.request().url();
+  const m = u.match(/three@0\.160\.0\/(.*)$/);
+  let body = threeSrc;
+  if (m && m[1].startsWith('examples/')) { try { body = readFileSync(new URL('../node_modules/three/' + m[1], import.meta.url)); } catch (e) { return r.fulfill({ status: 404, body: '' }); } }
+  r.fulfill({ status: 200, body, headers: { 'content-type': 'application/javascript', 'access-control-allow-origin': '*' } });
+});
 await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/css' } }));
 await page.route('https://fonts.gstatic.com/**', r => r.abort());
+// (the harness drives every frame: the title screen's own frames run at a high resolution and take many seconds each
+// in the software renderer, long enough to stall screenshots and clicks)
+await page.addInitScript(() => { window.__cbManual = true; });
+// (INITJS: a script of your own before the page's, e.g. debug flags read as it starts)
+if (process.env.INITJS) await page.addInitScript({ content: process.env.INITJS });
 await page.goto('http://localhost:' + server.address().port + '/test.html');
 await page.waitForFunction(() => window.__cbReady === true, null, { timeout: 90000 });
 
 const ev = (fn, arg) => page.evaluate(fn, arg);
 let shotN = 0;
 const shot = async (name) => {
-  await ev(() => { const cb = window.__cb; cb.renderer.render(cb.scene, cb.camera); });
+  await ev(() => { window.__cb.draw(); });
   const f = `${out}/${String(shotN++).padStart(2, '0')}-${name}.png`;
-  await page.screenshot({ path: f });
+  await page.screenshot({ path: f, timeout: 120000 });
   console.log('shot', f);
 };
 // advance the simulation by `sec` seconds at 30 Hz, holding the given keys
@@ -61,10 +72,17 @@ try {
   await shot('title');
   // pointer lock stalls headless Chrome's compositor; real browsers are fine
   await ev(() => { window.__cb.Input.requestLock = () => {}; });
-  await page.click('#playBtn');
+  await ev((sc) => { window.__cbNoHome = !/^(home|mansion)/.test(sc); }, scenario);
+  // (the harness drives the frames from here on: the title screen's own frames are slow headless, and a click that
+  // lands in one times out)
   await ev(() => { window.__cbManual = true; });
+  // (clicked from inside the page: a real click waits for the page to sit still for two frames, and the software
+  // renderer can be busy with the first frame's shaders for longer than that allows)
+  await ev(() => document.getElementById('playBtn').click());
   await step(0.5);
   await shot('start');
+  // (the older tests count money in cash: put the bank account back in the pocket, except for the money test)
+  if (!/^money/.test(scenario)) await ev(() => { const d = window.__cb.Save.d; d.cash += d.bank || 0; d.bank = 0; });
   await state('start');
   const S = await import('./scenarios.mjs');
   await S[scenario]({ page, ev, shot, step, press, state, tp });

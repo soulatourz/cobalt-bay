@@ -69,6 +69,7 @@ class ParticleSystem {
   }
 }
 
+const _hq = new THREE.Quaternion(), _hz = new THREE.Vector3(0, 0, 1), _hn = new THREE.Vector3();
 const FX = {
   shake: 0, emitters: [],
   init() {
@@ -83,7 +84,8 @@ const FX = {
     this.resize();
   },
   resize() {
-    const s = renderer.getSize(new THREE.Vector2()).y * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360));
+    // points are sized in the pixels of the target they're drawn into (Post renders below screen resolution when needed)
+    const s = (Post.on ? Post.h : renderer.getSize(new THREE.Vector2()).y * renderer.getPixelRatio()) / (2 * Math.tan(camera.fov * Math.PI / 360));
     this.smokeSys.uniforms.uScale.value = s; this.glowSys.uniforms.uScale.value = s;
   },
   skid(x0, z0, x1, z1, y = 0.03) {
@@ -97,7 +99,7 @@ const FX = {
     const c = lerp(0.75, 0.12, dark);
     this.smokeSys.emit(x + rand(-0.3, 0.3), y, z + rand(-0.3, 0.3), rand(-0.6, 0.6), rand(1.5, 2.8), rand(-0.6, 0.6), rand(1.4, 2.4), 0.8 * amount, 2.8 * amount, c, c, c, 0.4, 0.6, -0.4);
   },
-  tire(x, y, z) { this.smokeSys.emit(x, y + 0.3, z, rand(-1, 1), rand(0.4, 1.2), rand(-1, 1), rand(0.8, 1.5), 0.6, 2.6, 0.82, 0.82, 0.8, 0.32, 1.2, -0.2); },
+  tire(x, y, z, col) { this.smokeSys.emit(x, y + 0.3, z, rand(-1, 1), rand(0.4, 1.2), rand(-1, 1), rand(0.8, 1.5), 0.6, 2.6, col ? col.r : 0.82, col ? col.g : 0.82, col ? col.b : 0.8, col ? 0.42 : 0.32, 1.2, -0.2); },
   dust(x, y, z, n = 6, col = [0.72, 0.66, 0.55]) {
     for (let i = 0; i < n; i++) this.smokeSys.emit(x + rand(-0.6, 0.6), y + 0.2, z + rand(-0.6, 0.6), rand(-2.5, 2.5), rand(0.5, 2), rand(-2.5, 2.5), rand(0.6, 1.2), 0.6, 2.2, col[0], col[1], col[2], 0.45, 2, 1);
   },
@@ -106,6 +108,10 @@ const FX = {
   },
   sparks(x, y, z, n = 8) {
     for (let i = 0; i < n; i++) this.glowSys.emit(x, y, z, rand(-5, 5), rand(1, 5), rand(-5, 5), rand(0.2, 0.5), 0.25, 0.05, 1, 0.85, 0.5, 1, 0.5, 14, 1, 0.5, 0.1);
+  },
+  // the small spray of a swimming stroke or a wading step
+  spray(x, y, z, k = 1) {
+    for (let i = 0; i < 3 + 5 * k; i++) this.smokeSys.emit(x + rand(-0.3, 0.3), y + 0.04, z + rand(-0.3, 0.3), rand(-0.9, 0.9), rand(0.8, 2.2) * (0.5 + k), rand(-0.9, 0.9), rand(0.25, 0.5), 0.1, 0.38, 0.9, 0.95, 1, 0.65, 1, 9);
   },
   splash(x, y, z, k = 1) {
     for (let i = 0; i < 6 * k; i++) this.smokeSys.emit(x + rand(-1, 1), y + 0.1, z + rand(-1, 1), rand(-2, 2), rand(2, 5) * Math.sqrt(k), rand(-2, 2), rand(0.5, 0.9), 0.6, 1.8, 0.88, 0.94, 0.98, 0.7, 1, 9);
@@ -119,7 +125,55 @@ const FX = {
     this.sparks(x, y + 1, z, 30);
     this.shake = Math.max(this.shake, 1);
   },
+  // a blow landing: a quick puff of dust and sweat
+  impact(x, y, z) {
+    for (let i = 0; i < 7; i++) this.smokeSys.emit(x, y, z, rand(-1.6, 1.6), rand(-0.4, 1.6), rand(-1.6, 1.6), rand(0.18, 0.32), 0.12, 0.5, 0.92, 0.9, 0.86, 0.5, 6, 0);
+    this.glowSys.emit(x, y, z, 0, 0, 0, 0.08, 0.5, 0.1, 1, 0.95, 0.85, 0.5, 1, 0);
+  },
   hydrant(x, z) { this.emitters.push({ t: 9, f: (dt) => { for (let i = 0; i < 2; i++) this.smokeSys.emit(x + rand(-0.15, 0.15), 0.9, z + rand(-0.15, 0.15), rand(-0.8, 0.8), rand(7, 10), rand(-0.8, 0.8), 1.3, 0.35, 1.6, 0.85, 0.92, 1, 0.6, 0.3, 9); } }); },
+  // ----- gunfire -----
+  muzzle(x, y, z, dx, dy, dz, k = 1) {
+    const G = this.glowSys;
+    G.emit(x, y, z, dx * 2, dy * 2, dz * 2, 0.045, 0.42 * k, 0.12 * k, 1, 0.86, 0.55, 1, 1, 0, 1, 0.5, 0.15);
+    for (let i = 0; i < 3; i++) { const s = rand(4, 9); G.emit(x, y, z, dx * s + rand(-0.6, 0.6), dy * s + rand(-0.6, 0.6), dz * s + rand(-0.6, 0.6), rand(0.03, 0.06), 0.2 * k, 0.04, 1, 0.75, 0.35, 1, 4, 0, 1, 0.35, 0.05); }
+    for (let i = 0; i < 2; i++) this.smokeSys.emit(x + dx * 0.15, y + dy * 0.15, z + dz * 0.15, dx * rand(0.8, 2) + rand(-0.3, 0.3), dy * 1.2 + rand(0.1, 0.5), dz * rand(0.8, 2) + rand(-0.3, 0.3), rand(0.5, 0.9), 0.1 * k, 0.65 * k, 0.78, 0.77, 0.75, 0.22, 2.2, -0.3);
+  },
+  // a spent case flicked out of the ejection port
+  casing(x, y, z, rx, rz) {
+    this.smokeSys.emit(x, y, z, rx * rand(1.6, 2.6), rand(1.8, 3), rz * rand(1.6, 2.6), 0.55, 0.05, 0.04, 0.85, 0.62, 0.25, 1, 0.3, 9.8, 0.6, 0.45, 0.2);
+  },
+  glass(x, y, z) {
+    for (let i = 0; i < 9; i++) this.glowSys.emit(x + rand(-0.15, 0.15), y + rand(-0.1, 0.1), z + rand(-0.15, 0.15), rand(-2.2, 2.2), rand(0.5, 2.8), rand(-2.2, 2.2), rand(0.35, 0.7), 0.07, 0.03, 0.75, 0.85, 0.95, 0.85, 0.6, 9);
+    this.smokeSys.emit(x, y, z, 0, 0.3, 0, 0.35, 0.15, 0.55, 0.9, 0.93, 0.96, 0.18, 2, 0);
+  },
+  // a person hit: a small, quick, dark puff
+  bodyHit(x, y, z, dx, dz) {
+    for (let i = 0; i < 4; i++) this.smokeSys.emit(x, y, z, dx * rand(0.8, 2) + rand(-0.6, 0.6), rand(-0.2, 0.9), dz * rand(0.8, 2) + rand(-0.6, 0.6), rand(0.18, 0.32), 0.05, 0.22, 0.32, 0.04, 0.04, 0.5, 5, 4, 0.2, 0.03, 0.03);
+  },
+  // a bullet striking scenery: dust, chips or sparks, and a mark that stays a while
+  bulletHole(x, y, z, nx, ny, nz, kind) {
+    const col = kind === 'wood' ? [0.5, 0.36, 0.22] : kind === 'ground' ? [0.52, 0.48, 0.42] : kind === 'solid' ? [0.6, 0.6, 0.62] : [0.72, 0.68, 0.62];
+    for (let i = 0; i < 5; i++) this.smokeSys.emit(x + nx * 0.05, y + ny * 0.05, z + nz * 0.05, nx * rand(0.6, 2.2) + rand(-0.5, 0.5), ny * rand(0.6, 2) + rand(0, 0.7), nz * rand(0.6, 2.2) + rand(-0.5, 0.5), rand(0.35, 0.7), 0.06, 0.45, col[0], col[1], col[2], 0.5, 3, 1.5);
+    if (kind === 'solid') this.sparks(x, y, z, 3);
+    if (!this.holes) {
+      const tex = canvasTex(32, 32, g => {
+        const grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        grd.addColorStop(0, 'rgba(10,10,10,1)'); grd.addColorStop(0.35, 'rgba(20,18,16,0.95)'); grd.addColorStop(0.55, 'rgba(40,36,30,0.45)'); grd.addColorStop(1, 'rgba(40,36,30,0)');
+        g.fillStyle = grd; g.fillRect(0, 0, 32, 32);
+      }, true, false);
+      this.holeMax = 160; this.holeNext = 0;
+      this.holes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), this.holeMax);
+      this.holes.instanceMatrix.array.fill(0);
+      this.holes.frustumCulled = false; this.holes.renderOrder = 2;
+      scene.add(this.holes);
+    }
+    const i = this.holeNext; this.holeNext = (i + 1) % this.holeMax;
+    _hq.setFromUnitVectors(_hz, _hn.set(nx, ny, nz).normalize());
+    const s = kind === 'ground' ? 0.14 : 0.1;
+    _m4.compose(_v3.set(x + nx * 0.012, y + ny * 0.012, z + nz * 0.012), _hq, _s3.set(s, s, s));
+    this.holes.setMatrixAt(i, _m4);
+    this.holes.instanceMatrix.needsUpdate = true;
+  },
   update(dt) {
     for (let i = this.emitters.length - 1; i >= 0; i--) {
       const e = this.emitters[i]; e.t -= dt; e.f(dt);

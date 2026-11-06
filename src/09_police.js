@@ -1,144 +1,398 @@
 // ============================================================
-// Heat (wanted level), police pursuit, arrests
+// Heat (wanted level). Officers can only report what they can see: every unit, officer and helicopter has a
+// sight cone (a searchlight circle for the helicopter). While any of them can see you the bars stay solid;
+// once none can, the bars go pale and the search starts around where you were last seen. Stay out of every
+// cone until the evade bar fills. More heat brings more units, a helicopter, roadblocks with spike strips,
+// and tactical SUVs.
 // ============================================================
+const SIGHT = {
+  car: { range: 58, cos: Math.cos(0.92), near: 15 },
+  foot: { range: 38, cos: Math.cos(0.98), near: 7.5 },
+  heli: { radius: 26 },
+};
+// [heat added, minimum level, chance a bystander reports it when no officer saw it]
+const CRIMES = {
+  punch: [0.5, 0, 0.3], hitPed: [0.6, 0, 0.55], carjack: [1, 0, 0.65], alarm: [1, 0, 0.35], shots: [1, 0, 0.55],
+  shootPed: [1, 1, 0.8], killPed: [1, 2, 0.9], explosion: [1, 2, 0.75],
+  punchCop: [1, 1, 1], crashCop: [0.5, 1, 1], hitCop: [1, 2, 1], stealCop: [1, 2, 1],
+  shootUnit: [0.6, 3, 1], shootCop: [0.5, 3, 1], wreckCop: [0.6, 3, 1], killCop: [0.45, 3, 1], shootHeli: [0.5, 4, 1], downHeli: [1, 4, 1],
+  // reported by witnesses on the phone (see Brain): robbing someone at gunpoint, waving a gun about, being
+  // recognised by someone who saw what you did
+  mugging: [1, 0, 0.65], brandish: [0.5, 0, 0.25], sighting: [0.6, 0, 0],
+  // a parked car broken into and driven off in front of people
+  theft: [0.7, 0, 0.4],
+  // a bank's silent alarm
+  bankrob: [3, 3, 1],
+};
 const Police = {
   heat: 0, heatLevel: 0, seen: false, unseenT: 0, arrest: 0, pending: [], copPedCount: 0,
-  lastKnown: { x: 0, z: 0 }, losIdx: 0,
-  evadeNeeded() { return 8 + 4 * this.heatLevel; },
+  // who they're after: your face (any crime done without the ski mask, or seen as you took it off), or just a
+  // masked suspect and the car they saw them in
+  knowFace: false, suspectCar: null,
+  lastKnown: { x: 0, z: 0 }, eyes: [], eyesT: 0, saw: false, grace: 0, blocks: [], blockT: 0,
+  // (going out with a lawyer: they let it go sooner)
+  evadeNeeded() { return [0, 10, 18, 28, 40, 52][this.heatLevel] * (Perks.has('heat') ? 0.6 : 1); },
+  wantUnits() { return [0, 1, 2, 4, 5, 7][this.heatLevel]; },
   reset() {
-    this.heat = 0; this.heatLevel = 0; this.unseenT = 0; this.arrest = 0; this.pending.length = 0; this.seen = false;
+    this.heat = 0; this.heatLevel = 0; this.unseenT = 0; this.arrest = 0; this.pending.length = 0; this.seen = false; this.saw = false; this.grace = 0;
+    this.knowFace = false; this.suspectCar = null;
     for (const v of Vehicles.list) if (v.ai && v.ai.mode === 'pursuit') { v.ai.mode = 'leave'; v.siren = false; Traffic.reroute(v); }
-    for (const p of [...Peds.list]) if (p.cop) p.remove();
+    for (const p of Peds.list) if (p.cop && !p.offDuty) { p.offDuty = true; p.aggro = 0; }
+    Heli.leaveAll();
+    for (const b of this.blocks) b.done = true;
   },
-  units() { return Vehicles.list.filter(v => v.ai && v.ai.mode === 'pursuit' && !v.dead); },
+  units() { return Vehicles.list.filter(v => v.ai && v.ai.mode === 'pursuit' && !v.dead && !v.hideDriver); },
   witnessed(x, z) {
     for (const v of Vehicles.list) {
-      if (!v.policeUnit || v.dead || v.isPlayer) continue;
+      if (!v.policeUnit || v.dead || v.isPlayer || (!v.ai && !v.roadblock)) continue;
       const dd = d2(v.x, v.z, x, z);
       if (dd < 28 * 28) return true;
       if (dd < 75 * 75 && lineOfSight(v.x, v.z, x, z)) return true;
     }
-    for (const p of Peds.list) if (p.cop && d2(p.x, p.z, x, z) < 40 * 40) return true;
+    for (const p of Peds.list) if (p.cop && !p.rag && !p.dead && d2(p.x, p.z, x, z) < 40 * 40) return true;
+    for (const h of Heli.list) if (!h.dead && !h.leaving && d2(h.sx, h.sz, x, z) < 60 * 60) return true;
     return false;
   },
-  addHeat(amount, minLevel = 0) {
+  // when officers stop trying to cuff you and start shooting
+  lethal() {
+    const L = this.heatLevel;
+    if (L >= 3) return true;
+    if (L < 1) return false;
+    const P = Player;
+    return (P.lastShot !== undefined && Game.time - P.lastShot < 25) || (Arsenal.armed && (P.raised || L >= 2));
+  },
+  // `at`: the crime was reported (or found) rather than seen: the police know where it happened, not where you are now
+  // `masked`: whoever did it had a ski mask on (the police don't know your face from it)
+  addHeat(amount, minLevel = 0, at = null, masked = false) {
     const before = this.heatLevel;
+    if (this.heat <= 0.001) { this.knowFace = false; this.suspectCar = null; }
+    if (!masked) this.knowFace = true;
+    else if (!at && Player.vehicle) this.suspectCar = Player.vehicle;
     this.heat = clamp(Math.max(this.heat + amount, minLevel + 0.001), 0, 5.999);
     this.heatLevel = Math.floor(this.heat);
-    if (this.heatLevel > 0) { this.seen = true; this.unseenT = 0; this.lastKnown.x = Player.x; this.lastKnown.z = Player.z; }
+    if (this.heatLevel > 0) {
+      if (!at) { this.seen = true; this.saw = true; this.grace = 1.5; this.unseenT = 0; this.lastKnown.x = Player.x; this.lastKnown.z = Player.z; }
+      else if (before === 0) { this.seen = false; this.saw = false; this.grace = 0; this.unseenT = 0; this.lastKnown.x = at.x; this.lastKnown.z = at.z; }
+      else if (!this.seen) { this.lastKnown.x = at.x; this.lastKnown.z = at.z; }
+    }
     if (this.heatLevel > before) { Audio.heatUp(); HUD.heatPulse(); }
   },
-  setHeat(level) { this.heat = level + 0.001; this.heatLevel = level; this.seen = true; this.unseenT = 0; this.lastKnown.x = Player.x; this.lastKnown.z = Player.z; if (level > 0) Audio.heatUp(); },
+  setHeat(level) { this.knowFace = true; this.heat = level + 0.001; this.heatLevel = level; this.seen = true; this.saw = true; this.grace = 1.5; this.unseenT = 0; this.lastKnown.x = Player.x; this.lastKnown.z = Player.z; if (level > 0) Audio.heatUp(); },
   crime(kind, x, z) {
     if (Game.over) return;
-    const table = {
-      hitPed: [1, 0, 0.55], hitCop: [2, 2, 1], punch: [0.6, 0, 0.3], punchCop: [1, 2, 1], carjack: [1, 0, 0.65],
-      alarm: [1, 0, 0.35], crashCop: [1, 1, 1], explosion: [1, 0, 0.6], stealCop: [2, 2, 1], wreckCop: [2, 3, 1],
-    };
-    const [amt, minL, reportChance] = table[kind] || [1, 0, 0.5];
-    if (this.witnessed(x, z) || minL > 0) this.addHeat(amt, minL);
+    // a soldier firing on post is the army's business, not the city's
+    if (kind === 'shots' && typeof BaseLife !== 'undefined' && BaseLife.authorized() && inBaseArea(x, z)) { BaseLife.onShots(x, z); return; }
+    // gunfire during a gunfight someone else started doesn't get reported (people still run from it)
+    if (kind === 'shots' && this.underFire()) { if (Brain.on) Brain.witness(kind, x, z, false); return; }
+    const masked = typeof Mask !== 'undefined' && Mask.on;
+    const [amt, minL, reportChance] = CRIMES[kind] || [1, 0, 0.5];
+    // anything done to the police they know about at once; everything else needs someone to see it (an
+    // officer, or a witness who calls it in: Brain)
+    const onPolice = /Cop|Unit|Heli/.test(kind);
+    const brain = Brain.on && !onPolice && BRAIN_INC[kind];
+    // while they're already after you, only what they can see adds to it
+    if (this.heatLevel > 0 && !this.seen && minL <= this.heatLevel) {
+      if (brain) Brain.witness(kind, x, z, true, amt * 0.5, 0);
+      else if (Math.random() < reportChance * 0.5) this.pending.push({ t: rand(4, 8), amt: amt * 0.5, x, z });
+      return;
+    }
+    if (this.witnessed(x, z)) { this.addHeat(amt, minL, null, masked); if (brain) Brain.witness(kind, x, z, false); }
+    else if (brain) Brain.witness(kind, x, z, true, amt, minL);
+    else if (minL > 0) this.addHeat(amt, minL, { x, z });
     else if (Math.random() < reportChance) this.pending.push({ t: rand(3, 6), amt, x, z });
     // patrol cars that saw it join in
     for (const v of Vehicles.list) {
       if (v.ai && v.ai.mode === 'patrol' && !v.dead && d2(v.x, v.z, x, z) < 75 * 75 && this.heatLevel > 0) this.makePursuit(v);
     }
   },
+  // a witness's call got through: the police know what happened and where (not where you are now)
+  report(kind, x, z, amt, minL, masked) {
+    if (Game.over) return;
+    const c = CRIMES[kind] || [0.6, 0, 0];
+    this.addHeat(amt !== undefined ? amt : c[0], minL !== undefined ? minL : c[1], { x, z }, !!masked);
+    HUD.toast('Someone called the police');
+    for (const v of Vehicles.list) if (v.ai && v.ai.mode === 'patrol' && !v.dead && d2(v.x, v.z, x, z) < 120 * 120 && this.heatLevel > 0) this.makePursuit(v);
+  },
   makePursuit(v) {
-    v.ai = { mode: 'pursuit', route: null, path: null, seg: 0, repath: 0, rev: 0, stuck: 0, off: 0, tx: v.x, tz: v.z, look: LOOK_COP, dropped: false, onDamaged: Police.onUnitDamaged };
+    v.ai = { mode: 'pursuit', route: null, path: null, seg: 0, repath: 0, rev: 0, stuck: 0, off: 0, tx: v.x, tz: v.z, look: (v.ai && v.ai.look && v.ai.look.cop) ? v.ai.look : fillLook(v.t.moto ? Object.assign({}, LOOK_COP, { hat: false }) : LOOK_COP), dropped: false, onDamaged: Police.onUnitDamaged };
+    v.indicate = 0;
     v.siren = true; v.traffic = false; v.policeUnit = true; v.driver = 'npc';
   },
   onUnitDamaged(v, amount, src) {
     if (src && src.isPlayer && v.health <= 0) Police.crime('wreckCop', v.x, v.z);
   },
+  // which kind of car answers the call
+  unitType() {
+    const L = this.heatLevel, r = Math.random();
+    if (L >= 5) return r < 0.3 ? 'swat' : r < 0.55 ? 'tactical' : r < 0.8 ? 'interceptor' : 'psuv';
+    if (L >= 4) return r < 0.12 ? 'swat' : r < 0.42 ? 'tactical' : r < 0.7 ? 'interceptor' : 'psuv';
+    if (L >= 3) return r < 0.25 ? 'interceptor' : r < PoliceMemory.k9Chance(0.32) ? 'k9' : r < 0.6 ? 'psuv' : 'police';
+    return r < 0.14 ? 'pmoto' : r < 0.6 ? 'police' : 'psuv';
+  },
+  // new units come in from out of sight
   spawnUnit() {
     const px = Player.x, pz = Player.z;
     for (let attempt = 0; attempt < 12; attempt++) {
-      const a = Math.random() * TAU, r = rand(120, 190);
+      const a = Math.random() * TAU, r = rand(110, 190);
       const n = nearestNode(px + Math.cos(a) * r, pz + Math.sin(a) * r);
       if (!n) continue;
       const x = n[0] * P, z = n[1] * P;
       const dist = Math.hypot(x - px, z - pz);
-      if (dist < 90) continue;
-      if (dist < 150 && Traffic.visible(x, z, 0.5)) continue;
+      if (dist < 85) continue;
+      if (dist < 160 && Traffic.visible(x, z, 0.35) && lineOfSight(camera.position.x, camera.position.z, x, z)) continue;
       let clear = true;
       for (const o of Vehicles.list) if (d2(o.x, o.z, x, z) < 12 * 12) { clear = false; break; }
       if (!clear) continue;
-      const type = this.heatLevel >= 4 && Math.random() < 0.45 ? 'interceptor' : 'police';
-      const v = Vehicles.spawn(type, x, z, Math.atan2(px - x, pz - z));
+      const v = Vehicles.spawn(this.unitType(), x, z, Math.atan2(px - x, pz - z));
       this.makePursuit(v);
       return v;
     }
     return null;
   },
+  // ---------- sight ----------
+  // where unit `id` goes looking while nobody can see you: spread round the last sighting, wider as time goes on
+  searchPoint(id, out) {
+    const t = this.unseenT, ring = Math.min(120, 10 + t * 3.2);
+    const a = id * 2.399 + Math.floor(t / 9) * 1.7;
+    const r = ring * (0.45 + 0.55 * ((id * 0.618) % 1));
+    out.x = this.lastKnown.x + Math.cos(a) * r; out.z = this.lastKnown.z + Math.sin(a) * r;
+    return out;
+  },
+  canSee(e, px, pz, low, py) {
+    const dx = px - e.x, dz = pz - e.z, d = Math.hypot(dx, dz);
+    const range = e.range * (low ? 0.62 : 1), near = e.near * (low ? 0.5 : 1);
+    if (d > range) return false;
+    if (d > near && (dx * e.fx + dz * e.fz) / (d || 1) < e.cos) return false;
+    // (you a floor or more above or below them, up a building or down in the metro: a straight line from their
+    // eyes to you, floors and ceilings in the way)
+    if (py !== undefined && e.y !== undefined && Math.abs(py - e.y) > 2.2) return Shots.clear(e.x, e.y, e.z, px, py, pz);
+    return d < 3 || lineOfSight(e.x, e.z, px, pz);
+  },
+  // every few frames: who is looking where, and can any of them see the player
+  look() {
+    const E = this.eyes; E.length = 0;
+    const P = Player, pv = P.vehicle, px = pv ? pv.cx : P.x, pz = pv ? pv.cz : P.z, py = pv ? pv.y + 1 : P.y + 1;
+    const low = !pv && (P.crouch || !!P.cover);
+    const tracking = this.heatLevel > 0 && (this.seen || this.unseenT < 2.5);
+    // (after a masked suspect: someone without a mask, in some other car, isn't who they're looking for)
+    // (nobody sees into a tuning garage with its door down)
+    const known = !Garages.hidden() && (this.knowFace || (typeof Mask !== 'undefined' && Mask.on) || (pv && pv === this.suspectCar));
+    let saw = false;
+    const add = (x, z, fx, fz, S, kind, who, y) => {
+      // officers who were just watching you keep looking toward where you were
+      if (tracking) { const dx = this.lastKnown.x - x, dz = this.lastKnown.z - z, d = Math.hypot(dx, dz); if (d > 0.5 && d < 70) { fx = dx / d; fz = dz / d; } }
+      const e = { x, y, z, fx, fz, range: S.range, cos: S.cos, near: S.near, kind, who, sees: false };
+      if (this.heatLevel > 0 || kind !== 'patrol') e.sees = known && this.canSee(e, px, pz, low, py);
+      E.push(e);
+      if (e.sees) saw = true;
+      return e;
+    };
+    for (const v of Vehicles.list) {
+      if (!v.policeUnit || v.dead || v.removed || v.isPlayer || !v.ai || v.hideDriver) continue;
+      if (v.ai.mode !== 'pursuit' && v.ai.mode !== 'patrol') continue;
+      const e = add(v.x, v.z, Math.sin(v.h), Math.cos(v.h), SIGHT.car, v.ai.mode === 'patrol' ? 'patrol' : 'car', v, (v.y || 0) + 1.2);
+      // a patrol car that spots someone wanted joins the chase
+      if (e.sees && v.ai.mode === 'patrol') this.makePursuit(v);
+    }
+    for (const p of Peds.list) {
+      if (!p.cop || p.dead || p.rag || p.removed || p.offDuty || p.state === 'leavecar') continue;
+      add(p.x, p.z, Math.sin(p.h), Math.cos(p.h), SIGHT.foot, 'foot', p, (p.y || 0) + 1.6);
+    }
+    for (const h of Heli.list) {
+      if (h.dead || h.leaving) continue;
+      const e = { x: h.sx, z: h.sz, r: SIGHT.heli.radius * (low ? 0.75 : 1), kind: 'heli', who: h, sees: false };
+      if (known && d2(px, pz, h.sx, h.sz) < e.r * e.r && raycastStatic(h.x, h.y, h.z, px, py, pz) >= 0.999) e.sees = true;
+      E.push(e);
+      if (e.sees) saw = true;
+    }
+    // seen: they know the car you're in now, and your face if it's bare
+    if (saw && this.heatLevel > 0) { if (pv) this.suspectCar = pv; if (typeof Mask !== 'undefined' && !Mask.on) this.knowFace = true; }
+    return saw;
+  },
   update(dt) {
-    // delayed witness reports
+    // delayed reports from bystanders
     for (let i = this.pending.length - 1; i >= 0; i--) {
       const p = this.pending[i]; p.t -= dt;
-      if (p.t <= 0) { this.pending.splice(i, 1); if (!Game.over) { this.addHeat(p.amt); HUD.toast('Someone called the police'); } }
+      if (p.t <= 0) { this.pending.splice(i, 1); if (!Game.over) { this.addHeat(p.amt, 0, p); HUD.toast('Someone called the police'); } }
     }
+    this.eyesT -= dt;
+    if (this.eyesT <= 0) { this.eyesT = 0.12; this.saw = this.look(); }
     const lvl = this.heatLevel;
     const units = this.units();
     if (lvl > 0) {
-      const want = [0, 1, 2, 3, 5, 6][lvl];
-      if (units.length < want && Math.random() < dt * 1.5) this.spawnUnit();
-      // can any unit see the player?
-      let seen = false;
-      const px = Player.x, pz = Player.z;
-      for (const v of units) {
-        const dd = d2(v.x, v.z, px, pz);
-        if (dd < 32 * 32 || (dd < 120 * 120 && lineOfSight(v.x, v.z, px, pz))) { seen = true; break; }
-      }
-      if (!seen) for (const p of Peds.list) if (p.cop && d2(p.x, p.z, px, pz) < 45 * 45) { seen = true; break; }
-      this.seen = seen;
-      if (seen) { this.unseenT = 0; this.lastKnown.x = px; this.lastKnown.z = pz; }
-      else {
+      if (units.length < this.wantUnits() && Math.random() < dt * 1.5) this.spawnUnit();
+      // seen: the bars stay solid a moment after the last sighting
+      if (this.saw) this.grace = 1.2; else this.grace -= dt;
+      const was = this.seen;
+      this.seen = this.saw || this.grace > 0;
+      const P = Player, pv = P.vehicle;
+      if (this.seen) {
+        this.unseenT = 0; this.lastKnown.x = pv ? pv.cx : P.x; this.lastKnown.z = pv ? pv.cz : P.z;
+        if (!was) Audio.spotted && Audio.spotted();
+      } else {
         this.unseenT += dt;
         if (this.unseenT >= this.evadeNeeded()) {
           this.reset();
           HUD.toast('You lost the cops');
           Audio.evaded();
           Game.stat('escapes');
+          PoliceMemory.escaped();
         }
       }
       // arrest checks
       let closing = false;
       if (Player.vehicle) {
-        if (Player.vehicle.speed < 2.2) for (const v of units) if (d2(v.x, v.z, Player.x, Player.z) < 9 * 9 && v.speed < 6) { closing = true; break; }
-      } else if (Player.state === 'foot' || Player.state === 'down') {
-        for (const p of Peds.list) if (p.cop && p.state === 'cop' && d2(p.x, p.z, Player.x, Player.z) < 1.6 * 1.6) { closing = true; break; }
+        // from three bars up they stop trying to pull you out of the car
+        if (Player.vehicle.speed < 2.2 && lvl <= 2) for (const v of units) if (d2(v.x, v.z, Player.x, Player.z) < 9 * 9 && v.speed < 6) { closing = true; break; }
+      } else if (Player.state === 'foot' || Player.state === 'down' || Player.state === 'getup') {
+        for (const p of Peds.list) if (p.cop && !p.offDuty && p.state === 'cop' && p.cuffing && !p.stun && d2(p.x, p.z, Player.x, Player.z) < 1.6 * 1.6) { closing = true; break; }
       }
       this.arrest = closing ? this.arrest + dt / (Player.vehicle ? 3.2 : 2.0) : Math.max(0, this.arrest - dt * 0.8);
       if (this.arrest >= 1) { this.arrest = 0; Game.busted(); }
-      // spawn officers on foot when the player is on foot near a stopped unit
+      // officers get out when the suspect is on foot near a stopped unit
       if (!Player.vehicle) {
         for (const v of units) {
           if (v.ai.dropped || v.speed > 2.5) continue;
           if (d2(v.x, v.z, Player.x, Player.z) > 28 * 28) continue;
-          if (this.copPedCount >= 4) break;
+          if (this.copPedCount >= (lvl >= 4 ? 8 : 4)) break;
           v.ai.dropped = true;
-          const n = lvl >= 3 ? 2 : 1;
+          const n = v.t.moto ? 1 : v.type === 'tactical' || v.type === 'swat' ? 2 : lvl >= 3 ? 2 : 1;
           for (let k = 0; k < n; k++) {
-            const sh = Math.sin(v.h), ch = Math.cos(v.h), side = k ? -1 : 1;
-            const p = Peds.spawnAt(v.x - (-ch) * side * (v.t.Wd / 2 + 0.6), v.z - sh * side * (v.t.Wd / 2 + 0.6), { cop: true, state: 'cop', h: v.h });
-            p.unit = v;
+            const p = Peds.fromCar(v, k ? -1 : 1, k ? v.paxLook : null, 'cop', { cop: true, hide: true });
+            p.unit = v; p.unitSide = k ? -1 : 1;
+            if (v.type === 'tactical' || v.type === 'swat') p.swat = true;
+            if (lvl >= 2) p.aggro = 6;
+            if (k) v.gunner = null;
           }
         }
       }
+      // roadblocks ahead of a fleeing car from three bars up (not the instant the third bar lights)
+      if (lvl < PoliceMemory.blockLevel()) this.blockT = Math.max(this.blockT, 12);
+      this.blockT -= dt;
+      if (lvl >= PoliceMemory.blockLevel() && pv && pv.speed > 9 && this.blockT <= 0 && this.blocks.filter(b => !b.done).length < (lvl >= 5 ? 2 : 1)) { this.blockT = 4; if (this.placeBlock()) this.blockT = lvl >= 5 ? 22 : 32; }
     } else {
       this.arrest = Math.max(0, this.arrest - dt);
       this.seen = false;
+      this.blockT = 12;
     }
-    this.copPedCount = Peds.list.filter(p => p.cop).length;
+    this.copPedCount = Peds.list.filter(p => p.cop && !p.offDuty && !p.dead).length;
     for (const v of units) v.siren = true;
+    // from three bars up, a second officer rides along and shoots from the window
+    for (const v of units) {
+      if (lvl >= 3 && !v.gunner && !v.ai.dropped && v.driver === 'npc' && !v.t.moto) {
+        v.paxLook = v.paxLook || fillLook(Object.assign({}, LOOK_COP, { skin: pick(SKIN) }));
+        const gun = v.type === 'tactical' || v.type === 'swat' ? 'rifle' : lvl >= 4 && Math.random() < 0.5 ? 'smg' : 'pistol';
+        v.gunner = { side: -1, gun, aimW: 0, tx: 0, ty: 0, tz: 0, mag: 0, cool: rand(1, 2), burst: 0, acc: 1.2, dmg: 0.32 };
+      }
+    }
+    Heli.update(dt, this.heatLevel);
+    this.updateBlocks(dt);
   },
+  underFire() {
+    if (Player.lastFiredAt !== undefined && Game.time - Player.lastFiredAt < 10) return true;
+    for (const p of Peds.list) if (p.hostile && !p.cop && !p.dead && d2(p.x, p.z, Player.x, Player.z) < 90 * 90) return true;
+    return false;
+  },
+  // ---------- roadblocks ----------
+  // two cruisers parked across the road a couple of blocks ahead, officers behind them, a spike strip in front
+  placeBlock() {
+    const pv = Player.vehicle;
+    if (!pv) return false;
+    const vx = pv.vx, vz = pv.vz, sp = Math.hypot(vx, vz);
+    if (sp < 8) return false;
+    const alongX = Math.abs(vx) > Math.abs(vz), dir = Math.sign(alongX ? vx : vz);
+    // the player has to be on a road running that way
+    const lane = alongX ? Math.round(pv.z / P) : Math.round(pv.x / P);
+    const off = alongX ? Math.abs(pv.z - lane * P) : Math.abs(pv.x - lane * P);
+    if (off > HR + 1) return false;
+    const cur = alongX ? pv.x / P : pv.z / P;
+    for (const ahead of [2, 3]) {
+      const ni = Math.round(cur) + dir * ahead;
+      const node = alongX ? [ni, lane] : [lane, ni], prevNode = alongX ? [ni - dir, lane] : [lane, ni - dir];
+      if (!nodeValid(node[0], node[1]) || !nodeValid(prevNode[0], prevNode[1])) continue;
+      const along = ni * P - dir * 24;
+      const dist = Math.abs(along - (alongX ? pv.x : pv.z));
+      if (dist < 95 || dist > 260) continue;
+      const bx = alongX ? along : lane * P, bz = alongX ? lane * P : along;
+      if (this.blocks.some(b => !b.done && d2(b.x, b.z, bx, bz) < 60 * 60)) continue;
+      // nothing parked in the way
+      let clear = true;
+      for (const o of Vehicles.list) if (!o.removed && d2(o.x, o.z, bx, bz) < 10 * 10) { clear = false; break; }
+      if (!clear) continue;
+      const ax = alongX ? 1 : 0, az = alongX ? 0 : 1, cx = alongX ? 0 : 1, cz = alongX ? 1 : 0;
+      const b = { x: bx, z: bz, dir, ax, az, cars: [], cops: [], done: false, t: 0, spikeHit: false };
+      // the cars: nose to nose across the lanes, angled toward the oncoming suspect
+      const across = Math.atan2(cx, cz);
+      for (const k of [-1, 1]) {
+        const x = bx + cx * k * 3.3 + ax * dir * (k > 0 ? 1.2 : 0), z = bz + cz * k * 3.3 + az * dir * (k > 0 ? 1.2 : 0);
+        const h = across + (k > 0 ? Math.PI : 0) + 0.32 * dir * k;
+        const v = Vehicles.spawn(Police.heatLevel >= 4 && k > 0 ? 'tactical' : 'police', x, z, h, { parked: true });
+        v.roadblock = true; v.policeUnit = true; v.siren = true; v.quietSiren = true; v.asleep = true;
+        b.cars.push(v);
+      }
+      // officers standing behind the cars
+      for (const k of [-1, 1]) {
+        const x = bx + cx * k * 2.6 + ax * dir * 4.2, z = bz + cz * k * 2.6 + az * dir * 4.2;
+        if (!pointFree(x, z, 0.3)) continue;
+        const p = Peds.spawnAt(x, z, { cop: true, state: 'cop', h: Math.atan2(-ax * dir, -az * dir) });
+        p.blockPost = { x, z }; p.aggro = 6;
+        b.cops.push(p);
+      }
+      // the strip: across the full road, 14 m short of the cars
+      b.sx = bx - ax * dir * 14; b.sz = bz - az * dir * 14;
+      b.spike = Spikes.add(b.sx, b.sz, alongX);
+      this.blocks.push(b);
+      return true;
+    }
+    return false;
+  },
+  updateBlocks(dt) {
+    const pv = Player.vehicle;
+    for (let i = this.blocks.length - 1; i >= 0; i--) {
+      const b = this.blocks[i];
+      b.t += dt;
+      const dd = d2(b.x, b.z, Player.x, Player.z);
+      // spikes: any tyre over the strip
+      if (b.spike && !b.spikeHit) {
+        for (const v of Vehicles.list) {
+          if (v.removed || v.dead || v.burst || v.roadblock || v.speed < 2) continue;
+          if (Math.abs(v.cx - b.sx) > (b.ax ? 0.9 + v.t.L / 2 : 7.2) || Math.abs(v.cz - b.sz) > (b.az ? 0.9 + v.t.L / 2 : 7.2)) continue;
+          if ((v.isPlayer && Save.d.ups.tyres) || (v.mods && v.mods.bpTyres)) { if (v.isPlayer && !b.spikeHit) HUD.toast('Run-flat tyres: the spikes did nothing'); if (v.isPlayer) b.spikeHit = true; continue; }
+          v.burst = true; v.surfT = 0;
+          Audio.burst(v.x, v.z); FX.sparks(v.x, v.y + 0.3, v.z, 14);
+          if (v.isPlayer) { HUD.toast('Spike strip! Your tyres are shredded'); FX.shake = Math.max(FX.shake, 0.35); b.spikeHit = true; }
+        }
+      }
+      // cleared once you're well past it or the heat is gone
+      if (b.done || dd > 320 * 320 || (b.t > 90 && dd > 160 * 160)) {
+        if (dd > 150 * 150 || !Traffic.visible(b.x, b.z, 0.2)) {
+          for (const v of b.cars) if (!v.removed && !v.isPlayer) v.remove();
+          for (const p of b.cops) if (!p.removed && !p.dead) p.remove();
+          if (b.spike) Spikes.remove(b.spike);
+          this.blocks.splice(i, 1);
+        }
+      }
+    }
+  },
+  // ---------- driving a pursuit ----------
   drivePursuit(v, ai, dt) {
-    const tgt = Player.vehicle || Player;
-    const tvx = Player.vehicle ? Player.vehicle.vx : Player.vx, tvz = Player.vehicle ? Player.vehicle.vz : Player.vz;
-    const dist = Math.hypot(tgt.x - v.x, tgt.z - v.z);
+    // (a traffic stop on someone else: that car instead of you)
+    const npc = ai.npcStop && !ai.npcStop.removed ? ai.npcStop : null;
+    const tgt = npc || Player.vehicle || Player;
+    const searching = this.heatLevel > 0 && !this.seen && ai.mode === 'pursuit' && !npc;
+    const tvx = npc ? npc.vx : Player.vehicle ? Player.vehicle.vx : Player.vx, tvz = npc ? npc.vz : Player.vehicle ? Player.vehicle.vz : Player.vz;
+    let dist = Math.hypot(tgt.x - v.x, tgt.z - v.z);
     const lead = clamp(dist / 35, 0, 1.1);
     let tx = tgt.x + tvx * lead, tz = tgt.z + tvz * lead;
-    // a suspect on foot gets approached, not run over: aim for a spot short of them
-    if (!Player.vehicle && dist > 1) { const back = Math.min(dist, 9); tx = tgt.x - (tgt.x - v.x) / dist * back; tz = tgt.z - (tgt.z - v.z) / dist * back; }
+    if (searching) {
+      // nobody can see you: drive to a spot round the last sighting, then the next one
+      if (!ai.search || ai.searchT <= 0 || d2(v.x, v.z, ai.search.x, ai.search.z) < 14 * 14) { ai.search = this.searchPoint(v.id, ai.search || {}); ai.searchT = 14; ai.path = null; }
+      ai.searchT -= dt;
+      tx = ai.search.x; tz = ai.search.z; dist = Math.hypot(tx - v.x, tz - v.z);
+    } else if (!Player.vehicle && dist > 1) {
+      // a suspect on foot gets approached, not run over: aim for a spot short of them
+      const back = Math.min(dist, 9); tx = tgt.x - (tgt.x - v.x) / dist * back; tz = tgt.z - (tgt.z - v.z) / dist * back;
+    }
     ai.repath -= dt;
     // direct line?
     ai.losT = (ai.losT || 0) - dt;
@@ -147,10 +401,10 @@ const Police = {
     if (ai.los) { aimX = tx; aimZ = tz; ai.path = null; }
     else {
       if (!ai.path || ai.repath <= 0) {
-        ai.repath = 1.0;
+        ai.repath = searching ? 2.5 : 1.0;
         const fx = Math.sin(v.h), fz = Math.cos(v.h);
         const start = nearestNode(v.x + fx * 20, v.z + fz * 20);
-        const goal = nearestNode(this.heatLevel > 0 && !this.seen ? this.lastKnown.x : tx, this.heatLevel > 0 && !this.seen ? this.lastKnown.z : tz);
+        const goal = nearestNode(tx, tz);
         const route = gridRoute(start, goal);
         if (route && route.length >= 2) { ai.path = buildLanePath(route, 0); ai.seg = 0; }
         else if (route && route.length === 1) { ai.path = [{ x: v.x, z: v.z }, { x: route[0][0] * P, z: route[0][1] * P }]; ai.seg = 0; }
@@ -163,15 +417,28 @@ const Police = {
       v.steer = -steerToward(v, aimX, aimZ).steer;
       return;
     }
+    // swing out around slower traffic
+    {
+      const fx = Math.sin(v.h), fz = Math.cos(v.h);
+      const ob = obstacleAhead(v, fx, fz, 6 + v.speed * 0.7);
+      if (ob && ob.o !== Player && ob.o !== Player.vehicle && !(ob.o.policeUnit)) { const side = ai.passSide || (ai.passSide = Math.random() < 0.7 ? 1 : -1); aimX += Math.cos(v.h) * 3.2 * side; aimZ -= Math.sin(v.h) * 3.2 * side; }
+      else ai.passSide = 0;
+    }
     const st = steerToward(v, aimX, aimZ, 2.5);
     v.steer = st.steer;
-    let target = 60;
+    let target = searching ? 15 : 60;
     const ad = Math.abs(st.diff);
-    if (ad > 0.5) target = Math.max(8, 30 - ad * 18);
+    if (ad > 0.5) target = Math.max(8, Math.min(target, 30 - ad * 18));
     if (!ai.los && ai.path && ai.turnType) target = Math.min(target, Math.sqrt(11 * 11 + 2 * 7 * Math.max(0, ai.turnDist - 6)));
-    if (!Player.vehicle) { target = Math.min(target, Math.max(0, (dist - 11) * 0.9)); if (dist < 14 && v.speed > 3) v.handbrake = true; }
-    else if (dist < 14 && Player.vehicle.speed < 3) target = Math.min(target, Math.max(2, dist * 0.6));
-    const hb = v.handbrake;
+    let hb = false;
+    if (searching) { /* cruising, looking */ }
+    else if (!npc && !Player.vehicle) { target = Math.min(target, Math.max(0, (dist - 11) * 0.9)); if (dist < 14 && v.speed > 3) hb = true; }
+    else {
+      // close in and match speed rather than shoving the suspect down the road; stop to box them in
+      const pv = (npc || Player.vehicle).speed;
+      if (dist < 9 && pv < 3) target = 0;
+      else if (dist < 18) target = Math.min(target, pv + (this.heatLevel >= 3 ? 3 : 1) + Math.max(0, dist - 8) * 0.9);
+    }
     speedControl(v, target);
     if (hb) v.handbrake = true;
     if (ad > 1.4 && v.speed > 12) v.handbrake = true;
@@ -181,23 +448,264 @@ const Police = {
     // hopelessly stuck units far from view get recycled
     if (ai.stuckN > 4 && dist > 70 && !Traffic.visible(v.x, v.z, 0.2)) v.remove();
   },
-  copPedUpdate(p, dt) {
-    const dx = Player.x - p.x, dz = Player.z - p.z, dd = Math.hypot(dx, dz);
-    p.moving = false;
-    if (this.heatLevel === 0 || (Player.vehicle && dd > 40)) {
-      p.state = 'flee'; p.timer = 1; p.cop = true;
-      p.remove();
-      return;
+};
+
+// ---------- spike strips ----------
+const Spikes = {
+  list: [],
+  add(x, z, alongX) {
+    if (!this.geo) {
+      // a hinged chain of steel plates studded with spikes, 13 m long
+      const g = new THREE.BoxGeometry(0.42, 0.05, 13, 1, 1, 26);
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0) pos.setY(i, 0.05 + (Math.abs(Math.sin(pos.getZ(i) * 9)) > 0.6 ? 0.05 : 0));
+      g.computeVertexNormals();
+      this.geo = g;
+      this.mat = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.55, metalness: 0.6 });
+      this.mat2 = new THREE.MeshStandardMaterial({ color: 0xd8b62e, roughness: 0.6 });
+      this.geo2 = new THREE.BoxGeometry(0.46, 0.03, 13.1);
     }
-    if (Player.vehicle) { p.h = dampAngle(p.h, Math.atan2(dx, dz), 6, dt); return; }
-    if (dd > 1.1) {
-      const sp = 5.6;
-      p.x += dx / dd * sp * dt; p.z += dz / dd * sp * dt;
-      p.h = dampAngle(p.h, Math.atan2(dx, dz), 10, dt);
-      p.moving = true;
-    } else {
-      p.h = dampAngle(p.h, Math.atan2(dx, dz), 10, dt);
-      p.pose.hands = damp(p.pose.hands, 1, 8, dt);
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(this.geo2, this.mat2); base.position.y = 0.02; g.add(base);
+    const m = new THREE.Mesh(this.geo, this.mat); m.position.y = 0.03; g.add(m);
+    g.position.set(x, groundHeight(x, z), z);
+    if (alongX) g.rotation.y = 0; else g.rotation.y = Math.PI / 2;
+    // the strip lies across the road: along z for a road running east-west
+    scene.add(g);
+    const s = { g, x, z };
+    this.list.push(s);
+    return s;
+  },
+  remove(s) { scene.remove(s.g); const i = this.list.indexOf(s); if (i >= 0) this.list.splice(i, 1); },
+};
+
+// ---------- the police helicopter ----------
+let heliUid = 1;
+const Heli = {
+  list: [], spawnT: 0,
+  mats() {
+    if (this.M) return this.M;
+    const std = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+    this.M = {
+      body: std(0xeeeeea, 0.32, 0.25), white: std(0x1b2740, 0.36, 0.35), dark: std(0x15171a, 0.6, 0.3), metal: std(0x8a9096, 0.35, 0.8),
+      glass: new THREE.MeshStandardMaterial({ color: 0x3b5163, roughness: 0.12, metalness: 0.55 }),
+      blade: std(0x1a1b1e, 0.7, 0.2),
+      blur: new THREE.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+      red: new THREE.MeshBasicMaterial({ color: 0xff2a20 }), strobe: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      beam: new THREE.MeshBasicMaterial({ color: 0xfff3d0, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      pool: new THREE.MeshBasicMaterial({ color: 0xfff3d0, map: this.poolTex(), transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }),
+    };
+    return this.M;
+  },
+  // a soft-edged spot of light for the ground
+  poolTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.85, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  },
+  // the fuselage: rounded-square rings lofted nose to tail, split into paint (upper), livery (lower) and glass
+  fuselage() {
+    if (this.fuseGeo) return this.fuseGeo;
+    // [z, half width, bottom y, top y]
+    const S = [[2.5, 0.04, 1.28, 1.36], [2.38, 0.36, 1.02, 1.66], [2.18, 0.58, 0.86, 1.94], [1.85, 0.74, 0.76, 2.14], [1.35, 0.81, 0.7, 2.26],
+      [0.6, 0.83, 0.68, 2.3], [-0.3, 0.81, 0.7, 2.32], [-0.95, 0.7, 0.84, 2.3], [-1.55, 0.5, 1.2, 2.24], [-2.05, 0.32, 1.55, 2.14], [-2.35, 0.24, 1.72, 2.08]];
+    const NR = 28, pos = [], idx = { paint: [], white: [], glass: [] };
+    for (const [z, hw, yb, yt] of S) {
+      const yc = (yb + yt) / 2, hh = (yt - yb) / 2;
+      for (let k = 0; k < NR; k++) {
+        const a = k / NR * TAU, c = Math.cos(a), sn = Math.sin(a), n = 2.7;
+        const x = Math.sign(sn) * Math.abs(sn) ** (2 / n) * hw, y = yc + Math.sign(c) * Math.abs(c) ** (2 / n) * hh;
+        pos.push(x, y, z);
+      }
+    }
+    const P3 = i => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+    for (let r = 0; r < S.length - 1; r++) {
+      for (let k = 0; k < NR; k++) {
+        const a = r * NR + k, b = r * NR + (k + 1) % NR, c = (r + 1) * NR + (k + 1) % NR, d = (r + 1) * NR + k;
+        const q = [P3(a), P3(b), P3(c), P3(d)], mx = q.reduce((s0, v) => s0 + v[0], 0) / 4, my = q.reduce((s0, v) => s0 + v[1], 0) / 4, mz = q.reduce((s0, v) => s0 + v[2], 0) / 4;
+        const yc = (S[r][2] + S[r][3]) / 2;
+        // the canopy wraps the nose; side windows run back along the cabin
+        const glass = (mz > 1.25 && my > yc - 0.12 && !(mz < 1.6 && Math.abs(mx) < 0.2 && my > yc + 0.5)) || (mz > -0.55 && mz < 1.15 && my > yc + 0.12 && my < S[r][3] - 0.12 && Math.abs(mx) > 0.55 && Math.abs(mz - 0.3) > 0.05);
+        const grp = glass ? 'glass' : my < yc - 0.18 ? 'white' : 'paint';
+        idx[grp].push(a, b, c, a, c, d);
+      }
+    }
+    // close the nose tip
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const all = [...idx.paint, ...idx.white, ...idx.glass];
+    g.setIndex(all);
+    g.addGroup(0, idx.paint.length, 0); g.addGroup(idx.paint.length, idx.white.length, 1); g.addGroup(idx.paint.length + idx.white.length, idx.glass.length, 2);
+    g.computeVertexNormals();
+    return (this.fuseGeo = g);
+  },
+  build() {
+    const M = this.mats(), g = new THREE.Group();
+    const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, shadow = true) => {
+      const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); m.castShadow = shadow; g.add(m); return m;
+    };
+    const fuse = new THREE.Mesh(this.fuselage(), [M.body, M.white, M.glass]); fuse.castShadow = true; g.add(fuse);
+    // engine cowling, exhaust, mast and hub
+    add(new THREE.CapsuleGeometry(0.36, 1.5, 6, 12), M.body, 0, 2.5, -0.5, Math.PI / 2, 0, 0, 1.25, 1, 0.75);
+    add(new THREE.CylinderGeometry(0.13, 0.15, 0.4, 10), M.dark, 0, 2.55, -1.55, Math.PI / 2 - 0.25, 0, 0);
+    add(new THREE.CylinderGeometry(0.1, 0.14, 0.45, 10), M.metal, 0, 2.95, -0.15);
+    add(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 12), M.dark, 0, 3.22, -0.15);
+    // tail boom with its fin, stabiliser and end plates
+    add(new THREE.CylinderGeometry(0.11, 0.25, 4.4, 14), M.body, 0, 2.0, -4.45, Math.PI / 2 + 0.03, 0, 0);
+    add(new THREE.BoxGeometry(0.08, 1.35, 0.85), M.body, 0, 2.55, -6.45, -0.38, 0, 0);
+    add(new THREE.BoxGeometry(0.08, 0.5, 0.55), M.body, 0, 1.72, -6.4, 0.3, 0, 0);
+    add(new THREE.BoxGeometry(1.8, 0.06, 0.45), M.white, 0, 2.0, -5.4);
+    for (const sd of [-1, 1]) add(new THREE.BoxGeometry(0.05, 0.42, 0.42), M.body, sd * 0.9, 2.05, -5.45);
+    // skids: two runners turned up at the front, on curved cross tubes
+    for (const sd of [-1, 1]) {
+      add(new THREE.CylinderGeometry(0.05, 0.05, 3.0, 8), M.dark, sd * 1.05, 0.08, 0.05, Math.PI / 2, 0, 0);
+      add(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), M.dark, sd * 1.05, 0.22, 1.72, Math.PI / 2 - 0.9, 0, 0);
+      for (const zz of [-0.8, 1.0]) add(new THREE.CylinderGeometry(0.045, 0.045, 0.85, 6), M.dark, sd * 0.86, 0.45, zz, 0, 0, sd * 0.55);
+    }
+    // a camera ball under the chin and the searchlight on the right
+    add(new THREE.SphereGeometry(0.2, 14, 10), M.white, 0, 0.62, 1.9);
+    add(new THREE.SphereGeometry(0.12, 10, 8), M.glass, 0, 0.6, 2.05);
+    add(new THREE.CylinderGeometry(0.16, 0.13, 0.42, 12), M.metal, -0.72, 0.55, 1.3, Math.PI / 2, 0, 0);
+    // lights: red beacon on the fin, white strobe under the belly, side position lights
+    const red = add(new THREE.SphereGeometry(0.07, 8, 6), M.red, 0, 3.2, -6.75, 0, 0, 0, 1, 1, 1, false);
+    const strobe = add(new THREE.SphereGeometry(0.07, 8, 6), M.strobe, 0, 0.68, -0.6, 0, 0, 0, 1, 1, 1, false);
+    // main rotor: four drooping blades plus a faint disc for the blur
+    const rotor = new THREE.Group(); rotor.position.set(0, 3.3, -0.15); g.add(rotor);
+    for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.035, 5.3), M.blade); b.position.set(0, -0.06, 2.8); b.rotation.x = 0.02; const arm = new THREE.Group(); arm.rotation.y = k * Math.PI / 2; arm.add(b); rotor.add(arm); }
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(5.6, 40), M.blur); disc.rotation.x = -Math.PI / 2; disc.position.y = -0.08; rotor.add(disc);
+    const tail = new THREE.Group(); tail.position.set(-0.12, 2.6, -6.45); g.add(tail);
+    for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.3, 0.13), M.blade); b.rotation.x = k * Math.PI / 2; tail.add(b); }
+    // the beam: a long open cone, its tip at the light, and the pool it makes on the ground
+    const beamGeo = new THREE.CylinderGeometry(0.2, 11, 1, 24, 1, true); beamGeo.translate(0, -0.5, 0);
+    const beam = new THREE.Mesh(beamGeo, M.beam); beam.frustumCulled = false;
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(13, 32), M.pool); pool.rotation.x = -Math.PI / 2; pool.frustumCulled = false;
+    scene.add(beam, pool);
+    return { g, rotor, tail, red, strobe, beam, pool };
+  },
+  spawn() {
+    const a = Math.random() * TAU, P0 = Player;
+    const m = this.build();
+    const h = { id: heliUid++, x: P0.x + Math.cos(a) * 280, z: P0.z + Math.sin(a) * 280, y: 75, vx: 0, vz: 0, vy: 0, yaw: a + Math.PI, bank: 0, pitch: 0, hp: 650, dead: false, leaving: false, m, rot: 0, orbit: Math.random() * TAU, sx: P0.x, sz: P0.z, cool: 3, burst: 0, mag: 30, t: 0 };
+    h.sx = h.x; h.sz = h.z;
+    scene.add(m.g);
+    this.list.push(h);
+    HUD.toast('Police helicopter overhead');
+    return h;
+  },
+  leaveAll() { for (const h of this.list) h.leaving = true; },
+  // how high to fly here: clear of the tallest building around
+  ceiling(x, z) {
+    Grid.query(x - 25, z - 25, x + 25, z + 25, _heliCand);
+    let top = 0;
+    for (const c of _heliCand) if (c.h > top) top = c.h;
+    return top;
+  },
+  damage(h, amount, by) {
+    if (h.dead) return;
+    h.hp -= amount;
+    if (by === Player && (!h.crimeT || Game.time - h.crimeT > 3)) { h.crimeT = Game.time; Police.crime('shootHeli', h.x, h.z); }
+    if (h.hp <= 0) {
+      h.dead = true; h.spin = rand(3.5, 5) * (Math.random() < 0.5 ? -1 : 1);
+      FX.explosion(h.x, h.y + 1.5, h.z); Audio.explosion(h.x, h.z);
+      if (by === Player) { Police.crime('downHeli', h.x, h.z); Game.stat('kills'); }
     }
   },
+  update(dt, lvl) {
+    const want = lvl >= 5 ? 2 : lvl >= PoliceMemory.heliLevel(3) ? 1 : 0;
+    const live = this.list.filter(h => !h.dead && !h.leaving).length;
+    this.spawnT -= dt;
+    if (live < want && this.spawnT <= 0 && !Game.over) { this.spawnT = 30; this.spawn(); }
+    if (live > want) { const h = this.list.find(q => !q.dead && !q.leaving); if (h) h.leaving = true; }
+    const P0 = Player, pv = P0.vehicle, px = pv ? pv.cx : P0.x, pz = pv ? pv.cz : P0.z, py = pv ? pv.y + 1 : P0.y + 1.2;
+    const night = Time.night;
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const h = this.list[i], m = h.m;
+      h.t += dt;
+      if (h.dead) {
+        // spinning down out of the sky
+        h.vy -= 9.8 * dt; h.yaw += h.spin * dt;
+        h.x += h.vx * dt; h.z += h.vz * dt; h.y += h.vy * dt;
+        if (Math.random() < 0.6) FX.smoke(h.x, h.y + 2, h.z, 0.9, 1);
+        if (Math.random() < 0.3) FX.fire(h.x, h.y + 1.5, h.z, 1.2);
+        if (h.y <= groundHeight(h.x, h.z) + 0.3) { Game.blast(h.x, groundHeight(h.x, h.z) + 1, h.z, 11, 1, null); this.drop(h, i); continue; }
+      } else {
+        let gx, gz, cruise = 24;
+        if (h.leaving) {
+          const dx = h.x - px, dz = h.z - pz, d = Math.hypot(dx, dz) || 1;
+          gx = h.x + dx / d * 100; gz = h.z + dz / d * 100; cruise = 30;
+          if (d > 420) { this.drop(h, i); continue; }
+        } else {
+          // circle the suspect when they can be seen; otherwise sweep round the search area
+          const tgt = Police.seen ? { x: px, z: pz } : Police.searchPoint(h.id + 7, h.st || (h.st = {}));
+          h.orbit += dt * (Police.seen ? 0.32 : 0.2);
+          const R = Police.seen ? 30 : 16;
+          gx = tgt.x + Math.cos(h.orbit) * R; gz = tgt.z + Math.sin(h.orbit) * R;
+          // the searchlight: on the suspect, or sweeping
+          const lx = Police.seen ? px : tgt.x + Math.cos(h.t * 0.55) * 18, lz = Police.seen ? pz : tgt.z + Math.sin(h.t * 0.75) * 18;
+          const k = 1 - Math.exp(-dt * (Police.seen ? 2.2 : 0.9));
+          h.sx += (lx - h.sx) * k; h.sz += (lz - h.sz) * k;
+        }
+        // fly: steer the velocity toward the goal
+        const dx = gx - h.x, dz = gz - h.z, d = Math.hypot(dx, dz) || 1;
+        const want = Math.min(cruise, d * 0.6);
+        const tvx = dx / d * want, tvz = dz / d * want;
+        const ax = clamp((tvx - h.vx) * 1.4, -7, 7), az = clamp((tvz - h.vz) * 1.4, -7, 7);
+        h.vx += ax * dt; h.vz += az * dt;
+        const alt = Math.max(40, this.ceiling(h.x + h.vx * 2, h.z + h.vz * 2) + 14) + Math.sin(h.t * 0.3) * 3;
+        h.vy = clamp((alt - h.y) * 0.8, -6, 9);
+        h.x += h.vx * dt; h.z += h.vz * dt; h.y += h.vy * dt;
+        // nose into the direction of travel, or toward the suspect when hovering
+        const spd = Math.hypot(h.vx, h.vz);
+        const face = spd > 4 ? Math.atan2(h.vx, h.vz) : Math.atan2(px - h.x, pz - h.z);
+        h.yaw = dampAngle(h.yaw, face, 1.2, dt);
+        // lean into acceleration
+        const fx = Math.sin(h.yaw), fz = Math.cos(h.yaw);
+        h.pitch = damp(h.pitch, clamp((ax * fx + az * fz) * 0.035 + spd * 0.006, -0.3, 0.35), 2, dt);
+        h.bank = damp(h.bank, clamp(-(ax * fz - az * fx) * 0.04, -0.4, 0.4), 2, dt);
+        // from four bars up a marksman leans out of the door
+        h.cool -= dt;
+        const dd = Math.hypot(px - h.x, pz - h.z);
+        if (lvl >= 4 && Police.seen && !Game.over && h.cool <= 0 && dd < 95 && !h.leaving) {
+          const mx = h.x + Math.cos(h.yaw) * 1.3, my = h.y + 1.2, mz = h.z - Math.sin(h.yaw) * 1.3;
+          if (raycastStatic(mx, my, mz, px, py, pz) >= 0.999) {
+            const W = WEAPONS.rifle;
+            Shots.fire({ x: h.x, z: h.z, heli: h }, W, mx, my, mz, px, py, pz, 0.05 + dd * 0.0006, { dmgScale: 0.3 });
+            Player.lastFiredAt = Game.time;
+            if (--h.mag <= 0) { h.mag = 30; h.cool = 3.2; } else if (--h.burst > 0) h.cool = 0.16; else { h.burst = randi(3, 5); h.cool = rand(1.2, 2.2); }
+          } else h.cool = 0.4;
+        }
+      }
+      // the model
+      m.g.position.set(h.x, h.y, h.z);
+      m.g.rotation.set(h.pitch, h.yaw, h.bank, 'YXZ');
+      h.rot += dt * 26; m.rotor.rotation.y = h.rot; m.tail.rotation.x = h.rot * 1.6;
+      const blink = (h.t * 1.1) % 1;
+      m.red.visible = blink < 0.5; m.strobe.visible = (h.t * 1.7) % 1 < 0.08;
+      // searchlight, mostly a night thing
+      const show = !h.dead && !h.leaving && night > 0.2;
+      m.beam.visible = m.pool.visible = show;
+      if (show) {
+        const lx = h.x + Math.sin(h.yaw) * 1.3 - Math.cos(h.yaw) * 0.72, ly = h.y + 0.5, lz = h.z + Math.cos(h.yaw) * 1.3 + Math.sin(h.yaw) * 0.72;
+        const gy = groundHeight(h.sx, h.sz) + 0.06;
+        const bx = h.sx - lx, by = gy - ly, bz = h.sz - lz, bl = Math.hypot(bx, by, bz) || 1;
+        m.beam.position.set(lx, ly, lz);
+        m.beam.scale.set(1, bl, 1);
+        m.beam.quaternion.setFromUnitVectors(_heliUp.set(0, -1, 0), _heliDir.set(bx / bl, by / bl, bz / bl));
+        m.beam.material.opacity = 0.035 * night;
+        m.pool.position.set(h.sx, gy, h.sz);
+        m.pool.material.opacity = 0.2 * night;
+      }
+    }
+    Audio.heliTick(this.list.concat(Aircraft.list.filter(a => a.t.air === 'heli' && a.spool > 0.25 && !a.removed)));
+  },
+  drop(h, i) {
+    scene.remove(h.m.g, h.m.beam, h.m.pool);
+    h.m.g.traverse(o => { if (o.geometry && o.geometry !== this.fuseGeo) o.geometry.dispose(); });
+    h.m.beam.geometry.dispose(); h.m.pool.geometry.dispose();
+    this.list.splice(i, 1);
+  },
 };
+const _heliCand = [], _heliUp = new THREE.Vector3(), _heliDir = new THREE.Vector3();

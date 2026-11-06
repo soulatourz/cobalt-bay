@@ -71,13 +71,14 @@ function steerToward(v, tx, tz, gain = 2.2) {
   if (v.fwd < -1) diff = wrapAngle(diff + Math.PI) * -1;
   return { steer: clamp(-diff * gain, -1, 1), diff };
 }
+// gas & brake like a calm driver: hold speed against drag, squeeze the pedals in proportion to the error
 function speedControl(v, target) {
   const sp = v.fwd;
-  if (target < 0.2 && sp < 0.6) { v.throttle = 0; v.handbrake = true; return; }
+  if (target < 0.2 && sp < 1.2) { v.throttle = 0; v.handbrake = true; return; }
   v.handbrake = false;
-  if (sp < target - 0.3) v.throttle = clamp((target - sp) * 0.45, 0.2, 1);
-  else if (sp > target + 0.8) v.throttle = -clamp((sp - target) * 0.3, 0.15, 1);
-  else v.throttle = 0.05;
+  const err = target - sp;
+  if (err < -0.6) v.throttle = clamp(err * 0.22, -1, -0.08);
+  else v.throttle = clamp(0.07 + target * 0.007 + err * 0.32, 0, 1);
 }
 // nearest thing in the driving corridor ahead
 function obstacleAhead(v, dirx, dirz, maxD) {
@@ -90,20 +91,44 @@ function obstacleAhead(v, dirx, dirz, maxD) {
     const lat = Math.abs(dx * rx + dz * rz);
     if (lat < hw + ow + 0.45) { best = ahead; what = obj; }
   };
-  for (const o of Vehicles.list) if (o !== v) test(o.x, o.z, o.t.Wd / 2 + 0.2, o);
-  for (const p of Peds.list) if (p.state !== 'walk' || onRoad(p.x, p.z)) test(p.x, p.z, 0.4, p);
-  if (!Player.vehicle) test(Player.x, Player.z, 0.4, Player);
+  // (only what's binned over the corridor's box: Bins)
+  const ex = v.x + dirx * maxD, ez = v.z + dirz * maxD;
+  const bx0 = Math.min(v.x, ex), bx1 = Math.max(v.x, ex), bz0 = Math.min(v.z, ez), bz1 = Math.max(v.z, ez);
+  let cells = Bins.carsBox(bx0 - hw - 2.4, bz0 - hw - 2.4, bx1 + hw + 2.4, bz1 + hw + 2.4, _obCells);
+  for (let ci = 0; ci < cells.length; ci++) for (const o of cells[ci]) if (o !== v && !o.removed) test(o.x, o.z, o.t.Wd / 2 + 0.2, o);
+  cells = Bins.pedsBox(bx0 - hw - 1.2, bz0 - hw - 1.2, bx1 + hw + 1.2, bz1 + hw + 1.2, _obCells);
+  const pl = hw + 0.85;
+  for (let ci = 0; ci < cells.length; ci++) for (const p of cells[ci]) {
+    if (p.removed) continue;
+    // (the cheap test first: whether a walker is on the road only matters if they're in the way)
+    const dx = p.x - v.x, dz = p.z - v.z, ahead = dx * dirx + dz * dirz;
+    if (ahead < 0.5 || ahead > best || Math.abs(dx * rx + dz * rz) >= pl) continue;
+    if (p.state === 'walk' && !onRoad(p.x, p.z)) continue;
+    best = ahead; what = p;
+  }
+  if (!Player.vehicle && !Player.riding) test(Player.x, Player.z, 0.4, Player);
   return what ? { d: best, o: what } : null;
 }
+const _obCells = [], _boxCells = [];
 
 const Traffic = {
   spawnT: 0, parkT: 0,
-  target() { return Save.d.settings.quality === 'high' ? 26 : 16; },
+  // cars on the move: the base number, the hour's rhythm (CityLife.carK) and the Crowds setting
+  target() { return Math.round((Save.d.settings.quality === 'high' ? 26 : 16) * (typeof CityLife !== 'undefined' ? CityLife.carK : 1) * Crowds.carK()); },
   makeTrafficAI(v, route) {
-    v.ai = { mode: 'traffic', route, path: buildLanePath(route, LANE), seg: 0, cruise: rand(10.5, 14.5), stuck: 0, rev: 0, honk: 0, wait: 0, panic: 0, look: randomLook(), off: 0, tx: v.x, tz: v.z, onDamaged: Traffic.onDamaged };
+    // wide vehicles (buses, trucks) keep a little nearer the centre line, clear of the cars parked at the curb
+    const lane = v.t.Wd > 2.1 ? 2.75 : LANE;
+    v.ai = { mode: 'traffic', route, path: buildLanePath(route, lane), offset: lane, seg: 0, cruise: rand(10.5, 14.5), stuck: 0, rev: 0, honk: 0, wait: 0, panic: 0, look: randomLook(), off: 0, tx: v.x, tz: v.z, onDamaged: Traffic.onDamaged };
     this.extend(v.ai);
     v.driver = 'npc';
     v.asleep = false;
+  },
+  // drive a fixed list of road nodes, then stop at the end (armored vans, convoys)
+  makeRouteAI(v, route, cruise, look) {
+    // (wide ones keep nearer the centre line, clear of the cars parked at the curb)
+    const lane = v.t.Wd > 2.1 ? 2.75 : LANE;
+    v.ai = { mode: 'route', fixed: true, dest: route[route.length - 1], route: route.slice(), path: buildLanePath(route, lane), offset: lane, seg: 0, cruise, cruise0: cruise, stuck: 0, rev: 0, honk: 0, wait: 0, panic: 0, look: look || randomLook(), off: 0, tx: v.x, tz: v.z, arrived: false };
+    v.driver = 'npc'; v.asleep = false; v.parked = false; v.traffic = false;
   },
   extend(ai) {
     while (ai.route.length < 5) {
@@ -114,6 +139,13 @@ const Traffic = {
   },
   reroute(v) {
     const ai = v.ai;
+    if (ai.fixed) {
+      const fx = Math.sin(v.h), fz = Math.cos(v.h);
+      const r = gridRoute(nearestNode(v.x + fx * 12, v.z + fz * 12), ai.dest);
+      if (r && r.length >= 2) { ai.route = r; ai.path = buildLanePath(r, ai.offset ?? LANE); ai.seg = 0; }
+      else ai.arrived = true;
+      return;
+    }
     const n = nearestNode(v.x, v.z);
     // pick the neighbour that best matches our heading
     const fx = Math.sin(v.h), fz = Math.cos(v.h);
@@ -137,21 +169,31 @@ const Traffic = {
   drive(v, dt) {
     const ai = v.ai;
     if (v.dead) { v.throttle = 0; v.handbrake = true; return; }
-    if (ai.mode === 'traffic' || ai.mode === 'patrol' || ai.mode === 'leave') this.driveTraffic(v, ai, dt);
-    else if (ai.mode === 'pursuit') Police.drivePursuit(v, ai, dt);
+    // someone is opening the door, or the driver stepped out: stop
+    if (ai.hold > 0 || v.hideDriver) { ai.hold = Math.max(0, (ai.hold || 0) - dt); speedControl(v, 0); v.steer *= 0.9; v.indicate = 0; return; }
+    if (ai.parkTarget) { CityLife.drivePark(v, ai, dt); return; }
+    if (ai.mode === 'traffic' || ai.mode === 'patrol' || ai.mode === 'leave' || ai.mode === 'route') this.driveTraffic(v, ai, dt);
+    else if (ai.mode === 'pursuit' || ai.mode === 'hunt') Police.drivePursuit(v, ai, dt);
     else if (ai.mode === 'flee') this.driveFlee(v, ai, dt);
+    else if (ai.mode === 'fuel') Fuel.drive(v, ai, dt);
     else if (ai.mode === 'idle') { v.throttle = 0; v.handbrake = true; v.steer = 0; }
+    else if (ai.mode === 'air') Aircraft.autopilot(v, dt);
   },
   driveTraffic(v, ai, dt) {
     ai.panic = Math.max(0, ai.panic - dt);
     if (ai.panic <= 0 && ai.cruise > 16) ai.cruise = rand(10.5, 14.5);
     const sp = v.speed;
+    if (ai.arrived) { speedControl(v, 0); v.steer *= 0.9; v.indicate = 0; return; }
     pathFollow(v, ai, 5.5 + Math.abs(v.fwd) * 0.42);
-    if (ai.seg >= 1) {
+    if (ai.fixed) {
+      if (ai.seg >= 1 && ai.route.length > 2) { ai.route.shift(); ai.seg = Math.max(0, ai.seg - 1); ai.path = buildLanePath(ai.route, ai.offset ?? LANE); }
+      if (ai.route.length <= 2) { const e = ai.path[ai.path.length - 1]; if (d2(v.x, v.z, e.x, e.z) < 14 * 14) { ai.arrived = true; return; } }
+    } else if (ai.seg >= 1) {
       ai.route.shift(); ai.seg = Math.max(0, ai.seg - 1);
       this.extend(ai);
     }
     if (ai.off > 16) this.reroute(v);
+    v.indicate = ai.turnType && ai.turnDist < 34 && ai.panic <= 0 ? (ai.turnType === 1 ? 1 : -1) : 0;
     // reversing out of trouble
     if (ai.rev > 0) {
       ai.rev -= dt;
@@ -160,14 +202,31 @@ const Traffic = {
       v.steer = -st.steer;
       return;
     }
-    const st = steerToward(v, ai.tx, ai.tz);
+    // pull over for a siren coming up behind
+    ai.yieldT = (ai.yieldT || 0) - dt;
+    if (ai.yieldT < -0.5 && ai.mode === 'traffic') {
+      ai.yieldT = 0;
+      for (const u of Vehicles.list) {
+        if (!u.siren || u.dead || u === v) continue;
+        const dx = u.x - v.x, dz = u.z - v.z, dd = dx * dx + dz * dz;
+        if (dd > 32 * 32) continue;
+        const behind = -(dx * Math.sin(v.h) + dz * Math.cos(v.h));
+        if (behind > 2 && Math.abs(wrapAngle(u.h - v.h)) < 1.2) { ai.yieldT = 1.6; break; }
+      }
+    }
+    let tx = ai.tx, tz = ai.tz;
+    if (ai.yieldT > 0) { tx -= Math.cos(v.h) * 1.8; tz += Math.sin(v.h) * 1.8; }
+    const st = steerToward(v, tx, tz);
     v.steer = st.steer;
-    let target = ai.cruise;
+    let target = ai.cruise * (1 - 0.15 * Weather.wet);
+    if (ai.yieldT > 0) target = Math.min(target, 3.5);
     if (ai.turnType) {
-      const vt = ai.turnType === 1 ? 6.5 : 8.5;
+      const vt = (ai.turnType === 1 ? 6.5 : 8.5) * (v.t.bus ? 0.62 : 1);
       target = Math.min(target, Math.sqrt(vt * vt + 2 * 3.2 * Math.max(0, ai.turnDist - 5)));
     }
-    if (Math.abs(st.diff) > 0.6) target = Math.min(target, 7);
+    if (Math.abs(st.diff) > 0.6) target = Math.min(target, v.t.bus ? 4.5 : 7);
+    // a bus pulls up at the stops
+    if (v.t.bus && ai.mode === 'traffic') target = Math.min(target, Buses.stopSpeed(v, ai, dt));
     // look along the steering direction for anything in the way
     const dl = Math.hypot(ai.tx - v.x, ai.tz - v.z) || 1;
     const ob = obstacleAhead(v, (ai.tx - v.x) / dl, (ai.tz - v.z) / dl, 7 + sp * 1.3);
@@ -186,16 +245,18 @@ const Traffic = {
       const nx = nxt[0] * P, nz = nxt[1] * P;
       const dN = Math.max(Math.abs(v.x - nx), Math.abs(v.z - nz));
       if (dN > HR + 0.5 && dN < HR + 9) {
-        for (const o of Vehicles.list) {
-          if (o === v || o.dead) continue;
+        const cells = Bins.carsBox(nx - HR, nz - HR, nx + HR, nz + HR, _boxCells);
+        box: for (let ci = 0; ci < cells.length; ci++) for (const o of cells[ci]) {
+          if (o === v || o.dead || o.removed) continue;
           if (Math.abs(o.x - nx) < HR - 0.5 && Math.abs(o.z - nz) < HR - 0.5 && o.speed > 0.5) {
             const ofw = (o.vx * (nx - v.x) + o.vz * (nz - v.z));
-            if (ofw < 0 || Math.abs(Math.sin(o.h - v.h)) > 0.5) { target = Math.min(target, Math.max(0, (dN - HR - 1.5) * 0.8)); blocked = true; break; }
+            if (ofw < 0 || Math.abs(Math.sin(o.h - v.h)) > 0.5) { target = Math.min(target, Math.max(0, (dN - HR - 1.5) * 0.8)); blocked = true; break box; }
           }
         }
       }
     }
     speedControl(v, target);
+    ai.lastTarget = target; ai.lastOb = ob;
     // stuck?
     if (target > 2 && sp < 0.4 && !blocked) ai.stuck += dt; else ai.stuck = Math.max(0, ai.stuck - dt);
     if (ai.stuck > 2.5) { ai.rev = 1.3; ai.stuck = 0; ai.stuckCount = (ai.stuckCount || 0) + 1; }
@@ -226,23 +287,59 @@ const Traffic = {
     if (v.speed < 0.6 && target > 2) ai.stuck += dt; else ai.stuck = 0;
     if (ai.stuck > 1.5) { ai.rev = 1.1; ai.stuck = 0; }
   },
+  // what drives (and parks) where: work vehicles in the Ironworks and docks, money in Northridge and along Sandline
+  MIX: {
+    I: { van: 33, pickup: 25, sedan: 20, compact: 12, suv: 10, tow: 3 },
+    K: { van: 33, pickup: 25, sedan: 20, compact: 12, suv: 10, tow: 2 },
+    D: { taxi: 20, sedan: 22, ssedan: 10, suv: 10, compact: 10, sports: 8, coupe: 7, van: 6, super: 4, hyper: 3, ombra: 2, orafo: 1, moto: 4 },
+    N: { compact: 16, sedan: 18, suv: 16, coupe: 11, ssedan: 10, pickup: 8, muscle: 6, sports: 7, super: 4, hyper: 4, ombra: 2, orafo: 2 },
+    S: { sports: 17, muscle: 13, sedan: 16, taxi: 10, compact: 10, suv: 8, coupe: 7, super: 8, hyper: 5, ombra: 4, orafo: 3, ssedan: 6, moto: 6 },
+    _: { taxi: 14, compact: 23, sedan: 27, suv: 10, muscle: 8, ssedan: 5, van: 6, pickup: 5, coupe: 2, moto: 3, tow: 1 },
+    // Calder Flats: older, cheaper cars; the top of Northridge: the expensive ones
+    L: { compact: 27, sedan: 25, pickup: 14, van: 11, muscle: 10, suv: 8, taxi: 5, moto: 3 },
+    R: { suv: 22, ssedan: 18, coupe: 14, super: 14, sports: 13, hyper: 9, ombra: 6, orafo: 6, sedan: 6, compact: 4 },
+  },
+  // tired paint for the old cars on the poorer streets, and a few dents
+  FADED: ['#9a8a78', '#8a8478', '#a89a88', '#6a6e6a', '#7a5a4a', '#5a6a7a', '#8a7a5a', '#b0a898', '#7a7a70', '#6a4a3a', '#8a9098', '#a8a090'],
+  beater(v) {
+    v.lastDent = 0; v.beater = true;
+    const n = 1 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < n; k++) { v.lastDent = 0; const a = Math.random() * TAU; v.dentAt(v.cx + Math.sin(a) * 2.2, v.cz + Math.cos(a) * 2.2, 0.15 + Math.random() * 0.25); }
+  },
   pickType(d) {
-    const r = Math.random();
-    if (d === 'I' || d === 'K') return r < 0.35 ? 'van' : r < 0.6 ? 'pickup' : r < 0.85 ? 'sedan' : 'compact';
-    if (d === 'D') return r < 0.22 ? 'taxi' : r < 0.36 ? 'sports' : r < 0.7 ? 'sedan' : r < 0.85 ? 'compact' : 'van';
-    if (d === 'N') return r < 0.3 ? 'compact' : r < 0.6 ? 'sedan' : r < 0.78 ? 'pickup' : r < 0.9 ? 'muscle' : 'sports';
-    if (d === 'S') return r < 0.25 ? 'sports' : r < 0.45 ? 'muscle' : r < 0.7 ? 'sedan' : r < 0.85 ? 'taxi' : 'compact';
-    return r < 0.15 ? 'taxi' : r < 0.4 ? 'compact' : r < 0.72 ? 'sedan' : r < 0.82 ? 'muscle' : r < 0.9 ? 'van' : 'pickup';
+    const mix = this.MIX[d] || this.MIX._;
+    let tot = 0; for (const k in mix) tot += mix[k];
+    let r = Math.random() * tot;
+    for (const k in mix) { r -= mix[k]; if (r <= 0) return k; }
+    return 'sedan';
   },
   visible(x, z, margin = 0.45) {
     const dx = x - camera.position.x, dz = z - camera.position.z, dd = Math.hypot(dx, dz) || 1;
     const fw = _v3.set(0, 0, -1).applyQuaternion(camera.quaternion);
     return (dx * fw.x + dz * fw.z) / dd > margin;
   },
+  // the traffic car farthest off and out of sight (driving about, nothing to do with anything) goes
+  thin(px, pz) {
+    let best = null, bd = 70 * 70;
+    for (const v of Vehicles.list) {
+      if (!v.traffic || v.dead || v.isPlayer || v.missionCar || v.policeUnit || v.emsUnit || !v.ai || v.ai.mode !== 'traffic' || v.ai.parkTarget) continue;
+      const dd = d2(v.x, v.z, px, pz);
+      if (dd <= bd || this.visible(v.x, v.z, 0.2)) continue;
+      bd = dd; best = v;
+    }
+    if (best) best.remove();
+  },
   trySpawn() {
     const px = Player.x, pz = Player.z;
-    const a = Math.random() * TAU, r = rand(110, 210);
-    const n = nearestNode(px + Math.cos(a) * r, pz + Math.sin(a) * r);
+    // (on a road 55 to 150 m off, or almost half the time one ahead where the camera's looking, so the street
+    // you see has its traffic too; never popping up in plain view closer than 110 m, only where a building
+    // hides the spot)
+    let sx, sz;
+    if (Math.random() < 0.45) {
+      const fw = _v3.set(0, 0, -1).applyQuaternion(camera.quaternion), ang = Math.atan2(fw.x, fw.z) + rand(-0.55, 0.55), r = rand(60, 150);
+      sx = camera.position.x + Math.sin(ang) * r; sz = camera.position.z + Math.cos(ang) * r;
+    } else { const a = Math.random() * TAU, r = rand(55, 150); sx = px + Math.cos(a) * r; sz = pz + Math.sin(a) * r; }
+    const n = nearestNode(sx, sz);
     if (!n) return;
     const nbs = nodeNeighbors(n[0], n[1]);
     if (!nbs.length) return;
@@ -251,35 +348,50 @@ const Traffic = {
     const t = rand(0.3, 0.7);
     const x = (n[0] + (nb[0] - n[0]) * t) * P + rt.x * LANE, z = (n[1] + (nb[1] - n[1]) * t) * P + rt.z * LANE;
     const dist = Math.hypot(x - px, z - pz);
-    if (dist < 95) return;
-    if (dist < 160 && this.visible(x, z)) return;
+    if (dist < 50) return;
+    if (dist < 110 && this.visible(x, z) && (dist < 60 || lineOfSight(camera.position.x, camera.position.z, x, z))) return;
     for (const o of Vehicles.list) if (d2(o.x, o.z, x, z) < 14 * 14) return;
     const dch = districtAt(x, z);
     if (Math.random() > (DIST[dch] || DIST.O).traffic) return;
-    let type = this.pickType(dch);
+    let type = this.pickType(dch === 'N' && z < 2 * P ? 'R' : dch);
     let patrol = false;
-    if (Math.random() < 0.06 && Police.heatLevel === 0) { type = 'police'; patrol = true; }
-    const v = Vehicles.spawn(type, x, z, Math.atan2(d.x, d.z));
+    // now and then a bus on the line (never more than two about)
+    if (!['I', 'K'].includes(dch) && Math.random() < 0.07 && Vehicles.list.filter(o => o.t.bus && !o.dead).length < 2) type = 'bus';
+    // (a patrol now and then: as many about as ever, however busy the streets)
+    if (Math.random() < 0.06 / Math.max(1, Crowds.carK()) && Police.heatLevel === 0) { type = pick(['police', 'police', 'psuv', 'psuv', 'interceptor', 'ppickup', 'pmoto']); patrol = true; }
+    const old = dch === 'L' && !patrol && type !== 'taxi' && Math.random() < 0.55;
+    const v = Vehicles.spawn(type, x, z, Math.atan2(d.x, d.z), old ? { color: this.FADED[(Math.random() * this.FADED.length) | 0] } : undefined);
+    if (old && Math.random() < 0.5) this.beater(v);
     v.vx = Math.sin(v.h) * 9; v.vz = Math.cos(v.h) * 9;
     this.makeTrafficAI(v, [n, nb]);
-    if (patrol) { v.ai.mode = 'patrol'; v.policeUnit = true; }
+    if (type === 'bus') { v.ai.cruise = rand(8.5, 10.5); v.ai.look = fillLook({ shirt: '#3a5a8a', jacket: false, hat: false, carry: null, phone: false }); }
+    // a patrol unit has an officer at the wheel; whoever rides a bike wears a helmet, not a hat
+    if (patrol) { v.ai.mode = 'patrol'; v.policeUnit = true; v.ai.look = fillLook(Object.assign({}, LOOK_COP, { fem: Math.random() < 0.28, skin: undefined })); }
+    if (v.t.moto) v.ai.look.hat = false;
     v.traffic = true;
   },
   update(dt) {
     const px = Player.x, pz = Player.z;
     this.spawnT -= dt;
-    const live = Vehicles.list.filter(v => v.traffic && !v.dead).length;
-    if (this.spawnT <= 0 && live < this.target()) { this.spawnT = 0.12; this.trySpawn(); }
+    let live = 0;
+    for (const v of Vehicles.list) if (v.traffic && !v.dead) live++;
+    const want = this.target();
+    if (this.spawnT <= 0 && live < want) { this.spawnT = want - live > 25 ? 0.025 : want - live > 12 ? 0.05 : 0.12; this.trySpawn(); }
+    // more cars about than the hour calls for: one out of sight turns off and is gone
+    this.thinT = (this.thinT || 0) - dt;
+    if (this.thinT <= 0 && live > want * 1.12 + 2) { this.thinT = 0.5; this.thin(px, pz); }
     for (let i = Vehicles.list.length - 1; i >= 0; i--) {
       const v = Vehicles.list[i];
-      if (v.isPlayer || v.missionCar) continue;
+      if (v.isPlayer || v.missionCar || v.staffCar) continue;
       const dd = d2(v.x, v.z, px, pz);
-      if (v.traffic || v.ai) {
-        const far = dd > 330 * 330 || (dd > 240 * 240 && !this.visible(v.x, v.z, 0.2));
+      if ((v.traffic || v.ai) && !(v.ai && v.ai.mode === 'air')) {
+        // (gone once well out of sight, sooner when not in view: the traffic stays round the player)
+        // (V61: not a tow truck on its way to a car: it sets off out of sight, up to 240 m off, and went at once)
+        const far = dd > 270 * 270 || (dd > 165 * 165 && !this.visible(v.x, v.z, 0.2) && !v.towJob);
         const stuckGone = v.ai && v.ai.stuckCount > 3 && dd > 60 * 60 && !this.visible(v.x, v.z, 0.2);
         if ((far || stuckGone) && !(v.ai && v.ai.mode === 'pursuit')) { v.remove(); continue; }
       }
-      if (v.parkedSpot && dd > 230 * 230) { v.parkedSpot.car = null; v.remove(); continue; }
+      if (v.parkedSpot && dd > 210 * 210) { v.parkedSpot.car = null; v.remove(); continue; }
       if (!v.ai && !v.parkedSpot && !v.traffic && dd > 300 * 300) { v.remove(); continue; }
     }
     for (const v of Vehicles.list) if (v.ai && !v.isPlayer) this.drive(v, dt);
@@ -289,10 +401,13 @@ const Traffic = {
       this.parkT = 0.4;
       let parked = 0;
       for (const v of Vehicles.list) if (v.parkedSpot) parked++;
-      const cap = Save.d.settings.quality === 'high' ? 42 : 26;
+      // (more along the curbs when the city is busier)
+      const cap = Math.round((Save.d.settings.quality === 'high' ? 42 : 26) * clamp(0.7 + 0.3 * Crowds.lv()[1] * Crowds.auto, 0.8, 1.45));
       for (let k = 0; k < 40 && parked < cap; k++) {
         const sp = City.parking[(Math.random() * City.parking.length) | 0];
         if (sp.car) continue;
+        // (the depots' spots keep their own vehicles: CityJobs)
+        if (sp.tag && sp.tag !== 'taxi') continue;
         const dd = d2(sp.x, sp.z, px, pz);
         if (dd > 165 * 165 || dd < 40 * 40) continue;
         if (dd < 120 * 120 && this.visible(sp.x, sp.z, 0.5)) continue;
@@ -301,7 +416,9 @@ const Traffic = {
         for (const o of Vehicles.list) if (d2(o.x, o.z, sp.x, sp.z) < 25) { blocked = true; break; }
         if (blocked) continue;
         const type = sp.tag === 'taxi' ? 'taxi' : this.pickType(sp.d);
-        const v = Vehicles.spawn(type, sp.x, sp.z, sp.h, { parked: true });
+        const old = sp.d === 'L' && type !== 'taxi' && Math.random() < 0.7;
+        const v = Vehicles.spawn(type, sp.x, sp.z, sp.h, old ? { parked: true, color: this.FADED[(Math.random() * this.FADED.length) | 0] } : { parked: true });
+        if (old && Math.random() < 0.75) this.beater(v);
         v.parkedSpot = sp; sp.car = v;
         v.alarm = Math.random() < 0.15;
         parked++;

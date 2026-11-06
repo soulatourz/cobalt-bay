@@ -27,6 +27,7 @@ const Grid = {
   },
 };
 function buildCollision() {
+  indexPools();
   for (const b of City.boxes) { b.isBox = true; Grid.add(b, b.x0, b.z0, b.x1, b.z1); }
   for (const c of City.circles) { c.isBox = false; Grid.add(c, c.x - c.r, c.z - c.r, c.x + c.r, c.z + c.r); }
 }
@@ -34,19 +35,25 @@ function buildCollision() {
 const _cand = [];
 // Resolve a circle against static geometry. Moves (s.x, s.z) out of overlaps.
 // Returns accumulated push in s.px/s.pz and the hardest hit collider in s.hit.
-function resolveCircle(s, r, yBottom, onHit) {
+// Boxes are columns from the ground up to h, unless they have a bottom (y0): the upper floors over a shop,
+// the lintel over a door. Whatever passes wholly under the bottom (its top below y0) goes underneath.
+function resolveCircle(s, r, yBottom, onHit, yTop) {
   s.px = 0; s.pz = 0; s.hit = null;
   Grid.query(s.x - r - 0.1, s.z - r - 0.1, s.x + r + 0.1, s.z + r + 0.1, _cand);
   let best = 0;
+  const top = yTop !== undefined ? yTop : yBottom + 1.9;
   for (let i = 0; i < _cand.length; i++) {
     const c = _cand[i];
     if (c.dead) continue;
     if (c.h < yBottom + 0.25) continue;
+    if (c.y0 !== undefined && top < c.y0) continue;
     let px = 0, pz = 0, pen = 0;
     if (c.isBox) {
       const qx = clamp(s.x, c.x0, c.x1), qz = clamp(s.z, c.z0, c.z1);
       const dx = s.x - qx, dz = s.z - qz, dd = dx * dx + dz * dz;
       if (dd >= r * r) continue;
+      // (a pane of glass hit hard enough goes: smashed through)
+      if (onHit && c.kind === 'glass' && onHit(c)) continue;
       if (dd > 1e-9) {
         const d = Math.sqrt(dd); pen = r - d; px = dx / d * pen; pz = dz / d * pen;
       } else {
@@ -67,14 +74,81 @@ function resolveCircle(s, r, yBottom, onHit) {
   return s.hit !== null;
 }
 
-// ground height (beach slope, pond bowl, stunt ramps)
+// ---------- swimming pools: real water, a shallow end and a deep end ----------
+// Each pool's floor slopes along its long side from about a metre at the shallow end to two at the deep end (the
+// small backyard ones only get to about one and a half). A low wall round each basin keeps whoever is in the water
+// in it (stepping off the edge from the deck still drops you in).
+const POOL_CELL = 40, PoolGrid = new Map();
+const poolKey = (i, j) => (i + 512) * 4096 + (j + 512);
+function indexPools() {
+  PoolGrid.clear();
+  for (const p of City.pools) {
+    p.long = p.x1 - p.x0 >= p.z1 - p.z0 ? 'x' : 'z';
+    const len = p.long === 'x' ? p.x1 - p.x0 : p.z1 - p.z0;
+    p.dShallow = 1.05; p.dDeep = len >= 9 ? 2.0 : 1.55;
+    p.wy = CURB - 0.12;
+    for (let i = Math.floor(p.x0 / POOL_CELL); i <= Math.floor(p.x1 / POOL_CELL); i++)
+      for (let j = Math.floor(p.z0 / POOL_CELL); j <= Math.floor(p.z1 / POOL_CELL); j++) {
+        const k = poolKey(i, j);
+        if (!PoolGrid.has(k)) PoolGrid.set(k, []);
+        PoolGrid.get(k).push(p);
+      }
+    if (!p.walled) {
+      p.walled = true;
+      const t = 0.3, h = CURB;
+      City.boxes.push({ x0: p.x0 - t, x1: p.x1 + t, z0: p.z0 - t, z1: p.z0, h, kind: 'pool' }, { x0: p.x0 - t, x1: p.x1 + t, z0: p.z1, z1: p.z1 + t, h, kind: 'pool' },
+        { x0: p.x0 - t, x1: p.x0, z0: p.z0, z1: p.z1, h, kind: 'pool' }, { x0: p.x1, x1: p.x1 + t, z0: p.z0, z1: p.z1, h, kind: 'pool' });
+    }
+  }
+  // the estate's infinity pool
+  const E = EST.pool;
+  if (!E.walled) {
+    E.walled = true;
+    const t = 0.3, h = EST.y;
+    City.boxes.push({ x0: E.x0 - t, x1: E.x1 + t, z0: E.z0 - t, z1: E.z0, h, kind: 'pool' }, { x0: E.x0 - t, x1: E.x1 + t, z0: E.z1, z1: E.z1 + t, h, kind: 'pool' },
+      { x0: E.x0 - t, x1: E.x0, z0: E.z0, z1: E.z1, h, kind: 'pool' }, { x0: E.x1, x1: E.x1 + t, z0: E.z0, z1: E.z1, h, kind: 'pool' });
+  }
+}
+function poolAt(x, z) {
+  const L = PoolGrid.get(poolKey(Math.floor(x / POOL_CELL), Math.floor(z / POOL_CELL)));
+  if (!L) return null;
+  for (let i = 0; i < L.length; i++) { const p = L[i]; if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) return p; }
+  return null;
+}
+function poolDepth(p, x, z) {
+  const t = p.long === 'x' ? (x - p.x0) / (p.x1 - p.x0) : (z - p.z0) / (p.z1 - p.z0);
+  return lerp(p.dShallow, p.dDeep, smooth01((t - 0.35) / 0.35));
+}
+// the sea floor: the beach shelves to two and a half metres, then drops away to eight a little further out
+const SEA_DEEP = 8, SEA_SHELF = 120;
+function seaFloor(z) {
+  if (z < BEACH_Z1) return -BEACH_DEPTH * clamp((z - BEACH_Z0) / (BEACH_Z1 - BEACH_Z0), 0, 1);
+  return -BEACH_DEPTH - (SEA_DEEP - BEACH_DEPTH) * smooth01((z - BEACH_Z1) / SEA_SHELF);
+}
+
+// ground height: the streets are at 0, everything else (sidewalks, blocks, verges, quays) is up one curb;
+// then the beach slope, the pond bowl, the pools and the stunt ramps
+function groundBase(x, z) {
+  if (z < EST.dzFlat && z > EST.z0 && x > EST.x0 && x < EST.x1) { const e = estateHeight(x, z); if (e !== undefined) return e; }
+  if (onRoad(x, z)) return 0;
+  // a gas station's driveways ramp up from the gutter
+  if (City.drives.length) { const dr = stationDriveAt(x, z); if (dr) return driveHeight(dr, x); }
+  // the gate road to Fort Arroyo ramps up from the avenue over the kerb line
+  if (x < -7 && x > -11.5 && z > BASE.gateZ0 && z < BASE.gateZ1) return CURB * clamp((-7 - x) / 4.5, 0, 1);
+  // (the marina's pontoons and its gangway)
+  if (z > 999.0 && z < 1063.5 && x > 883.5 && x < 1049.5) { const my = marinaDeckY(x, z); if (my !== undefined) return my; }
+  // (the pier's deck: ground over the sand and the sea)
+  if (z > 990.0 && z < 1084.0 && x > 804.0 && x < 859.0) { const py = pierDeckY(x, z); if (py !== undefined) return py; }
+  if (x < JX0 && z > BEACH_Z0) return seaFloor(z);
+  if (PoolGrid.size) { const pl = poolAt(x, z); if (pl) return CURB - poolDepth(pl, x, z); }
+  return CURB;
+}
 function groundHeight(x, z) {
-  let g = 0;
-  if (x < JX0 && z > BEACH_Z0) g = -BEACH_DEPTH * clamp((z - BEACH_Z0) / (BEACH_Z1 - BEACH_Z0), 0, 1);
+  let g = groundBase(x, z);
   const pdx = x - POND.x, pdz = z - POND.z;
   if (pdx * pdx + pdz * pdz < POND.r * POND.r) {
     const pd = Math.sqrt(pdx * pdx + pdz * pdz);
-    g = Math.min(g, -0.75 * smooth01((POND.r - pd) / 5));
+    g = Math.min(g, CURB - (CURB + 2.3) * smooth01((POND.r - pd) / 6));
   }
   for (let i = 0; i < City.ramps.length; i++) {
     const r = City.ramps[i];
@@ -82,14 +156,30 @@ function groundHeight(x, z) {
     if (dx > 9 || dx < -9 || dz > 9 || dz < -9) continue;
     const sh = Math.sin(r.h), ch = Math.cos(r.h);
     const along = dx * sh + dz * ch, side = -dx * ch + dz * sh;
-    if (Math.abs(side) < r.wid / 2 && Math.abs(along) < r.len / 2) g = Math.max(g, r.ht * (along + r.len / 2) / r.len);
+    if (r.base === undefined) r.base = groundBase(r.x, r.z);
+    if (Math.abs(side) < r.wid / 2 && Math.abs(along) < r.len / 2) g = Math.max(g, r.base + r.ht * (along + r.len / 2) / r.len);
   }
   return g;
 }
+// the floor under someone standing at height y, from the walkable floors above the ground (City.slabs): flat slabs
+// { x0, x1, z0, z1, y } and stair runs { ..., ya, yb, axis } rising from ya at the low-coordinate end to yb at the
+// other. Only a floor within a step of the feet counts (so you walk under a slab, and up a stair). -Infinity: none
+function floorAt(x, z, y) {
+  let best = -Infinity;
+  for (let i = 0; i < City.slabs.length; i++) {
+    const s = City.slabs[i];
+    if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
+    const top = s.axis ? lerp(s.ya, s.yb, s.axis === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0)) : s.y;
+    if (top <= y + 0.5 && top > best) best = top;
+  }
+  return best;
+}
 function waterSurfaceAt(x, z) {
+  { const P0 = EST.pool; if (x > P0.x0 && x < P0.x1 && z > P0.z0 && z < P0.z1) return EST.y - 0.1; }
+  if (PoolGrid.size) { const pl = poolAt(x, z); if (pl) return pl.wy; }
   const pdx = x - POND.x, pdz = z - POND.z;
   if (pdx * pdx + pdz * pdz < POND.r * POND.r) return -0.12;
-  if (x < JX0 && z > BEACH_Z0) return WATER_Y;
+  if (x < JX0 && z > BEACH_Z0) return z > 990.0 && z < 1084.0 && x > 804.0 && x < 859.0 && pierDeckY(x, z) !== undefined ? -99 : WATER_Y;
   return -99;
 }
 function rampAt(x, z, pad = 0) {
@@ -110,7 +200,8 @@ function raycastStatic(x0, y0, z0, x1, y1, z1) {
   let tBest = 1;
   for (let i = 0; i < _cand.length; i++) {
     const c = _cand[i];
-    if (!c.isBox || c.dead || c.h < 2.2) continue;
+    if (!c.isBox || c.dead || c.h < 2.2 || c.noCam) continue;
+    if (c.y0 !== undefined && Math.max(y0, y1) < c.y0) continue;
     let tmin = 0, tmax = tBest;
     if (Math.abs(dx) < 1e-9) { if (x0 < c.x0 || x0 > c.x1) continue; }
     else {
@@ -127,18 +218,40 @@ function raycastStatic(x0, y0, z0, x1, y1, z1) {
       if (tmin > tmax) continue;
     }
     const yAt = y0 + (y1 - y0) * tmin;
+    if (c.y0 !== undefined) {
+      // a box with a bottom: hit only where the segment is between its bottom and top inside it
+      const yB = y0 + (y1 - y0) * tmax, lo = Math.min(yAt, yB), hi = Math.max(yAt, yB);
+      if (hi < c.y0 || lo > c.h) continue;
+      if (yAt >= c.y0 && yAt < c.h) { if (tmin < tBest) tBest = tmin; continue; }
+      const tc = (c.y0 - y0) / ((y1 - y0) || 1e-9);
+      if (tc >= tmin && tc <= tmax && tc < tBest) tBest = tc;
+      continue;
+    }
     if (yAt < c.h && tmin < tBest) tBest = tmin;
   }
   return tBest;
 }
 function lineOfSight(ax, az, bx, bz) { return raycastStatic(ax, 1.6, az, bx, 1.6, bz) >= 0.999; }
 
+// under a roof or a ceiling here (a box with a bottom over your head: the floors over a shop, a canopy, a lobby's
+// ceiling, a stand's roof): whoever's deciding about an umbrella
+const _covCand = [];
+function coveredAt(x, y, z) {
+  Grid.query(x - 0.05, z - 0.05, x + 0.05, z + 0.05, _covCand);
+  for (const c of _covCand) {
+    if (c.dead || !c.isBox || c.y0 === undefined) continue;
+    if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && c.y0 > y + 1.0 && c.y0 < y + 60) return true;
+  }
+  return false;
+}
 // is a point free of static geometry (for spawning)?
-function pointFree(x, z, r) {
+// (y: someone standing at that height, upstairs: only what's at their level is in the way)
+function pointFree(x, z, r, y) {
   Grid.query(x - r, z - r, x + r, z + r, _cand);
   for (const c of _cand) {
     if (c.dead) continue;
-    if (c.isBox) { if (x + r > c.x0 && x - r < c.x1 && z + r > c.z0 && z - r < c.z1) return false; }
+    if (y !== undefined) { if (c.h < y + 0.25 || (c.y0 !== undefined && c.y0 > y + 1.9)) continue; }
+    if (c.isBox) { if (y === undefined && c.y0 !== undefined && c.y0 > 2) continue; if (x + r > c.x0 && x - r < c.x1 && z + r > c.z0 && z - r < c.z1) return false; }
     else if (d2(x, z, c.x, c.z) < (r + c.r) * (r + c.r)) return false;
   }
   return true;
