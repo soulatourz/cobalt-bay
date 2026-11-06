@@ -13,9 +13,9 @@ export async function aimlock({ page, ev, shot, step }) {
     // (nobody else wanders in: just the three of them out there)
     cb.Peds.trySpawn = () => {}; cb.Peds.spawnInView = () => null; cb.CityLife.update = () => {};
   });
-  // the middle of the park, looking north (+z)
+  // the middle of the park, looking north (+z) (the Central Green's block, at 4,4: V65's Mirador Park is a G too)
   const spot = await ev(() => {
-    const cb = window.__cb, G = cb.City.blocks.filter(b => b.d === 'G');
+    const cb = window.__cb, G = cb.City.blocks.filter(b => b.d === 'G' && b.bi === 4 && b.bj === 4);
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const b of G) { x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); z0 = Math.min(z0, b.z0); z1 = Math.max(z1, b.z1); }
     return { x: (x0 + x1) / 2, z: (z0 + z1) / 2 - 12 };
