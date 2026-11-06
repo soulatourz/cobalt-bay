@@ -236,13 +236,15 @@ const Homes = {
   trained(what) {
     Save.d.home.lastGym = Save.d.stats.time;
     Laundry.sweatUp(0.9);
-    // (V64: with Kayla, your trainer, it counts double)
-    const k = typeof Household !== 'undefined' && Household.trainBoost ? 2 : 1;
-    if (k > 1) Household.trainBoost = false;
+    // (V64: with Kayla, your trainer, it counts double. Going out with a fitness trainer already doubles it, so with
+    // both it doesn't double twice; and what it says is what you got)
+    const kay = typeof Household !== 'undefined' && Household.trainBoost, perk = Perks.has('train');
+    if (kay) Household.trainBoost = false;
+    const k = kay && !perk ? 2 : 1, got = k * (perk ? 2 : 1);
     Skills.add('strength', 5 * k); Skills.add('stamina', 4 * k);
     Time.addHours(1);
     Player.health = Math.min(Player.maxHealth, Player.health + 10);
-    HUD.big('Workout done', `${what}${k > 1 ? ' with Kayla' : ''} · Strength +${5 * k} · Stamina +${4 * k}`, 'good');
+    HUD.big('Workout done', `${what}${kay ? ' with Kayla' : ''} · Strength +${5 * got} · Stamina +${4 * got}`, 'good');
     Save.write();
   },
   workout() {
