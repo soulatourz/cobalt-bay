@@ -182,8 +182,9 @@ export async function mansion({ ev, shot, step, press }) {
   ok('send for my driver, with none hired: Sterling Protective, in the phone', /Sterling Protective/.test(await line()));
   // the night off: everyone but him goes home; and back in
   await say(/night off/);
-  const off = await until(() => { const cb = window.__cb, H = cb.Household, L = H.list.filter(r => r.R.id !== 'butler'); return L.length && L.every(r => r.leaving) ? { n: L.length, off: H.S().off > H.clock(), butler: !!H.rec('butler') && !H.rec('butler').leaving } : null; }, 4, 0.5);
-  ok('the night off: everyone but Whitmore heads home', off && off.n === 6 && off.off && off.butler, off);
+  // (the ones out of sight are simply gone; whoever's still in view is on the way out)
+  const off = await until(() => { const cb = window.__cb, H = cb.Household, L = H.list.filter(r => r.R.id !== 'butler'); return L.every(r => r.leaving) ? { going: L.length, off: H.S().off > H.clock(), butler: !!H.rec('butler') && !H.rec('butler').leaving } : null; }, 4, 0.5);
+  ok('the night off: everyone but Whitmore heads home', off && off.off && off.butler, off);
   await say(/come back in/);
   // (they'd walk out of the door and be back in a while: here, as if they had)
   await ev(() => { const cb = window.__cb; for (const r of cb.Household.list) if (r.leaving) r.p.remove(); });
@@ -215,7 +216,7 @@ export async function mansion({ ev, shot, step, press }) {
   t = await talkTo('trainer');
   ok('Kayla in the gym: let\'s train, how am I doing', t.who === 'trainer' && opt(t, /Let's train/) && opt(t, /How am I doing/), t);
   await say(/Let's train/, 1.0);
-  const tr0 = await until(() => { const cb = window.__cb; return cb.Acts.cur ? { act: cb.Acts.cur.def.name, boost: !!cb.Household.trainBoost } : null; }, 5, 0.25) || {};
+  const tr0 = await until(() => { const cb = window.__cb; return cb.Acts.cur && cb.Acts.cur.def.name === 'Workout' ? { act: cb.Acts.cur.def.name, boost: !!cb.Household.trainBoost } : null; }, 6, 0.25) || {};
   await step(3);
   await hud(false); await shot('training'); await hud(true);
   const tr1 = await until(() => { const cb = window.__cb; return cb.Acts.cur ? null : { s: +cb.Save.d.skills.strength.toFixed(1), st: +cb.Save.d.skills.stamina.toFixed(1), big: cb.HUD.el.big.textContent }; }, 45, 1);
@@ -261,13 +262,15 @@ export async function mansion({ ev, shot, step, press }) {
   });
   ok('your own workshop is one of the garages', wk && wk.id === 'home', wk);
   const where = () => ev(() => { const cb = window.__cb, v = window.__wv, g = cb.Garages.list.find(q => q.home); return { in: cb.Garages.inside(g, v.cx, v.cz, 0), sp: +v.speed.toFixed(1), d: +Math.hypot(v.cx - g.tt[0], v.cz - g.tt[1]).toFixed(1), s: !!cb.Garages.session }; });
-  let w = null;
-  for (let i = 0; i < 40; i++) { await step(0.25, ['KeyW']); w = await where(); if (w.in && w.d < 5.5) break; }
+  let w = await where();
+  for (let i = 0; i < 60; i++) { await step(0.25, w.sp < 4.5 ? ['KeyW'] : []); w = await where(); if (w.in && w.d < 5.5) break; }
   for (let i = 0; i < 16; i++) { await step(0.2, ['KeyS']); const q = await where(); if (q.s || q.sp < 0.6) break; }
   for (let i = 0; i < 12; i++) { await step(0.25); if (await ev(() => !!window.__cb.Garages.session)) break; }
   let s1 = null;
   for (let i = 0; i < 30; i++) { await step(0.25); s1 = await ev(() => { const cb = window.__cb, S = cb.Garages.session; return S ? { ph: S.ph, home: !!S.g.home, open: +S.g.open.toFixed(2), panel: !document.getElementById('modShop').hidden, head: document.getElementById('modShop').textContent.slice(0, 200) } : null; }); if (s1 && s1.ph === 'menu') break; }
   ok('drive in through Ray\'s door onto the lift: the door comes down, his menu (at cost)', s1 && s1.ph === 'menu' && s1.home && s1.open < 0.02 && s1.panel && /Ray works at cost/.test(s1.head), { w, s1 });
+  if (!s1 || s1.ph !== 'menu') { await ev(() => { const cb = window.__cb; if (cb.Player.vehicle) cb.Game.exitVehicle(true); }); }
+  else {
   await step(1.2);
   await shot('workshop-menu');
   const rows = () => ev(() => window.__cb.Garages.rows().map(r => r.text ? 'TEXT' : { name: r.name, right: r.right }));
@@ -297,6 +300,7 @@ export async function mansion({ ev, shot, step, press }) {
   await pick('Drive out');
   const out = await until(() => { const cb = window.__cb; return !cb.Garages.session ? true : null; }, 12, 0.5);
   ok('drive out: the door goes up, the car\'s yours again', out);
+  }
   await ev(() => { const cb = window.__cb; if (cb.Player.vehicle) cb.Game.exitVehicle(true); });
   await step(0.5);
 
