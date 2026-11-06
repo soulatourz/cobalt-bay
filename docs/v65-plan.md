@@ -1,8 +1,8 @@
 # V65 plan: Cobalt Bay at 36 × 24 blocks (the map four times the size)
 
-Written November 6, 2026, from a read-only survey of the code. Phases and who has them are at the end. Open
-decision for the owner: land is 3× today with the bay below the old city (the map is 4×); for 4× the land, widen
-to 45 columns instead of 36 (about 25% more cost). Phases 0, 1, 3 and 6 don't depend on it; phase 2 does.
+Written November 6, 2026, from a read-only survey of the code. Phases and who has them are at the end. Decided by
+the owner on November 7: **the land three times today's, with the bay** below the old city (36 × 24 blocks; the map
+is 4×). The alternative, 45 columns for four times the land, was turned down.
 
 ## Recommendation
 
@@ -305,7 +305,9 @@ off the deck, GPS uses the freeway, nobody below "sees" you on the deck).
 | 7. Optional | Metro extension, missions, races, places in the new districts, a south-east fire/ambulance station | — | — |
 
 ## Who has what (November 7)
-- Phases 0 and 1 (baselines, layoutcheck, the refactor with identical output): a helper on branch `v65-refactor`.
-- Phase 3 groundwork on today's map (view culling, signals, LampMap patches, indices): a helper on `v65-perf`.
-- Phase 6a–c (decks, vehicles on a deck, a test ramp, collision under it): a helper on `v65-decks`.
+Each helper works in its own git worktree (/home/claude/wt/<name>) on its own branch, and runs browser tests only
+through the shared gate (/home/claude/bin/cbrun: two at a time on this two-core machine).
+- Phases 0 and 1 (baselines, layoutcheck, the refactor with identical output): branch `v65-refactor`.
+- Phase 3 groundwork on today's map (view culling, signals, LampMap patches, indices): branch `v65-perf`.
+- Phase 6a–c (decks, vehicles on a deck, a test ramp, collision under it): branch `v65-decks`.
 - Phase 2 onward, the merges and every release: the builder, once V64 has shipped.
