@@ -263,7 +263,7 @@ const Household = {
     Dating.endTalk();
     HUD.openShop('custom', {
       title: 'Bring a car round', sub: 'Whitmore has it brought to the front door',
-      items: cars.slice(0, 9).map(c => ({ id: 'car' + c.id, name: VTYPES[c.type].name, desc: (c.mods ? 'tuned · ' : '') + (c.color || ''), price: 0, btnText: 'Bring it', custom: () => { this.bringCar(c); return true; } })),
+      items: () => cars.slice(0, 9).map(c => ({ id: 'car' + c.id, name: VTYPES[c.type].name, desc: (c.mods ? 'tuned · ' : '') + (c.color || ''), price: 0, btnText: 'Bring it', custom: () => { this.bringCar(c); return true; } })),
     });
   },
   // the car brought to the front: it rolls up out of the garage and stops under the trees by the door
@@ -415,7 +415,7 @@ const Household = {
     const worth = (H.cars || []).reduce((s, c) => s + ((Dealer && Dealer.prices && Dealer.prices[c.type]) || 0), 0);
     HUD.openShop('custom', {
       title: 'Your accounts', sub: `Cash ${fmtMoney(Save.d.cash)} · bank ${fmtMoney(Money.bank())}`,
-      items: [
+      items: () => [
         { id: 'a1', name: 'In the garage', desc: `${cars} of ${EST.bays.length} bays · about ${fmtMoney(worth)} at list price`, price: 0, btnText: '—', custom: () => true, keepOpen: true },
         { id: 'a2', name: 'The household', desc: `${HOUSE_STAFF.length} staff · ${fmtMoney(tot)} a week in wages`, price: 0, btnText: '—', custom: () => true, keepOpen: true },
         { id: 'a3', name: 'Your skills', desc: `Strength ${Math.round(Save.d.skills.strength)} · stamina ${Math.round(Save.d.skills.stamina)} · driving ${Math.round(Save.d.skills.driving || 0)}`, price: 0, btnText: '—', custom: () => true, keepOpen: true },

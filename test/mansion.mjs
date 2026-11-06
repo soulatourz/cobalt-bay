@@ -138,7 +138,8 @@ export async function mansion({ ev, shot, step, press }) {
   ok('Y by Mr. Whitmore: a car brought round, something to eat, the laundry, the driver, the night off, the wages (no party by day)', t.who === 'butler' && ['Bring a car round', 'something to eat', 'laundry', 'driver', 'night off', 'owe the staff'].every(s => t.opts.some(o => o.includes(s))) && !opt(t, /party/), t);
   await say(/owe the staff/);
   const wl = await line();
-  ok('the wages: $9,150 a week for the seven of them, out of the account', /\$9,150 a week/.test(wl), wl);
+  const wk7 = await ev(() => window.__cb.HOUSE_STAFF.reduce((s, R) => s + R.wage, 0));
+  ok('the wages: $9,200 a week for the seven of them, out of the account', wk7 === 9200 && /\$9,200 a week/.test(wl), { wk7, wl });
   await say(/Bring a car round/, 0.6);
   const sh = await ev(() => { const cb = window.__cb; return { open: !!cb.HUD.shopOpen, items: cb.HUD.shopOpen ? cb.HUD.shopItems.map(i => i.name) : [], talk: !!cb.Dating.talk }; });
   ok('bring a car round: a list of your cars to choose from', sh.open && sh.items.length >= 5 && !sh.talk, sh);
@@ -305,7 +306,7 @@ export async function mansion({ ev, shot, step, press }) {
   const lp = await prompt();
   await press('KeyE'); await step(0.5);
   const acc = await ev(() => { const cb = window.__cb; return cb.HUD.shopOpen ? cb.HUD.shopItems.map(i => i.name + ': ' + i.desc) : null; });
-  ok('the laptop in the study: your accounts (25 of 25 bays, the household\'s wages)', /Your laptop/.test(lp) && acc && /25 of 25 bays/.test(acc[0]) && /\$9,150 a week/.test(acc[1]), { lp, acc });
+  ok('the laptop in the study: your accounts (25 of 25 bays, the household\'s wages)', /Your laptop/.test(lp) && acc && /25 of 25 bays/.test(acc[0]) && /\$9,200 a week/.test(acc[1]), { lp, acc });
   await hud(false); await shot('laptop'); await hud(true);
   await ev(() => window.__cb.HUD.closeShop());
 
@@ -316,7 +317,7 @@ export async function mansion({ ev, shot, step, press }) {
     H.payroll();
     return { paid: Math.round(b0 - cb.Money.total()), left: +(cb.Household.clock() - S.paidAt).toFixed(1), toast: cb.HUD.el.toasts.textContent.slice(0, 120) };
   });
-  ok('payday: $9,150 for the week out of the account, the next in seven days', pay.paid === 9150 && pay.left === 0.5 && /wages/.test(pay.toast), pay);
+  ok('payday: $9,200 for the week out of the account, the next in seven days', pay.paid === 9200 && pay.left === 0.5 && /wages/.test(pay.toast), pay);
 
   // ===== J. the evening: a party; she stays the night =====
   await ev(() => { window.__cb.Time.hour = 20; });
