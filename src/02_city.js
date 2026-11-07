@@ -607,6 +607,24 @@ function genCity() {
     v65Block(dch, bi, bj, x0, x1, z0, z1, key, HOOD);
     sideFurniture(blk, rnd);
   }
+  // ----- Mirador Park (V66): lawns and paths round a fountain plaza, trees, benches; from a stream of its own -----
+  {
+    const M = SUPERS.find(s => s.id === 'mirador');
+    if (M && cellLand(M.i0, M.j0)) {
+      const R3 = mulberry32(6606), r3 = (a, b) => a + R3() * (b - a), cx = M.cx, cz = M.cz;
+      for (let k = 0; k < 64; k++) {
+        const x = r3(M.x0 + 6, M.x1 - 6), z = r3(M.z0 + 6, M.z1 - 6), rad = Math.hypot(x - cx, z - cz);
+        if (Math.abs(x - cx) < 4 || Math.abs(z - cz) < 4) continue;          // the paths across
+        if (Math.abs(rad - 48) < 4 || rad < 22) continue;                    // the ring path, the plaza
+        tree(x, z, r3(0.9, 1.5), 0, R3);
+      }
+      // the fountain: a stone basin and its water, a column, a bowl on top
+      cyl(cx, cz, 7.5, 0, 0.7, '#d8d2c4', 24); cyl(cx, cz, 6.9, 0.05, 0.56, '#3f7f96', 24);
+      cyl(cx, cz, 0.9, 0, 2.6, '#d8d2c4', 10); cyl(cx, cz, 2.4, 2.4, 2.75, '#d8d2c4', 16);
+      circle(cx, cz, 7.5, 0.8, 'solid');
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + TAU / 16; small(cx + Math.cos(a) * 13, cz + Math.sin(a) * 13, 'bench'); }
+    }
+  }
 }
 // a V65 block, by its district's letter: for now what the city's own generators make of it (the districts' own
 // looks come in later phases: docs/v65-plan.md §4). H: the block's helpers, H.rnd its stream

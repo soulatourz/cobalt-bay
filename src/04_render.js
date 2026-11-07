@@ -284,6 +284,7 @@ const float P = ${P.toFixed(1)}; const float HR = ${HR.toFixed(1)}; const float 
 const float NX = ${NX.toFixed(1)}; const float NZ = ${NZ.toFixed(1)};
 const vec4 PARK = vec4(${PARK.x0.toFixed(1)}, ${PARK.z0.toFixed(1)}, ${PARK.x1.toFixed(1)}, ${PARK.z1.toFixed(1)});
 const vec3 POND = vec3(${POND.x.toFixed(1)}, ${POND.z.toFixed(1)}, ${POND.r.toFixed(1)});
+${(() => { const M = SUPERS.find(s => s.id === 'mirador') || { x0: 0, z0: 0, x1: 0, z1: 0, cx: 0, cz: 0 }; return `const vec4 MPARK = vec4(${M.x0.toFixed(1)}, ${M.z0.toFixed(1)}, ${M.x1.toFixed(1)}, ${M.z1.toFixed(1)}); const vec2 MPC = vec2(${M.cx.toFixed(1)}, ${M.cz.toFixed(1)});`; })()}
 float blockType(vec2 p){
   vec2 bi = clamp(floor(p / P), vec2(0.0), vec2(NX - 1.0, NZ - 1.0));
   return floor(texture2D(uBlocks, (bi + 0.5) / vec2(NX, NZ)).r * 255.0 / 20.0 + 0.5);
@@ -525,6 +526,20 @@ void groundEval(vec2 p){
     }
     vec3 g = lawn(p, 0.5);
     g *= 0.96 + 0.06 * step(0.5, fract((p.x + p.y) / 7.0));
+    gAlb = g; return;
+  }
+  // (V66: Mirador Park, a fountain plaza in pale pavers, paths across and round it, lawn)
+  if (p.x > MPARK.x && p.x < MPARK.z && p.y > MPARK.y && p.y < MPARK.w) {
+    vec2 q = p - MPC; float r = length(q);
+    if (r < 20.0) {
+      vec2 j = abs(fract(q / 2.4 + 0.5) - 0.5) * 2.4;
+      vec3 c = vec3(0.8, 0.76, 0.68) * (0.9 + 0.1 * n2); if (min(j.x, j.y) < 0.04) c *= 0.82;
+      if (abs(r - 19.4) < 0.6) c = vec3(0.56, 0.54, 0.5);
+      gAlb = c; gRough = 0.8; return;
+    }
+    if (abs(q.x) < 2.0 || abs(q.y) < 2.0 || abs(r - 48.0) < 2.0) { gAlb = vec3(0.74, 0.64, 0.48) * (0.88 + 0.14 * n2 + 0.06 * gNz(p * 7.0)); gRough = 0.95; return; }
+    vec3 g = lawn(p, 0.5);
+    g *= 0.96 + 0.06 * step(0.5, fract((p.x - p.y) / 7.0));
     gAlb = g; return;
   }
   if (ty < 0.5) {
