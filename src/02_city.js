@@ -96,6 +96,12 @@ function districtName(x, z) {
     const i = clamp(Math.floor(x / P), 0, NX - 1), j = clamp(Math.floor(z / P), 0, NZ - 1);
     for (const [nm, i0, i1, j0, j1] of V66_NAMES) if (i >= i0 && i <= i1 && j >= j0 && j <= j1) return nm;
   }
+  // (just off the new land's edge, out past the coast road: the Coral Shores promenade, the east quays, under the hills;
+  // and a little way out to sea off them: the neighbourhood on the shore beside it, not the old city's docks)
+  if (x > BAY_X - HR && (x >= W + HR || z >= H + HR || z <= -HR) && x < W + 200 && z > -200 && z < H + 200) {
+    const i = clamp(Math.floor(x / P), BAY_X / P, NX - 1), j = clamp(Math.floor(z / P), 0, NZ - 1);
+    for (const [nm, i0, i1, j0, j1] of V66_NAMES) if (i >= i0 && i <= i1 && j >= j0 && j <= j1) return nm;
+  }
   if (x > OLD_NX * P + HR && x < BAY_X + HR && z > -HR && z < SEA_Z + HR) {
     const j = Math.floor(z / P);
     if (j <= 2) return 'Crescent Hill';
