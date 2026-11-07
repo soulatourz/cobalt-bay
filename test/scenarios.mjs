@@ -2993,3 +2993,4 @@ export { v66, memprobe } from "./v66.mjs";
 export { v63 } from "./v63.mjs";
 export { mansion } from "./mansion.mjs";
 export { highway } from "./highway.mjs";
+export { freeway } from "./freeway.mjs";
