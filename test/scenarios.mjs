@@ -2989,7 +2989,7 @@ export { loot } from "./loot.mjs";
 export { chop } from "./chop.mjs";
 export { staff } from "./staff.mjs";
 export { business } from "./business.mjs";
-export { v66 } from "./v66.mjs";
+export { v66, memprobe } from "./v66.mjs";
 export { v63 } from "./v63.mjs";
 export { mansion } from "./mansion.mjs";
 export { highway } from "./highway.mjs";

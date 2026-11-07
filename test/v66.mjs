@@ -60,3 +60,29 @@ export async function v66({ ev, shot, step, tp }) {
   await air('air-port', [3100, 120, 900], [2700, 0, 600]);
   done();
 }
+
+// ---------- how much the city holds in memory: geometry (vertices, indices) by kind of mesh, textures, the JS heap ----------
+// node test/play.mjs memprobe   (run it with the machine to itself: CB_EXCLUSIVE=1 through the gate)
+export async function memprobe({ ev, step }) {
+  await step(2);
+  const m = await ev(() => {
+    const cb = window.__cb, R = cb.renderer, by = {};
+    let verts = 0, idx = 0, meshes = 0, inst = 0, bytes = 0;
+    const seen = new Set();
+    cb.scene.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      meshes++; if (o.isInstancedMesh) inst += o.count;
+      const g = o.geometry; if (seen.has(g)) return; seen.add(g);
+      const v = g.attributes.position ? g.attributes.position.count : 0, i = g.index ? g.index.count : 0;
+      let b = 0; for (const k in g.attributes) b += g.attributes[k].array.byteLength; if (g.index) b += g.index.array.byteLength;
+      if (o.isInstancedMesh && o.instanceMatrix) b += o.instanceMatrix.array.byteLength;
+      verts += v; idx += i; bytes += b;
+      const key = (o.material && (o.material.name || (o.material.customProgramCacheKey && o.material.customProgramCacheKey()) || o.material.type)) || '?';
+      const e = by[key] || (by[key] = { n: 0, mb: 0 }); e.n++; e.mb += b / 1048576;
+    });
+    const top = Object.entries(by).sort((a, b) => b[1].mb - a[1].mb).slice(0, 14).map(([k, e]) => `${k}: ${e.n} geo, ${e.mb.toFixed(1)} MB`);
+    const pm = performance.memory || {};
+    return { NX: cb.NX, meshes, inst, uniqueGeo: seen.size, verts, idx, geoMB: +(bytes / 1048576).toFixed(1), info: R.info.memory, render: R.info.render, heapMB: pm.usedJSHeapSize ? +(pm.usedJSHeapSize / 1048576).toFixed(0) : null, top };
+  });
+  console.log('MEM', JSON.stringify(m));
+}
