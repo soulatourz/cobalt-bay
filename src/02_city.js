@@ -489,6 +489,11 @@ function genCity() {
   // bollards along quay edges
   for (let z = -40; z < QUAY_S2; z += 12) cyl(QUAY_E - 1.2, z, 0.3, 0, 0.8, '#2a2d33', 6);
   for (let x = JX1 + 6; x < QUAY_SX; x += 12) cyl(x, QUAY_S - 1.2, 0.3, 0, 0.8, '#2a2d33', 6);
+  // (V66: and along the bay's east quay and the south coast's)
+  if (BAY_EAST) {
+    for (let z = QUAY_S + 6; z < QUAY_S2 - 4; z += 12) cyl(BAY_QX + 1.2, z, 0.3, 0, 0.8, '#2a2d33', 6);
+    for (let x = BAY_QX + 6; x < QUAY_E - 4; x += 12) cyl(x, QUAY_S2 - 1.2, 0.3, 0, 0.8, '#2a2d33', 6);
+  }
 
   // ----- world boundary & water edges -----
   box(WALL_W - 4, WALL_W, -400, SEA_Z + 400, 50, 'wall');
@@ -496,6 +501,8 @@ function genCity() {
   box(QUAY_E, QUAY_E + 4, -400, QUAY_S2 + 0.5, 50, 'wall');
   // (the old south quay's edge: 02u_marina.js finds this wall by its west end, JX1)
   box(JX1, QUAY_SX + 4, QUAY_S, QUAY_S + 4, 50, 'wall');
+  // (V66: the bay's east quay, and the south coast's quay out to the east quay: nobody falls in, no boat climbs out)
+  if (BAY_EAST) { box(BAY_QX - 4, BAY_QX, QUAY_S, QUAY_S2 + 4, 50, 'wall'); box(BAY_QX - 4, QUAY_E + 4, QUAY_S2, QUAY_S2 + 4, 50, 'wall'); }
   box(JX0 - 4, JX0, BEACH_Z0, JETTY_END + 4, 50, 'wall');
   box(JX1, JX1 + 4, QUAY_S, JETTY_END + 4, 50, 'wall');
   box(JX0 - 4, JX1 + 4, JETTY_END, JETTY_END + 4, 50, 'wall');
@@ -600,11 +607,30 @@ function genCity() {
     v65Block(dch, bi, bj, x0, x1, z0, z1, key, HOOD);
     sideFurniture(blk, rnd);
   }
+  // ----- Mirador Park (V66): lawns and paths round a fountain plaza, trees, benches; from a stream of its own -----
+  {
+    const M = SUPERS.find(s => s.id === 'mirador');
+    if (M && cellLand(M.i0, M.j0)) {
+      const R3 = mulberry32(6606), r3 = (a, b) => a + R3() * (b - a), cx = M.cx, cz = M.cz;
+      for (let k = 0; k < 64; k++) {
+        const x = r3(M.x0 + 6, M.x1 - 6), z = r3(M.z0 + 6, M.z1 - 6), rad = Math.hypot(x - cx, z - cz);
+        if (Math.abs(x - cx) < 4 || Math.abs(z - cz) < 4) continue;          // the paths across
+        if (Math.abs(rad - 48) < 4 || rad < 22) continue;                    // the ring path, the plaza
+        tree(x, z, r3(0.9, 1.5), 0, R3);
+      }
+      // the fountain: a stone basin and its water, a column, a bowl on top
+      cyl(cx, cz, 7.5, 0, 0.7, '#d8d2c4', 24); cyl(cx, cz, 6.9, 0.05, 0.56, '#3f7f96', 24);
+      cyl(cx, cz, 0.9, 0, 2.6, '#d8d2c4', 10); cyl(cx, cz, 2.4, 2.4, 2.75, '#d8d2c4', 16);
+      circle(cx, cz, 7.5, 0.8, 'solid');
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + TAU / 16; small(cx + Math.cos(a) * 13, cz + Math.sin(a) * 13, 'bench'); }
+    }
+  }
 }
 // a V65 block, by its district's letter: for now what the city's own generators make of it (the districts' own
 // looks come in later phases: docs/v65-plan.md §4). H: the block's helpers, H.rnd its stream
 function v65Block(dch, bi, bj, x0, x1, z0, z1, key, H) {
-  if (dch === 'N' && bj < 2) { genRichBlock(bi, bj, x0, x1, z0, z1, key, H); City.blockGround[bj * NX + bi] = 8; }
+  if (STATION_SITES[key]) eastStation(bi, bj, x0, x1, z0, z1, key, H);
+  else if (dch === 'N' && bj < 2) { genRichBlock(bi, bj, x0, x1, z0, z1, key, H); City.blockGround[bj * NX + bi] = 8; }
   else if (dch === 'D') genEastgateBlock(bi, bj, x0, x1, z0, z1, key, H);
   else if (dch === 'L') genLowBlock(bi, bj, x0, x1, z0, z1, key, H);
   else if (dch === 'S') genHarborBlock(bi, bj, x0, x1, z0, z1, key, H);

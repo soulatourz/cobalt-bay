@@ -4,6 +4,8 @@
 // ============================================================
 let renderer, scene, camera, maxAniso = 4;
 const Mats = {}, Tex = {}, Inst = {}, Sky = {}, World = {};
+// how many driveway cut-outs the ground shader looks at: every station's and drive-thru's (V66: more than the 16 it had)
+const DRV_N = () => Math.min(64, Math.max(16, City.drives.length));
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v3 = new THREE.Vector3(), _s3 = new THREE.Vector3(), _e = new THREE.Euler();
 const _col = new THREE.Color();
 const C = h => new THREE.Color(h);
@@ -278,12 +280,12 @@ const GROUND_GLSL = `
 uniform sampler2D uBlocks, uRoads, tAsph, tAsphN, tConcG, tConcGN, tGrassG, tAO, tLampMap;
 uniform vec4 uAORect, uLampRect;
 uniform float uTimeG, uLampOnG;
-uniform vec4 uDrv[16];
+uniform vec4 uDrv[${DRV_N()}];
 uniform vec2 uDT;
 uniform vec2 uMK;
 uniform vec2 uBWL;
 varying vec3 vGW;
-bool inDrive(vec2 p){ for (int i = 0; i < 16; i++) { vec4 r = uDrv[i]; if (p.x > r.x && p.x < r.z && p.y > r.y && p.y < r.w) return true; } return false; }
+bool inDrive(vec2 p){ for (int i = 0; i < ${DRV_N()}; i++) { vec4 r = uDrv[i]; if (p.x > r.x && p.x < r.z && p.y > r.y && p.y < r.w) return true; } return false; }
 vec3 gAlb; float gRough; vec3 gNt; float gAOv;
 float gH(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float gNz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(gH(i), gH(i+vec2(1,0)), f.x), mix(gH(i+vec2(0,1)), gH(i+vec2(1,1)), f.x), f.y); }
@@ -292,6 +294,7 @@ const float P = ${P.toFixed(1)}; const float HR = ${HR.toFixed(1)}; const float 
 const float NX = ${NX.toFixed(1)}; const float NZ = ${NZ.toFixed(1)};
 const vec4 PARK = vec4(${PARK.x0.toFixed(1)}, ${PARK.z0.toFixed(1)}, ${PARK.x1.toFixed(1)}, ${PARK.z1.toFixed(1)});
 const vec3 POND = vec3(${POND.x.toFixed(1)}, ${POND.z.toFixed(1)}, ${POND.r.toFixed(1)});
+${(() => { const M = SUPERS.find(s => s.id === 'mirador') || { x0: 0, z0: 0, x1: 0, z1: 0, cx: 0, cz: 0 }; return `const vec4 MPARK = vec4(${M.x0.toFixed(1)}, ${M.z0.toFixed(1)}, ${M.x1.toFixed(1)}, ${M.z1.toFixed(1)}); const vec2 MPC = vec2(${M.cx.toFixed(1)}, ${M.cz.toFixed(1)});`; })()}
 float blockType(vec2 p){
   vec2 bi = clamp(floor(p / P), vec2(0.0), vec2(NX - 1.0, NZ - 1.0));
   return floor(texture2D(uBlocks, (bi + 0.5) / vec2(NX, NZ)).r * 255.0 / 20.0 + 0.5);
@@ -535,6 +538,20 @@ void groundEval(vec2 p){
     g *= 0.96 + 0.06 * step(0.5, fract((p.x + p.y) / 7.0));
     gAlb = g; return;
   }
+  // (V66: Mirador Park, a fountain plaza in pale pavers, paths across and round it, lawn)
+  if (p.x > MPARK.x && p.x < MPARK.z && p.y > MPARK.y && p.y < MPARK.w) {
+    vec2 q = p - MPC; float r = length(q);
+    if (r < 20.0) {
+      vec2 j = abs(fract(q / 2.4 + 0.5) - 0.5) * 2.4;
+      vec3 c = vec3(0.8, 0.76, 0.68) * (0.9 + 0.1 * n2); if (min(j.x, j.y) < 0.04) c *= 0.82;
+      if (abs(r - 19.4) < 0.6) c = vec3(0.56, 0.54, 0.5);
+      gAlb = c; gRough = 0.8; return;
+    }
+    if (abs(q.x) < 2.0 || abs(q.y) < 2.0 || abs(r - 48.0) < 2.0) { gAlb = vec3(0.74, 0.64, 0.48) * (0.88 + 0.14 * n2 + 0.06 * gNz(p * 7.0)); gRough = 0.95; return; }
+    vec3 g = lawn(p, 0.5);
+    g *= 0.96 + 0.06 * step(0.5, fract((p.x - p.y) / 7.0));
+    gAlb = g; return;
+  }
   if (ty < 0.5) {
     // Old Quarter lots: tired asphalt with parking stalls
     vec2 auv = tuv / 5.0;
@@ -667,7 +684,7 @@ function makeGroundMaterial() {
     tAsph: { value: Tex.asphalt_c }, tAsphN: { value: Tex.asphalt_n }, tConcG: { value: Tex.concrete_c }, tConcGN: { value: Tex.concrete_n }, tGrassG: { value: Tex.grass_c },
     tAO: World.aoU.tAO, uAORect: World.aoU.uAORect, tLampMap: World.lampU.tLampMap, uLampRect: World.lampU.uLampRect,
     // the driveways (x0, z0, x1, z1)
-    uDrv: { value: (() => { const a = []; for (const d of City.drives) a.push(new THREE.Vector4(d.x0, d.z0, d.x1, d.z1)); while (a.length < 16) a.push(new THREE.Vector4(1e6, 1e6, 1e6, 1e6)); return a.slice(0, 16); })() },
+    uDrv: { value: (() => { const a = []; for (const d of City.drives) a.push(new THREE.Vector4(d.x0, d.z0, d.x1, d.z1)); while (a.length < DRV_N()) a.push(new THREE.Vector4(1e6, 1e6, 1e6, 1e6)); return a.slice(0, DRV_N()); })() },
     // the drive-thru's block (its inside corner), for its markings
     uDT: { value: City.driveThrus[0] ? new THREE.Vector2(City.driveThrus[0].x0, City.driveThrus[0].z0) : new THREE.Vector2(1e6, 1e6) },
     uMK: { value: City.markets[0] ? new THREE.Vector2(City.markets[0].x0, City.markets[0].z0) : new THREE.Vector2(1e6, 1e6) },

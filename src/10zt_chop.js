@@ -18,7 +18,8 @@ const CHOP = {
   // the roll-up door, on the north wall of the warehouse at the end of the docks road (you stop on the sidewalk)
   yard: { x: 1410, z: 728.9, wallZ: 732, w: 5.2, h: 4.4 },
   // the open container on the quay, its doors toward the road (you stop in front of them)
-  box: { x0: 1452, x1: 1464.2, z: 706, w: 2.44, h: 2.6, stop: { x: 1449.4, z: 706 } },
+  // (V66: on the east quay, which moved out with the grid's east edge: where it stood is a block of Las Palmas now)
+  box: { x0: W + 12, x1: W + 24.2, z: 706, w: 2.44, h: 2.6, stop: { x: W + 9.4, z: 706 } },
   types: [['orafo', 0.5], ['hyper', 0.9], ['ombra', 0.9], ['super', 1.3], ['coupe', 1.3], ['ssedan', 1.5], ['sports', 1.5], ['muscle', 1], ['suv', 1]],
 };
 const Chop = {

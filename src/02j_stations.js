@@ -7,7 +7,8 @@
 // both sides, a mini mart in the north-east corner with its door by the east sidewalk, parking in front of the
 // mart and a price sign on a pole at the south-east corner.
 // ============================================================
-const STATION_SITES = { '6,8': 'redtail', '8,3': 'bayline', '10,7': 'mesa', '16,8': 'bayline' };
+// (V66: three more in the new neighbourhoods: Midtown, Southgate and Port Avenue)
+const STATION_SITES = { '6,8': 'redtail', '8,3': 'bayline', '10,7': 'mesa', '16,8': 'bayline', '23,7': 'mesa', '26,15': 'redtail', '32,11': 'bayline' };
 const FUEL_BRANDS = {
   bayline: { name: 'Bayline', a: '#1d4f9c', b: '#f4f6f8', c: '#f29a2e', d: '#0e2a56' },
   redtail: { name: 'Redtail', a: '#b8282a', b: '#f6f2ea', c: '#2a2c30', d: '#5a1012' },

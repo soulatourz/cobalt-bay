@@ -17,7 +17,7 @@ export async function gas({ ev, shot, step, press }) {
     const cb = window.__cb, C = cb.City;
     return C.stations.map(st => ({ key: st.key, brand: st.brand, cx: st.cx, cz: st.cz, lanes: st.lanes, pumps: st.pumps.map(p => [p.x, p.z]), shop: st.shop ? st.shop.name : null, shopOpen: st.shop ? cb.Shops.open(st.shop) : null, ground: C.blockGround[st.bj * cb.NX + st.bi], mart: st.mart, canopy: st.canopy, bi: st.bi, bj: st.bj, drives: st.drives, sign: st.sign }));
   });
-  ok('four stations, each with a canopy, four pumps and a mini mart open all hours', S.length === 4 && S.every(s => s.pumps.length === 4 && s.shop === 'MINI MART' && s.shopOpen && s.ground === 9), S.map(s => ({ key: s.key, brand: s.brand, shop: s.shop, g: s.ground })));
+  ok('seven stations (three more in V66\'s neighbourhoods), each with a canopy, four pumps and a mini mart open all hours', S.length === 7 && S.every(s => s.pumps.length === 4 && s.shop === 'MINI MART' && s.shopOpen && s.ground === 9), S.map(s => ({ key: s.key, brand: s.brand, shop: s.shop, g: s.ground })));
   const st = S.find(s => s.key === '8,3') || S[0];
   // the driveways: up from the gutter to the sidewalk
   const ramp = await ev(([st]) => { const cb = window.__cb, d = st.drives[1], z = st.cz; return [d.x1 + 0.5, d.x1 - 0.02, d.x1 - 0.7, d.x1 - 1.39, d.x1 - 3].map(x => +cb.groundHeight(x, z).toFixed(3)); }, [st]);
@@ -142,7 +142,7 @@ export async function gas({ ev, shot, step, press }) {
   await cam('station-night-mart', [st.mart.x0 + 2, 2.2, st.mart.zf + 13], [st.mart.x0 + 7, 2, st.mart.zf]);
   // ----- the map -----
   const bl = await ev(() => window.__cb.Fuel.blips().map(b => b.name + '|' + b.glyph));
-  ok('the stations are on the map', bl.length === 4 && bl.every(s => /gas\|⛽/.test(s)), bl);
+  ok('the stations are on the map', bl.length === 7 && bl.every(s => /gas\|⛽/.test(s)), bl);
   // ----- the rest of the city as it was: the old city's buildings -----
   const fp = await ev(() => {
     const cb = window.__cb, C = cb.City, P = 80;

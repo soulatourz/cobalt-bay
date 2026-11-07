@@ -49,6 +49,14 @@ const Money = {
       picked.push(s);
     }
     for (const s of picked) put(s, false);
+    // (V66's land: ten more of its own, from a stream of its own)
+    const R2 = mulberry32(6607), c2 = Shops.list.filter(s => s.kind === 'store' && !s.station && s.wealth >= 1 && s.dU0 - s.ru0 > 2.5 && eraAt(s.door.x, s.door.z) === 65), p2 = [];
+    for (let k = 0; k < 400 && p2.length < 10 && c2.length; k++) {
+      const s = c2[Math.floor(R2() * c2.length)];
+      if (p2.includes(s) || p2.some(q => Math.hypot(q.door.x - s.door.x, q.door.z - s.door.z) < 140) || Banks.list.some(q => Math.hypot(q.door.x - s.door.x, q.door.z - s.door.z) < 90)) continue;
+      p2.push(s);
+    }
+    for (const s of p2) put(s, false);
   },
   build() {
     if (!this.atms.length) return;
