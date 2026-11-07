@@ -72,7 +72,9 @@ export async function mansion({ ev, shot, step, press }) {
   }, 8, 0.5);
   const want = { chef: 'house', house1: 'house', house2: 'house', butler: 'house', mech: 'workshop', trainer: 'garage', garden: 'out' };
   ok('seven of them at work by day, each in their place: the kitchen, the house, the door, the workshop, the gym, the garden', A && A.length === 7 && A.every(r => want[r.id] === r.where && r.adult), A);
-  ok('the first time home: Whitmore explains (the household)', await ev(() => !!(window.__cb.Save.d.house && window.__cb.Save.d.house.told)));
+  // (once whatever else is on the screen has gone)
+  const told = await until(() => { const cb = window.__cb; return cb.Save.d.house && cb.Save.d.house.told && /Your household/.test(cb.HUD.el.big.textContent) ? true : null; }, 14, 0.5);
+  ok('the first time home: Whitmore explains (the household), after the welcome', told);
   // looking at them
   await ev(() => { const cb = window.__cb, H = cb.Household; for (const id of ['chef', 'butler', 'house2']) { const r = H.rec(id); if (r) { r.t = 1e6; r.path = null; } } });
   const FY = await ev(() => window.__cb.EST.floorY), Y = await ev(() => window.__cb.EST.y);
