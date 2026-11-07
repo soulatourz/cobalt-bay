@@ -411,7 +411,8 @@ const Police = {
         ai.repath = searching ? 2.5 : 1.0;
         const fx = Math.sin(v.h), fz = Math.cos(v.h);
         // (V66: when the Bay Loop comes into it, a route along it and its ramps: 08b_freeway.js; else the streets)
-        const fp = typeof Freeway !== 'undefined' && Freeway.ready && !npc ? Freeway.pursuitPath(v, tx, tz, ty) : null;
+        // (where they are, not the lead: on a curve that would be off the deck)
+        const fp = typeof Freeway !== 'undefined' && Freeway.ready && !npc ? Freeway.pursuitPath(v, searching ? tx : tgt.x, searching ? tz : tgt.z, ty) : null;
         if (fp && fp.length >= 2) { ai.path = fp; ai.seg = 0; }
         else {
         const start = nearestNode(v.x + fx * 20, v.z + fz * 20);

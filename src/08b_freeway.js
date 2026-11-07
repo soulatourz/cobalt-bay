@@ -280,8 +280,11 @@ const Freeway = {
   // quicker way); null and the streets as before
   pursuitPath(v, tx, tz, ty) {
     const st = this.startAt(v.x, v.z, v.y, v.h);
-    const gl = ty > 4 ? BayLoop.locate(tx, tz, ty) : null;
-    const goal = gl && gl.c ? { lane: { c: gl.c, i: BayLoop.laneIdx(gl.c, 0, gl.s) } } : gl && gl.rp ? { node: gl.rp.ic.Nin } : { node: nearestNode(tx, tz) };
+    const gl = ty > 0.4 ? BayLoop.locate(tx, tz, ty) : null;
+    // (on the freeway: to their lane; up an on-ramp: after them, to where it joins; down an exit: to where it leads)
+    const goal = gl && gl.c ? { lane: { c: gl.c, i: BayLoop.laneIdx(gl.c, 0, gl.s) } }
+      : gl && gl.rp ? (gl.rp.kind === 'on' ? { lane: { c: gl.rp.c, i: gl.rp.mainIdx } } : { node: gl.rp.ic.Nin })
+      : { node: nearestNode(tx, tz) };
     const steps = this.route(st, goal);
     if (!steps || (st.node && goal.node && !steps.usesHwy)) return null;
     return this.pathFor(steps, 0);
