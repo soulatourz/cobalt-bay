@@ -10,6 +10,9 @@ export async function freeway({ ev, shot }) {
   await ev(() => {
     const cb = window.__cb, H = window.__cbHwy, BL = H.BayLoop;
     if (cb.Missions.active && cb.Missions.cleanup) cb.Missions.cleanup(cb.Missions.active);
+    // (and Dee's opening job kept from calling again partway through: it restarts itself 3 s after it's dropped)
+    if (cb.Missions.autoT && cb.Missions.autoT !== true) clearTimeout(cb.Missions.autoT);
+    cb.Missions.autoT = true;
     cb.Missions.active = null; cb.Police.reset(); cb.Time.hour = 12; cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true;
     // the autopilot: the freeway's driver, on an ai of the test's, run just before the cars move each frame
     const upd = cb.Vehicles.update;
