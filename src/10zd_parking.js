@@ -38,7 +38,7 @@ const Parking = {
   // the zone at a car's middle: null (off the street, or anywhere nobody minds), 'curb' (free), 'meter', or one of
   // the towaway zones
   zoneAt(x, z, h) {
-    if (x < -HR || z < -HR || x > W + HR || z > H + HR) return null;
+    if (!landAt(x, z)) return null;
     if (typeof stationDriveAt === 'function' && stationDriveAt(x, z)) return 'driveway';
     const i = Math.round(x / P), j = Math.round(z / P), dx = x - i * P, dz = z - j * P;
     const onR = onRoad(x, z);

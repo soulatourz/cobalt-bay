@@ -16,8 +16,10 @@ const Banks = {
   list: [], job: null,
   // ---- which offices become banks: big enough for a lobby, a counter and a vault, spread across town ----
   layout(shops) {
-    const pick = this.pick(shops.filter(s => s.b.x0 < OLD_NX * P), BANK_NAMES.length, []);
-    const east = this.pick(shops.filter(s => s.b.x0 >= OLD_NX * P), EAST_BANKS.length, pick);
+    // (the old city's offices, then V28's: V65's come after, with names of their own, so neither list changes)
+    const era = s => eraAt((s.b.x0 + s.b.x1) / 2, (s.b.z0 + s.b.z1) / 2);
+    const pick = this.pick(shops.filter(s => era(s) === 'old'), BANK_NAMES.length, []);
+    const east = this.pick(shops.filter(s => era(s) === 28), EAST_BANKS.length, pick);
     const picked = pick.concat(east);
     this.list = picked;
     picked.forEach((s, i) => {

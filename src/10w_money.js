@@ -40,7 +40,8 @@ const Money = {
       City.circles.push({ x, z, r: 0.38, h: CURB + 1.7, kind: 'solid', ref: null });
     };
     for (const s of Banks.list) put(s, true);
-    const R = mulberry32(4407), cands = Shops.list.filter(s => s.kind === 'store' && !s.station && s.wealth >= 1 && s.dU0 - s.ru0 > 2.5);
+    // (the twelve street ATMs are the old city's and V28's: V65's land gets a pick of its own)
+    const R = mulberry32(4407), cands = Shops.list.filter(s => s.kind === 'store' && !s.station && s.wealth >= 1 && s.dU0 - s.ru0 > 2.5 && eraAt(s.door.x, s.door.z) !== 65);
     const picked = [];
     for (let k = 0; k < 400 && picked.length < 12 && cands.length; k++) {
       const s = cands[Math.floor(R() * cands.length)];

@@ -158,7 +158,7 @@ const SURF = { road: { mu: 1.0, roll: 0.012, bump: 0 }, grass: { mu: 0.72, roll:
 function surfaceAt(x, z) {
   if (typeof inBaseArea === 'function' && inBaseArea(x, z) && x < -64) return baseSurface(x, z);
   if (typeof onRoad === 'function' && onRoad(x, z)) return SURF.road;
-  if (z > H + HR + SW && x < JX0) return SURF.sand;
+  if (z > SEA_Z + HR + SW && x < JX0) return SURF.sand;
   if (x < -HR - SW || z < -HR - SW) return SURF.grass;
   if (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1) return SURF.grass;
   if (typeof STADIUM !== 'undefined' && Math.abs(x - STADIUM.cx) < STADIUM.in.hx && Math.abs(z - STADIUM.cz) < STADIUM.in.hz) return SURF.grass;

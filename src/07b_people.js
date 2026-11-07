@@ -9,8 +9,8 @@ function initBlockGrid() {
   for (const b of City.blocks) {
     b.rx0 = b.x0 + 2.2; b.rx1 = b.x1 - 2.2; b.rz0 = b.z0 + 2.2; b.rz1 = b.z1 - 2.2;
     b.w = b.rx1 - b.rx0; b.dd = b.rz1 - b.rz0; b.per = 2 * (b.w + b.dd);
-    if (b.d === 'G') { for (const [i, j] of [[4, 4], [5, 4], [4, 5], [5, 5]]) blockGrid[j * NX + i] = b; }
-    else if (b.cells) { for (const [i, j] of b.cells) blockGrid[j * NX + i] = b; }
+    // (a superblock, the Central Green or the stadium: the one block in each of its cells)
+    if (b.cells) { for (const [i, j] of b.cells) blockGrid[j * NX + i] = b; }
     else blockGrid[b.bj * NX + b.bi] = b;
   }
 }

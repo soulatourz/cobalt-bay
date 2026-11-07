@@ -34,7 +34,7 @@ function hillHeightBase(x, z) {
   const rg = 1 - Math.abs(fbm2(x / 520 - 3.1, z / 520 + 8.4) * 2 - 1);
   h += 260 * rg * rg * smooth01((r - 500) / 1200);
   // the range comes down to the sea in the west, past the beach
-  if (dw > 0) h *= smooth01((H + 520 - z) / 700);
+  if (dw > 0) h *= smooth01((SEA_Z + 520 - z) / 700);
   // east of the city the hills fall away to the harbour
   if (x > W + 120) h *= smooth01((W + 900 - x) / 800);
   return h - 2;
@@ -58,7 +58,7 @@ const Backdrop = {
     // one terrain mesh: finer near the city, coarse far away
     const xs = [], zs = [];
     for (let x = -3600; x <= 3800; x += x > -1400 && x < 2200 ? 30 : 80) xs.push(x);
-    for (let z = -3600; z <= H + 900; z += z > -1400 ? 30 : 80) zs.push(z);
+    for (let z = -3600; z <= SEA_Z + 900; z += z > -1400 ? 30 : 80) zs.push(z);
     const nx = xs.length, nz = zs.length;
     const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
     const hgt = (x, z) => hillHeight(x, z);
@@ -95,7 +95,7 @@ const Backdrop = {
     const R = mulberry32(4242);
     const houses = [], lights = [];
     for (let k = 0; k < 9000 && houses.length < 1700; k++) {
-      const x = -3200 + R() * 6800, z = -3200 + R() * (H + 3600);
+      const x = -3200 + R() * 6800, z = -3200 + R() * (SEA_Z + 3600);
       const y = hillHeight(x, z);
       if (y < 4 || y > 300) continue;
       if (x > EST.x0 - 70 && x < EST.x1 + 70 && z > EST.z0 - 70 && z < EST.z1 + 40) continue;
@@ -123,7 +123,7 @@ const Backdrop = {
     // a scatter of dark scrub and trees on the hills
     const trees = [];
     for (let k = 0; k < 14000 && trees.length < 2600; k++) {
-      const x = -3200 + R() * 6800, z = -3200 + R() * (H + 3600);
+      const x = -3200 + R() * 6800, z = -3200 + R() * (SEA_Z + 3600);
       const y = hillHeight(x, z);
       if (y < 3) continue;
       if (fbm2(x / 140, z / 140 + 5) < 0.52) continue;
@@ -167,20 +167,20 @@ const Backdrop = {
     const F = fArr(3, 3, 3, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
     const col = _c('#d9d2c4'), h = 4.6, y0 = CURB;
     const run = (ax, az, bx, bz) => { fb.wall(ax, az, bx, bz, y0, y0 + h, col, F); fb.wall(bx, bz, ax, az, y0, y0 + h, col, F); };
-    run(WALL_W, WALL_N, WALL_W, BASE.gateZ0); run(WALL_W, BASE.gateZ1, WALL_W, H + 24);
+    run(WALL_W, WALL_N, WALL_W, BASE.gateZ0); run(WALL_W, BASE.gateZ1, WALL_W, SEA_Z + 24);
     run(WALL_W, WALL_N, W + 36, WALL_N);
     const mesh = new THREE.Mesh(fb.build(), Facade.mat);
     mesh.castShadow = mesh.receiveShadow = true;
     scene.add(mesh);
     const cap = new PBRBuilder();
     cap.box(WALL_W - 0.25, WALL_W + 0.25, y0 + h, y0 + h + 0.15, WALL_N, BASE.gateZ0, _c('#cfc8ba'), RM.conc);
-    cap.box(WALL_W - 0.25, WALL_W + 0.25, y0 + h, y0 + h + 0.15, BASE.gateZ1, H + 24, _c('#cfc8ba'), RM.conc);
+    cap.box(WALL_W - 0.25, WALL_W + 0.25, y0 + h, y0 + h + 0.15, BASE.gateZ1, SEA_Z + 24, _c('#cfc8ba'), RM.conc);
     cap.box(WALL_W, W + 36, y0 + h, y0 + h + 0.15, WALL_N - 0.25, WALL_N + 0.25, _c('#cfc8ba'), RM.conc);
     const cm = new THREE.Mesh(cap.build(), pbrMaterial({ key: 'cap' })); cm.castShadow = true; scene.add(cm);
     // ivy creeping up the city side
     City.bougs = City.bougs || [];
     const R = mulberry32(606);
-    for (let z = WALL_N + 10; z < H; z += 14 + R() * 10) if (z < BASE.gateZ0 - 3 || z > BASE.gateZ1 + 3) City.shrubs.push({ x: WALL_W + 0.6, z, rot: R() * TAU, s: 1.2 + R() * 0.6, h: 1.6 + R() * 1.6 });
+    for (let z = WALL_N + 10; z < SEA_Z; z += 14 + R() * 10) if (z < BASE.gateZ0 - 3 || z > BASE.gateZ1 + 3) City.shrubs.push({ x: WALL_W + 0.6, z, rot: R() * TAU, s: 1.2 + R() * 0.6, h: 1.6 + R() * 1.6 });
     for (let x = WALL_W + 10; x < W; x += 14 + R() * 10) City.shrubs.push({ x, z: WALL_N + 0.6, rot: R() * TAU, s: 1.2 + R() * 0.6, h: 1.6 + R() * 1.6 });
   },
   // low-rise city between the walls and the hills: you see it from rooftops and the air
@@ -188,8 +188,9 @@ const Backdrop = {
     const R = mulberry32(1919);
     const fb = new FacadeBuilder(), roof = new PBRBuilder();
     const spots = [];
-    // (the old city's width first, so its sprawl comes out as before; then the strip north of the new columns)
-    for (const [b0, b1] of [[-5, OLD_NX + 1], [OLD_NX + 1, NX + 1]]) for (let bj = -5; bj < NZ; bj++) for (let bi = b0; bi < b1; bi++) {
+    // (the old city's width first, so its sprawl comes out as before; then the strip north of V28's columns, then
+    // north of V65's; each down to the old city's shore at most: only the north and west, outside the walls, have any)
+    for (const [b0, b1] of [[-5, OLD_NX + 1], [OLD_NX + 1, V28_NX + 1], [V28_NX + 1, NX + 1]]) for (let bj = -5; bj < OLD_NZ; bj++) for (let bi = b0; bi < b1; bi++) {
       const x0 = bi * P + HR + 4, x1 = (bi + 1) * P - HR - 4, z0 = bj * P + HR + 4, z1 = (bj + 1) * P - HR - 4;
       if (!(x1 < WALL_W - 6 || z1 < WALL_N - 6)) continue;
       if (x1 > EST.x0 - 60 && x0 < EST.x1 + 60 && z0 < EST.z1 + 70) continue;
@@ -230,7 +231,8 @@ const Backdrop = {
   // container ships at anchor offshore, waiting for a berth
   ships() {
     const pb = new PBRBuilder(), R = mulberry32(77);
-    const at = [[1700, H + 1300, 0.3], [2300, H + 900, 0.25], [900, H + 2100, 0.35], [2900, H + 1800, 0.2], [400, H + 2900, 0.4], [3400, H + 400, 0.3]];
+    // (off the old city's shore. V65: the one at (2300, SEA_Z + 900) would be on the new land, east of the bay)
+    const at = [[1700, SEA_Z + 1300, 0.3], [2300, SEA_Z + 900, 0.25], [900, SEA_Z + 2100, 0.35], [2900, SEA_Z + 1800, 0.2], [400, SEA_Z + 2900, 0.4], [3400, SEA_Z + 400, 0.3]];
     for (const [x, z, rot] of at) {
       const L = 220 + R() * 90, Wd = 32 + R() * 8;
       const c = Math.cos(rot), s = Math.sin(rot);

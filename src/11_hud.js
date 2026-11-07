@@ -58,8 +58,9 @@ const HUD = {
   drawCity(g) {
     const R = (x0, z0, x1, z1, col) => { if (col) g.fillStyle = col; g.fillRect(x0, z0, x1 - x0, z1 - z0); };
     R(MAP_X0, MAP_Z0, MAP_X0 + MAP_W, MAP_Z0 + MAP_H, '#0f2b3a');
-    R(MAP_X0, MAP_Z0, QUAY_E, H + HR + SW, '#1a2619');
-    R(-60, -60, QUAY_E, H + HR + SW, '#15191f');
+    // (the land down to the old city's shore: V65's land south of it, east of the bay, comes with its blocks)
+    R(MAP_X0, MAP_Z0, QUAY_E, SEA_Z + HR + SW, '#1a2619');
+    R(-60, -60, QUAY_E, SEA_Z + HR + SW, '#15191f');
     // the estate up the hill, and its drive
     R(EST.x0, EST.z0, EST.x1, EST.z1, '#203a22');
     R(EST.dx0, EST.z1, EST.dx1, -HR, '#9aa2ae');
@@ -70,11 +71,11 @@ const HUD = {
     { const P = EST.pad; g.fillStyle = '#f2c230'; g.beginPath(); g.arc(P.x, P.z, P.r, 0, Math.PI * 2); g.fill(); g.fillStyle = '#3a3d42'; g.beginPath(); g.arc(P.x, P.z, P.r - 1.6, 0, Math.PI * 2); g.fill();
       R(P.x - 2.2, P.z - 2.6, P.x - 1.0, P.z + 2.6, '#f4f2ec'); R(P.x + 1.0, P.z - 2.6, P.x + 2.2, P.z + 2.6, '#f4f2ec'); R(P.x - 1.0, P.z - 0.6, P.x + 1.0, P.z + 0.6, '#f4f2ec'); }
     R(-60, -60, W + HR + SW, -HR - SW, '#24331f');
-    R(-60, -60, -HR - SW, H + HR + SW, '#24331f');
-    R(MAP_X0, H + HR + SW, JX0, SHORE_Z, '#6a5f45');
-    R(W + HR + SW, -60, QUAY_E, QUAY_S, '#262a30');
-    R(JX1, H + HR + SW, QUAY_E, QUAY_S, '#262a30');
-    R(JX0, H, JX1, JETTY_END, '#3c3c39');
+    R(-60, -60, -HR - SW, SEA_Z + HR + SW, '#24331f');
+    R(MAP_X0, SEA_Z + HR + SW, JX0, SHORE_Z, '#6a5f45');
+    R(W + HR + SW, -60, QUAY_E, QUAY_S2, '#262a30');
+    R(JX1, SEA_Z + HR + SW, QUAY_SX, QUAY_S, '#262a30');
+    R(JX0, SEA_Z, JX1, JETTY_END, '#3c3c39');
     const tint = { N: '#1e291c', O: '#1c1c21', D: '#1a1d25', G: '#1f3a1d', I: '#211f1c', S: '#2b271e', K: '#1b1e24', L: '#22201e' };
     for (const b of City.blocks) R(b.x0, b.z0, b.x1, b.z1, tint[b.d]);
     g.fillStyle = '#1d4458'; g.beginPath(); g.arc(POND.x, POND.z, POND.r, 0, TAU); g.fill();
@@ -547,7 +548,7 @@ const HUD = {
     return [['NORTHRIDGE', 7 * P, 1 * P], ['OLD QUARTER', 8 * P, 3.5 * P], ['DOWNTOWN', 8.5 * P, 6 * P], ['CENTRAL GREEN', 5 * P, 5 * P],
       ['IRONWORKS', 1.5 * P, 7 * P], ['CALDER FLATS', 4.5 * P, 7.5 * P], ['SANDLINE', 6.5 * P, 10.5 * P], ['COBALT DOCKS', 12.5 * P, 9 * P],
       ['CRESCENT HILL', 16 * P, 1.2 * P], ['EASTGATE', 16 * P, 3.6 * P], ['STADIUM', 16 * P, 6 * P], ['HARBOR POINT', 15 * P, 10 * P],
-      ['THE BAY', 7 * P, H + 150], ['FORT ARROYO', -240, 520], ['HOME', EST.cx, EST.z0 - 6]];
+      ['THE BAY', 7 * P, SEA_Z + 150], ['FORT ARROYO', -240, 520], ['HOME', EST.cx, EST.z0 - 6]];
   },
   drawBigMap() {
     const cv = $('bigmap');

@@ -126,7 +126,7 @@ const Beach = {
     const k = this.dayK(), calm = Game.time - this.alarmT > 90;
     const px = Player.x, pz = Player.z;
     // the beach: fill the spots around us (a couple at a time), empty the ones left behind
-    if (pz > H - 120 && px > -150 && px < JX0 + 120) {
+    if (pz > SEA_Z - 120 && px > -150 && px < JX0 + 120) {
       let budget = 2;
       for (const S of this.spots) {
         const dd = d2(S.x, S.z, px, pz), want = S.at < k * BEACH_DENS[S.kind];

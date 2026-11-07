@@ -24,7 +24,11 @@ const Camps = {
     // a handful of places on the poorer streets and round the yards: against a wall, off the walking line
     this.sites = [];
     const R = mulberry32(4417);
-    for (const b of Object.values(blockGrid || {})) {
+    // (the blocks in the order they always came: row by row across the old city and V28's columns, a superblock once
+    // for each of its cells; then V65's, so the old sites stay where they were)
+    const order = [];
+    for (const late of [false, true]) for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) if ((eraAt(i * P, j * P) === 65) === late && blockGrid[j * NX + i]) order.push(blockGrid[j * NX + i]);
+    for (const b of order) {
       if (!b || (b.d !== 'L' && b.d !== 'I' && b.d !== 'K') || R() > 0.32) continue;
       const s = R() * b.per;
       ringPos(b, s, _rp);
