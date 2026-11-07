@@ -788,7 +788,7 @@ const Dating = {
     if (P.view === 'ring') { this.decline(); return; }
     if (P.busy) return;
     if ((P.view === 'acts' || P.view === 'msg' || P.view === 'call') && P.c && !P.direct && !P.c.gone) { P.view = 'contact'; this.renderPhone(); return; }
-    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
+    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff' || P.view === 'biz') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
     this.closePhone();
   },
   hearts(c) { const n = Math.round(clamp(c.rel, 0, 100) / 20), f = c.kind === 'friend'; return (f ? '★' : '♥').repeat(n) + (f ? '☆' : '♡').repeat(5 - n); },
@@ -834,6 +834,8 @@ const Dating = {
       });
       // (V62: people you hire)
       Staff.phoneRow(this, P, opt);
+      // (businesses you own, or could)
+      Biz.phoneRow(this, P, opt);
       if (this.date) opt({ text: `Call off the date with ${this.date.c.name}`, fn: () => { this.endDate('cancel'); this.closePhone(); } }, 'They won\'t like it');
     } else if (P.view === 'contact' && c) {
       const top = add('phCard');
@@ -868,6 +870,8 @@ const Dating = {
       if (!P.busy) for (const o of P.after || []) opt(o);
     } else if (P.view === 'staff') {
       Staff.phoneView(this, P, add, opt);
+    } else if (P.view === 'biz') {
+      Biz.phoneView(this, P, add, opt);
     } else if (P.view === 'msg') {
       add('phH', c ? c.name : 'Messages');
       for (const m of P.msgs) add('phMsg' + (m.me ? ' me' : ''), m.text);

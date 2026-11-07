@@ -23,8 +23,8 @@ Object.assign(Dealer, {
     if (DEALER.doorBox) DEALER.doorBox.onBreak = (how, who) => this.breakGlass('door', how, who);
   },
   isOpen() { const h = Time.hour; return h >= DEALER.hours[0] && h < DEALER.hours[1]; },
-  // (going out with someone in car sales: 10% off)
-  price(type) { const p = DEALER.prices[type] || 0; return Perks.has('dealer') ? Math.round(p * 0.9 / 50) * 50 : p; },
+  // (going out with someone in car sales: 10% off; and if Larkspur's yours, what the cars cost you)
+  price(type) { const p = DEALER.prices[type] || 0; if (typeof Biz !== 'undefined' && Biz.owns('dealer')) return Math.round(p * BIZ_ECON.dealer.c / 50) * 50; return Perks.has('dealer') ? Math.round(p * 0.9 / 50) * 50 : p; },
   // what it'll fetch traded in: a little over half, less for damage
   tradeIn(c) { const v = Homes.cars.get(c.id), hp = v && !v.removed ? clamp(v.health / 1000, 0.3, 1) : 1; return Math.round((DEALER.prices[c.type] || 0) * 0.55 * (0.6 + 0.4 * hp) / 50) * 50; },
   // ---------- each frame ----------

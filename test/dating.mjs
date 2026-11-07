@@ -65,7 +65,7 @@ export async function dating({ page, ev, shot, step, press }) {
   await press('KeyI');
   await step(0.3);
   const ph1 = await ev(() => { const cb = window.__cb; return { open: !document.getElementById('phone').hidden, rows: [...document.querySelectorAll('#phScreen .phRow')].map(r => r.textContent) }; });
-  ok('I opens the phone, with her in it', ph1.open && ph1.rows.filter(r => !/Sterling Protective/.test(r)).length === 1, ph1);
+  ok('I opens the phone, with her in it', ph1.open && ph1.rows.filter(r => !/Sterling Protective|Business|Your businesses/.test(r)).length === 1, ph1);
   await shot('phone');
   await press('Digit1');
   await step(0.2);
