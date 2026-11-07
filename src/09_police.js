@@ -389,7 +389,7 @@ const Police = {
     let dist = Math.hypot(tgt.x - v.x, tgt.z - v.z);
     const lead = clamp(dist / 35, 0, 1.1);
     let tx = tgt.x + tvx * lead, tz = tgt.z + tvz * lead;
-    const ty = tgt.y || 0;
+    const ty = searching ? 0 : (tgt.y || 0);
     if (searching) {
       // nobody can see you: drive to a spot round the last sighting, then the next one
       if (!ai.search || ai.searchT <= 0 || d2(v.x, v.z, ai.search.x, ai.search.z) < 14 * 14) { ai.search = this.searchPoint(v.id, ai.search || {}); ai.searchT = 14; ai.path = null; }
@@ -403,7 +403,7 @@ const Police = {
     // direct line?
     ai.losT = (ai.losT || 0) - dt;
     // (V66: and on the same level; up on the freeway only when close: Freeway.losOk)
-    if (ai.losT <= 0) { ai.losT = 0.3; ai.los = (dist < 26 || (dist < 150 && lineOfSight(v.x, v.z, tx, tz))) && (typeof Freeway === 'undefined' || Freeway.losOk(v, ty, dist)); }
+    if (ai.losT <= 0) { ai.losT = 0.3; ai.los = (dist < 26 || (dist < 150 && lineOfSight(v.x, v.z, tx, tz))) && (typeof Freeway === 'undefined' || !Freeway.ready || Freeway.losOk(v, searching ? tx : tgt.x, searching ? tz : tgt.z, ty, dist)); }
     let aimX, aimZ;
     if (ai.los) { aimX = tx; aimZ = tz; ai.path = null; }
     else {
