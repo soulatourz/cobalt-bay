@@ -84,9 +84,13 @@ function speedControl(v, target) {
 function obstacleAhead(v, dirx, dirz, maxD) {
   let best = maxD, what = null;
   const rx = -dirz, rz = dirx, hw = v.t.Wd / 2;
-  // (V65: anything on another level, up on a road deck or down on the street under it, isn't in the way: DECK.level)
-  const test = (ox, oz, ow, obj, oy) => {
-    if (Math.abs(oy - v.y) > DECK.level) return;
+  // (V65: anything on another level, up on a road deck or down on the street under it, isn't in the way: DECK.level.
+  // V66: and where a ramp's low stretch runs beside the street, two things more than 1.8 m apart in height, one on the
+  // deck and one on the ground, aren't either: a car 4 m up the ramp and one on the street beside it can't touch)
+  const vDeck = !!v.onDeck;
+  const test = (ox, oz, ow, obj, oy, oDeck) => {
+    const dy = Math.abs(oy - v.y);
+    if (dy > DECK.level || (dy > 1.8 && oDeck !== vDeck)) return;
     const dx = ox - v.x, dz = oz - v.z;
     const ahead = dx * dirx + dz * dirz;
     if (ahead < 0.5 || ahead > best) return;
@@ -97,18 +101,20 @@ function obstacleAhead(v, dirx, dirz, maxD) {
   const ex = v.x + dirx * maxD, ez = v.z + dirz * maxD;
   const bx0 = Math.min(v.x, ex), bx1 = Math.max(v.x, ex), bz0 = Math.min(v.z, ez), bz1 = Math.max(v.z, ez);
   let cells = Bins.carsBox(bx0 - hw - 2.4, bz0 - hw - 2.4, bx1 + hw + 2.4, bz1 + hw + 2.4, _obCells);
-  for (let ci = 0; ci < cells.length; ci++) for (const o of cells[ci]) if (o !== v && !o.removed) test(o.x, o.z, o.t.Wd / 2 + 0.2, o, o.y);
+  for (let ci = 0; ci < cells.length; ci++) for (const o of cells[ci]) if (o !== v && !o.removed) test(o.x, o.z, o.t.Wd / 2 + 0.2, o, o.y, !!o.onDeck);
   cells = Bins.pedsBox(bx0 - hw - 1.2, bz0 - hw - 1.2, bx1 + hw + 1.2, bz1 + hw + 1.2, _obCells);
   const pl = hw + 0.85;
   for (let ci = 0; ci < cells.length; ci++) for (const p of cells[ci]) {
-    if (p.removed || Math.abs(p.y - v.y) > DECK.level) continue;
+    // (people are on the ground: from a deck, only those within 1.8 m of the car's height)
+    const pdy = Math.abs(p.y - v.y);
+    if (p.removed || pdy > DECK.level || (pdy > 1.8 && vDeck)) continue;
     // (the cheap test first: whether a walker is on the road only matters if they're in the way)
     const dx = p.x - v.x, dz = p.z - v.z, ahead = dx * dirx + dz * dirz;
     if (ahead < 0.5 || ahead > best || Math.abs(dx * rx + dz * rz) >= pl) continue;
     if (p.state === 'walk' && !onRoad(p.x, p.z)) continue;
     best = ahead; what = p;
   }
-  if (!Player.vehicle && !Player.riding) test(Player.x, Player.z, 0.4, Player, Player.y);
+  if (!Player.vehicle && !Player.riding) test(Player.x, Player.z, 0.4, Player, Player.y, onDeckAt(Player.x, Player.z, Player.y));
   return what ? { d: best, o: what } : null;
 }
 const _obCells = [], _boxCells = [];

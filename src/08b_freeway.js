@@ -145,7 +145,9 @@ const Freeway = {
     const cells = Bins.pedsBox(Math.min(v.x, ex) - pl, Math.min(v.z, ez) - pl, Math.max(v.x, ex) + pl, Math.max(v.z, ez) + pl, _fwCells);
     let best = null;
     for (let ci = 0; ci < cells.length; ci++) for (const p of cells[ci]) {
-      if (p.removed || p.rag || Math.abs(p.y - v.y) > DECK.level) continue;
+      // (people are on the ground: from a deck, only those within 1.8 m of the car's height: see obstacleAhead)
+      const pdy = Math.abs(p.y - v.y);
+      if (p.removed || p.rag || pdy > DECK.level || (pdy > 1.8 && v.onDeck)) continue;
       const dx = p.x - v.x, dz = p.z - v.z, ahead = dx * dirx + dz * dirz;
       if (ahead < 0.5 || ahead > d || Math.abs(dx * rx + dz * rz) >= pl || (best && ahead >= best.d)) continue;
       best = { d: ahead, p };
