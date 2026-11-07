@@ -789,8 +789,10 @@ function buildDetails() {
   // quay walls and the jetty
   const wallC = _c('#6f6c66');
   const wq = (a, b, c, d) => det.quad(a, b, c, d, wallC, RM.conc);
-  wq([QUAY_E, B, -500], [QUAY_E, -4, -500], [QUAY_E, -4, QUAY_S], [QUAY_E, B, QUAY_S]);
-  wq([JX1, B, QUAY_S], [JX1, -4, QUAY_S], [QUAY_E, -4, QUAY_S], [QUAY_E, B, QUAY_S]);
+  // (the east quay down to the south coast; the old south quay as far as the bay's east quay, once there's land
+  // beyond it: V65)
+  wq([QUAY_E, B, -500], [QUAY_E, -4, -500], [QUAY_E, -4, QUAY_S2], [QUAY_E, B, QUAY_S2]);
+  wq([JX1, B, QUAY_S], [JX1, -4, QUAY_S], [QUAY_SX, -4, QUAY_S], [QUAY_SX, B, QUAY_S]);
   wq([JX1, B, QUAY_S], [JX1, B, JETTY_END], [JX1, -4, JETTY_END], [JX1, -4, QUAY_S]);
   wq([JX0, B, BEACH_Z0], [JX0, -4, BEACH_Z0], [JX0, -4, JETTY_END], [JX0, B, JETTY_END]);
   wq([JX0, B, JETTY_END], [JX0, -4, JETTY_END], [JX1, -4, JETTY_END], [JX1, B, JETTY_END]);

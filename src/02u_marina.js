@@ -36,8 +36,8 @@ function marinaDeckY(x, z) {
 }
 const onMarina = (x, z) => marinaDeckY(x, z) !== undefined;
 const nearMarina = (x, z, m = 0) => x > 860 - m && x < 1070 + m && z > 950 - m && z < 1080 + m;
-// out on the basin's water (not on a pontoon)
-const inMarinaWater = (x, z) => x > JX1 + 3 && z > QUAY_S + 3 && z < 1200 && !onMarina(x, z);
+// out on the basin's water (not on a pontoon; and west of the bay's east quay, once there's land beyond it: V65)
+const inMarinaWater = (x, z) => x > JX1 + 3 && z > QUAY_S + 3 && z < 1200 && (!BAY_EAST || x < BAY_QX - 3) && !onMarina(x, z);
 
 function marinaLayout() {
   const M = MARINA, Y = M.y, G = M.gang, Wk = M.walk, T = M.thead;

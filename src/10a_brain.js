@@ -349,7 +349,8 @@ const Brain = {
     let ax = p.x - Player.x, az = p.z - Player.z;
     const l = Math.hypot(ax, az) || 1;
     ax /= l; az /= l;
-    const x = clamp(p.x + ax * 260, 30, W - 30), z = clamp(p.z + az * 260, 30, H - 30);
+    // (on land: not out over the bay)
+    const [x, z] = toLand(clamp(p.x + ax * 260, 30, W - 30), clamp(p.z + az * 260, 30, H - 30));
     this.goTo(p, x, z, null);
   },
   // ---------- getting there: along the sidewalks, crossing at the corners toward the goal ----------

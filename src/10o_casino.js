@@ -30,6 +30,8 @@ const Casino = {
   blips() { return this.s ? [{ x: this.s.out.x, z: this.s.out.z + 4, glyph: 'C', color: '#e8c46a', small: true, name: CASINO_NAME, desc: 'Casino resort: slots, blackjack, roulette, a bar. Smart dress.' }] : []; },
   dressed() {
     if (typeof Mask !== 'undefined' && Mask.on) return false;
+    // (it's your casino: you come in as you are)
+    if (typeof Biz !== 'undefined' && Biz.owns('casino')) return true;
     // (and clean: not sweated through, grimy or spotted down the front)
     if (this.grubby()) return false;
     const H = Save.d.home, o = H ? H.outfit : 0;

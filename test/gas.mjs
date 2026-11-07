@@ -15,7 +15,7 @@ export async function gas({ ev, shot, step, press }) {
   // ----- the stations -----
   const S = await ev(() => {
     const cb = window.__cb, C = cb.City;
-    return C.stations.map(st => ({ key: st.key, brand: st.brand, cx: st.cx, cz: st.cz, lanes: st.lanes, pumps: st.pumps.map(p => [p.x, p.z]), shop: st.shop ? st.shop.name : null, shopOpen: st.shop ? cb.Shops.open(st.shop) : null, ground: C.blockGround[st.bj * 18 + st.bi], mart: st.mart, canopy: st.canopy, bi: st.bi, bj: st.bj, drives: st.drives, sign: st.sign }));
+    return C.stations.map(st => ({ key: st.key, brand: st.brand, cx: st.cx, cz: st.cz, lanes: st.lanes, pumps: st.pumps.map(p => [p.x, p.z]), shop: st.shop ? st.shop.name : null, shopOpen: st.shop ? cb.Shops.open(st.shop) : null, ground: C.blockGround[st.bj * cb.NX + st.bi], mart: st.mart, canopy: st.canopy, bi: st.bi, bj: st.bj, drives: st.drives, sign: st.sign }));
   });
   ok('four stations, each with a canopy, four pumps and a mini mart open all hours', S.length === 4 && S.every(s => s.pumps.length === 4 && s.shop === 'MINI MART' && s.shopOpen && s.ground === 9), S.map(s => ({ key: s.key, brand: s.brand, shop: s.shop, g: s.ground })));
   const st = S.find(s => s.key === '8,3') || S[0];

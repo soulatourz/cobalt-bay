@@ -1,4 +1,6 @@
 // ---------- V55: a busier city: how many people and cars there are, and what they cost a frame ----------
+// (the spots below are picked from the blocks the city had before V65, `x1 < 18 * 80 && z1 < 12 * 80`: the new
+// districts reuse the same letters, and would otherwise move "the middle downtown block" somewhere else)
 const setup = (hour) => ({ ev }) => ev((hour) => {
   const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Weather.force('clear'); cb.Time.hour = hour; cb.Time.speed = 0;
   cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true;
@@ -27,7 +29,7 @@ const sample = async (ev, step, frames) => {
 };
 export async function crowdperf({ ev, shot, step, tp }) {
   await setup(17.5)({ ev });
-  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D'); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7, n: B.length }; });
+  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D' && b.x1 < 18 * 80 && b.z1 < 12 * 80); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7, n: B.length }; });
   console.log('SPOT', JSON.stringify(spot));
   await tp(spot.x, spot.z, 0); await step(25);
   await instrument(ev);
@@ -47,7 +49,7 @@ export async function crowdperf({ ev, shot, step, tp }) {
 // where a frame's time goes, piece by piece (people and cars)
 export async function crowdprof({ ev, shot, step, tp }) {
   await setup(17.5)({ ev });
-  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D'); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7 }; });
+  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D' && b.x1 < 18 * 80 && b.z1 < 12 * 80); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7 }; });
   await tp(spot.x, spot.z, 0); await step(25);
   await ev(() => {
     const cb = window.__cb, T = window.__pf = {};
@@ -77,7 +79,7 @@ const count = (ev) => ev(() => {
     jammed: cars.filter(v => v.traffic && v.ai && v.ai.wait > 8).length, humans: cb.Humans.max - cb.Humans.free.length, pedT: cb.Peds.target(), carT: cb.Traffic.target(), auto: cb.Crowds.auto };
 });
 export async function crowdlook({ ev, shot, step, tp }) {
-  const blockSpot = (d, k = 0.5) => ev(([d, k]) => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === d); const b = B[Math.floor(B.length * k)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 6.5 }; }, [d, k]);
+  const blockSpot = (d, k = 0.5) => ev(([d, k]) => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === d && b.x1 < 18 * 80 && b.z1 < 12 * 80); const b = B[Math.floor(B.length * k)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 6.5 }; }, [d, k]);
   const spots = [['D', 0.5, 17.5, 'clear', 'downtown-rush'], ['D', 0.3, 12.5, 'clear', 'downtown-noon'], ['O', 0.5, 19, 'clear', 'oldquarter-evening'], ['S', 0.5, 15, 'clear', 'sandline-afternoon'], ['D', 0.5, 23.5, 'clear', 'downtown-night'], ['D', 0.6, 17.5, 'rain', 'downtown-rain']];
   for (const [d, k, hour, wx, name] of (process.env.ONLY ? spots.filter(s => process.env.ONLY.split(',').some(o => s[4].includes(o))) : spots)) {
     await ev(([hour, wx]) => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Weather.force(wx); cb.Time.hour = hour; cb.Time.speed = 0; cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true; }, [hour, wx]);
@@ -103,7 +105,7 @@ export async function crowdlook({ ev, shot, step, tp }) {
 // car gets stuck or bumps another, how often one leaves the road)
 export async function halfrate({ ev, step, tp }) {
   await setup(12.5)({ ev });
-  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D'); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7 }; });
+  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D' && b.x1 < 18 * 80 && b.z1 < 12 * 80); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7 }; });
   await tp(spot.x, spot.z, 0);
   await ev(() => { window.__cb.Save.d.settings.crowds = 'packed'; });
   await step(20);
@@ -139,7 +141,7 @@ export async function halfrate({ ev, step, tp }) {
 // ---------- why the crowd doesn't thin out (diagnostic) ----------
 export async function thincheck({ ev, step, tp }) {
   await setup(17.5)({ ev });
-  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D'); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7 }; });
+  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D' && b.x1 < 18 * 80 && b.z1 < 12 * 80); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 7 }; });
   await tp(spot.x, spot.z, 0);
   await ev(() => { window.__cb.Save.d.settings.crowds = 'packed'; });
   await step(25);
@@ -164,7 +166,7 @@ export async function thincheck({ ev, step, tp }) {
 // ---------- someone fading in: the dither at a few points on the way ----------
 export async function fadelook({ ev, shot, step, tp }) {
   await setup(12)({ ev });
-  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'O'); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 6.5 }; });
+  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'O' && b.x1 < 18 * 80 && b.z1 < 12 * 80); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 6.5 }; });
   await tp(spot.x, spot.z, Math.PI / 2);
   await lookAlong(ev, 1, 0, 0.04); await step(1);
   await ev(() => { document.getElementById('hud').hidden = true; });
@@ -184,7 +186,7 @@ export async function fadelook({ ev, shot, step, tp }) {
 // ---------- where new passers-by come out, and who's actually in sight (diagnostic) ----------
 export async function spawndiag({ ev, step, tp }) {
   await setup(17.5)({ ev });
-  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D'); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 6.5 }; });
+  const spot = await ev(() => { const cb = window.__cb; const B = cb.City.blocks.filter(b => b.d === 'D' && b.x1 < 18 * 80 && b.z1 < 12 * 80); const b = B[Math.floor(B.length / 2)]; return { x: (b.x0 + b.x1) / 2, z: b.z1 + 6.5 }; });
   await tp(spot.x, spot.z, Math.PI / 2); await lookAlong(ev, 1, 0); await step(1); await lookAlong(ev, 1, 0);
   await ev(() => {
     const cb = window.__cb, f = cb.Peds.trySpawn;

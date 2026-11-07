@@ -162,7 +162,7 @@ const Hotel = {
     HT.stairDoorU.dead = fl > 1 && this.sd[fl] > 0.35;
     if (!this.toldStairs && this.inStairs(P.x, P.z)) { this.toldStairs = true; HUD.hint('htstairs', 'The stairs go all the way up: a landing and a door at every floor, the floor painted on the wall.'); }
   },
-  bill(name, price) { if (!this.stay) return; this.stay.bill.push({ name, price }); },
+  bill(name, price) { if (!this.stay) return; if (typeof Biz !== 'undefined' && Biz.owns('hotel') && price) { price = 0; name += ' (on the house)'; } this.stay.bill.push({ name, price }); },
   billTotal() { return this.stay ? this.stay.bill.reduce((a, b) => a + b.price, 0) : 0; },
   say(role, t) { const s = this.staff.find(q => q.role === role); if (s && !s.p.removed) Brain.bark(s.p, t, 2.6); else HUD.toast(t); },
   // ---------- where you are, what E does there ----------

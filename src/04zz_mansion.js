@@ -239,7 +239,7 @@ const Mansion = {
     // garden lights: little bronze bollards, lit at night, along the lawns and the driveway
     const bollard = (x, z) => { ext.cyl(x, z, 0.09, 0.09, Y, Y + 0.7, bronze, rmM, 8, true); lights.cyl(x, z, 0.075, 0.075, Y + 0.55, Y + 0.68, _c('#ffe0b0'), [0, 0], 8, false); };
     for (let z = east.z0 + 2; z < east.z1; z += 6) bollard(east.x0 + 0.5, z);
-    for (let x = D.x0 + 4; x < D.x1 - 6; x += 8) bollard(x, D.z1 + 0.9);
+    for (let x = D.x0 + 4; x < D.x1 - 6; x += 8) bollard(x, D.z1 + 0.15);
     for (let k = 0; k < 6; k++) { const a = (k + 0.5) / 6 * TAU; bollard(F.x + Math.sin(a) * (F.ring - 0.5), F.z + Math.cos(a) * (F.ring - 0.5)); }
 
     // ======== the house, outside ========
@@ -260,7 +260,7 @@ const Mansion = {
     ext.box(Hh.x1, Hh.x1 + 3.0, Y, FY + 0.01, -179.2, -172.8, _c('#e2d8c6'), RM.conc);
     for (const z of [-181.6, -170.4]) {
       ext.box(Hh.x1 + 0.6, Hh.x1 + 2.2, Y, Y + 0.95, z - 0.8, z + 0.8, _c('#3a3c40'), RM.conc);
-      City.trees.push({ x: Hh.x1 + 1.4, z, y: Y + 0.95, s: 0.55, kind: 0, rot: R() * TAU });
+      City.shrubs.push({ x: Hh.x1 + 1.4, z, y: Y + 0.95, rot: R() * TAU, s: 0.75, h: 1.6 });
       this.box(Hh.x1 + 0.6, Hh.x1 + 2.2, z - 0.8, z + 0.8, Y + 1.0);
     }
     // uplights at the foot of the walls (they wash the stone at night)

@@ -135,7 +135,7 @@ function pierLayout() {
 }
 // the beach furniture where the way on comes off the promenade: the palms and the props in the way go
 function pierTidy() {
-  const A = PIER.ap, inZ = (x, z, m) => x > A.x0 - 2.5 - m && x < A.x1 + 2.5 + m && z > H + HR + 2.5 && z < A.z0 + 0.5;
+  const A = PIER.ap, inZ = (x, z, m) => x > A.x0 - 2.5 - m && x < A.x1 + 2.5 + m && z > SEA_Z + HR + 2.5 && z < A.z0 + 0.5;
   const gone = new Set();
   for (const c of City.circles) if ((c.kind === 'prop' || c.kind === 'tree') && inZ(c.x, c.z, 0.4) && !(c.ref && c.ref.pier)) gone.add(c);
   if (!gone.size) return;

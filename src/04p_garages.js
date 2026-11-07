@@ -16,7 +16,8 @@ const GarageGfx = {
     for (const t of [ct, cn]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.25); t.needsUpdate = true; }
     this.clad = pbrMaterial({ key: 'garageClad', lampLit: true, map: ct, normalMap: cn, ns: 0.9 });
     this.signMats = [];
-    for (const g of Garages.list) this.build(g);
+    // (your own workshop at home is drawn with the house, in 04zz_mansion.js)
+    for (const g of Garages.list) if (!g.home) this.build(g);
   },
   build(g) {
     const S = g.site, W = g.W, len = g.len, D = g.D, H = GAR.H, CL = GAR.CL, w = GAR.wall, Y = CURB;

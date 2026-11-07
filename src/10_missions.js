@@ -551,6 +551,7 @@ const Missions = {
     b.push(...Loot.blips());
     b.push(...Chop.blips());
     b.push(...Staff.blips());
+    b.push(...Biz.blips());
     b.push(...Homes.blips());
     b.push(...Banks.blips());
     b.push(...Casino.blips());

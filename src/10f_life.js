@@ -205,7 +205,7 @@ const CityLife = {
     }
   },
   // the boats moored off the beach west of the pier
-  moorings: [{ type: 'pboat', x: 776, z: H + 59.6, h: -Math.PI / 2 }, { type: 'speedboat', x: 748, z: H + 59.6, h: -Math.PI / 2 }, { type: 'speedboat', x: 640, z: H + 59.6, h: Math.PI / 2 }],
+  moorings: [{ type: 'pboat', x: 776, z: SEA_Z + 59.6, h: -Math.PI / 2 }, { type: 'speedboat', x: 748, z: SEA_Z + 59.6, h: -Math.PI / 2 }, { type: 'speedboat', x: 640, z: SEA_Z + 59.6, h: Math.PI / 2 }],
   updateMoorings() {
     for (const m of this.moorings) {
       const near = d2(m.x, m.z, Player.x, Player.z) < 260 * 260;

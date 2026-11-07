@@ -9,8 +9,8 @@ function initBlockGrid() {
   for (const b of City.blocks) {
     b.rx0 = b.x0 + 2.2; b.rx1 = b.x1 - 2.2; b.rz0 = b.z0 + 2.2; b.rz1 = b.z1 - 2.2;
     b.w = b.rx1 - b.rx0; b.dd = b.rz1 - b.rz0; b.per = 2 * (b.w + b.dd);
-    if (b.d === 'G') { for (const [i, j] of [[4, 4], [5, 4], [4, 5], [5, 5]]) blockGrid[j * NX + i] = b; }
-    else if (b.cells) { for (const [i, j] of b.cells) blockGrid[j * NX + i] = b; }
+    // (a superblock, the Central Green or the stadium: the one block in each of its cells)
+    if (b.cells) { for (const [i, j] of b.cells) blockGrid[j * NX + i] = b; }
     else blockGrid[b.bj * NX + b.bi] = b;
   }
 }
@@ -79,12 +79,13 @@ const Body = {
     a.rd.update(dt);
     a.rd.writeRig();
     const p = a.rd.p;
-    a.x = p[J_PEL * 3]; a.z = p[J_PEL * 3 + 2]; a.y = groundHeight(a.x, a.z);
+    // (V65: groundAt: lying on a road deck, on the deck)
+    a.x = p[J_PEL * 3]; a.z = p[J_PEL * 3 + 2]; a.y = groundAt(a.x, a.z, p[J_PEL * 3 + 1]);
     return a.rd.settled;
   },
   getUp(a) {
     const f = a.rd.facing();
-    a.x = f.x; a.z = f.z; a.h = f.h; a.y = groundHeight(a.x, a.z);
+    a.x = f.x; a.z = f.z; a.h = f.h; a.y = groundAt(a.x, a.z, a.y);
     a.rag = false;
     a.rig.startBlend(0.45);
     a.anim.playClip(f.back ? 'getupBack' : 'getupFront');
@@ -2197,7 +2198,8 @@ const Player = {
   beginExit() {
     const v = this.vehicle;
     const spot = doorSpot(v, 1);
-    const side = pointFree(spot[0], spot[1], 0.3) ? 1 : (pointFree(...doorSpot(v, -1), 0.3) ? -1 : 0);
+    // (V65: exitFree: up on a road deck, only a door that opens onto the deck)
+    const side = exitFree(v, spot[0], spot[1], 0.3) ? 1 : (exitFree(v, ...doorSpot(v, -1), 0.3) ? -1 : 0);
     if (side === 0) { Game.exitVehicle(true); return; }
     this.state = 'exiting';
     this.seq = { v, side, phase: 'open', t: 0 };
@@ -2207,7 +2209,8 @@ const Player = {
     q.t += dt; q.total += dt;
     if (!v || v.removed || (v.dead && this.state === 'entering')) { this.state = 'foot'; this.seq = null; return; }
     const [sx, sz] = doorSpot(v, q.side);
-    const sy = groundHeight(sx, sz);
+    // (V65: groundAt: by a car up on a road deck, the deck)
+    const sy = groundAt(sx, sz, v.y);
     const face = faceCarH(v, q.side);
     a.guard = 0; a.block = 0;
     if (this.state === 'entering') {
@@ -2229,7 +2232,7 @@ const Player = {
           this.h = dampAngle(this.h, d > 0.6 ? Math.atan2(dx, dz) : face, 12, dt);
           const st = Vehicles._st; st.x = this.x; st.z = this.z;
           if (resolveCircle(st, 0.3, this.y, null)) { this.x = st.x; this.z = st.z; }
-          this.y = groundHeight(this.x, this.z);
+          this.y = groundAt(this.x, this.z, this.y);
           const foot = a.update(dt, sp / dt, S);
           if (foot) Audio.footstep(this.x, this.z, 0.4);
           this.rig.fk(a.p, rootMatrix(this.rig.root, this.x, this.y, this.z, this.h, S));

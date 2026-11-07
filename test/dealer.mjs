@@ -49,7 +49,7 @@ export async function dealer({ page, ev, shot, step, press }) {
   });
   ok('bought: paid from the bank, on the garage list in purple, waiting at the curb, yours', b0.bank - b1.bank === 460000 && b1.n === b0.n + 1 && b1.c.type === 'ombra' && b1.c.color === '#8a3cf0' && b1.c.bay >= 0 && b1.waiting && b1.waiting.owned === b1.c.id, { b0, b1 });
   // ----- garage full: sell one to make room -----
-  const full = await ev(() => { const cb = window.__cb, H = cb.Save.d.home; let k = 0; while (cb.Homes.giftBay() >= 0 && k++ < 10) H.cars.push({ id: H.nextId++, type: 'sedan', color: '#c2c6cb', bay: cb.Homes.giftBay() }); return { free: cb.Homes.giftBay(), n: H.cars.length }; });
+  const full = await ev(() => { const cb = window.__cb, H = cb.Save.d.home; let k = 0; while (cb.Homes.giftBay() >= 0 && k++ < 40) H.cars.push({ id: H.nextId++, type: 'sedan', color: '#c2c6cb', bay: cb.Homes.giftBay() }); return { free: cb.Homes.giftBay(), n: H.cars.length }; });
   await press('Enter'); await step(0.3);
   const fullInfo = await ev(() => document.getElementById('csInfo').textContent);
   ok('garage full: no sale', full.free < 0 && /full/.test(fullInfo), { full, fullInfo });
