@@ -154,7 +154,24 @@ export async function v65perf({ ev, shot, step, tp }) {
       // the main view alone (as Post.render draws it, before its passes)
       const main = () => { if (Cu.view) Cu.view(cam); else Cu.reset(); const sm = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.info.autoReset = false; R.info.reset(); R.setRenderTarget(null); R.render(cb.scene, cam); gl.finish(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; R.shadowMap.autoUpdate = sm; return o; };
       for (const k of cb.Cascades.list) k.light.shadow.needsUpdate = true;
+      // (where a frame's draw calls go: each shadow map's calls, and what it has to draw, by kind, before the map's own
+      // frustum test)
+      const bld = new Set(cb.World.buildingMeshes || []), P0 = Cu.pass, maps = [];
+      Cu.pass = function (sc) {
+        P0.call(this, sc);
+        const by = {}; let n = 0;
+        cb.scene.traverse(o => {
+          if (!o.isMesh || !o.visible || !o.castShadow) return;
+          let p = o.parent; while (p && p.visible) p = p.parent; if (p) return;
+          const mk = o.material && !Array.isArray(o.material) && o.material.customProgramCacheKey ? String(o.material.customProgramCacheKey()).slice(0, 14) : (o.material && o.material.type) || '?';
+          const k = o.name ? o.name : bld.has(o) ? 'building' : (o.isInstancedMesh ? 'inst:' : 'mesh:') + mk;
+          by[k] = (by[k] || 0) + 1; n++;
+        });
+        maps.push({ role: sc.userData.role, at: R.info.render.calls, n, top: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 7) });
+      };
       const all = count(), m = main();
+      Cu.pass = P0;
+      for (let i = 0; i < maps.length; i++) maps[i].calls = (i + 1 < maps.length ? maps[i + 1].at : null);
       let fog = null;
       if (Cu.REACH) { const was = Cu.REACH; Cu.REACH = 'fog'; Cu.bldT = -1e9; fog = main(); fog.stats = Cu.stats(); Cu.REACH = was; Cu.bldT = -1e9; main(); }
       // the time of a whole frame drawn (median of 3)
@@ -171,7 +188,7 @@ export async function v65perf({ ev, shot, step, tp }) {
         Cu.full(false); Cu.view(cam);
         exact = { floor: diff(v1, v2), fullVsView: diff(v1, f) };
       }
-      return { all, main: m, fog, ms: +t[1].toFixed(1), stats: Cu.stats ? Cu.stats() : null, exact, lost: gl.isContextLost() };
+      return { all, main: m, fog, ms: +t[1].toFixed(1), stats: Cu.stats ? Cu.stats() : null, exact, maps, lost: gl.isContextLost() };
     }, [s.cam, s.at]);
     console.log('VIEW', s.name, JSON.stringify(r));
     if (shots) await shot(s.name);
