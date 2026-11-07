@@ -1,0 +1,62 @@
+// ---------- V66: the city three times the land, with the bay ----------
+// node test/play.mjs v66
+// Every new neighbourhood is built and lived in; the bay is water (to a boat) and the new land is land; the streets
+// round the bay all join up; the map knows the new names. Pictures from the air and from the street.
+export async function v66({ ev, shot, step, tp }) {
+  const checks = [];
+  const ok = (name, cond, info) => { checks.push([name, !!cond]); console.log((cond ? 'PASS ' : 'FAIL ') + name, info !== undefined ? JSON.stringify(info) : ''); };
+  const done = () => console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
+  await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.hour = 13; cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true; });
+
+  // ===== the layout =====
+  const L = await ev(() => {
+    const cb = window.__cb, P = cb.P, names = {};
+    for (const b of cb.City.bldg) { const n = cb.districtName((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2); if (n) names[n] = (names[n] || 0) + 1; }
+    return { NX: cb.NX, NZ: cb.NZ, W: cb.W, H: cb.H, blocks: cb.City.blocks.length, bldg: cb.City.bldg.length, houses: cb.City.houses ? cb.City.houses.length : null, names };
+  });
+  const want = ['Mirador Heights', 'Midtown', 'Foundry Row', 'Port Avenue', 'Port of Cobalt Bay', 'Las Palmas', 'Bayview', 'Southgate', 'Keel Yards', 'Mesa Verde', 'Coral Shores'];
+  ok('the grid is 36 × 24 blocks (2.9 × 1.9 km)', L.NX === 36 && L.NZ === 24 && L.W === 2880 && L.H === 1920, { NX: L.NX, NZ: L.NZ, W: L.W, H: L.H, blocks: L.blocks, bldg: L.bldg });
+  ok('every new neighbourhood has buildings (Mirador Heights is houses)', want.filter(n => n !== 'Mirador Heights').every(n => (L.names[n] || 0) > 3), L.names);
+  const water = await ev(() => {
+    const cb = window.__cb, B = cb.Boat, at = (x, z) => ({ land: cb.landAt(x, z), boat: B ? B.water(x, z) : null });
+    return { bay: at(600, 1500), bayEast: at(1300, 1700), newLand: at(2000, 1500), coastSea: at(2000, 2100), oldCity: at(600, 500) };
+  });
+  ok('the bay is water to a boat, the new land is land, the sea beyond the south coast is water', !water.bay.land && water.bay.boat > -50 && !water.bayEast.land && water.newLand.land && water.newLand.boat < -50 && water.coastSea.boat > -50 && water.oldCity.land, water);
+  const roads = await ev(() => {
+    const cb = window.__cb, P = cb.P;
+    const nn = cb.nearestNode(600, 1500);
+    const r = cb.gridRoute([3, 3], [30, 23]);
+    return { nn, route: r ? r.length : null, ok: !!(nn && cb.nodeValid(nn[0], nn[1])) };
+  });
+  ok('from the middle of the bay the nearest crossing is on land; a route from the Old Quarter to Coral Shores', roads.ok && roads.route > 20, roads);
+  const labels = await ev(() => window.__cb.HUD.mapLabels().map(l => l[0]));
+  ok('the map names the new neighbourhoods', ['MIDTOWN', 'MIRADOR PARK', 'PORT OF COBALT BAY', 'CORAL SHORES', 'LAS PALMAS'].every(n => labels.includes(n)), labels.slice(-12));
+
+  // ===== life in the new districts =====
+  const live = async (name, x, z) => {
+    await tp(x, z, 0); await step(6);
+    return ev(([x, z]) => { const cb = window.__cb; return { peds: cb.Peds.list.filter(p => !p.removed && Math.hypot(p.x - x, p.z - z) < 120).length, cars: cb.Vehicles.list.filter(v => !v.removed && Math.hypot(v.x - x, v.z - z) < 160).length, name: cb.districtName(x, z) }; }, [x, z]);
+  };
+  const mid = await live('Midtown', 23 * 80 + 40, 4 * 80 + 9.5);
+  ok('Midtown: people about and traffic', mid.peds > 4 && mid.cars > 2 && mid.name === 'Midtown', mid);
+  await shot('midtown-street');
+  const cor = await live('Coral Shores', 26 * 80 + 40, 22 * 80 + 9.5);
+  ok('Coral Shores: people about and traffic', cor.peds > 2 && cor.cars > 1 && cor.name === 'Coral Shores', cor);
+  await shot('coral-shores-street');
+
+  // ===== from the air =====
+  const air = async (name, c, l) => {
+    await ev(() => { document.getElementById('hud').hidden = true; });
+    await ev(([c, l]) => { const cb = window.__cb; cb.camera.position.set(c[0], c[1], c[2]); cb.camera.lookAt(l[0], l[1], l[2]); cb.camera.updateMatrixWorld(); if (cb.Sky && cb.Sky.mesh) cb.Sky.mesh.position.copy(cb.camera.position); }, [c, l]);
+    await shot(name);
+    await ev(() => { document.getElementById('hud').hidden = false; });
+  };
+  await tp(25 * 80, 6 * 80, 0); await step(2);
+  await air('air-mirador-park', [25 * 80 + 160, 140, 6 * 80 + 220], [25 * 80, 0, 6 * 80]);
+  await air('air-whole-new-city', [3200, 900, 2600], [1800, 0, 900]);
+  await tp(19 * 80, 14 * 80, 0); await step(2);
+  await air('air-bay-from-bayview', [1500, 60, 1250], [700, 0, 1050]);
+  await tp(34 * 80, 9 * 80, 0); await step(2);
+  await air('air-port', [3100, 120, 900], [2700, 0, 600]);
+  done();
+}
