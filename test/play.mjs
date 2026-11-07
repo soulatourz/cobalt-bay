@@ -18,7 +18,8 @@ const mobile = scenario.startsWith('mobile');
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: mobile || !!process.env.TOUCH, isMobile: mobile || !!process.env.TOUCH, deviceScaleFactor: Number(process.env.DPR || 1) });
 const page = await ctx.newPage();
 const logs = [];
-page.on('console', m => { const t = m.type(); if (t === 'error' || t === 'warning') logs.push(`[${t}] ${m.text().slice(0, 400)}`); });
+// (not the driver's note on the shots' own read-back of the frame: see shot)
+page.on('console', m => { const t = m.type(); if ((t === 'error' || t === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) logs.push(`[${t}] ${m.text().slice(0, 400)}`); });
 page.on('pageerror', e => logs.push('[pageerror] ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
 await page.route('https://cdn.jsdelivr.net/**', r => {
   const u = r.request().url();
