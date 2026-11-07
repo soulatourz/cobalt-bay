@@ -57,6 +57,8 @@ export async function eastside({ ev, shot, step, press, tp }) {
   // ----- Crescent Hill, Harbor Point, the new quay -----
   await cam('crescent-hill', 16, [15.2 * 80, 30, 2.8 * 80], [16.2 * 80, 0, 1 * 80]);
   await cam('harbor-point', 17.5, [14.6 * 80, 22, 11.8 * 80], [15.2 * 80, 4, 9.6 * 80]);
-  await cam('new-quay', 17.5, [18 * 80 + 60, 30, 10.5 * 80], [18 * 80 + 10, 5, 9 * 80]);
+  // (V66: the east quay moved out with the grid; this looks at it where it is now)
+  const cbW = await ev(() => window.__cb.W);
+  await cam('new-quay', 17.5, [cbW + 60, 30, 10.5 * 80], [cbW + 10, 5, 9 * 80]);
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
 }
