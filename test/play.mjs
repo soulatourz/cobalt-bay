@@ -35,10 +35,15 @@ await page.route('https://fonts.gstatic.com/**', r => r.abort());
 await page.addInitScript(() => { window.__cbManual = true; });
 // (INITJS: a script of your own before the page's, e.g. debug flags read as it starts)
 if (process.env.INITJS) await page.addInitScript({ content: process.env.INITJS });
+// (the co-op tests: a stand-in for the page's live connection, which only the claude.ai viewer gives a page)
+if (/^coop/.test(scenario)) await page.addInitScript({ path: new URL('./mockclaude.js', import.meta.url).pathname });
 await page.goto('http://localhost:' + server.address().port + '/test.html');
 await page.waitForFunction(() => window.__cbReady === true, null, { timeout: 90000 });
 
 const ev = (fn, arg) => page.evaluate(fn, arg);
+// (the graphics context lost and given back, as the software renderer can under memory pressure: in the console list,
+// with the time, so a black screenshot can be put down to it or not)
+await ev(() => { const c = window.__cb && window.__cb.renderer && window.__cb.renderer.domElement; if (!c) return; c.addEventListener('webglcontextlost', () => console.error('[gl] context lost at ' + Math.round(performance.now()) + ' ms')); c.addEventListener('webglcontextrestored', () => console.error('[gl] context restored at ' + Math.round(performance.now()) + ' ms')); });
 let shotN = 0;
 const shot = async (name) => {
   // (and what the frame drawn looks like inside the page, read back straight after it's drawn: the mean of nine points
@@ -47,6 +52,7 @@ const shot = async (name) => {
     window.__cb.draw();
     try {
       const gl = window.__cb.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, b = new Uint8Array(4);
+      if (gl.isContextLost()) return -2;
       let s = 0; for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) { gl.readPixels(Math.floor(w * i / 4), Math.floor(h * j / 4), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); s += b[0] + b[1] + b[2]; }
       return Math.round(s / 27);
     } catch (e) { return -1; }
@@ -54,6 +60,21 @@ const shot = async (name) => {
   const f = `${out}/${String(shotN++).padStart(2, '0')}-${name}.png`;
   await page.screenshot({ path: f, timeout: 120000 });
   console.log('shot', f, 'px', px);
+  // (a black frame where there shouldn't be one: what the camera and the renderer say, a second draw, and one drawn
+  // straight to the screen without the post passes, each read back, to see which part of the drawing is black)
+  if (px >= 0 && px < 3 && name !== 'title') {
+    const d = await ev(() => {
+      const cb = window.__cb, c = cb.camera, R = cb.renderer, gl = R.getContext(), Po = cb.Post;
+      const read = () => { const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, b = new Uint8Array(4); let s = 0; for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) { gl.readPixels(Math.floor(w * i / 4), Math.floor(h * j / 4), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); s += b[0] + b[1] + b[2]; } return Math.round(s / 27); };
+      const fin = a => a.every(Number.isFinite);
+      const o = { cam: [c.position.x, c.position.y, c.position.z].map(v => +v.toFixed(2)), camOk: fin([c.position.x, c.position.y, c.position.z, c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w]), near: c.near, far: c.far, fov: c.fov, aspect: +c.aspect.toFixed(3), err: gl.getError(), lost: gl.isContextLost(), post: Po.on, full: Po.full, beauty: Po.beauty ? [Po.beauty.width, Po.beauty.height] : null, buf: [gl.drawingBufferWidth, gl.drawingBufferHeight], night: +cb.Time.night.toFixed(2), hour: +cb.Time.hour.toFixed(2) };
+      cb.draw(); o.again = read();
+      const on = Po.on; Po.on = false; try { cb.draw(); o.noPost = read(); } finally { Po.on = on; }
+      cb.draw(); o.after = read();
+      return o;
+    });
+    console.log('BLACK', name, JSON.stringify(d));
+  }
 };
 // advance the simulation by `sec` seconds at 30 Hz, holding the given keys
 const step = async (sec, keys = []) => {

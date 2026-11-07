@@ -133,6 +133,8 @@ class Vehicle {
 
   step(dt) {
     if (this.asleep) return;
+    // (a friend's car: where their game says it is, 10zx_coop.js)
+    if (this.remote) return;
     const T = this.t;
     if (T.air) { Aircraft.step(this, T, dt); return; }
     if (T.boat) { Boat.step(this, T, dt); return; }
@@ -917,6 +919,8 @@ const Vehicles = {
         const b = S[j];
         if (b._sx > reach) break;
         if ((a.asleep && b.asleep) || a.towed || b.towed) continue;
+        // (a friend's car bumps into yours, and nothing else here: this city's traffic isn't in theirs, V67)
+        if ((a.remote && !b.isPlayer) || (b.remote && !a.isPlayer)) continue;
         const dx = b.x - a.x, dz = b.z - a.z, R = a.radius + b.radius + 1;
         if (dx * dx + dz * dz > R * R) continue;
         if (Math.abs(a.y - b.y) > 1.5) continue;
@@ -940,7 +944,9 @@ const Vehicles = {
       }
     }
     if (best <= 0) return;
-    const ma = a.t.mass, mb = b.t.mass, ia = 1 / ma, ib = 1 / mb, it = ia + ib;
+    // (a friend's car doesn't give: their game decides where it goes)
+    const ia = a.remote ? 0 : 1 / a.t.mass, ib = b.remote ? 0 : 1 / b.t.mass, it = ia + ib, Ia = a.remote ? 0 : 1 / a.t.I, Ib = b.remote ? 0 : 1 / b.t.I;
+    if (!it) return;
     a.x -= bnx * best * ia / it; a.z -= bnz * best * ia / it;
     b.x += bnx * best * ib / it; b.z += bnz * best * ib / it;
     const rax = bpx - a.x, raz = bpz - a.z, rbx = bpx - b.x, rbz = bpz - b.z;
@@ -948,29 +954,30 @@ const Vehicles = {
     const rvx = vbx - vax, rvz = vbz - vaz, vn = rvx * bnx + rvz * bnz;
     if (vn >= 0) return;
     const rna = raz * bnx - rax * bnz, rnb = rbz * bnx - rbx * bnz;
-    const k = ia + ib + rna * rna / a.t.I + rnb * rnb / b.t.I;
+    const k = ia + ib + rna * rna * Ia + rnb * rnb * Ib;
     const j = -(1 + 0.22) * vn / k;
-    a.vx -= j * bnx * ia; a.vz -= j * bnz * ia; a.w -= rna * j / a.t.I;
-    b.vx += j * bnx * ib; b.vz += j * bnz * ib; b.w += rnb * j / b.t.I;
+    a.vx -= j * bnx * ia; a.vz -= j * bnz * ia; a.w -= rna * j * Ia;
+    b.vx += j * bnx * ib; b.vz += j * bnz * ib; b.w += rnb * j * Ib;
     // sliding friction between the bodies
     const tx = -bnz, tz = bnx, vt = rvx * tx + rvz * tz;
     const rta = raz * tx - rax * tz, rtb = rbz * tx - rbx * tz;
-    const jt = clamp(-vt / (ia + ib + rta * rta / a.t.I + rtb * rtb / b.t.I), -0.3 * j, 0.3 * j);
-    a.vx -= jt * tx * ia; a.vz -= jt * tz * ia; a.w -= rta * jt / a.t.I;
-    b.vx += jt * tx * ib; b.vz += jt * tz * ib; b.w += rtb * jt / b.t.I;
+    const jt = clamp(-vt / (ia + ib + rta * rta * Ia + rtb * rtb * Ib), -0.3 * j, 0.3 * j);
+    a.vx -= jt * tx * ia; a.vz -= jt * tz * ia; a.w -= rta * jt * Ia;
+    b.vx += jt * tx * ib; b.vz += jt * tz * ib; b.w += rtb * jt * Ib;
     a.w = clamp(a.w, -7, 7); b.w = clamp(b.w, -7, 7);
     a.asleep = false; b.asleep = false;
     const impact = -vn;
     if (impact > 2.5) {
       a.onImpact(impact, bpx, bpz, b, -bnx, -bnz); b.onImpact(impact, bpx, bpz, a, bnx, bnz);
-      Game.onCarCrash(a, b, impact);
+      if (!a.remote && !b.remote) Game.onCarCrash(a, b, impact);
     }
   },
   nearestEnterable(x, z, maxD) {
     let best = null, bd = maxD * maxD;
     for (const v of this.list) {
       // (V62: not your driver's car: E at it is a ride)
-      if (v.dead || v.isPlayer || v.removed || v.lifted || v.staffCar) continue;
+      // (V67: nor a friend's: F at it rides with them, 10zx_coop.js)
+      if (v.dead || v.isPlayer || v.removed || v.lifted || v.staffCar || v.remote) continue;
       if (Math.abs((v.y || 0) - Player.y) > 3) continue;
       const sh = Math.sin(v.h), ch = Math.cos(v.h);
       const dx = x - v.cx, dz = z - v.cz;

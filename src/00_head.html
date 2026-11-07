@@ -191,6 +191,12 @@ body.touch .fuel{width:120px}
 .jobs .job button{padding:7px 14px;font-size:14px}
 /* a line over someone's head: a shout, a greeting, a witness on the phone to the police */
 .bark{position:absolute;left:0;top:0;padding:4px 9px 5px;border-radius:11px;background:rgba(14,18,26,.84);color:#f2efe6;font-size:13px;font-weight:600;letter-spacing:.2px;white-space:nowrap;pointer-events:none;will-change:transform;border:1px solid rgba(255,255,255,.14);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+/* friends playing with you (V67): a name over their head, in their colour */
+#coopTags{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:4}
+.coopTag{position:absolute;left:0;top:0;padding:3px 9px 4px;border-radius:10px;background:rgba(14,18,26,.8);color:#f2efe6;font:700 13px "Barlow Semi Condensed",Arial,sans-serif;letter-spacing:.3px;white-space:nowrap;pointer-events:none;will-change:transform;border:2px solid #5bc0ff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.coopTag .ds{margin-left:6px;font-weight:600;opacity:.7}
+.coopTag .ds:empty{display:none}
+body.bigtext .coopTag{font-size:15px}
 .bark::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(14,18,26,.84);border-bottom:0}
 .bark.alarm{color:#ffd6cf;border-color:rgba(255,90,79,.65)}
 .bark.angry{color:#ffdcae;border-color:rgba(255,166,64,.6)}

@@ -98,7 +98,8 @@ const Body = {
     // (only the cars binned near them: Bins, rebuilt as the cars finish moving each frame)
     const cells = Bins.carsNear(a.x, a.z, Bins.carReach + 2.5, _ccCells);
     for (let ci = 0; ci < cells.length; ci++) for (const v of cells[ci]) {
-      if (v.removed) continue;
+      // (a friend's car: in their city, not among the people of this one, you included: V67)
+      if (v.removed || v.remote) continue;
       const dx = a.x - v.cx, dz = a.z - v.cz;
       if (dx * dx + dz * dz > (v.radius + 0.8) ** 2) continue;
       if (Math.abs(a.y - v.y) > 1.6) continue;
@@ -530,6 +531,8 @@ class Ped {
       case 'busk': this.wantH = this.h; break;
       // out on a date with you (10zq_dating.js walks them)
       case 'date': Dating.ai(this, dt); if (this.removed) return; break;
+      // a friend playing with you, where they are in their own game (10zx_coop.js)
+      case 'remote': Coop.pedAi(this, dt); if (this.removed) return; break;
       // walking up to you to ask something (10zr_people.js)
       case 'approach': People.ai(this, dt); if (this.removed) return; break;
       case 'work': Construction.ai(this, dt); break;
@@ -544,13 +547,15 @@ class Ped {
       if (Math.abs(this.pvx) + Math.abs(this.pvz) < 0.05) this.pvx = this.pvz = 0;
     }
     // scenery (not on the way in or out through an office lobby's doors, which the walls' collision doesn't have)
-    if (this.state !== 'walk' && this.state !== 'wait' && this.state !== 'idle' && this.state !== 'chat' && this.state !== 'sit' && this.state !== 'xwait' && this.state !== 'bathe' && this.state !== 'camp' && this.state !== 'busk' && !(this.state === 'goto' && this.target && this.target.ghost)) {
+    if (this.state !== 'walk' && this.state !== 'wait' && this.state !== 'idle' && this.state !== 'chat' && this.state !== 'sit' && this.state !== 'xwait' && this.state !== 'bathe' && this.state !== 'camp' && this.state !== 'busk' && this.state !== 'remote' && !(this.state === 'goto' && this.target && this.target.ghost)) {
       const st = Vehicles._st; st.x = this.x; st.z = this.z;
       if (resolveCircle(st, 0.32, this.y, null)) { this.x = st.x; this.z = st.z; }
     }
     // (at the beach or the pool: lying on a towel, up in the lifeguard tower, swimming)
     if ((this.state === 'bathe' || this.state === 'camp') && this.fixY !== undefined) this.y = damp(this.y, this.fixY, 12, dt);
     else if (this.state === 'sit' && this.sitY !== undefined) this.y = damp(this.y, this.sitY, 12, dt);
+    // (a friend: at their own height, on a deck, up the stairs or in the water)
+    else if (this.state === 'remote' && this.ry !== undefined) this.y = damp(this.y, this.ry, 20, dt);
     else if (this.onSlabs) this.y = damp(this.y, Math.max(groundHeight(this.x, this.z), floorAt(this.x, this.z, this.y + 0.3)), 20, dt);
     else this.y = damp(this.y, groundHeight(this.x, this.z), 20, dt);
     if (this.state !== 'bathe' && this.state !== 'camp' && !this.keepOver && this.anim.overW) { this.anim.overW = 0; this.anim.swim = 0; }
@@ -1267,7 +1272,8 @@ const Peds = {
   },
   hitByCars() {
     for (const p of this.list) {
-      if (p.rag || p.removed || p.state === 'leavecar') continue;
+      // (a friend's figure: whatever hits them here happens in their own city, not this one)
+      if (p.rag || p.removed || p.state === 'leavecar' || p.remote) continue;
       const v = Body.carContact(p, 0.3);
       if (!v) continue;
       if (v === true) { if (p.state === 'walk' && p.block) p.s = ringProject(p.block, p.x, p.z); continue; }
@@ -1294,15 +1300,15 @@ const Peds = {
         const dx = b.x - a.x, dz = b.z - a.z, dd = dx * dx + dz * dz;
         if (dd > 0.36 || dd < 1e-6) continue;
         const d = Math.sqrt(dd), push = (0.6 - d) * 0.5;
-        if (a.state !== 'walk' && a.state !== 'sit') { a.x -= dx / d * push; a.z -= dz / d * push; }
-        if (b.state !== 'walk' && b.state !== 'sit') { b.x += dx / d * push; b.z += dz / d * push; }
+        if (a.state !== 'walk' && a.state !== 'sit' && a.state !== 'remote') { a.x -= dx / d * push; a.z -= dz / d * push; }
+        if (b.state !== 'walk' && b.state !== 'sit' && b.state !== 'remote') { b.x += dx / d * push; b.z += dz / d * push; }
       }
       // keep people out of the player
       if (!Player.vehicle && !Player.rag && !(a.noSep && Player.state === 'act')) {
         const dx = a.x - Player.x, dz = a.z - Player.z, dd = dx * dx + dz * dz;
         if (dd < 0.42 && dd > 1e-6) {
           const d = Math.sqrt(dd), k = (0.65 - d);
-          if (a.state !== 'walk' && a.state !== 'sit') { a.x += dx / d * k * 0.6; a.z += dz / d * k * 0.6; }
+          if (a.state !== 'walk' && a.state !== 'sit' && a.state !== 'remote') { a.x += dx / d * k * 0.6; a.z += dz / d * k * 0.6; }
           if (a.state !== 'walk') { Player.x -= dx / d * k * 0.4; Player.z -= dz / d * k * 0.4; }
           // barged into: a stumble and a dirty look
           if (Math.hypot(Player.vx || 0, Player.vz || 0) > 2.4 && !(a.annoyT > 0) && !a.cop && !a.tag && a.state !== 'fight') {

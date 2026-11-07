@@ -291,6 +291,8 @@ const HUD = {
       g.beginPath(); g.arc(x, y, 4.5, 0, TAU);
       g.fillStyle = chase ? (flash ? '#ff3d3d' : '#3d8bff') : '#8fb3ff'; g.fill();
     }
+    // friends playing with you (10zx_coop.js)
+    if (typeof Coop !== 'undefined') Coop.drawMM(g, (x, z) => this.worldToMM(x, z, px, pz, yaw, zoom, half), half);
     // helicopters
     for (const h of Heli.list) {
       if (h.dead) continue;
@@ -625,6 +627,8 @@ const HUD = {
       g.lineWidth = 3; g.strokeStyle = '#ffb547'; g.beginPath(); g.arc(sx, sy, 12.5, 0, TAU); g.stroke();
       g.fillStyle = '#ffb547'; g.beginPath(); g.arc(sx, sy, 3.5, 0, TAU); g.fill();
     }
+    // friends playing with you, with their names
+    if (typeof Coop !== 'undefined') Coop.drawMap(g, S);
     // with a gamepad, the waypoint goes where the cross in the middle is
     if (Input.padSeen && !IS_TOUCH) {
       g.strokeStyle = 'rgba(242,239,230,.9)'; g.lineWidth = 2; g.beginPath();
