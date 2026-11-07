@@ -61,6 +61,29 @@ export async function v66({ ev, shot, step, tp }) {
   done();
 }
 
+// ---------- the new neighbourhoods at street level, one picture each (13:00, clear) ----------
+// node test/play.mjs v66look   (with the machine to itself: CB_EXCLUSIVE=1 through the gate)
+export async function v66look({ ev, shot, step, tp }) {
+  await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.hour = 13; cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true; });
+  const P = 80, E = Math.PI / 2;
+  // [name, x, z, heading]: on a sidewalk (9.5 m off a street's middle), looking along the street or into the place
+  const spots = [
+    ['mirador-heights', 26 * P + 40, 1 * P + 9.5, E], ['midtown', 23 * P + 40, 4 * P + 9.5, E],
+    ['mirador-park', 25 * P, 5 * P - 9.5, 0], ['foundry-row', 29 * P + 40, 10 * P + 9.5, E],
+    ['port-avenue', 32 * P + 9.5, 12 * P + 40, 0], ['port-of-cobalt-bay', 34 * P + 40, 15 * P + 9.5, E],
+    ['las-palmas', 22 * P + 40, 9 * P + 9.5, E], ['bayview', 19 * P + 40, 14 * P + 9.5, -E],
+    ['southgate', 24 * P + 40, 14 * P + 9.5, E], ['keel-yards', 19 * P + 40, 20 * P + 9.5, -E],
+    ['mesa-verde', 24 * P + 40, 19 * P + 9.5, E], ['coral-shores', 27 * P + 40, 22 * P + 9.5, E],
+    ['coral-shores-promenade', 26 * P, 24 * P + 8 + 3 + 13 + 1, E],
+  ];
+  for (const [name, x, z, h] of spots) {
+    await tp(x, z, h); await step(4);
+    const d = await ev(([x, z]) => { const cb = window.__cb; return { name: cb.districtName(x, z), land: cb.landAt(x, z), peds: cb.Peds.list.filter(p => !p.removed && Math.hypot(p.x - x, p.z - z) < 80).length, cars: cb.Vehicles.list.filter(v => !v.removed && Math.hypot(v.x - x, v.z - z) < 120).length }; }, [x, z]);
+    console.log('SPOT', name, JSON.stringify(d));
+    await shot(name);
+  }
+}
+
 // ---------- how much the city holds in memory: geometry (vertices, indices) by kind of mesh, textures, the JS heap ----------
 // node test/play.mjs memprobe   (run it with the machine to itself: CB_EXCLUSIVE=1 through the gate)
 export async function memprobe({ ev, step }) {
