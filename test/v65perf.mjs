@@ -170,6 +170,40 @@ export async function v65perf({ ev, shot, step, tp }) {
     if (shots) await shot(s.name);
     await ev(() => { const cb = window.__cb; for (const v of cb.Vehicles.list) if (v.group) v.group.visible = true; for (const o of [cb.FX.smokeSys && cb.FX.smokeSys.points, cb.FX.glowSys && cb.FX.glowSys.points, cb.FX.skids]) if (o) o.visible = true; if (cb.Humans._cull0) cb.Humans.cull = cb.Humans._cull0; if (cb.CityLife && cb.CityLife.walkers) for (const w of cb.CityLife.walkers) { if (w.dog && w.dog.g) w.dog.g.visible = true; if (w.leash) w.leash.visible = true; } });
   }
+  // ----- memory, once every view has been drawn: geometry by kind (what's in JS, and what went to the GPU), the
+  // textures (and the canvases still held for them), the JS heap -----
+  const mem = await ev(() => {
+    const cb = window.__cb, MB = 1048576, out = { geo: {}, tex: { n: 0, gpuMB: 0, canvasMB: 0, canvases: 0 } };
+    const bld = new Set(cb.World.buildingMeshes || []), seen = new Set();
+    const kind = o => o.name === 'view-region' ? 'regions' : o.name === 'view-tiles' ? 'viewTiles' : /^shadow-/.test(o.name) ? 'shadowCopies' : bld.has(o) ? 'buildings' : o.isInstancedMesh ? 'instanced' : 'other';
+    const add = (k, bytes, live) => { const G = out.geo[k] || (out.geo[k] = { jsMB: 0, gpuMB: 0 }); G.gpuMB += bytes / MB; if (live) G.jsMB += bytes / MB; };
+    // (a buffer let go after upload counted at 4 bytes a number, as they all are)
+    const bytes = a => a.array ? a.array.byteLength : a.count * a.itemSize * 4;
+    const texs = new Set(), pick = v => { if (v && v.isTexture) texs.add(v); };
+    cb.scene.traverse(o => {
+      for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) { for (const k in m) pick(m[k]); if (m.uniforms) for (const k in m.uniforms) pick(m.uniforms[k] && m.uniforms[k].value); }
+      if (!o.geometry) return;
+      const k = kind(o);
+      if (o.isInstancedMesh) for (const a of [o.instanceMatrix, o.instanceColor]) if (a && !seen.has(a)) { seen.add(a); add(k, a.array.byteLength, true); }
+      const g = o.geometry; if (seen.has(g)) return; seen.add(g);
+      for (const n in g.attributes) { const a = g.attributes[n].isInterleavedBufferAttribute ? g.attributes[n].data : g.attributes[n]; if (seen.has(a)) continue; seen.add(a); add(k, bytes(a), !!a.array); }
+      if (g.index) add(k, bytes(g.index), !!g.index.array);
+    });
+    for (const u of [cb.World.lampU, cb.World.aoU]) if (u) for (const k in u) pick(u[k].value);
+    for (const t of texs) {
+      const im = t.image; if (!im || !im.width) continue;
+      const b = im.width * im.height * 4 * (t.generateMipmaps !== false && t.minFilter !== cb.THREE.LinearFilter && t.minFilter !== cb.THREE.NearestFilter ? 4 / 3 : 1);
+      out.tex.n++; out.tex.gpuMB += b / MB;
+      if (typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement) { out.tex.canvases++; out.tex.canvasMB += im.width * im.height * 4 / MB; }
+    }
+    for (const k in out.geo) { out.geo[k].jsMB = +out.geo[k].jsMB.toFixed(1); out.geo[k].gpuMB = +out.geo[k].gpuMB.toFixed(1); }
+    for (const k of ['gpuMB', 'canvasMB']) out.tex[k] = +out.tex[k].toFixed(1);
+    const G = cb.GpuOnly; if (G) out.gpuOnly = { buffers: G.n, jsMBletGo: +(G.bytes / MB).toFixed(1), canvasMBletGo: +(G.canvasBytes / MB).toFixed(1) };
+    if (performance.memory) out.heapMB = { used: Math.round(performance.memory.usedJSHeapSize / MB), total: Math.round(performance.memory.totalJSHeapSize / MB) };
+    const I = cb.renderer.info.memory; out.three = { geometries: I.geometries, textures: I.textures };
+    return out;
+  });
+  console.log('MEM', JSON.stringify(mem));
   if (process.env.VIEWS_ONLY) return;
 
   // ----- the frame time at the perf spot (the game's own update), people and cars about -----
@@ -214,11 +248,12 @@ export async function v65perf({ ev, shot, step, tp }) {
       out.runs.push({ redraw: +(t1 - t0).toFixed(1), frameAfter: +(t2 - t1).toFixed(1) });
     }
     // (the patch against the whole map drawn again: lamp off, then on again)
-    if (L.patch) {
-      const k = L.k, g = L.ctx, x0 = Math.floor((lamp.x - 24 - L.x0) * k), z0 = Math.floor((lamp.z - 24 - L.z0) * k), w = Math.ceil(48 * k), h = w;
-      const cmp = () => { const a = g.getImageData(x0, z0, w, h).data; L.draw(); const b = g.getImageData(x0, z0, w, h).data; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
-      lamp.broken = true; L.patch(lamp.x, lamp.z); const off = cmp();
-      lamp.broken = false; L.patch(lamp.x, lamp.z); const on = cmp();
+    if (L.paint) {
+      // (the patch drawn on its own, against the same pixels of the whole map drawn)
+      const k = L.k, x0 = Math.floor((lamp.x - 24 - L.x0) * k), z0 = Math.floor((lamp.z - 24 - L.z0) * k), w = Math.ceil(48 * k), h = w;
+      const cmp = () => { const a = L.paint(x0, z0, w, h).getContext('2d').getImageData(0, 0, w, h).data, b = L.paint(0, 0, L.rw, L.rh).getContext('2d').getImageData(x0, z0, w, h).data; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+      lamp.broken = true; const off = cmp();
+      lamp.broken = false; const on = cmp();
       out.patchVsWhole = { off, on, size: [w, h], map: [L.rw, L.rh] };
     } else out.map = [L.res, L.res];
     out.lost = gl.isContextLost();
