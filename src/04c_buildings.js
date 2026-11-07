@@ -52,7 +52,8 @@ function makeSignAtlas() {
     // light boxes glow all over, neon letters only on their own
     if (R() < 0.45) { e.globalCompositeOperation = 'lighter'; e.fillStyle = bg; e.globalAlpha = 0.35; e.fillRect(x, y, cw, ch); e.globalAlpha = 1; e.globalCompositeOperation = 'source-over'; }
   }
-  const t = (c) => { const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; tx.minFilter = THREE.LinearMipmapLinearFilter; return tx; };
+  // (the canvases let go once they're on the GPU: GpuOnly.texture, 04ab_light)
+  const t = (c) => { const tx = GpuOnly.texture(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; tx.minFilter = THREE.LinearMipmapLinearFilter; return tx; };
   Tex.signs = t(cA); Tex.signsE = t(cE);
 }
 // (id: the picture made for it, when there is one; the headline goes on top of the photo)
@@ -109,7 +110,7 @@ function makeAdAtlas() {
     g.translate(x + 34, y + 140); g.scale(sx, 1); g.fillText(a.t, 0, 0); g.restore();
     g.fillStyle = ink; g.globalAlpha = 0.9; g.font = '600 30px "Barlow Semi Condensed", Arial, sans-serif'; g.fillText(a.s, x + 36, y + 200); g.globalAlpha = 1;
   });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
   Tex.ads = t;
 }
 // spray-painted tags for the walls and shutters of the poorer streets: invented words, bubble letters with
@@ -155,7 +156,7 @@ function makeGraffitiAtlas() {
     }
     g.restore();
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
   Tex.graf = t;
 }
 function makePadTexture() {

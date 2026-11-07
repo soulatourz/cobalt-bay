@@ -35,11 +35,16 @@ const LampMap = {
     this.tex.needsUpdate = true;
     if (!this._restore) { this._restore = true; renderer.domElement.addEventListener('webglcontextrestored', () => { if (!GpuOnly.lost) this.draw(); }); }
   },
-  // the map's pixels from (px, pz), w x h of them, on a canvas of that size: the whole map, or a patch of it. Only what
-  // reaches into it is drawn, and the light adds up, so a patch comes out exactly as the whole map would there.
-  paint(px, pz, w, h) {
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    const g = cv.getContext('2d'), k = this.k, clip = [px, pz, px + w, pz + h];
+  // the map's pixels from (px, pz), w x h of them, on a canvas of that size (cv, or a new one): the whole map, or a
+  // patch of it. Only what reaches into it is drawn, and the light adds up, so a patch comes out as the whole map
+  // would there. (Drawn by the CPU, willReadFrequently, the whole map and the patches alike: a patch is read back,
+  // which a canvas on the GPU makes slow, and both come out of the same rasterizer.)
+  paint(px, pz, w, h, cv) {
+    if (!cv) cv = document.createElement('canvas');
+    if (cv.width !== w) cv.width = w;
+    if (cv.height !== h) cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true }), k = this.k, clip = [px, pz, px + w, pz + h];
+    g.setTransform(1, 0, 0, 1, 0, 0);
     // (does a box round (qx, qz) of half-size r, in pixels, reach into it?)
     const out = (qx, qz, r) => qx + r < clip[0] || qx - r > clip[2] || qz + r < clip[1] || qz - r > clip[3];
     g.translate(-px, -pz);
@@ -125,11 +130,12 @@ const LampMap = {
   // the ~40 m round (x, z) (a lamp's pool reaches under 19 m from its post) drawn on a canvas of its own and copied
   // into the texture already on the GPU, instead of the whole map drawn and uploaded again
   patch(x, z, half = 20) {
-    const k = this.k;
-    const x0 = clamp(Math.floor((x - half - this.x0) * k) - 2, 0, this.rw), x1 = clamp(Math.ceil((x + half - this.x0) * k) + 2, 0, this.rw);
-    const z0 = clamp(Math.floor((z - half - this.z0) * k) - 2, 0, this.rh), z1 = clamp(Math.ceil((z + half - this.z0) * k) + 2, 0, this.rh);
+    // (in whole blocks of 8 pixels: whatever pattern the drawing's dithering follows, it lines up with the whole map's)
+    const k = this.k, b8 = (v, up) => (up ? Math.ceil(v / 8) : Math.floor(v / 8)) * 8;
+    const x0 = clamp(b8((x - half - this.x0) * k - 2), 0, this.rw), x1 = clamp(b8((x + half - this.x0) * k + 2, true), 0, this.rw);
+    const z0 = clamp(b8((z - half - this.z0) * k - 2), 0, this.rh), z1 = clamp(b8((z + half - this.z0) * k + 2, true), 0, this.rh);
     if (x1 <= x0 || z1 <= z0) return;
-    const img = this.paint(x0, z0, x1 - x0, z1 - z0).getContext('2d').getImageData(0, 0, x1 - x0, z1 - z0);
+    const img = this.paint(x0, z0, x1 - x0, z1 - z0, this._pc || (this._pc = document.createElement('canvas'))).getContext('2d').getImageData(0, 0, x1 - x0, z1 - z0);
     const src = new THREE.DataTexture(new Uint8Array(img.data.buffer, img.data.byteOffset, img.data.length), x1 - x0, z1 - z0);
     // (a whole map not sent up yet goes up first, then the patch over it)
     renderer.copyTextureToTexture(new THREE.Vector2(x0, z0), src, this.tex);

@@ -84,8 +84,9 @@ export async function v65perf({ ev, shot, step, tp }) {
       out.parkingNear = { bad, found: n };
     }
     {
-      // floorAt at points on every slab and round about, at a few heights, against the plain loop
-      const plain = (x, z, y) => { let best = -Infinity; for (const s of C.slabs) { if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue; const top = s.axis ? cb.THREE.MathUtils.lerp(s.ya, s.yb, s.axis === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0)) : s.y; if (top <= y + 0.5 && top > best) best = top; } return best; };
+      // floorAt at points on every slab and round about, at a few heights, against the plain loop (with the game's
+      // lerp, a + (b - a) t: three.js's rounds differently)
+      const plain = (x, z, y) => { let best = -Infinity; for (const s of C.slabs) { if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue; const f = s.axis === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0), top = s.axis ? s.ya + (s.yb - s.ya) * f : s.y; if (top <= y + 0.5 && top > best) best = top; } return best; };
       const fa = cb.floorAt;
       if (fa) {
         let bad = 0, n = 0, hit = 0;
@@ -256,7 +257,8 @@ export async function v65perf({ ev, shot, step, tp }) {
     // (the patch against the whole map drawn again: lamp off, then on again)
     if (L.paint) {
       // (the patch drawn on its own, against the same pixels of the whole map drawn)
-      const k = L.k, x0 = Math.floor((lamp.x - 24 - L.x0) * k), z0 = Math.floor((lamp.z - 24 - L.z0) * k), w = Math.ceil(48 * k), h = w;
+      // (on the 8-pixel blocks the game's patches use)
+      const k = L.k, x0 = Math.floor((lamp.x - 24 - L.x0) * k / 8) * 8, z0 = Math.floor((lamp.z - 24 - L.z0) * k / 8) * 8, w = 48, h = 48;
       const cmp = () => { const a = L.paint(x0, z0, w, h).getContext('2d').getImageData(0, 0, w, h).data, b = L.paint(0, 0, L.rw, L.rh).getContext('2d').getImageData(x0, z0, w, h).data; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
       lamp.broken = true; const off = cmp();
       lamp.broken = false; const on = cmp();

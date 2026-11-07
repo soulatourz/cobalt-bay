@@ -1054,11 +1054,12 @@ const Game = {
 // Every stage is timed, in ms, into window.__cbBootT (the perf tests read it): `stages` one by one, `total`, and
 // `longest`, the longest the page went without handing the main thread back to the browser (a frozen page).
 const Boot = {
-  t0: 0, t: 0, free: 0, times: null,
-  start() { this.times = window.__cbBootT = { stages: {}, total: 0, longest: 0 }; this.t0 = this.t = this.free = performance.now(); },
-  mark(name) { const t = performance.now(), T = Boot.times; T.stages[name] = (T.stages[name] || 0) + Math.round(t - Boot.t); Boot.t = t; T.total = Math.round(t - Boot.t0); },
+  t0: 0, t: 0, free: 0, acc: 0, times: null,
+  start() { this.times = window.__cbBootT = { stages: {}, total: 0, longest: 0 }; this.t0 = this.t = this.free = performance.now(); this.acc = 0; },
+  // (a stage's time is its own work, the breaths it took in the middle left out)
+  mark(name) { const t = performance.now(), T = Boot.times; T.stages[name] = (T.stages[name] || 0) + Math.round(Boot.acc + t - Boot.t); Boot.acc = 0; Boot.t = t; T.total = Math.round(t - Boot.t0); },
   // around each await of the boot: the stretch since the last one, then the clock restarts after it
-  pause() { const T = Boot.times; T.longest = Math.max(T.longest, Math.round(performance.now() - Boot.free)); },
+  pause() { const T = Boot.times, t = performance.now(); T.longest = Math.max(T.longest, Math.round(t - Boot.free)); Boot.acc += t - Boot.t; },
   resume() { Boot.free = Boot.t = performance.now(); },
   // the main thread handed back to the browser for a moment, once it has been held a quarter of a second, so the
   // page never freezes for long while the city is built (scheduler.yield, or a message to itself: unlike a timer,
