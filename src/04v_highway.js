@@ -89,7 +89,8 @@ const HighwayArt = {
       scene.add(m); this.meshes.push(m);
     };
     add(road, pbrMaterial({ key: 'hwyRoad', map: tex(Tex.asphalt_c, 3.5), normalMap: tex(Tex.asphalt_n, 3.5), ns: 0.6 }), true);
-    add(conc, pbrMaterial({ key: 'hwyConc', map: tex(Tex.concrete_c, 2.5) }), true);
+    // (plain light concrete, as on the Bay Line's viaduct: the concrete texture made it dark and blotchy)
+    add(conc, pbrMaterial({ key: 'hwyConc', lampLit: true }), true);
     add(paint, pbrMaterial({ key: 'hwyPaint', mat: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } }), false);
   },
 };
