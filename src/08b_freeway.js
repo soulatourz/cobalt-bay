@@ -18,6 +18,7 @@ const FREEWAY = {
   streetV: 10.5,             // m/s: what a street block counts for in a route, crossings and all
 };
 
+const _fwCells = [];
 const Freeway = {
   get ready() { return typeof BayLoop !== 'undefined' && BayLoop.ready; },
   // ---------- the traffic ----------
@@ -95,17 +96,46 @@ const Freeway = {
     if (Math.abs(st.diff) > 0.6) target = Math.min(target, 7);
     // whatever is ahead on this level
     const dl = Math.hypot(ai.tx - v.x, ai.tz - v.z) || 1;
-    const ob = obstacleAhead(v, (ai.tx - v.x) / dl, (ai.tz - v.z) / dl, 10 + v.speed * 1.8);
+    const dx = (ai.tx - v.x) / dl, dz = (ai.tz - v.z) / dl, ob = obstacleAhead(v, dx, dz, 10 + v.speed * 1.8);
+    // (a person on foot is dealt with below)
+    const obPed = !!ob && !ob.o.t && ob.o !== Player;
     let blocked = false;
-    if (ob) {
+    if (ob && !obPed) {
       target = Math.min(target, Math.max(0, (ob.d - 7) * 0.75));
       blocked = ob.d < 10;
       if (blocked && (ob.o === Player || ob.o.isPlayer)) { ai.honk += dt; if (ai.honk > 1.2) { ai.honk = -rand(1.5, 4); Audio.horn(v.x, v.z, 0.35); } }
     }
+    // people on foot: down at a ramp's foot the car crosses a sidewalk, like a driveway, so those walking along it are
+    // in the way too (obstacleAhead lets a walker on the sidewalk be: the street's cars keep off it); someone stood there
+    // gets a honk, and held up a few seconds the car edges through at a walk (a nudge, not a hit: Body.carContact)
+    const pd = v.y < 1.2 ? this.pedAhead(v, dx, dz, 10) : obPed ? { d: ob.d, p: ob.o } : null;
+    if (pd && (!ob || obPed || pd.d < ob.d + 0.5)) {
+      target = Math.min(target, Math.max(0, (pd.d - 3.5) * 0.8));
+      if (pd.d < 6.5) {
+        blocked = true;
+        ai.pedWait = (ai.pedWait || 0) + dt;
+        if (ai.pedWait > 1.5 && ai.honk >= 0) { ai.honk = -rand(2.5, 4); Audio.horn(v.x, v.z, 0.3); }
+        if (ai.pedWait > 4 && (!ob || obPed || ob.d > 7.5)) { target = Math.max(target, 1.4); blocked = false; }
+      }
+    } else ai.pedWait = Math.max(0, (ai.pedWait || 0) - dt * 2);
+    if (ai.honk < 0 && !(ob && !obPed && blocked)) ai.honk = Math.min(0, ai.honk + dt);
     speedControl(v, target);
     ai.lastTarget = target;
     if (target > 2 && v.speed < 0.4 && !blocked) ai.stuck += dt; else ai.stuck = Math.max(0, ai.stuck - dt);
     if (ai.stuck > 2.5) { ai.rev = 1.0; ai.stuck = 0; ai.stuckCount = (ai.stuckCount || 0) + 1; }
+  },
+  // the nearest person on foot ahead (dir) within d, in the car's way: walking or not, on the road or not
+  pedAhead(v, dirx, dirz, d) {
+    const rx = -dirz, rz = dirx, pl = v.t.Wd / 2 + 0.85, ex = v.x + dirx * d, ez = v.z + dirz * d;
+    const cells = Bins.pedsBox(Math.min(v.x, ex) - pl, Math.min(v.z, ez) - pl, Math.max(v.x, ex) + pl, Math.max(v.z, ez) + pl, _fwCells);
+    let best = null;
+    for (let ci = 0; ci < cells.length; ci++) for (const p of cells[ci]) {
+      if (p.removed || p.rag || Math.abs(p.y - v.y) > DECK.level) continue;
+      const dx = p.x - v.x, dz = p.z - v.z, ahead = dx * dirx + dz * dirz;
+      if (ahead < 0.5 || ahead > d || Math.abs(dx * rx + dz * rz) >= pl || (best && ahead >= best.d)) continue;
+      best = { d: ahead, p };
+    }
+    return best;
   },
   relocate(v, ai) {
     const L = BayLoop.locate(v.x, v.z, v.y);

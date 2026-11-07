@@ -201,17 +201,20 @@ export async function freeway({ ev, shot }) {
     window.__wu = cb.Police.wantUnits; cb.Police.wantUnits = () => 1;
     window.__tgt = cb.Traffic.target; cb.Traffic.target = () => 8;
     window.__fw.clearNear(p.x, p.z, 160);
-    window.__fw.car('sedan', p.x, p.z, h, 0, 8);
+    // you: a little way up the ramp already (a car slowing for the turn into it with a cop on its tail gets rammed,
+    // which is the police's way, not the freeway's); the cop on the street 60 m short of where the ramp's road starts
+    const i0 = up.path.findIndex(o => o.y > 1.5), a0 = up.path[i0], a1 = up.path[i0 + 1];
+    window.__fw.car('sedan', a0.x, a0.z, Math.atan2(a1.x - a0.x, a1.z - a0.z), a0.y, 10);
     // the route: up the ramp, the freeway round the corner, and the exit at interchange 4 (every exit taken while it
     // runs: the first on this side after interchange 3's on-ramp is interchange 4's)
-    window.__fw.pilot({ c: 'cw', path: up.path.slice(), mi: (up.mainIdx + 1) % BL.lanes.cw[0].pts.length, cruise: 25 });
+    window.__fw.pilot({ c: 'cw', path: up.path.slice(i0), mi: (up.mainIdx + 1) % BL.lanes.cw[0].pts.length, cruise: 25 });
     H.FREEWAY.exitP = 1;
     cb.Police.setHeat(1);
-    const u = cb.Vehicles.spawn('police', p.x - Math.sin(h) * 50, p.z - Math.cos(h) * 50, h);
+    const u = cb.Vehicles.spawn('police', p.x - Math.sin(h) * 60, p.z - Math.cos(h) * 60, h);
     cb.Police.makePursuit(u); u.missionCar = true;
     window.__cop = u; window.__ch = { copUp: 0, both: 0, copDown: 0, falls: 0, lastY: u.y, playerUp: 0, phase: 0, minAfter: 1e9, maxD: 0, after: 0 };
   });
-  for (let k = 0; k < 10; k++) {
+  for (let k = 0; k < 14; k++) {
     const st = await ev(() => {
       const cb = window.__cb, v = cb.Player.vehicle, u = window.__cop, C = window.__ch, a = window.__pilot;
       const n = C.phase === 2 ? 120 : 200;
