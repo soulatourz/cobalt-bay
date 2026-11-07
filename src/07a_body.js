@@ -972,7 +972,8 @@ class Ragdoll {
       q[o] = p[o]; q[o + 1] = p[o + 1]; q[o + 2] = p[o + 2];
       p[o] += vx; p[o + 1] += vy - g; p[o + 2] += vz;
       const sp = vx * vx + vy * vy + vz * vz; if (sp > maxV) maxV = sp;
-      this.gh[i] = groundHeight(p[o], p[o + 2]);
+      // (V65: groundAt: a body falling onto a road deck lands on it, not on the street under it)
+      this.gh[i] = groundAt(p[o], p[o + 2], p[o + 1]);
     }
     for (let it = 0; it < 4; it++) {
       for (let li = 0; li < RD_LINKS.length; li++) {
