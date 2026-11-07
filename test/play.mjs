@@ -40,10 +40,19 @@ await page.waitForFunction(() => window.__cbReady === true, null, { timeout: 900
 const ev = (fn, arg) => page.evaluate(fn, arg);
 let shotN = 0;
 const shot = async (name) => {
-  await ev(() => { window.__cb.draw(); });
+  // (and what the frame drawn looks like inside the page, read back straight after it's drawn: the mean of nine points
+  // on a 4 x 4 grid, 0 to 255. A screenshot that comes out black while this isn't is the capture's fault, not the game's)
+  const px = await ev(() => {
+    window.__cb.draw();
+    try {
+      const gl = window.__cb.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, b = new Uint8Array(4);
+      let s = 0; for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) { gl.readPixels(Math.floor(w * i / 4), Math.floor(h * j / 4), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); s += b[0] + b[1] + b[2]; }
+      return Math.round(s / 27);
+    } catch (e) { return -1; }
+  });
   const f = `${out}/${String(shotN++).padStart(2, '0')}-${name}.png`;
   await page.screenshot({ path: f, timeout: 120000 });
-  console.log('shot', f);
+  console.log('shot', f, 'px', px);
 };
 // advance the simulation by `sec` seconds at 30 Hz, holding the given keys
 const step = async (sec, keys = []) => {
