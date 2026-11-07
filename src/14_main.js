@@ -1077,6 +1077,7 @@ async function boot(hotData) {
     initSky();
     initEnvironment();
     buildWorld();
+    HighwayArt.init();
     await loading('Fuelling the cars', 70);
     FX.init();
     Post.init();
