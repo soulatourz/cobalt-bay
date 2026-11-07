@@ -853,7 +853,7 @@ async function buildWorld() {
   DealerGfx.init(); await Boot.step('bw.DealerGfx.init');
   MarketGfx.init(); await Boot.step('bw.MarketGfx.init');
   CinemaArt.init(); await Boot.step('bw.CinemaArt.init');
-  BowlArt.init(); await Boot.step('bw.BowlArt.init');
+  await BowlArt.init(); await Boot.step('bw.BowlArt.init');
   HotelArt.init(); await Boot.step('bw.HotelArt.init');
   PierArt.init(); await Boot.step('bw.PierArt.init');
   MarinaArt.init(); await Boot.step('bw.MarinaArt.init');

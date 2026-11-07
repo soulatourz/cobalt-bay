@@ -21,13 +21,12 @@ const BowlArt = {
   U: { uRoom: { value: 1 }, uUV: { value: 0 }, uSign: { value: 0.5 }, uNeon: { value: 0.3 }, uSweep: { value: 0 } },
   built: false, monitors: [], lanesG: [],
   add(B, mat, shadow, parent = scene) { const m = new THREE.Mesh(B.build(), mat); m.castShadow = !!shadow && parent === scene; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); parent.add(m); return m; },
-  init() {
+  // (about a second's work at the boot: the browser gets the main thread back between the parts, Boot.breathe)
+  async init() {
     if (!BW.lanes.length || this.built) return;
     this.built = true;
     this.inside = new THREE.Group(); scene.add(this.inside);
-    this.mats();
-    this.shell(); this.facade(); this.pylon(); this.lotBits();
-    this.room(); this.lanes(); this.masking(); this.approach(); this.concourse(); this.desk(); this.bar(); this.arcade();
+    for (const part of ['mats', 'shell', 'facade', 'pylon', 'lotBits', 'room', 'lanes', 'masking', 'approach', 'concourse', 'desk', 'bar', 'arcade']) { this[part](); await Boot.breathe(); }
     if (typeof BowlGfx !== 'undefined') BowlGfx.init(this);
   },
   // ---------- materials ----------
