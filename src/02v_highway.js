@@ -9,7 +9,8 @@
 // the same builder from its own list of points. Drawn in 04v_highway.js.
 // ============================================================
 // the test viaduct on the airfield: false leaves it out (its layout, its collision and its art)
-const HWY_TEST = true;
+// (only when a test asks for it, before the page starts: INITJS='window.__cbHwyTest=1' for test/highway.mjs)
+const HWY_TEST = typeof window !== 'undefined' && !!window.__cbHwyTest;
 const DECK = {
   top: 9.0, thick: 1.0,        // the freeway's deck: the road 9 m up, the underside a metre under it (8 m: room for the signal arms)
   w: 18,                       // the whole width: two lanes each way, the shoulders and the parapets

@@ -1,5 +1,5 @@
 // ---------------- V65, phases 6a-c: road decks, on the test viaduct at Fort Arroyo (02v_highway.js) ----------------
-// node test/play.mjs highway
+// INITJS='window.__cbHwyTest=1' node test/play.mjs highway   (the test viaduct is only built when asked for)
 // The viaduct runs along x = -401 on the grass west of the runway: a ramp up from z 460 to 610, the span 9 m up from
 // 610 to 730 (pier pairs at z 625, 655, 685, 715), a ramp down to z 880.
 export async function highway({ ev, shot, step }) {
