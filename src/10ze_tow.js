@@ -410,7 +410,7 @@ const Tow = {
   retow(J, delay) {
     const L = J.L, c = J.car;
     if (J.ph === 'giveup' || !L || Parking.left !== L || c.removed) return;
-    const z = Parking.zoneAt(c.cx, c.cz, c.h), Z = PARKING.zones[z];
+    const z = Parking.zoneAt(c.cx, c.cz, c.h, c), Z = PARKING.zones[z];
     L.zone = z; L.towCalled = false; L.towed = false; L.towAt = Z && Z.tow ? L.t + delay : Infinity;
   },
   // the job's done with the car (its record in Parking too, if it was the one you left)

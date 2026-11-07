@@ -37,8 +37,11 @@ const Parking = {
   // ---------- where a car is ----------
   // the zone at a car's middle: null (off the street, or anywhere nobody minds), 'curb' (free), 'meter', or one of
   // the towaway zones
-  zoneAt(x, z, h) {
+  zoneAt(x, z, h, v) {
     if (!landAt(x, z)) return null;
+    // (V66: up on the Bay Loop or one of its ramps, or at a ramp's foot where its traffic comes down onto the cross
+    // street: nobody tickets a car there, and no tow truck could reach one up on the deck)
+    if ((v && v.onDeck) || this.rampFoot(x, z)) return null;
     if (typeof stationDriveAt === 'function' && stationDriveAt(x, z)) return 'driveway';
     const i = Math.round(x / P), j = Math.round(z / P), dx = x - i * P, dz = z - j * P;
     const onR = onRoad(x, z);
@@ -68,6 +71,12 @@ const Parking = {
       if (s.kind === 'meter' && d < 7) meter = true;
     }
     return meter ? 'meter' : 'curb';
+  },
+  // within 10 m of the foot of one of the Bay Loop's sixteen ramps (V66)
+  rampFoot(x, z) {
+    if (typeof BayLoop === 'undefined' || !BayLoop.ready) return false;
+    for (const rp of BayLoop.ramps) { const f = BayLoop.icPt(rp.ic, rp.aFoot, rp.side * BAYLOOP.ramp.n); if (d2(x, z, f.x, f.z) < 100) return true; }
+    return false;
   },
   // the city's parking spaces within r of (x, z), in City.parking's own order (so whoever goes through them finds the
   // same one first as when they went through the whole list). The spaces are listed by 80 m cell, made the first
@@ -121,7 +130,7 @@ const Parking = {
     if (P0.vehicle) { this.last = P0.vehicle; if (this.left) this.back(); }
     // stopped a while somewhere: what kind of place it is (as good as the sign by the curb)
     const pv = P0.vehicle;
-    if (pv && pv.speed < 0.5 && !pv.t.boat && !pv.t.air) { this.stopT = (this.stopT || 0) + dt; if ((this.zoneT = (this.zoneT || 0) - dt) <= 0) { this.zoneT = 0.5; this.carZone = this.zoneAt(pv.cx, pv.cz, pv.h); } }
+    if (pv && pv.speed < 0.5 && !pv.t.boat && !pv.t.air) { this.stopT = (this.stopT || 0) + dt; if ((this.zoneT = (this.zoneT || 0) - dt) <= 0) { this.zoneT = 0.5; this.carZone = this.zoneAt(pv.cx, pv.cz, pv.h, pv); } }
     else { this.stopT = 0; this.carZone = null; }
     let v = this.last;
     if (v && (v.removed || v.dead)) { this.last = v = null; if (this.left && !this.left.towing) this.back(); }
@@ -136,7 +145,7 @@ const Parking = {
   leave(v) {
     // (a job's car, a test drive, a boat or a plane: nobody tickets those)
     const exempt = v.missionCar || v.evCar || v.testDrive || v.t.boat || v.t.air || v.policeUnit;
-    const zone = exempt ? null : this.zoneAt(v.cx, v.cz, v.h);
+    const zone = exempt ? null : this.zoneAt(v.cx, v.cz, v.h, v);
     const Z = PARKING.zones[zone];
     this.left = { v, zone, t: 0, ticketAt: Z ? rand(Z.t[0], Z.t[1]) : Infinity, towAt: Z && Z.tow ? rand(Z.tow[0], Z.tow[1]) : Infinity, ticketed: 0 };
     if (Z && zone !== 'meter') HUD.hint('towzone', 'That\'s a towaway zone. Leave a car at a hydrant, a bus stop, a corner, across a driveway, on the sidewalk or out in the lane and you\'ll get a ticket, and then a tow.');
