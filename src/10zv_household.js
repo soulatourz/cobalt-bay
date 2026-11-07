@@ -68,7 +68,8 @@ const Household = {
     if (typeof EST === 'undefined' || Game.state !== 'play') return;
     const P = Player, dd = d2(P.x, P.z, EST.cx, EST.cz), H = this.S();
     // (the first time you're home after this came in: Whitmore explains)
-    if (!H.told && dd < 60 * 60 && P.state === 'foot' && inEstate(P.x, P.z)) { H.told = true; Game.later(1.5, () => HUD.big('Your household', 'A chef, two housekeepers, a gardener, a trainer, Ray in the workshop and Mr. Whitmore at the door. Y to talk to them.', 'good')); }
+    // (the first time home: once whatever else is on the screen has gone, e.g. the welcome note)
+    if (!H.told && dd < 60 * 60 && P.state === 'foot' && inEstate(P.x, P.z) && !(HUD.bigT > 0)) { H.told = true; Game.later(1.5, () => { if (HUD.bigT > 0) { H.told = false; return; } HUD.big('Your household', 'A chef, two housekeepers, a gardener, a trainer, Ray in the workshop and Mr. Whitmore at the door. Y to talk to them.', 'good'); }); }
     this.payroll();
     for (const R of HOUSE_STAFF) {
       let r = this.rec(R.id);
