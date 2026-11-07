@@ -1,92 +1,174 @@
 // ---------- V65 phase 3: the performance groundwork, measured (node test/play.mjs v65perf) ----------
-// One run does everything, so two builds can be compared without many browser runs:
-//  - what the city-wide meshes are (instanced and merged), and how the boot went (window.__cbBootT);
-//  - pinned views with the people and cars hidden (the same picture from both builds, to compare pixel by pixel),
-//    with what each view costs to draw: draw calls and triangles (exact) and the time of a frame drawn (noisy);
-//  - the frame time of the game's own update at the perf spot (as `perf` does), people and cars about;
-//  - a lamp knocked over: what redrawing the street-light map costs.
+// One run does it all, so two builds can be compared with few browser runs:
+//  - the boot, stage by stage (window.__cbBootT), the city's counts and the old city's fingerprints;
+//  - the indices checked against going through everything (Shops.near, Parking.near, floorAt, neighbourHeight);
+//  - pinned views with the people, cars and particles hidden (the same picture from both builds, to compare pixel
+//    by pixel): what each costs to draw (draw calls and triangles, exact; the time of a frame, noisy) and, where
+//    the build has it, the same frame drawn with every tile and with only the view's (they must match exactly);
+//  - the frame time of the game's own update at the perf spot, and what Cull.view costs while the view turns;
+//  - a lamp knocked over: redrawing the street-light map, and (with patches) the patch against a whole redraw.
 // ONLY=downtown,night limits the views; SHOTS=0 skips the screenshots.
 export async function v65perf({ ev, shot, step, tp }) {
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   const shots = process.env.SHOTS !== '0';
-  // ----- the boot, and the city-wide meshes -----
+  // ----- the boot, the city, the fingerprints -----
   const probe = await ev(() => {
-    const cb = window.__cb, S = cb.scene, out = { inst: [], merged: [], boot: window.__cbBootT || null };
+    const cb = window.__cb, S = cb.scene, C = cb.City, P = 80, out = { inst: [], merged: [] };
     const tri = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
     const key = o => { const m = Array.isArray(o.material) ? o.material[0] : o.material; let k = ''; try { k = m.customProgramCacheKey ? String(m.customProgramCacheKey()) : ''; } catch (e) { /* */ } return (o.name || '') + '|' + m.type.replace('Material', '') + '|' + k.slice(0, 32); };
-    const b = new cb.THREE.Box3();
+    const b = new cb.THREE.Box3(), v = new cb.THREE.Vector3();
     S.traverse(o => {
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || /^(shadow|view)-/.test(o.name)) return;
       if (o.isInstancedMesh) {
         if (o.count < 50) return;
         b.makeEmpty(); const a = o.instanceMatrix.array;
-        for (let i = 0; i < o.count; i++) b.expandByPoint(new cb.THREE.Vector3(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14]));
+        for (let i = 0; i < o.count; i++) b.expandByPoint(v.set(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14]));
         const ext = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
         if (ext < 300) return;
-        out.inst.push({ name: key(o), n: o.count, tri: tri(o.geometry), fc: o.frustumCulled, vis: o.visible, cast: o.castShadow, ext: Math.round(ext) });
+        out.inst.push({ name: key(o), n: o.count, tri: tri(o.geometry), fc: o.frustumCulled, vis: o.visible, ext: Math.round(ext) });
       } else {
         if (o.geometry.isInstancedBufferGeometry) return;
         b.setFromObject(o);
         const ext = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
         if (ext < 300 || !isFinite(ext)) return;
-        out.merged.push({ name: key(o), tri: Math.round(tri(o.geometry)), ext: Math.round(ext), cast: o.castShadow, vis: o.visible, fc: o.frustumCulled });
+        out.merged.push({ name: key(o), tri: Math.round(tri(o.geometry)), ext: Math.round(ext), vis: o.visible });
       }
     });
     out.inst.sort((p, q) => q.n * q.tri - p.n * p.tri);
     out.merged.sort((p, q) => q.tri - p.tri);
-    out.instTris = out.inst.reduce((s, m) => s + m.n * m.tri, 0);
-    out.mergedTris = out.merged.reduce((s, m) => s + m.tri, 0);
-    out.buildingMeshes = (cb.World.buildingMeshes || []).length;
-    out.slabs = cb.City.slabs.length; out.parking = cb.City.parking.length; out.shops = cb.Shops.list.length; out.lamps = cb.City.lamps.length; out.signals = cb.Signals.list.length;
-    return out;
+    const counts = { instTris: out.inst.reduce((s, m) => s + m.n * m.tri, 0), mergedTris: out.merged.reduce((s, m) => s + m.tri, 0), buildingMeshes: (cb.World.buildingMeshes || []).length,
+      blocks: C.blocks.length, bldg: C.bldg.length, houses: C.houses.length, trees: C.trees.length, lamps: C.lamps.length, signals: cb.Signals.list.length, small: C.small.length,
+      slabs: C.slabs.length, parking: C.parking.length, shops: cb.Shops.list.length, sceneChildren: S.children.length };
+    // fingerprint.mjs (the old city), and what eastside.mjs and gas.mjs print
+    let h = 0, n = 0;
+    for (const bb of C.bldg) { if (bb.x0 > 14 * P) continue; n++; h = (h * 31 + Math.round(bb.x0 * 10) * 7 + Math.round(bb.z1 * 10) * 13 + Math.round(bb.h * 10)) % 1000000007; }
+    const shops = cb.Shops.list.filter(s => (s.b ? s.b.x0 : 0) <= 14 * P).map(s => s.kind).join(',');
+    let sh = 0; for (let i = 0; i < shops.length; i++) sh = (sh * 31 + shops.charCodeAt(i)) % 1000000007;
+    const groups = {};
+    for (const t of C.trees) { if (t.x > 14 * P) continue; const k = t.kind + (t.far ? 'f' : ''); (groups[k] = groups[k] || []).push(Math.round(t.x) + ':' + Math.round(t.z)); }
+    const tg = {};
+    for (const k in groups) { const L = groups[k].sort(); let g = 0; for (const s of L) for (let i = 0; i < s.length; i++) g = (g * 31 + s.charCodeAt(i)) % 1000000007; tg[k] = L.length + '/' + g; }
+    const fp = { n, h, shopsHash: sh, nShops: cb.Shops.list.length, trees: tg, sample: (groups['2'] || []).slice(0, 4) };
+    const east = { n, h, shops: cb.Shops.list.length, blocks: C.blocks.length, east: C.blocks.filter(bb => bb.east).length, eastBldg: C.bldg.filter(bb => bb.x0 > 14 * P).length };
+    // (the street-side things whose places come from the shared streams: the utility poles' runs)
+    const util = (cb.Street && cb.Street.util) || (window.__cbStreet && window.__cbStreet.util);
+    return { out, counts, fp, east, boot: window.__cbBootT || null };
   });
   console.log('BOOT', JSON.stringify(probe.boot));
-  console.log('PROBE', JSON.stringify({ instTris: probe.instTris, mergedTris: probe.mergedTris, buildingMeshes: probe.buildingMeshes, slabs: probe.slabs, parking: probe.parking, shops: probe.shops, lamps: probe.lamps, signals: probe.signals }));
-  for (const m of probe.inst) console.log('INST', JSON.stringify(m));
-  for (const m of probe.merged) console.log('MERGED', JSON.stringify(m));
+  console.log('COUNTS', JSON.stringify(probe.counts));
+  console.log('FINGERPRINT', JSON.stringify(probe.fp));
+  console.log('EASTSIDE-FP', JSON.stringify(probe.east));
+  for (const m of probe.out.inst) console.log('INST', JSON.stringify(m));
+  for (const m of probe.out.merged) console.log('MERGED', JSON.stringify(m));
+
+  // ----- the indices against going through everything -----
+  const eq = await ev(() => {
+    const cb = window.__cb, C = cb.City, R = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
+    const d2 = (a, b, c, d) => (a - c) * (a - c) + (b - d) * (b - d);
+    const pts = []; for (let i = 0; i < 400; i++) pts.push([R() * 3000 - 60, R() * 2050 - 60]);
+    const out = {};
+    if (cb.Shops.near) {
+      let bad = 0, n = 0;
+      for (const [x, z] of pts) for (const r of [16, 110, 140, 260]) { const a = cb.Shops.near(x, z, r, []), b = cb.Shops.list.filter(s => d2(x, z, s.door.x, s.door.z) < r * r); n += b.length; if (a.length !== b.length || a.some((s, i) => s !== b[i])) bad++; }
+      out.shopsNear = { bad, found: n };
+    }
+    if (cb.Parking.near) {
+      let bad = 0, n = 0;
+      for (const [x, z] of pts) for (const r of [41, 71, 165]) { const a = cb.Parking.near(x, z, r, []), b = C.parking.filter(s => d2(x, z, s.x, s.z) < r * r); n += b.length; if (a.length !== b.length || a.some((s, i) => s !== b[i])) bad++; }
+      out.parkingNear = { bad, found: n };
+    }
+    {
+      // floorAt at points on every slab and round about, at a few heights, against the plain loop
+      const plain = (x, z, y) => { let best = -Infinity; for (const s of C.slabs) { if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue; const top = s.axis ? cb.THREE.MathUtils.lerp(s.ya, s.yb, s.axis === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0)) : s.y; if (top <= y + 0.5 && top > best) best = top; } return best; };
+      const fa = cb.floorAt;
+      if (fa) {
+        let bad = 0, n = 0, hit = 0;
+        const q = [];
+        for (const s of C.slabs) for (let k = 0; k < 6; k++) q.push([s.x0 + (s.x1 - s.x0) * R(), s.z0 + (s.z1 - s.z0) * R()]);
+        for (const p of pts) q.push(p);
+        for (const [x, z] of q) for (const y of [0, 3, 6.5, 9, 14, 40]) { n++; const a = fa(x, z, y), b = plain(x, z, y); if (a > -Infinity) hit++; if (a !== b) bad++; }
+        out.floorAt = { bad, n, hit };
+      }
+    }
+    {
+      const nh = cb.neighbourHeight;
+      if (nh) {
+        let bad = 0, n = 0, hit = 0;
+        const plain = (b, x, z) => {
+          let best = 0; for (const o of C.bldg) { if (o === b) continue; if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) best = Math.max(best, o.h); }
+          if (cb.Garages.at(x, z)) best = Math.max(best, cb.GAR.H + 0.6);
+          if (cb.Dealer.spots.length && cb.Dealer.at(x, z)) best = Math.max(best, cb.DEALER.H + 0.2);
+          return best;
+        };
+        for (let i = 0; i < 3000; i++) {
+          const b = C.bldg[(R() * C.bldg.length) | 0], x = b.x0 - 2 + (b.x1 - b.x0 + 4) * R(), z = b.z0 - 2 + (b.z1 - b.z0 + 4) * R();
+          n++; const a = nh(b, x, z); if (a !== plain(b, x, z)) bad++; if (a > 0) hit++;
+        }
+        out.neighbourHeight = { bad, n, hit };
+      }
+    }
+    return out;
+  });
+  console.log('EQUIV', JSON.stringify(eq));
 
   // ----- pinned views -----
-  await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Weather.force('clear'); cb.Time.speed = 0; cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true; document.getElementById('hud').hidden = true; });
+  await ev(() => {
+    const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Weather.force('clear'); cb.Time.speed = 0; cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true; document.getElementById('hud').hidden = true;
+  });
   const spots = [
     { name: 'downtown', hour: 15, focus: [643, 380], cam: [641, 4.5, 470], at: [641, 10, 250] },
+    { name: 'signal', hour: 15, focus: [643, 380], cam: [643.2, 2.2, 362], at: [640, 5.6, 318] },
     { name: 'park', hour: 15, focus: [470, 470], cam: [478, 3.5, 478], at: [380, 3, 380] },
     { name: 'beach', hour: 16.5, focus: [430, 980], cam: [420, 2.6, 984], at: [900, 3, 1010] },
     { name: 'aerial', hour: 15, focus: [420, 820], cam: [-250, 330, 1250], at: [700, 0, 400] },
     { name: 'hills', hour: 11, focus: [700, 120], cam: [380, 120, -150], at: [900, 0, 600] },
+    { name: 'east-street', hour: 15, focus: [1830, 410], cam: [1830, 4.5, 403.2], at: [2700, 6, 403.2] },
+    { name: 'long', hour: 15, focus: [1500, 900], cam: [700, 420, 1950], at: [2000, 0, 700] },
     { name: 'night', hour: 22.5, focus: [300, 800], cam: [260, 5.5, 803.2], at: [700, 3, 803.2] },
     { name: 'night-aerial', hour: 22.5, focus: [640, 700], cam: [640, 260, 1100], at: [640, 0, 420] },
+    { name: 'bay-night', hour: 22.5, focus: [1500, 1300], cam: [1300, 30, 1500], at: [2000, 0, 1000] },
   ].filter(s => !only || only.includes(s.name));
   for (const s of spots) {
     await ev((h) => { window.__cb.Time.hour = h; }, s.hour);
     await tp(s.focus[0], s.focus[1], 0);
-    await step(2);
-    // the camera where we want it; every shadow map placed round it; the people and cars out of the picture
+    // (two frames only: the hour, the lights and the shadows follow; the city's life hardly moves)
+    await ev(() => { const cb = window.__cb; cb.Game.frame(1 / 30); cb.Game.frame(1 / 30); });
     const r = await ev(([c, a]) => {
-      const cb = window.__cb, cam = cb.camera, R = cb.renderer, gl = R.getContext();
+      const cb = window.__cb, cam = cb.camera, R = cb.renderer, gl = R.getContext(), Cu = cb.Cull;
       cam.position.set(c[0], c[1], c[2]); cam.lookAt(a[0], a[1], a[2]); cam.updateMatrixWorld();
       for (const k of cb.Cascades.list) k.light.shadow.needsUpdate = true;
       cb.Cascades.update({ x: c[0], y: 0, z: c[2] }, cb.Time.dirVec);
       for (const v of cb.Vehicles.list) if (v.group) v.group.visible = false;
+      for (const o of [cb.FX.smokeSys && cb.FX.smokeSys.points, cb.FX.glowSys && cb.FX.glowSys.points, cb.FX.skids]) if (o) o.visible = false;
       const H = cb.Humans; if (!H._cull0) H._cull0 = H.cull;
       H.cull = function () { for (const P of this.partList || []) P.mesh.visible = false; };
-      // everything drawn in a frame (shadow maps, the view, the post passes)
-      R.info.autoReset = false; R.info.reset(); cb.draw(); gl.finish();
-      const all = { calls: R.info.render.calls, tris: R.info.render.triangles };
-      R.info.autoReset = true;
-      // the main view alone
-      if (cb.Cull.view) cb.Cull.view(cam); else cb.Cull.reset();
-      R.setRenderTarget(null); R.render(cb.scene, cam); gl.finish();
-      const main = { calls: R.info.render.calls, tris: R.info.render.triangles };
-      // the time of a whole frame drawn (median of 7)
+      if (cb.CityLife && cb.CityLife.walkers) for (const w of cb.CityLife.walkers) { if (w.dog && w.dog.g) w.dog.g.visible = false; if (w.leash) w.leash.visible = false; }
+      const count = () => { R.info.autoReset = false; R.info.reset(); cb.draw(); gl.finish(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return o; };
+      // the main view alone (as Post.render draws it, before its passes)
+      const main = () => { if (Cu.view) Cu.view(cam); else Cu.reset(); const sm = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.info.autoReset = false; R.info.reset(); R.setRenderTarget(null); R.render(cb.scene, cam); gl.finish(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; R.shadowMap.autoUpdate = sm; return o; };
+      for (const k of cb.Cascades.list) k.light.shadow.needsUpdate = true;
+      const all = count(), m = main();
+      let fog = null;
+      if (Cu.REACH) { const was = Cu.REACH; Cu.REACH = 'fog'; Cu.bldT = -1e9; fog = main(); fog.stats = Cu.stats(); Cu.REACH = was; Cu.bldT = -1e9; main(); }
+      // the time of a whole frame drawn (median of 3)
       const t = [];
-      for (let i = 0; i < 7; i++) { const t0 = performance.now(); cb.draw(); gl.finish(); t.push(performance.now() - t0); }
+      for (let i = 0; i < 3; i++) { const t0 = performance.now(); cb.draw(); gl.finish(); t.push(performance.now() - t0); }
       t.sort((p, q) => p - q);
-      const stats = cb.Cull.stats ? cb.Cull.stats() : null;
-      return { all, main, ms: +t[3].toFixed(1), msMin: +t[0].toFixed(1), stats };
+      // the same frame with every tile and with only the view's: pixel for pixel (and the view's twice: the floor)
+      let exact = null;
+      if (Cu.full) {
+        const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, read = () => { const b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
+        const diff = (a, b) => { let n = 0, mx = 0; for (let i = 0; i < a.length; i += 4) { const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (d) { n++; if (d > mx) mx = d; } } return { px: n, max: mx }; };
+        const draw = (full) => { if (full) { const v = Cu.view; Cu.view = () => Cu.full(true); cb.draw(); Cu.view = v; } else cb.draw(); return read(); };
+        const v1 = draw(false), v2 = draw(false), f = draw(true);
+        Cu.full(false); Cu.view(cam);
+        exact = { floor: diff(v1, v2), fullVsView: diff(v1, f) };
+      }
+      return { all, main: m, fog, ms: +t[1].toFixed(1), stats: Cu.stats ? Cu.stats() : null, exact, lost: gl.isContextLost() };
     }, [s.cam, s.at]);
     console.log('VIEW', s.name, JSON.stringify(r));
     if (shots) await shot(s.name);
-    await ev(() => { const cb = window.__cb; for (const v of cb.Vehicles.list) if (v.group) v.group.visible = true; if (cb.Humans._cull0) cb.Humans.cull = cb.Humans._cull0; });
+    await ev(() => { const cb = window.__cb; for (const v of cb.Vehicles.list) if (v.group) v.group.visible = true; for (const o of [cb.FX.smokeSys && cb.FX.smokeSys.points, cb.FX.glowSys && cb.FX.glowSys.points, cb.FX.skids]) if (o) o.visible = true; if (cb.Humans._cull0) cb.Humans.cull = cb.Humans._cull0; if (cb.CityLife && cb.CityLife.walkers) for (const w of cb.CityLife.walkers) { if (w.dog && w.dog.g) w.dog.g.visible = true; if (w.leash) w.leash.visible = true; } });
   }
   if (process.env.VIEWS_ONLY) return;
 
@@ -101,28 +183,45 @@ export async function v65perf({ ev, shot, step, tp }) {
     const avg = t.reduce((a, b) => a + b, 0) / t.length;
     const d = [];
     R.info.autoReset = false; R.info.reset(); cb.draw(); gl.finish(); const all = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true;
-    for (let i = 0; i < 7; i++) { const t0 = performance.now(); cb.draw(); gl.finish(); d.push(performance.now() - t0); }
+    for (let i = 0; i < 3; i++) { const t0 = performance.now(); cb.draw(); gl.finish(); d.push(performance.now() - t0); }
     d.sort((a, b) => a - b);
-    return { avg: +avg.toFixed(2), p50: +t[120].toFixed(2), p95: +t[228].toFixed(2), draw: +d[3].toFixed(1), all, cars: cb.Vehicles.list.length, peds: cb.Peds.list.length };
+    // what Cull.view costs a frame: standing still, and turning right round in two seconds
+    let cull = null;
+    if (cb.Cull.view) {
+      const cam = cb.camera, yaw0 = cb.CameraRig.yaw, n = 120, still = [], turn = [];
+      for (let i = 0; i < n; i++) { const t0 = performance.now(); cb.Cull.view(cam); still.push(performance.now() - t0); }
+      for (let i = 0; i < n; i++) { cam.rotation.set(0, yaw0 + i / n * Math.PI * 2, 0, 'YXZ'); cam.updateMatrixWorld(); const t0 = performance.now(); cb.Cull.view(cam); turn.push(performance.now() - t0); }
+      const st = a => { a.sort((p, q) => p - q); return { avg: +(a.reduce((p, q) => p + q, 0) / a.length).toFixed(3), p50: +a[a.length >> 1].toFixed(3), max: +a[a.length - 1].toFixed(3) }; };
+      cull = { still: st(still), turn: st(turn) };
+      cb.CameraRig.update(1 / 60);
+    }
+    return { avg: +avg.toFixed(2), p50: +t[120].toFixed(2), p95: +t[228].toFixed(2), draw: +d[1].toFixed(1), all, cull, cars: cb.Vehicles.list.length, peds: cb.Peds.list.length, lost: gl.isContextLost() };
   });
   console.log('FRAME', JSON.stringify(f));
 
-  // ----- a lamp knocked over: redrawing the street-light map (and its upload with the next frame) -----
+  // ----- a lamp knocked over: redrawing the street-light map, and the next frame (its upload) -----
   const lm = await ev(() => {
     const cb = window.__cb, R = cb.renderer, gl = R.getContext(), L = cb.LampMap;
     const lamp = cb.City.lamps.find(l => !l.globe && !l.low && Math.abs(l.x - 640) < 200 && Math.abs(l.z - 400) < 200);
-    const out = [];
-    for (let k = 0; k < 4; k++) {
+    const out = { runs: [] };
+    for (let k = 0; k < 2; k++) {
       cb.draw(); gl.finish();
       const t0 = performance.now();
       if (L.patch) L.patch(lamp.x, lamp.z); else L.draw();
       const t1 = performance.now();
       cb.draw(); gl.finish();
       const t2 = performance.now();
-      cb.draw(); gl.finish();
-      const t3 = performance.now();
-      out.push({ redraw: +(t1 - t0).toFixed(1), frameAfter: +(t2 - t1).toFixed(1), frameNext: +(t3 - t2).toFixed(1) });
+      out.runs.push({ redraw: +(t1 - t0).toFixed(1), frameAfter: +(t2 - t1).toFixed(1) });
     }
+    // (the patch against the whole map drawn again: lamp off, then on again)
+    if (L.patch) {
+      const k = L.k, g = L.ctx, x0 = Math.floor((lamp.x - 24 - L.x0) * k), z0 = Math.floor((lamp.z - 24 - L.z0) * k), w = Math.ceil(48 * k), h = w;
+      const cmp = () => { const a = g.getImageData(x0, z0, w, h).data; L.draw(); const b = g.getImageData(x0, z0, w, h).data; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+      lamp.broken = true; L.patch(lamp.x, lamp.z); const off = cmp();
+      lamp.broken = false; L.patch(lamp.x, lamp.z); const on = cmp();
+      out.patchVsWhole = { off, on, size: [w, h], map: [L.rw, L.rh] };
+    } else out.map = [L.res, L.res];
+    out.lost = gl.isContextLost();
     return out;
   });
   console.log('LAMPMAP', JSON.stringify(lm));
