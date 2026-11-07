@@ -1065,6 +1065,8 @@ async function boot(hotData) {
     Money.layout();
     Metro.layout();
     impoundLayout(); Parking.layout();
+    // (V65: raised road decks, their boxes, piers and walkable slabs, before the collision is indexed: 02v_highway.js)
+    Highway.layout();
     buildCollision();
     initBlockGrid();
     await loading('Loading the art', 25);
