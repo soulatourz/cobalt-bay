@@ -316,3 +316,40 @@ export async function v65checks(a) {
   await run('parking', './parking.mjs');
   await run('staff', './staff.mjs');
 }
+
+// the shopfront views (scenarios.mjs shops) probed: what's round the camera, and the frame drawn as it is, with the
+// cars hidden, and with every tile of the city-wide meshes (a dark frame: a car round the camera, or the culling?)
+export async function shopsdbg({ ev, shot, step, tp }) {
+  const probe = (name) => ev((name) => {
+    const cb = window.__cb, R = cb.renderer, gl = R.getContext(), cam = cb.camera;
+    const dark = () => { cb.draw(); gl.finish(); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); let n = 0; for (let i = 0; i < b.length; i += 4) if (b[i] < 16 && b[i + 1] < 16 && b[i + 2] < 24) n++; return +(100 * n / (w * h)).toFixed(1); };
+    const p = cam.position, near = [];
+    for (const v of cb.Vehicles.list) { const d = Math.hypot(v.x - p.x, v.z - p.z); if (d < 9) near.push({ t: v.type || v.kind || '?', parked: !!v.parkedSpot, player: !!v.isPlayer, d: +d.toFixed(1), y: +(v.y || 0).toFixed(1), shown: v.group ? v.group.visible : null }); }
+    const out = { name, cam: [+p.x.toFixed(1), +p.y.toFixed(1), +p.z.toFixed(1)], near, asIs: dark() };
+    const shown = []; for (const v of cb.Vehicles.list) if (v.group && v.group.visible) { shown.push(v); v.group.visible = false; }
+    out.noCars = dark();
+    for (const v of shown) v.group.visible = true;
+    if (cb.Cull.full) { cb.Cull.full(true); out.allTiles = dark(); cb.Cull.full(false); }
+    out.lost = gl.isContextLost();
+    return out;
+  }, name);
+  console.log('PROBE', JSON.stringify(await probe('start')));
+  await tp(4 * 80 + 40, 6 * 80 + 9.2, Math.PI / 2);
+  await ev(() => { const cb = window.__cb; cb.Peds.clear(); cb.Time.hour = 11; document.getElementById('hud').hidden = true; });
+  await step(0.5);
+  const look = (yaw, hour) => ev(([yaw, hour]) => {
+    const cb = window.__cb, P = cb.Player, c = cb.camera;
+    cb.Time.hour = hour;
+    c.position.set(P.x, P.y + 1.6, P.z); c.fov = 60; c.updateProjectionMatrix();
+    c.lookAt(P.x + Math.sin(yaw) * 10, P.y + 1.4, P.z + Math.cos(yaw) * 10);
+  }, [yaw, hour]);
+  for (const [hour, tag] of [[11, 'day'], [21.5, 'night']]) {
+    if (hour !== 11) { await ev((h) => { window.__cb.Time.hour = h; }, hour); await step(1.0); }
+    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      await look(yaw, hour);
+      const name = tag + '-' + Math.round(yaw * 57.3);
+      console.log('PROBE', JSON.stringify(await probe(name)));
+      await look(yaw, hour); await shot(name);
+    }
+  }
+}
