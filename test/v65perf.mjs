@@ -8,6 +8,12 @@
 //  - the frame time of the game's own update at the perf spot, and what Cull.view costs while the view turns;
 //  - a lamp knocked over: redrawing the street-light map, and (with patches) the patch against a whole redraw.
 // ONLY=downtown,night limits the views; SHOTS=0 skips the screenshots.
+// memprobe (test/v66.mjs, as the builder measures it) first, then all of the above, in one run
+export async function v65all(a) {
+  const { memprobe } = await import('./v66.mjs');
+  await memprobe(a);
+  await v65perf(a);
+}
 export async function v65perf({ ev, shot, step, tp }) {
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   const shots = process.env.SHOTS !== '0';
@@ -178,7 +184,7 @@ export async function v65perf({ ev, shot, step, tp }) {
     const kind = o => o.name === 'view-region' ? 'regions' : o.name === 'view-tiles' ? 'viewTiles' : /^shadow-/.test(o.name) ? 'shadowCopies' : bld.has(o) ? 'buildings' : o.isInstancedMesh ? 'instanced' : 'other';
     const add = (k, bytes, live) => { const G = out.geo[k] || (out.geo[k] = { jsMB: 0, gpuMB: 0 }); G.gpuMB += bytes / MB; if (live) G.jsMB += bytes / MB; };
     // (a buffer let go after upload counted at 4 bytes a number, as they all are)
-    const bytes = a => a.array ? a.array.byteLength : a.count * a.itemSize * 4;
+    const bytes = a => a.array ? a.array.byteLength : (a.goneBytes || a.count * a.itemSize * 4);
     const texs = new Set(), pick = v => { if (v && v.isTexture) texs.add(v); };
     cb.scene.traverse(o => {
       for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) { for (const k in m) pick(m[k]); if (m.uniforms) for (const k in m.uniforms) pick(m.uniforms[k] && m.uniforms[k].value); }

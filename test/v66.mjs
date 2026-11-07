@@ -67,14 +67,15 @@ export async function memprobe({ ev, step }) {
   await step(2);
   const m = await ev(() => {
     const cb = window.__cb, R = cb.renderer, by = {};
-    let verts = 0, idx = 0, meshes = 0, inst = 0, bytes = 0;
+    let verts = 0, idx = 0, meshes = 0, inst = 0, bytes = 0, gone = 0;
     const seen = new Set();
     cb.scene.traverse(o => {
       if (!o.isMesh || !o.geometry) return;
       meshes++; if (o.isInstancedMesh) inst += o.count;
       const g = o.geometry; if (seen.has(g)) return; seen.add(g);
       const v = g.attributes.position ? g.attributes.position.count : 0, i = g.index ? g.index.count : 0;
-      let b = 0; for (const k in g.attributes) b += g.attributes[k].array.byteLength; if (g.index) b += g.index.array.byteLength;
+      // (a buffer kept on the GPU only, V65 perf's GpuOnly, has no array left: counted apart, as gpuOnlyMB)
+      let b = 0; for (const A of [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]) { if (A.array) b += A.array.byteLength; else gone += A.goneBytes || 0; }
       if (o.isInstancedMesh && o.instanceMatrix) b += o.instanceMatrix.array.byteLength;
       verts += v; idx += i; bytes += b;
       const key = (o.material && (o.material.name || (o.material.customProgramCacheKey && o.material.customProgramCacheKey()) || o.material.type)) || '?';
@@ -82,7 +83,7 @@ export async function memprobe({ ev, step }) {
     });
     const top = Object.entries(by).sort((a, b) => b[1].mb - a[1].mb).slice(0, 14).map(([k, e]) => `${k}: ${e.n} geo, ${e.mb.toFixed(1)} MB`);
     const pm = performance.memory || {};
-    return { NX: cb.NX, meshes, inst, uniqueGeo: seen.size, verts, idx, geoMB: +(bytes / 1048576).toFixed(1), info: R.info.memory, render: R.info.render, heapMB: pm.usedJSHeapSize ? +(pm.usedJSHeapSize / 1048576).toFixed(0) : null, top };
+    return { NX: cb.NX, meshes, inst, uniqueGeo: seen.size, verts, idx, geoMB: +(bytes / 1048576).toFixed(1), gpuOnlyMB: +(gone / 1048576).toFixed(1), info: R.info.memory, render: R.info.render, heapMB: pm.usedJSHeapSize ? +(pm.usedJSHeapSize / 1048576).toFixed(0) : null, top };
   });
   console.log('MEM', JSON.stringify(m));
 }
