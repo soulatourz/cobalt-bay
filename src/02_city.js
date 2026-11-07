@@ -127,8 +127,9 @@ for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
 }
 const roadByte = (i, j, c) => i >= 0 && i <= NX && j >= 0 && j <= NZ ? ROADS[(j * NW + i) * 4 + c] : 0;
 const nodeValid = (i, j) => roadByte(i, j, 2) === 255;
-// the street from crossing (i, j) to the next one in direction (di, dj), for the traffic: both ends real crossings
-const streetTo = (i, j, di, dj) => nodeValid(i, j) && nodeValid(i + di, j + dj) && (di ? roadByte(di > 0 ? i : i - 1, j, 1) : roadByte(i, dj > 0 ? j : j - 1, 0)) !== 0;
+// the street from crossing (i, j) to the next one in direction (di, dj), for the traffic: to a real crossing (from the
+// middle of a superblock too, as before: its four streets lead out to the crossings round it)
+const streetTo = (i, j, di, dj) => nodeValid(i + di, j + dj) && (di ? roadByte(di > 0 ? i : i - 1, j, 1) : roadByte(i, dj > 0 ? j : j - 1, 0)) !== 0;
 // is the street along line n there at t along it? (ns: the north-south street at x = n·P, t its z; or the east-west
 // one at z = n·P, t its x.) Along a stretch between two crossings that has street, less the ground of a superblock
 // the stretch runs into; and within a half road of a crossing, which makes the streets' ends at the edges of the
