@@ -151,8 +151,10 @@ const Staff = {
     }
     const dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz);
     if (d > 0.18) {
-      // (the pace from how far they've really got to go, round you or not)
-      const stp = Math.min(Math.max(d, D) * 2.4, D > 9 ? 9.3 : D > 5 ? 6.2 : D > 2 ? 3.8 : 1.6) * dt;
+      // (the pace from how far they've really got to go, round you or not; and more than a step off while you're on the
+      // move, a little quicker than you are: a jog would leave them five metres back once you run, V63's 5.4 m/s)
+      const fast = !P.vehicle && P.state === 'foot' && D > 1.2 ? P.speed * 1.12 : 0;
+      const stp = Math.min(Math.max(d, D) * 2.4, Math.max(D > 9 ? 9.3 : D > 5 ? 6.2 : D > 2 ? 3.8 : 1.6, fast)) * dt;
       let mx = dx / d, mz = dz / d;
       const st = Vehicles._st; st.x = g.x + mx * stp; st.z = g.z + mz * stp;
       // (a wall in the way: along it at the same pace, the way that's nearer where they're going: to the door)
