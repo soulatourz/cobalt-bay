@@ -133,7 +133,7 @@ const Staff = {
     if (!(P.x > H.x0 && P.x < H.x1 && P.z > H.z0 && P.z < H.z1)) return null;
     return { x: EST.front.x + 1.7, z: EST.front.z + 1.3, h: EST.front.h };
   },
-  gMove(g, tx, tz, dt, face) {
+  gMove(g, tx, tz, dt, face, hurry) {
     // (round you, not through you: if you're in the way, by your shoulder first)
     const P = Player, D = Math.hypot(tx - g.x, tz - g.z);
     if (!P.vehicle && P.state === 'foot') {
@@ -153,7 +153,8 @@ const Staff = {
     if (d > 0.18) {
       // (the pace from how far they've really got to go, round you or not; and more than a step off while you're on the
       // move, a little quicker than you are: a jog would leave them five metres back once you run, V63's 5.4 m/s)
-      const fast = !P.vehicle && P.state === 'foot' && D > 1.2 ? P.speed * 1.12 : 0;
+      // (hurry: stepping in front of someone in your face, briskly, not at a stroll round you)
+      const fast = Math.max(!P.vehicle && P.state === 'foot' && D > 1.2 ? P.speed * 1.12 : 0, hurry ? 3.4 : 0);
       const stp = Math.min(Math.max(d, D) * 2.4, Math.max(D > 9 ? 9.3 : D > 5 ? 6.2 : D > 2 ? 3.8 : 1.6, fast)) * dt;
       let mx = dx / d, mz = dz / d;
       const st = Vehicles._st; st.x = g.x + mx * stp; st.z = g.z + mz * stp;
@@ -284,7 +285,7 @@ const Staff = {
     if (!crowd && P.state === 'foot' && !Dating.talk) for (const p of Peds.list) { if (p === g || p.dead || p.rag || p.removed || p.cop || p.tag === 'date' || p.myGuard || p.staff) continue; if (d2(p.x, p.z, P.x, P.z) < 1.6 * 1.6 && p.state !== 'sit' && p.state !== 'flee') { crowd = this.crowd = p; break; } }
     if (crowd) {
       const ux = crowd.x - P.x, uz = crowd.z - P.z, ul = Math.hypot(ux, uz) || 1, side = ((g.x - P.x) * uz - (g.z - P.z) * ux) >= 0 ? 1 : -1;
-      this.gMove(g, P.x + ux / ul * 0.82 + uz / ul * side * 0.3, P.z + uz / ul * 0.82 - ux / ul * side * 0.3, dt, Math.atan2(ux, uz));
+      this.gMove(g, P.x + ux / ul * 0.82 + uz / ul * side * 0.3, P.z + uz / ul * 0.82 - ux / ul * side * 0.3, dt, Math.atan2(ux, uz), true);
       if (Game.time - this.gSaid > 10) { this.gSaid = Game.time; Brain.bark(g, pick(STAFF.say.crowd), 2.2, 'angry'); }
       return;
     }
