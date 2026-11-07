@@ -19,6 +19,8 @@ const COOP = {
   tagFar: 320,         // m: name tags out to here
   jump: 25,            // m: a move this big between two states is a jump (a teleport, a respawn): no gliding there
 };
+// (a name someone else sent, looked up in one of ours: only our own entries, never what every object has, like 'constructor')
+const coopOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const Coop = {
   room: null, user: null, on: false, connected: false, myPeer: null, since: 0, myName: '',
   peers: new Map(),    // peer label -> one other player (R)
@@ -124,7 +126,7 @@ const Coop = {
     };
     R.buf.push(S); if (R.buf.length > COOP.keep) R.buf.shift();
     R.st = S.st; R.hl = num(pr.hl, 0, 5, 0) | 0; R.hn = pr.hn === 1; R.rd = typeof pr.rd === 'string' ? pr.rd.slice(0, 64) : null;
-    R.hr = num(pr.hr, 0, 23.99, null); R.ts = num(pr.ts, 0, 1, 1 / 60); R.wx = typeof pr.wx === 'string' && WX[pr.wx] ? pr.wx : null;
+    R.hr = num(pr.hr, 0, 23.99, null); R.ts = num(pr.ts, 0, 1, 1 / 60); R.wx = typeof pr.wx === 'string' && coopOwn(WX, pr.wx) ? pr.wx : null;
     { const sn = num(pr.since, -1e15, 1e15, NaN), now2 = Date.now(); R.since = sn > now2 - 12 * 3600e3 && sn < now2 + 60e3 ? sn : Math.max(R.since, now2); }
     R.nm = typeof pr.nm === 'string' ? pr.nm.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 40) : '';
     if (pr.lk && typeof pr.lk === 'object') {
@@ -138,7 +140,7 @@ const Coop = {
     }
   },
   carIn(c, num) {
-    if (!c || typeof c !== 'object' || typeof c.ty !== 'string' || !VTYPES[c.ty] || !Array.isArray(c.p)) return null;
+    if (!c || typeof c !== 'object' || typeof c.ty !== 'string' || !coopOwn(VTYPES, c.ty) || !Array.isArray(c.p)) return null;
     return {
       ty: c.ty, c: typeof c.c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.c) ? c.c : null,
       x: num(c.p[0], -600, W + 1200, 0), y: num(c.p[1], -60, 600, 0), z: num(c.p[2], -600, H + 1200, 0), h: num(c.p[3], -20, 20, 0),
@@ -297,7 +299,7 @@ const Coop = {
     if (!Array.isArray(sa) || sa.length !== 6 || !sa.every(x => typeof x === 'number' && isFinite(x))) return;
     const [mx, my, mz, tx, ty, tz] = sa;
     if (d2(mx, mz, Player.x, Player.z) > 400 * 400) return;
-    const kind = typeof sw === 'string' && /^[a-z]{2,16}$/.test(sw) ? sw : 'pistol';
+    const kind = typeof sw === 'string' && /^[a-z]{2,16}$/.test(sw) && Audio.GUNS && coopOwn(Audio.GUNS, sw) ? sw : 'pistol';
     const dx = tx - mx, dy = ty - my, dz = tz - mz, l = Math.hypot(dx, dy, dz) || 1;
     for (let i = 0; i < n; i++) Game.later(i * 0.09, () => {
       FX.muzzle(mx, my, mz, dx / l, dy / l, dz / l, 1);

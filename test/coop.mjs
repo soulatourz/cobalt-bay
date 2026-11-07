@@ -201,6 +201,21 @@ export async function coop({ ev, shot, step, press }) {
   });
   ok('someone sending nonsense: no crash, no car of a type that doesn\'t exist, numbers kept on the map, the name only ever text', j0.ok && j0.peer && !j0.car && j0.x <= 2880 + 1200 && j0.z >= -600 && !j0.html && j0.hair !== 'spikyNonsense' && j0.skin === '#123456' && j0.shirt !== '<script>' && j0.height <= 1.4, j0);
   await ev(() => window.__mockRoom.removePeer('x1'));
+  // (names every object has, like 'constructor', for a car, the weather and a gun: looked up among this game's own only)
+  const j1 = await ev(() => {
+    const cb = window.__cb, P = cb.Player;
+    try {
+      const base = { v: 1, t: performance.now(), since: Date.now() + 60000, st: 'car', p: [P.x + 30, P.y, P.z + 30, 0], nm: 'Proto', car: { ty: 'constructor', c: '#ff0000', p: [P.x + 30, P.y, P.z + 30, 0], in: 1 }, wx: 'constructor', hr: 12 };
+      window.__mockRoom.addPeer('x2', Object.assign({ s: 1, sh: 0 }, base), { by: 'u_x2', name: '' });
+      for (let i = 0; i < 5; i++) cb.Game.frame(1 / 30);
+      window.__mockRoom.addPeer('x2', Object.assign({ s: 2, sh: 2, sw: 'constructor', sa: [P.x + 30, P.y + 1.2, P.z + 30, P.x + 40, P.y + 1, P.z + 40] }, base), { by: 'u_x2', name: '' });
+      for (let i = 0; i < 30; i++) cb.Game.frame(1 / 30);
+      const R = cb.Coop.peers.get('x2');
+      return { ok: true, peer: !!R, car: !!(R && R.car), wx: R ? R.wx : 'no peer', sky: cb.Weather.kind };
+    } catch (e) { return { ok: false, err: e.message, at: (e.stack || '').split('\n').slice(0, 3).join(' | ') }; }
+  });
+  ok('names every object has (\'constructor\') for a car, the weather or a gun: nothing made of them, no crash', j1.ok && j1.peer && !j1.car && j1.wx === null && j1.sky !== 'constructor', j1);
+  await ev(() => window.__mockRoom.removePeer('x2'));
 
   // ===== L. the round trip: what this game sends, read back as a friend's (10 m to the side, so they don't touch) =====
   await ev(() => {
