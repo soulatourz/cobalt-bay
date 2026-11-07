@@ -226,6 +226,7 @@ const CityLife = {
   // ---------- the café tables out front ----------
   buildTerraces() {
     const pb = new PBRBuilder(), R = mulberry32(911), metal = RM.metal;
+    pb.compact = true;
     for (const s of Shops.list) {
       const k = s.kind;
       if (!(k === 'cafe' || (k === 'restaurant' && R() < 0.5) || (k === 'bar' && R() < 0.4))) continue;
@@ -260,6 +261,7 @@ const CityLife = {
   // ---------- food carts ----------
   buildCarts() {
     const R = mulberry32(4242), pb = new PBRBuilder(), art = new PBRBuilder(), metal = RM.metal;
+    pb.compact = art.compact = true;
     const blocks = City.blocks.filter(b => ['G', 'D', 'S', 'O', 'N', 'K'].includes(b.d));
     for (const b of blocks) {
       if (R() > (b.d === 'G' ? 1 : 0.45)) continue;

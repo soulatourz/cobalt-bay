@@ -53,6 +53,8 @@ const Hoods = {
   init() {
     const B = CURB;
     const pb = new PBRBuilder(), chain = new PBRBuilder();
+    // (compact geometry: packTriangles, 04b_facade)
+    pb.compact = chain.compact = true;
     const steel = _c('#8d9296'), dark = _c('#16171a'), wood = _c('#7a5c40');
     // ---- fences ----
     for (const f of City.fences) {

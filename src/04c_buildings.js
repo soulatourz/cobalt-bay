@@ -4,13 +4,14 @@
 // billboards; pastel beach apartments with balconies; brick warehouses and metal sheds; Spanish, ranch and
 // craftsman houses. Everything is merged per 240 m chunk so the camera and the shadows skip what they can't see.
 // ============================================================
+// (each chunk's builders write compact geometry: packTriangles, 04b_facade)
 const Chunks = {
   size: 240, map: new Map(),
   key(x, z) { return Math.floor((x + 200) / this.size) + ',' + Math.floor((z + 200) / this.size); },
   get(x, z) {
     const k = this.key(x, z);
     let c = this.map.get(k);
-    if (!c) { c = { fac: new FacadeBuilder(), trim: new PBRBuilder(), roof: new PBRBuilder(), tile: new PBRBuilder(), shingle: new PBRBuilder(), glow: new PBRBuilder(), ads: new PBRBuilder(), pads: new PBRBuilder(), pool: new PBRBuilder(), basin: new PBRBuilder() }; this.map.set(k, c); }
+    if (!c) { c = { fac: new FacadeBuilder(), trim: new PBRBuilder(), roof: new PBRBuilder(), tile: new PBRBuilder(), shingle: new PBRBuilder(), glow: new PBRBuilder(), ads: new PBRBuilder(), pads: new PBRBuilder(), pool: new PBRBuilder(), basin: new PBRBuilder() }; for (const b in c) c[b].compact = true; this.map.set(k, c); }
     return c;
   },
 };

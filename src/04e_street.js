@@ -358,7 +358,7 @@ const Street = {
     };
     // (the canvas is let go once the atlas is on the GPU: 8 MB)
     const tex = GpuOnly.texture(new THREE.CanvasTexture(atlas()), atlas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
-    const pb = new PBRBuilder();
+    const pb = new PBRBuilder(); pb.compact = true;
     for (const s of sigs) {
       // the sign names the cross street: travelling along x you cross a north-south street (named by i)
       const idx = s.axis === 'x' ? s.n.i : STREET_NAMES_X.length + s.n.j;
@@ -383,7 +383,7 @@ const Street = {
     oct(62, '#f4f4f0'); oct(57, '#c41e24');
     g.fillStyle = '#ffffff'; g.font = 'bold 34px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 64, 66);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const sign = new PBRBuilder(), post = new PBRBuilder();
+    const sign = new PBRBuilder(), post = new PBRBuilder(); sign.compact = post.compact = true;
     for (const n of Signals.nodes.values()) {
       if (n.type !== 'stop') continue;
       for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -405,7 +405,7 @@ const Street = {
     }
   },
   utilityLines() {
-    const poles = new PBRBuilder(), wires = new PBRBuilder();
+    const poles = new PBRBuilder(), wires = new PBRBuilder(); poles.compact = wires.compact = true;
     const wood = _c('#5a4634'), wc = _c('#151515');
     const arms = [-1.1, -0.4, 0.4, 1.1];
     for (const run of this.util) {

@@ -190,7 +190,7 @@ const _cullFr = new THREE.Frustum(), _cullM = new THREE.Matrix4(), _cullS = new 
 const GpuOnly = {
   on: true, bytes: 0, n: 0, lost: false,
   // (as a BufferAttribute's onUpload callback: `this` is the attribute)
-  free() { GpuOnly.bytes += this.array.byteLength; GpuOnly.n++; this.array = null; },
+  free() { this.goneBytes = this.array.byteLength; GpuOnly.bytes += this.goneBytes; GpuOnly.n++; this.array = null; },
   geo(g) {
     if (!this.on || !g) return g;
     // (what three.js and Box3.setFromObject would otherwise work out from the arrays later)
@@ -471,13 +471,25 @@ const Cull = {
       a.push(t);
     }
     if (tiles.size < 2) return;
-    const parent = mesh.parent || scene, parts = [];
+    const parent = mesh.parent || scene, parts = [], remap = I ? new Int32Array(P.count).fill(-1) : null;
     for (const list of tiles.values()) {
       const pg = new THREE.BufferGeometry();
-      for (const nm in g.attributes) {
+      if (I) {
+        // (an indexed mesh stays indexed: the corners its triangles there use, once each)
+        const used = [], idx = new Uint32Array(list.length * 3);
+        let o = 0;
+        for (const t of list) for (let k = 0; k < 3; k++) { const v = I.getX(t * 3 + k); if (remap[v] < 0) { remap[v] = used.length; used.push(v); } idx[o++] = remap[v]; }
+        for (const v of used) remap[v] = -1;
+        for (const nm in g.attributes) {
+          const A = g.attributes[nm], n = A.itemSize, src = A.array, out = new src.constructor(used.length * n);
+          used.forEach((v, j) => { for (let c = 0; c < n; c++) out[j * n + c] = src[v * n + c]; });
+          pg.setAttribute(nm, new THREE.BufferAttribute(out, n, A.normalized));
+        }
+        pg.setIndex(new THREE.BufferAttribute(used.length > 65535 ? idx : Uint16Array.from(idx), 1));
+      } else for (const nm in g.attributes) {
         const A = g.attributes[nm], n = A.itemSize, src = A.array, out = new src.constructor(list.length * 3 * n);
         let o = 0;
-        for (const t of list) for (let k = 0; k < 3; k++) { const i = (I ? I.getX(t * 3 + k) : t * 3 + k) * n; for (let c = 0; c < n; c++) out[o++] = src[i + c]; }
+        for (const t of list) for (let k = 0; k < 3; k++) { const i = (t * 3 + k) * n; for (let c = 0; c < n; c++) out[o++] = src[i + c]; }
         pg.setAttribute(nm, new THREE.BufferAttribute(out, n, A.normalized));
       }
       pg.computeBoundingSphere();
