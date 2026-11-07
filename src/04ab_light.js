@@ -631,8 +631,9 @@ const Cull = {
       const allowed = role === 'near' || (role === 'mid' && s.kind !== 'small') || (role === 'far' && s.kind === 'big');
       if (!s.chunks.length) { s.whole.castShadow = allowed; continue; }
       if (!s.whole && !s.parts && role === 'far') { for (const c of s.chunks) c.visible = false; continue; }
-      // (a mesh's own tiles in the near and middle maps, its whole in the widest; a region's pieces in all of them)
-      const tiles = allowed && (role !== 'far' || s.parts);
+      // (a mesh's own tiles in the near and middle maps, its whole in the widest; a region's pieces in all of them.
+      // Booleans throughout: three.js skips only visible === false, so an undefined here draws the tile anyway)
+      const tiles = allowed && (role !== 'far' || !!s.parts);
       const H = s.kind === 'block' ? 200 : s.kind === 'big' ? 32 : s.kind === 'thin' ? 12 : 4;
       const reach = H / sinEl + R * 1.2 + 10;
       for (const c of s.chunks) {
@@ -643,7 +644,7 @@ const Cull = {
           const u = M[0] * x + M[4] * y + M[8] * z + M[12], v = M[1] * x + M[5] * y + M[9] * z + M[13], w = M[2] * x + M[6] * y + M[10] * z + M[14];
           on = Math.abs(u) < R + r && Math.abs(v) < R + r + H && D + w - r < reach;
         }
-        c.visible = on;
+        c.visible = !!on;
       }
       if (s.whole) s.whole.castShadow = allowed && role === 'far';
     }

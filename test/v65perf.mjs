@@ -170,11 +170,21 @@ export async function v65perf({ ev, shot, step, tp }) {
         maps.push({ role: sc.userData.role, at: R.info.render.calls, n, top: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 7) });
       };
       // (and each renderer.render of the frame: the scene, with its shadow maps first, then the post passes)
+      // (and what each shadow map actually draws, object by object)
+      const drawn = {}, seq = []; let cur = null;
+      const RB = R.renderBufferDirect;
+      R.renderBufferDirect = function (c, f, g, mtl, o, grp) {
+        if (cur === 'far' && seq.length < 14) seq.push([o.name || o.type, o.visible, o.castShadow, cb.scene.children.indexOf(o), o.parent === cb.scene]);
+        if (cur) { const mk = o.material && !Array.isArray(o.material) && o.material.customProgramCacheKey ? String(o.material.customProgramCacheKey()).slice(0, 14) : '?'; const k = (o.name || (bld.has(o) ? 'building' : (o.isInstancedMesh ? 'inst:' : 'mesh:') + mk)) + (o.castShadow ? '' : '(no cast)') + (o.visible ? '' : '(hidden)'); const D = drawn[cur] || (drawn[cur] = {}); D[k] = (D[k] || 0) + 1; }
+        return RB.call(this, c, f, g, mtl, o, grp);
+      };
+      const P1 = Cu.pass; Cu.pass = function (sc) { P1.call(this, sc); cur = sc.userData.role || '?'; };
       const renders = [], RR = R.render, SM = R.shadowMap, SR = SM.render;
       R.render = function (sc, cm) { const a = R.info.render.calls; RR.call(this, sc, cm); renders.push([sc === cb.scene ? 'scene' : (sc && sc.isScene ? 'pass' : '?'), R.info.render.calls - a]); };
-      SM.render = function (...x) { const a = R.info.render.calls; SR.apply(this, x); renders.push(['shadows', R.info.render.calls - a]); };
+      SM.render = function (...x) { const a = R.info.render.calls; SR.apply(this, x); cur = null; renders.push(['shadows', R.info.render.calls - a]); };
       const all = count();
-      R.render = RR; SM.render = SR;
+      R.render = RR; SM.render = SR; R.renderBufferDirect = RB; Cu.pass = P1;
+      for (const k in drawn) drawn[k] = Object.entries(drawn[k]).sort((p, q) => q[1] - p[1]).slice(0, 10);
       const m = main();
       Cu.pass = P0;
       for (let i = 0; i < maps.length; i++) maps[i].calls = (i + 1 < maps.length ? maps[i + 1].at : null);
@@ -194,7 +204,7 @@ export async function v65perf({ ev, shot, step, tp }) {
         Cu.full(false); Cu.view(cam);
         exact = { floor: diff(v1, v2), fullVsView: diff(v1, f) };
       }
-      return { all, main: m, fog, ms: +t[1].toFixed(1), stats: Cu.stats ? Cu.stats() : null, exact, maps, renders, lost: gl.isContextLost() };
+      return { all, main: m, fog, ms: +t[1].toFixed(1), stats: Cu.stats ? Cu.stats() : null, exact, maps, renders: renders.slice(0, 3), drawn, seq, sentinelAt: cb.scene.children.indexOf(Cu.sentinel), lost: gl.isContextLost() };
     }, [s.cam, s.at]);
     console.log('VIEW', s.name, JSON.stringify(r));
     if (shots) await shot(s.name);
