@@ -389,6 +389,7 @@ const Police = {
     let dist = Math.hypot(tgt.x - v.x, tgt.z - v.z);
     const lead = clamp(dist / 35, 0, 1.1);
     let tx = tgt.x + tvx * lead, tz = tgt.z + tvz * lead;
+    const ty = tgt.y || 0;
     if (searching) {
       // nobody can see you: drive to a spot round the last sighting, then the next one
       if (!ai.search || ai.searchT <= 0 || d2(v.x, v.z, ai.search.x, ai.search.z) < 14 * 14) { ai.search = this.searchPoint(v.id, ai.search || {}); ai.searchT = 14; ai.path = null; }
@@ -401,18 +402,24 @@ const Police = {
     ai.repath -= dt;
     // direct line?
     ai.losT = (ai.losT || 0) - dt;
-    if (ai.losT <= 0) { ai.losT = 0.3; ai.los = dist < 26 || (dist < 150 && lineOfSight(v.x, v.z, tx, tz)); }
+    // (V66: and on the same level; up on the freeway only when close: Freeway.losOk)
+    if (ai.losT <= 0) { ai.losT = 0.3; ai.los = (dist < 26 || (dist < 150 && lineOfSight(v.x, v.z, tx, tz))) && (typeof Freeway === 'undefined' || Freeway.losOk(v, ty, dist)); }
     let aimX, aimZ;
     if (ai.los) { aimX = tx; aimZ = tz; ai.path = null; }
     else {
       if (!ai.path || ai.repath <= 0) {
         ai.repath = searching ? 2.5 : 1.0;
         const fx = Math.sin(v.h), fz = Math.cos(v.h);
+        // (V66: when the Bay Loop comes into it, a route along it and its ramps: 08b_freeway.js; else the streets)
+        const fp = typeof Freeway !== 'undefined' && Freeway.ready && !npc ? Freeway.pursuitPath(v, tx, tz, ty) : null;
+        if (fp && fp.length >= 2) { ai.path = fp; ai.seg = 0; }
+        else {
         const start = nearestNode(v.x + fx * 20, v.z + fz * 20);
         const goal = nearestNode(tx, tz);
         const route = gridRoute(start, goal);
         if (route && route.length >= 2) { ai.path = buildLanePath(route, 0); ai.seg = 0; }
         else if (route && route.length === 1) { ai.path = [{ x: v.x, z: v.z }, { x: route[0][0] * P, z: route[0][1] * P }]; ai.seg = 0; }
+        }
       }
       if (ai.path) { pathFollow(v, ai, 9 + Math.abs(v.fwd) * 0.35); aimX = ai.tx; aimZ = ai.tz; }
       else { aimX = tx; aimZ = tz; }
@@ -444,6 +451,8 @@ const Police = {
       if (dist < 9 && pv < 3) target = 0;
       else if (dist < 18) target = Math.min(target, pv + (this.heatLevel >= 3 ? 3 : 1) + Math.max(0, dist - 8) * 0.9);
     }
+    // (V66: no faster than the freeway's curves and ramps allow, give or take: 08b_freeway.js)
+    if (ai.path && !ai.los && typeof Freeway !== 'undefined') target = Math.min(target, Freeway.pathSpeed(ai, v, 1.3));
     speedControl(v, target);
     if (hb) v.handbrake = true;
     if (ad > 1.4 && v.speed > 12) v.handbrake = true;
