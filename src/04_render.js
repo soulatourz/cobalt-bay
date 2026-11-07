@@ -237,12 +237,15 @@ function makeMaterials() {
 }
 
 // ---------- contact shadow under buildings and trees (baked, very soft) ----------
+// It covers the whole map (V66: about 3,100 x 2,140 m from (-120, -120), as the lamp map does) on the texel grid it
+// had before, 1,152 texels to 1,720 m (about 1.5 m a texel), so the old city's shadows land on the same texels:
+// rw x rh texels over sx x sz metres.
 const AOMap = {
-  x0: -120, z0: -120, size: 1720, res: 1152,
+  x0: -120, z0: -120, rw: 2077, rh: 1434, sx: 2077 * 1720 / 1152, sz: 1434 * 1720 / 1152,
   init() {
-    const c = document.createElement('canvas'); c.width = c.height = this.res;
-    const g = c.getContext('2d'), k = this.res / this.size;
-    g.fillStyle = '#fff'; g.fillRect(0, 0, this.res, this.res);
+    const c = document.createElement('canvas'); c.width = this.rw; c.height = this.rh;
+    const g = c.getContext('2d'), k = this.rw / this.sx;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, this.rw, this.rh);
     const rect = (x0, z0, x1, z1, e, a) => { g.fillStyle = `rgba(0,0,0,${a})`; g.fillRect((x0 - e - this.x0) * k, (z0 - e - this.z0) * k, (x1 - x0 + 2 * e) * k, (z1 - z0 + 2 * e) * k); };
     for (const b of City.boxes) {
       if (!(b.kind === 'bldg' || b.kind === 'house' || b.kind === 'container')) continue;
@@ -261,7 +264,7 @@ const AOMap = {
     // (x across, z down the canvas, as the ground shader reads it: no flip)
     tex.flipY = false;
     tex.colorSpace = THREE.NoColorSpace; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    World.aoU = { tAO: { value: tex }, uAORect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.size, 1 / this.size) } };
+    World.aoU = { tAO: { value: tex }, uAORect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
   },
 };
 

@@ -3,36 +3,43 @@
 // green street-name signs, 4-way stops in the residential hills, wooden utility poles with sagging wires,
 // and the small things you can knock over: hydrants, trash cans, bus benches, parking meters, wheelie bins.
 // ============================================================
-const STREET_NAMES_X = ['Arroyo Ave', 'Bellavista Ave', 'Cabrillo St', 'Del Mar Ave', 'Encina St', 'Fresno Ave', 'Granada Ave', 'Hacienda Blvd', 'Ibarra St', 'Jardin Ave', 'Laurel Ave', 'Mirador St', 'Naranja Ave', 'Olivos Blvd', 'Palomar St', 'Quintana Ave', 'Rialto Blvd', 'Solana St', 'Tamarind Ave'];
-const STREET_NAMES_Z = ['Crestline Dr', 'Sunridge Blvd', 'Marisol Ave', 'Palmera Blvd', 'Rosewood Ave', 'Del Sol Blvd', 'Montecito Ave', 'Ocean Crest Blvd', 'Lucero St', 'Catalina Ave', 'Harbor Blvd', 'Seaview Ave', 'Pacific Coast Dr'];
+const STREET_NAMES_X = ['Arroyo Ave', 'Bellavista Ave', 'Cabrillo St', 'Del Mar Ave', 'Encina St', 'Fresno Ave', 'Granada Ave', 'Hacienda Blvd', 'Ibarra St', 'Jardin Ave', 'Laurel Ave', 'Mirador St', 'Naranja Ave', 'Olivos Blvd', 'Palomar St', 'Quintana Ave', 'Rialto Blvd', 'Solana St', 'Tamarind Ave',
+  // (V66: i 19..36, east of the bay)
+  'Almendro Ave', 'Bonita St', 'Cerezo Ave', 'Durazno St', 'Esmeralda Ave', 'Floresta Blvd', 'Galeon St', 'Higuera Ave', 'Isleta St', 'Jacaranda Blvd', 'Lantana Ave', 'Manzana St', 'Nogal Ave', 'Oleander St', 'Pescador Ave', 'Ribera Blvd', 'Sauce St', 'Port Rd'];
+const STREET_NAMES_Z = ['Crestline Dr', 'Sunridge Blvd', 'Marisol Ave', 'Palmera Blvd', 'Rosewood Ave', 'Del Sol Blvd', 'Montecito Ave', 'Ocean Crest Blvd', 'Lucero St', 'Catalina Ave', 'Harbor Blvd', 'Seaview Ave', 'Pacific Coast Dr',
+  // (V66: j 13..24, south of the old shore)
+  'Bayview Ave', 'Southgate Blvd', 'Anchor St', 'Driftwood Ave', 'Marlin St', 'Seabright Ave', 'Keel St', 'Mesa Verde Blvd', 'Tidewater Ave', 'Saltmarsh St', 'Shoreline Ave', 'Coral Coast Dr'];
 function lampColorAt(x, z) { const d = districtAt(x, z); return d === 'I' || d === 'K' ? [1.0, 0.6, 0.26] : [1.0, 0.86, 0.68]; }
 
 // ---------- street-light map: the pools of light on the ground (and the lower walls) at night ----------
+// It covers the whole map (V66: 36 x 24 blocks and the coasts round it, 3,100 x 2,140 m from (-120, -120)) at the
+// same pixels per metre both ways, about one per metre: rw x rh pixels over sx x sz metres.
 const LampMap = {
-  x0: -120, z0: -120, size: 1720, res: 2048,
+  x0: -120, z0: -120, rw: 3072, rh: 2120, sx: 3100, sz: 2120 * 3100 / 3072,
+  get k() { return this.rw / this.sx; },
   // shop windows and tower lobbies along the streets: [ax, az, bx, bz, nx, nz, kind] (filled in as the buildings go up)
   fronts: [],
   init() {
-    const c = this.canvas = document.createElement('canvas'); c.width = c.height = this.res;
+    const c = this.canvas = document.createElement('canvas'); c.width = this.rw; c.height = this.rh;
     this.ctx = c.getContext('2d');
     this.tex = new THREE.CanvasTexture(c);
     // (the canvas is laid out x across, z down, the way the shaders read it: no flip on the way to the GPU)
     this.tex.flipY = false;
     this.tex.colorSpace = THREE.NoColorSpace;
     this.tex.wrapS = this.tex.wrapT = THREE.ClampToEdgeWrapping;
-    World.lampU = { tLampMap: { value: this.tex }, uLampRect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.size, 1 / this.size) } };
+    World.lampU = { tLampMap: { value: this.tex }, uLampRect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
     this.draw();
   },
   // the whole map, or (clip: [x0, z0, x1, z1] in pixels) a patch of it: the same drawing, clipped to the patch, of
   // only what reaches into it (the light adds up, so the patch comes out exactly as the whole map would)
   draw(clip) {
-    const g = this.ctx, k = this.res / this.size;
+    const g = this.ctx, k = this.k;
     // (does a box round (px, pz) of half-size r, in pixels, reach into the patch?)
     const out = (px, pz, r) => clip && (px + r < clip[0] || px - r > clip[2] || pz + r < clip[1] || pz - r > clip[3]);
     if (clip) { g.save(); g.beginPath(); g.rect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); g.clip(); }
     g.globalCompositeOperation = 'source-over';
     g.fillStyle = '#000';
-    if (clip) g.fillRect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); else g.fillRect(0, 0, this.res, this.res);
+    if (clip) g.fillRect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); else g.fillRect(0, 0, this.rw, this.rh);
     g.globalCompositeOperation = 'lighter';
     for (const l of City.lamps) {
       if (l.broken) continue;
@@ -105,6 +112,8 @@ const LampMap = {
   },
   // relight round a lamp knocked over or repaired at (x, z) (a little later, so several breaks share the work)
   dirty(x, z) {
+    // (somewhere unsaid: all of it)
+    if (x === undefined) { this.todo.length = 0; clearTimeout(this._t); this._t = null; this.draw(); return; }
     this.todo.push([x, z]);
     if (!this._t) this._t = setTimeout(() => { this._t = null; const L = this.todo; this.todo = []; for (const [px, pz] of L) this.patch(px, pz); }, 120);
   },
@@ -112,9 +121,9 @@ const LampMap = {
   // the ~40 m round (x, z) (a lamp's pool reaches under 19 m from its post) redrawn on the canvas, and only that patch
   // copied into the texture already on the GPU, instead of the whole map drawn and uploaded again
   patch(x, z, half = 20) {
-    const k = this.res / this.size, R = this.res;
-    const x0 = clamp(Math.floor((x - half - this.x0) * k) - 2, 0, R), x1 = clamp(Math.ceil((x + half - this.x0) * k) + 2, 0, R);
-    const z0 = clamp(Math.floor((z - half - this.z0) * k) - 2, 0, R), z1 = clamp(Math.ceil((z + half - this.z0) * k) + 2, 0, R);
+    const k = this.k;
+    const x0 = clamp(Math.floor((x - half - this.x0) * k) - 2, 0, this.rw), x1 = clamp(Math.ceil((x + half - this.x0) * k) + 2, 0, this.rw);
+    const z0 = clamp(Math.floor((z - half - this.z0) * k) - 2, 0, this.rh), z1 = clamp(Math.ceil((z + half - this.z0) * k) + 2, 0, this.rh);
     if (x1 <= x0 || z1 <= z0) return;
     this.draw([x0, z0, x1, z1]);
     const img = this.ctx.getImageData(x0, z0, x1 - x0, z1 - z0);
@@ -329,8 +338,9 @@ const Street = {
     scene.add(World.lhBeam);
     void high;
   },
+  // (the names in an atlas of 64 cells, four across and sixteen down: V66 has 37 + 25 street names)
   nameSigns(sigs) {
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 512;
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
     const g = c.getContext('2d');
     const names = [...STREET_NAMES_X, ...STREET_NAMES_Z];
     names.forEach((nm, i) => {
@@ -345,7 +355,7 @@ const Street = {
     for (const s of sigs) {
       // the sign names the cross street: travelling along x you cross a north-south street (named by i)
       const idx = s.axis === 'x' ? s.n.i : STREET_NAMES_X.length + s.n.j;
-      const u0 = (idx % 4) / 4, u1 = u0 + 0.25, v1 = 1 - Math.floor(idx / 4) / 8, v0 = v1 - 0.125;
+      const u0 = (idx % 4) / 4, u1 = u0 + 0.25, v1 = 1 - Math.floor(idx / 4) / 16, v0 = v1 - 1 / 16;
       const y0 = 6.45, y1 = 6.95, a0 = 0.9, a1 = 2.3;
       const rot = s.rot, cr = Math.cos(rot), sr = Math.sin(rot), by = groundBase(s.x, s.z);
       const L = (ax, az, y) => [s.x + ax * cr + az * sr, y + by, s.z - ax * sr + az * cr];
