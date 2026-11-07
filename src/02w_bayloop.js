@@ -198,7 +198,9 @@ const BayLoop = {
     };
     const aL = rp.dir * (R.foot + R.l1), yL = this.rampY(rp, R.l1);
     rp.pieces = [
-      piece(rp.aFoot, aL, n, R.hw, CURB_Y, yL),
+      // (no parapets the first 4 m from the foot, where the deck is still within a step of the ground: a car turning in
+      // off the cross street, or out onto it, clipped their ends)
+      piece(rp.aFoot, aL, n, R.hw, CURB_Y, yL, { gaps: { l: [[-1, 4]], r: [[-1, 4]] } }),
       piece(aL, rp.aGore, n, R.hw, yL, D.top),
     ];
     // (the taper's inner side, toward the freeway, is the piece's right where its way and the ramp's side agree)
