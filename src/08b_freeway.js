@@ -376,4 +376,4 @@ const Freeway = {
   },
 };
 // (for the tests: test/freeway.mjs)
-if (typeof window !== 'undefined') Object.assign(window.__cbHwy || (window.__cbHwy = {}), { BayLoop, BAYLOOP, Freeway, FREEWAY });
+if (typeof window !== 'undefined') Object.assign(window.__cbHwy || (window.__cbHwy = {}), { BayLoop, BAYLOOP, Freeway, FREEWAY, obstacleAhead });

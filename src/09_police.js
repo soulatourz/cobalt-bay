@@ -303,6 +303,8 @@ const Police = {
   placeBlock() {
     const pv = Player.vehicle;
     if (!pv) return false;
+    // (V66: not for a car up on a road deck: the streets under it are no way to stop it)
+    if (pv.onDeck && pv.y > DECK.level) return false;
     const vx = pv.vx, vz = pv.vz, sp = Math.hypot(vx, vz);
     if (sp < 8) return false;
     const alongX = Math.abs(vx) > Math.abs(vz), dir = Math.sign(alongX ? vx : vz);
@@ -362,6 +364,8 @@ const Police = {
         for (const v of Vehicles.list) {
           if (v.removed || v.dead || v.burst || v.roadblock || v.speed < 2) continue;
           if (Math.abs(v.cx - b.sx) > (b.ax ? 0.9 + v.t.L / 2 : 7.2) || Math.abs(v.cz - b.sz) > (b.az ? 0.9 + v.t.L / 2 : 7.2)) continue;
+          // (V66: on the strip's own level: not a car on a road deck over it)
+          if (b.spike.g && Math.abs(v.y - b.spike.g.position.y) > 1.5) continue;
           if ((v.isPlayer && Save.d.ups.tyres) || (v.mods && v.mods.bpTyres)) { if (v.isPlayer && !b.spikeHit) HUD.toast('Run-flat tyres: the spikes did nothing'); if (v.isPlayer) b.spikeHit = true; continue; }
           v.burst = true; v.surfT = 0;
           Audio.burst(v.x, v.z); FX.sparks(v.x, v.y + 0.3, v.z, 14);
