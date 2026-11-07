@@ -192,14 +192,14 @@ export async function coop({ ev, shot, step, press }) {
   const j0 = await ev(() => {
     const cb = window.__cb;
     try {
-      window.__mockRoom.addPeer('x1', { v: 1, s: 1, t: 'soon', since: -5, st: '<b>hi</b>', p: [1e12, NaN, -1e12, 'x'], nm: '<img src=x onerror=alert(1)>Mallory', lk: { fem: 'yes', shirt: '<script>', height: 99, face: ['a', 1] }, car: { ty: 'spaceship', c: 'red', p: [0, 0, 0, 0] }, hr: 99, wx: 'lava', sh: 'many' }, { by: 'u_x1', name: '' });
+      window.__mockRoom.addPeer('x1', { v: 1, s: 1, t: 'soon', since: -5, st: '<b>hi</b>', p: [1e12, NaN, -1e12, 'x'], nm: '<img src=x onerror=alert(1)>Mallory', lk: { fem: 'yes', shirt: '<script>', height: 99, face: ['a', 1], hairStyle: 'spikyNonsense', skin: '#123456' }, car: { ty: 'spaceship', c: 'red', p: [0, 0, 0, 0] }, hr: 99, wx: 'lava', sh: 'many' }, { by: 'u_x1', name: '' });
       for (let i = 0; i < 30; i++) cb.Game.frame(1 / 30);
       const R = cb.Coop.peers.get('x1');
       const tag = [...document.querySelectorAll('.coopTag')].map(e => e.innerHTML).join('');
-      return { ok: true, peer: !!R, car: !!(R && R.car), x: R && R.cur && R.cur.x, z: R && R.cur && R.cur.z, name: R && cb.Coop.label(R), html: /<img|<script/.test(tag), hour: cb.Time.hour };
+      return { ok: true, peer: !!R, car: !!(R && R.car), x: R && R.cur && R.cur.x, z: R && R.cur && R.cur.z, name: R && cb.Coop.label(R), html: /<img|<script/.test(tag), hour: cb.Time.hour, hair: R && R.look && R.look.hairStyle, skin: R && R.look && R.look.skin, shirt: R && R.look && R.look.shirt, height: R && R.look && R.look.height };
     } catch (e) { return { ok: false, err: e.message }; }
   });
-  ok('someone sending nonsense: no crash, no car of a type that doesn\'t exist, numbers kept on the map, the name only ever text', j0.ok && j0.peer && !j0.car && j0.x <= 2880 + 1200 && j0.z >= -600 && !j0.html, j0);
+  ok('someone sending nonsense: no crash, no car of a type that doesn\'t exist, numbers kept on the map, the name only ever text', j0.ok && j0.peer && !j0.car && j0.x <= 2880 + 1200 && j0.z >= -600 && !j0.html && j0.hair !== 'spikyNonsense' && j0.skin === '#123456' && j0.shirt !== '<script>' && j0.height <= 1.4, j0);
   await ev(() => window.__mockRoom.removePeer('x1'));
 
   // ===== L. the round trip: what this game sends, read back as a friend's (10 m to the side, so they don't touch) =====
