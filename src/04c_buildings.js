@@ -280,6 +280,10 @@ async function buildBuildings() {
     }
     // the block's shadow: one merged copy for the near and middle maps (the widest uses the boxes below)
     Cull.shadowCopy(inChunk);
+    // (and once on the GPU, the chunk's buffers aren't kept in JS memory as well: GpuOnly, 04ab_light; nor are its
+    // builders, whose plain arrays hold every number again at twice the size)
+    for (const m of inChunk) GpuOnly.geo(m.geometry);
+    Chunks.map.delete(k);
     await Boot.breathe();
   }
   // for the widest shadow map: each building as plain boxes (its tiers, up to the parapet), the houses as blocks

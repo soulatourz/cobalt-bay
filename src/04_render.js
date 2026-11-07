@@ -243,6 +243,15 @@ function makeMaterials() {
 const AOMap = {
   x0: -120, z0: -120, rw: 2077, rh: 1434, sx: 2077 * 1720 / 1152, sz: 1434 * 1720 / 1152,
   init() {
+    const tex = new THREE.CanvasTexture(this.paint());
+    // (x across, z down the canvas, as the ground shader reads it: no flip)
+    tex.flipY = false;
+    tex.colorSpace = THREE.NoColorSpace; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    // (the canvas is let go once the map is on the GPU: 12 MB)
+    GpuOnly.texture(tex, () => this.paint());
+    World.aoU = { tAO: { value: tex }, uAORect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
+  },
+  paint() {
     const c = document.createElement('canvas'); c.width = this.rw; c.height = this.rh;
     const g = c.getContext('2d'), k = this.rw / this.sx;
     g.fillStyle = '#fff'; g.fillRect(0, 0, this.rw, this.rh);
@@ -260,11 +269,7 @@ const AOMap = {
       grd.addColorStop(0, 'rgba(0,0,0,0.2)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = grd; g.fillRect((t.x - 4 * t.s - this.x0) * k, (t.z - 4 * t.s - this.z0) * k, 8 * t.s * k, 8 * t.s * k);
     }
-    const tex = new THREE.CanvasTexture(c);
-    // (x across, z down the canvas, as the ground shader reads it: no flip)
-    tex.flipY = false;
-    tex.colorSpace = THREE.NoColorSpace; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    World.aoU = { tAO: { value: tex }, uAORect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
+    return c;
   },
 };
 

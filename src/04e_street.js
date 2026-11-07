@@ -19,36 +19,41 @@ const LampMap = {
   get k() { return this.rw / this.sx; },
   // shop windows and tower lobbies along the streets: [ax, az, bx, bz, nx, nz, kind] (filled in as the buildings go up)
   fronts: [],
+  // (the map is drawn once the buildings are up, LampMap.draw: no canvas is kept, see draw and patch)
   init() {
-    const c = this.canvas = document.createElement('canvas'); c.width = this.rw; c.height = this.rh;
-    this.ctx = c.getContext('2d');
-    this.tex = new THREE.CanvasTexture(c);
+    this.tex = new THREE.Texture();
     // (the canvas is laid out x across, z down, the way the shaders read it: no flip on the way to the GPU)
     this.tex.flipY = false;
     this.tex.colorSpace = THREE.NoColorSpace;
     this.tex.wrapS = this.tex.wrapT = THREE.ClampToEdgeWrapping;
     World.lampU = { tLampMap: { value: this.tex }, uLampRect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
-    this.draw();
   },
-  // the whole map, or (clip: [x0, z0, x1, z1] in pixels) a patch of it: the same drawing, clipped to the patch, of
-  // only what reaches into it (the light adds up, so the patch comes out exactly as the whole map would)
-  draw(clip) {
-    const g = this.ctx, k = this.k;
-    // (does a box round (px, pz) of half-size r, in pixels, reach into the patch?)
-    const out = (px, pz, r) => clip && (px + r < clip[0] || px - r > clip[2] || pz + r < clip[1] || pz - r > clip[3]);
-    if (clip) { g.save(); g.beginPath(); g.rect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); g.clip(); }
+  // the whole map drawn, sent up to the GPU, and the canvas let go once it's there (26 MB)
+  draw() {
+    this.tex.image = this.paint(0, 0, this.rw, this.rh);
+    GpuOnly.texture(this.tex, null);
+    this.tex.needsUpdate = true;
+    if (!this._restore) { this._restore = true; renderer.domElement.addEventListener('webglcontextrestored', () => { if (!GpuOnly.lost) this.draw(); }); }
+  },
+  // the map's pixels from (px, pz), w x h of them, on a canvas of that size: the whole map, or a patch of it. Only what
+  // reaches into it is drawn, and the light adds up, so a patch comes out exactly as the whole map would there.
+  paint(px, pz, w, h) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'), k = this.k, clip = [px, pz, px + w, pz + h];
+    // (does a box round (qx, qz) of half-size r, in pixels, reach into it?)
+    const out = (qx, qz, r) => qx + r < clip[0] || qx - r > clip[2] || qz + r < clip[1] || qz - r > clip[3];
+    g.translate(-px, -pz);
     g.globalCompositeOperation = 'source-over';
-    g.fillStyle = '#000';
-    if (clip) g.fillRect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); else g.fillRect(0, 0, this.rw, this.rh);
+    g.fillStyle = '#000'; g.fillRect(px, pz, w, h);
     g.globalCompositeOperation = 'lighter';
     for (const l of City.lamps) {
       if (l.broken) continue;
       const reach = l.globe ? 0 : l.low ? 1.4 : 2.6, hx = l.x + Math.sin(l.h) * reach, hz = l.z + Math.cos(l.h) * reach;
-      const px = (hx - this.x0) * k, pz = (hz - this.z0) * k, r = (l.globe ? 8 : 13) * k;
+      const qx = (hx - this.x0) * k, qz = (hz - this.z0) * k, r = (l.globe ? 8 : 13) * k;
       // (the pool's square, scaled and turned, stays within 1.52 r of its middle)
-      if (out(px, pz, r * 1.52)) continue;
+      if (out(qx, qz, r * 1.52)) continue;
       const col = lampColorAt(l.x, l.z);
-      g.save(); g.translate(px, pz); g.rotate(-l.h); g.scale(1.25, 0.85);
+      g.save(); g.translate(qx, qz); g.rotate(-l.h); g.scale(1.25, 0.85);
       const grd = g.createRadialGradient(0, 0, 0, 0, 0, r);
       const cs = (a) => `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},${a})`;
       grd.addColorStop(0, cs(0.95)); grd.addColorStop(0.25, cs(0.62)); grd.addColorStop(0.6, cs(0.18)); grd.addColorStop(1, cs(0));
@@ -107,8 +112,7 @@ const LampMap = {
       g.fillStyle = grd;
       g.beginPath(); g.moveTo(x0, z0); g.lineTo(x1, z1); g.lineTo(x1 + nx * dep, z1 + nz * dep); g.lineTo(x0 + nx * dep, z0 + nz * dep); g.closePath(); g.fill();
     }
-    if (clip) g.restore();
-    else this.tex.needsUpdate = true;
+    return cv;
   },
   // relight round a lamp knocked over or repaired at (x, z) (a little later, so several breaks share the work)
   dirty(x, z) {
@@ -118,17 +122,16 @@ const LampMap = {
     if (!this._t) this._t = setTimeout(() => { this._t = null; const L = this.todo; this.todo = []; for (const [px, pz] of L) this.patch(px, pz); }, 120);
   },
   todo: [],
-  // the ~40 m round (x, z) (a lamp's pool reaches under 19 m from its post) redrawn on the canvas, and only that patch
-  // copied into the texture already on the GPU, instead of the whole map drawn and uploaded again
+  // the ~40 m round (x, z) (a lamp's pool reaches under 19 m from its post) drawn on a canvas of its own and copied
+  // into the texture already on the GPU, instead of the whole map drawn and uploaded again
   patch(x, z, half = 20) {
     const k = this.k;
     const x0 = clamp(Math.floor((x - half - this.x0) * k) - 2, 0, this.rw), x1 = clamp(Math.ceil((x + half - this.x0) * k) + 2, 0, this.rw);
     const z0 = clamp(Math.floor((z - half - this.z0) * k) - 2, 0, this.rh), z1 = clamp(Math.ceil((z + half - this.z0) * k) + 2, 0, this.rh);
     if (x1 <= x0 || z1 <= z0) return;
-    this.draw([x0, z0, x1, z1]);
-    const img = this.ctx.getImageData(x0, z0, x1 - x0, z1 - z0);
+    const img = this.paint(x0, z0, x1 - x0, z1 - z0).getContext('2d').getImageData(0, 0, x1 - x0, z1 - z0);
     const src = new THREE.DataTexture(new Uint8Array(img.data.buffer, img.data.byteOffset, img.data.length), x1 - x0, z1 - z0);
-    // (a texture not on the GPU yet, or due a whole upload, goes up whole first: the canvas has the patch already)
+    // (a whole map not sent up yet goes up first, then the patch over it)
     renderer.copyTextureToTexture(new THREE.Vector2(x0, z0), src, this.tex);
   },
 };
@@ -340,17 +343,21 @@ const Street = {
   },
   // (the names in an atlas of 64 cells, four across and sixteen down: V66 has 37 + 25 street names)
   nameSigns(sigs) {
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
-    const g = c.getContext('2d');
-    const names = [...STREET_NAMES_X, ...STREET_NAMES_Z];
-    names.forEach((nm, i) => {
-      const x = (i % 4) * 512, y = Math.floor(i / 4) * 64;
-      g.fillStyle = '#0f5a32'; g.fillRect(x, y, 512, 64);
-      g.strokeStyle = '#f2f2ee'; g.lineWidth = 3; g.strokeRect(x + 4, y + 4, 504, 56);
-      g.fillStyle = '#f6f6f2'; g.font = '600 40px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(nm, x + 256, y + 34);
-    });
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
+    const atlas = () => {
+      const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+      const g = c.getContext('2d');
+      const names = [...STREET_NAMES_X, ...STREET_NAMES_Z];
+      names.forEach((nm, i) => {
+        const x = (i % 4) * 512, y = Math.floor(i / 4) * 64;
+        g.fillStyle = '#0f5a32'; g.fillRect(x, y, 512, 64);
+        g.strokeStyle = '#f2f2ee'; g.lineWidth = 3; g.strokeRect(x + 4, y + 4, 504, 56);
+        g.fillStyle = '#f6f6f2'; g.font = '600 40px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(nm, x + 256, y + 34);
+      });
+      return c;
+    };
+    // (the canvas is let go once the atlas is on the GPU: 8 MB)
+    const tex = GpuOnly.texture(new THREE.CanvasTexture(atlas()), atlas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
     const pb = new PBRBuilder();
     for (const s of sigs) {
       // the sign names the cross street: travelling along x you cross a north-south street (named by i)

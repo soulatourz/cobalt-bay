@@ -181,6 +181,42 @@ const Cascades = {
 // shadow maps of a frame everything is put back the way the main view wants it, so any other picture drawn before
 // the next frame finds the main view's tiles too.
 const _cullFr = new THREE.Frustum(), _cullM = new THREE.Matrix4(), _cullS = new THREE.Sphere();
+// ---------- static geometry kept on the GPU only ----------
+// The city's static meshes (the building chunks, their shadow copies and stand-ins, the regions of the merged meshes)
+// let go of their JS copy of each buffer once it's on the GPU: nothing reads them again (nothing raycasts the city's
+// meshes, and their bounding spheres are worked out before), and on a laptop's GPU, which shares the computer's
+// memory, the copy was the same bytes twice. The cost: after a lost WebGL context (the graphics driver reset) the
+// city can't be sent up again, so the game saves and asks for a reload instead (GpuOnly.lost).
+const GpuOnly = {
+  on: true, bytes: 0, n: 0, lost: false,
+  // (as a BufferAttribute's onUpload callback: `this` is the attribute)
+  free() { GpuOnly.bytes += this.array.byteLength; GpuOnly.n++; this.array = null; },
+  geo(g) {
+    if (!this.on || !g) return g;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    for (const k in g.attributes) g.attributes[k].onUpload(GpuOnly.free);
+    if (g.index) g.index.onUpload(GpuOnly.free);
+    return g;
+  },
+  // a texture drawn once on a canvas: the canvas let go once the picture is on the GPU (redraw() makes it again if a
+  // lost context comes back and the city with it)
+  canvasBytes: 0,
+  texture(tex, redraw) {
+    const size = { width: tex.image.width, height: tex.image.height };
+    const release = () => { tex.onUpdate = null; GpuOnly.canvasBytes += size.width * size.height * 4; tex.image = size; };
+    tex.onUpdate = release;
+    if (redraw) renderer.domElement.addEventListener('webglcontextrestored', () => { if (GpuOnly.lost) return; tex.image = redraw(); tex.needsUpdate = true; tex.onUpdate = release; });
+    return tex;
+  },
+  init() {
+    renderer.domElement.addEventListener('webglcontextlost', () => {
+      if (!this.n) return;
+      this.lost = true;
+      try { Save.write(); } catch (e) { /* */ }
+      try { HUD.toast('The graphics were reset. Reload the page to carry on: your game is saved.'); } catch (e) { /* */ }
+    });
+  },
+};
 // one pending upload range per buffer, grown to cover every change until three.js uploads it (and clears it)
 function markRange(attr, start, count) {
   const r = attr.updateRanges;
@@ -197,6 +233,7 @@ const Cull = {
   REACH: 'haze',
   init() {
     if (this.sentinel) return;
+    GpuOnly.init();
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([0, -500, 0, 0, -500, 0, 0, -500, 0], 3));
     const s = this.sentinel = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }));
@@ -394,9 +431,9 @@ const Cull = {
   reset() { this.restore(); },
   // pictures that look elsewhere (the barbershop's mirror, the cinema's film) draw everything, until Cull.view
   full(on) { this.mode = on ? 'full' : 'view'; this.restore(); },
-  // a merged mesh spread over the city, split by tile for the views (three.js culls each piece against the frustum,
-  // Cull.view those past the reach). If it casts shadows it stays as it was for the shadow maps (and is split there
-  // by scan), out of the views; if not, it's gone.
+  // a merged mesh spread over the city, split by region for the views (three.js culls each piece against the frustum,
+  // Cull.view those past the reach). One that casts shadows casts through the same pieces, as tiles (Cull.pass): the
+  // mesh itself is let go either way, so nothing is kept twice.
   region(mesh) {
     if (!mesh || !mesh.isMesh || mesh.isInstancedMesh || Array.isArray(mesh.material) || mesh.material.transparent) return;
     const g = mesh.geometry, P = g.attributes.position, I = g.index, T = this.REGION;
@@ -428,12 +465,22 @@ const Cull = {
       const r = new THREE.Mesh(pg, mesh.material);
       r.position.copy(mesh.position); r.quaternion.copy(mesh.quaternion); r.scale.copy(mesh.scale);
       r.matrixAutoUpdate = mesh.matrixAutoUpdate; r.matrix.copy(mesh.matrix); r.matrixWorld.copy(mesh.matrixWorld);
-      r.castShadow = false; r.receiveShadow = mesh.receiveShadow; r.renderOrder = mesh.renderOrder; r.layers.mask = mesh.layers.mask;
-      r.name = 'view-region'; r.userData.out = false; r.userData.ws = pg.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
+      r.castShadow = mesh.castShadow; r.receiveShadow = mesh.receiveShadow; r.renderOrder = mesh.renderOrder; r.layers.mask = mesh.layers.mask;
+      r.customDepthMaterial = mesh.customDepthMaterial;
+      r.name = 'view-region'; r.userData.out = false; r.userData.region = true; r.userData.ws = pg.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
+      GpuOnly.geo(pg);
       parent.add(r); parts.push(r);
     }
-    if (!mesh.castShadow) { parent.remove(mesh); g.dispose(); }
-    this.regions.push({ whole: mesh.castShadow ? mesh : null, parts });
+    if (mesh.castShadow) {
+      // (into the maps its height allows, as Cull.scan would have put it; a mesh held to the sharper maps
+      // (Cascades.cap) holds its pieces there too)
+      const yr = new THREE.Box3().setFromBufferAttribute(P).applyMatrix4(mesh.matrixWorld);
+      this.sets.push({ whole: null, chunks: parts, kind: yr.max.y - yr.min.y < 8 ? 'thin' : 'big', parts: true });
+      const L = this.limited.get(mesh);
+      if (L) { this.limited.delete(mesh); for (const r of parts) this.limited.set(r, { upTo: L.upTo, gone: 0 }); }
+    }
+    parent.remove(mesh); g.dispose();
+    this.regions.push({ whole: null, parts });
   },
   // what the main view drew last (for the tests)
   stats() {
@@ -464,6 +511,7 @@ const Cull = {
       arr[o++] = v.x; arr[o++] = v.y; arr[o++] = v.z;
     }
     const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(arr, 3)); cg.computeBoundingSphere();
+    GpuOnly.geo(cg);
     const mat = this.shadowMat || (this.shadowMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
     const c = new THREE.Mesh(cg, mat);
     c.castShadow = true; c.visible = false; c.name = 'shadow-block'; c.matrixAutoUpdate = false;
@@ -490,6 +538,7 @@ const Cull = {
     const chunks = [];
     for (const a of tiles.values()) {
       const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); cg.computeBoundingSphere();
+      GpuOnly.geo(cg);
       const c = new THREE.Mesh(cg, mat);
       c.castShadow = true; c.visible = false; c.name = 'shadow-tile'; c.matrixAutoUpdate = false;
       scene.add(c); chunks.push(c);
@@ -502,7 +551,7 @@ const Cull = {
     const known = new Set([...this.near, ...this.sets.map(s => s.whole).filter(Boolean)]), _b = new THREE.Box3();
     for (const o of scene.children.slice()) {
       await Boot.breathe();
-      if (!o.isMesh || o.isInstancedMesh || !o.castShadow || known.has(o) || o.geometry.isInstancedBufferGeometry) continue;
+      if (!o.isMesh || o.isInstancedMesh || !o.castShadow || known.has(o) || o.userData.region || o.geometry.isInstancedBufferGeometry) continue;
       if (!o.geometry.attributes.position || o.geometry.attributes.position.count < 3000 || Array.isArray(o.material)) continue;
       if (o.geometry.drawRange.count !== Infinity) continue;
       _b.setFromObject(o);
@@ -522,7 +571,7 @@ const Cull = {
   // casts only into the maps up to 'near' or 'mid' (switched per map, so a skipped one costs nothing)
   limit(obj, upTo) { if (obj.castShadow) this.limited.set(obj, { upTo, gone: 0 }); },
   notFar(mesh) { if (mesh && mesh.castShadow) this.near.push(mesh); },
-  farOnly(mesh) { mesh.castShadow = true; mesh.visible = false; mesh.frustumCulled = false; this.far.push(mesh); scene.add(mesh); },
+  farOnly(mesh) { GpuOnly.geo(mesh.geometry); mesh.castShadow = true; mesh.visible = false; mesh.frustumCulled = false; this.far.push(mesh); scene.add(mesh); },
   // as each shadow map starts: the tiles that could throw a shadow into it. Its camera looks down the light; a tile
   // counts if it's over the map's square and not so far up the light that even its tallest thing (a palm, a lamp
   // post, a bin) couldn't reach down into the map. (The whole meshes, out of the main view, are back in for it.)
@@ -543,8 +592,9 @@ const Cull = {
     for (const s of this.sets) {
       const allowed = role === 'near' || (role === 'mid' && s.kind !== 'small') || (role === 'far' && s.kind === 'big');
       if (!s.chunks.length) { s.whole.castShadow = allowed; continue; }
-      if (!s.whole && role === 'far') { for (const c of s.chunks) c.visible = false; continue; }
-      const tiles = allowed && role !== 'far';
+      if (!s.whole && !s.parts && role === 'far') { for (const c of s.chunks) c.visible = false; continue; }
+      // (a mesh's own tiles in the near and middle maps, its whole in the widest; a region's pieces in all of them)
+      const tiles = allowed && (role !== 'far' || s.parts);
       const H = s.kind === 'block' ? 200 : s.kind === 'big' ? 32 : s.kind === 'thin' ? 12 : 4;
       const reach = H / sinEl + R * 1.2 + 10;
       for (const c of s.chunks) {
