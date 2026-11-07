@@ -31,9 +31,12 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - **On the water**: the bay is open water: sail across it from the marina. The new quays are walls a boat can't climb.
 - **Lighter to run**, so the bigger city fits on a laptop:
   - Only what's in view is drawn: the city's trees, lamps, signs and the like are sorted into 200 m squares, and only the squares you can see go to the graphics card each frame. The biggest meshes are cut into 400 m pieces the same way. At street level that's about two-thirds fewer triangles to draw.
-  - Memory: about 630 MB for the bigger city, less than the smaller one took in V65 (670 MB), where it was 1.3 GB before this work. The buildings are stored compactly, and pictures drawn at the start are let go once they're on the graphics card.
+  - Memory: about 670 MB for the bigger city with its freeway, the same as the smaller city took in V65, where it was 1.3 GB before this work. The buildings are stored compactly, and pictures drawn at the start are let go once they're on the graphics card.
   - Loading: the city no longer freezes the page for six seconds while it's built; the longest pause is under a second.
   - The traffic lights change colour on the graphics card, and the street lights' glow on the ground and the shading at the foot of buildings now cover the whole map.
+- Also:
+  - **The bodyguard** keeps pace when you run (since V63's faster run he jogged about five metres behind you), steps in front of someone in your face briskly instead of strolling round you, and steps in front of the nearest person, not someone just passing behind you.
+  - **On a date**, if you walk on while she's still coming down the path from her door, she hurries to catch up.
 - Tested: TESTED
 
 ### V65: businesses (November 2026)
