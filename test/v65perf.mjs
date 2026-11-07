@@ -270,3 +270,16 @@ export async function v65perf({ ev, shot, step, tp }) {
   });
   console.log('LAMPMAP', JSON.stringify(lm));
 }
+
+// the scenarios that touch what V65 perf changed, one after another in one run (the city boots once): the traffic
+// stops at the signals (the lenses are drawn on the GPU now), parking (Parking.near), the driver (Staff.callDriver)
+export async function v65checks(a) {
+  const run = async (name, file) => {
+    console.log('=== ' + name);
+    try { const m = await import(file); await m[name](a); } catch (e) { console.log('SCENARIO ERROR in ' + name + ': ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | ')); }
+    await a.ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); const P = cb.Player; if (P.vehicle) cb.Game.exitVehicle(true); });
+  };
+  await run('tstop', './tstop.mjs');
+  await run('parking', './parking.mjs');
+  await run('staff', './staff.mjs');
+}
