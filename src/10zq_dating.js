@@ -1146,7 +1146,8 @@ const Dating = {
     const H = D.c.home, cx = H.cx !== undefined ? H.cx : H.ox, cz = H.cz !== undefined ? H.cz : H.oz;
     // (on the path from the door: down it to the sidewalk before anywhere else, unless you're there in the front yard)
     if (p.yard && (m === 'out' || m === 'board' || m === 'follow') && (Math.hypot(cx - p.x, cz - p.z) < 0.6 || (!P.vehicle && ((P.z - cz) * (cz - H.oz) < 0 || d2(p.x, p.z, P.x, P.z) < 3 * 3)))) p.yard = false;
-    if (p.yard && (m === 'out' || m === 'board' || m === 'follow')) { tx = cx; tz = cz; sp = 1.6; }
+    // (hurrying down it when you've walked on without her: V66)
+    if (p.yard && (m === 'out' || m === 'board' || m === 'follow')) { tx = cx; tz = cz; sp = m === 'follow' && !P.vehicle && d2(p.x, p.z, P.x, P.z) > 4.5 * 4.5 ? 3.4 : 1.6; }
     else if (m === 'board' && D.board) {
       const v = D.board;
       if (v.removed || v.dead || P.vehicle !== v) { D.her = 'follow'; D.board = null; return; }
