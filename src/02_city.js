@@ -625,6 +625,16 @@ function genCity() {
       for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + TAU / 16; small(cx + Math.cos(a) * 13, cz + Math.sin(a) * 13, 'bench'); }
     }
   }
+  // ----- the Coral Shores promenade (V66): along the south coast's quay below Coral Shores, palms in a line, benches
+  // facing the sea between them, lamps; from a stream of its own -----
+  if (BAY_EAST) {
+    const R4 = mulberry32(6608), xa = 21 * P + 10, xb = 33 * P - 10, zp = H + HR + SW + 13;
+    for (let x = xa; x < xb; x += 18) {
+      tree(x, zp + 4, 1.05 + R4() * 0.3, 1, R4);
+      if (x + 9 < xb) small(x + 9, zp + 7, 'bench', Math.PI);
+      if (((x - xa) / 18) % 2 === 0) { City.lamps.push({ x: x + 4.5, z: zp - 3, h: Math.PI }); circle(x + 4.5, zp - 3, 0.22, 6, 'lamp', City.lamps[City.lamps.length - 1]); }
+    }
+  }
 }
 // a V65 block, by its district's letter: for now what the city's own generators make of it (the districts' own
 // looks come in later phases: docs/v65-plan.md §4). H: the block's helpers, H.rnd its stream
