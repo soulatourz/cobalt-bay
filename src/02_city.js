@@ -4,7 +4,7 @@
 const P = 80;          // block pitch (road centre to road centre)
 const HR = 7;          // half road width
 const SW = 4;          // sidewalk width
-const NX = 18, NZ = 12;
+const NX = 36, NZ = 24;   // V66: three times the land (the old city's 18 × 12, east and south-east of it), with the bay
 // The city is laid out in three parts, always in this order, so each comes out the same however the map grows: the
 // old city (the first 14 columns of the first 12 rows), drawn from the shared random stream exactly as before; then
 // V28's four columns to the east (Crescent Hill, Eastgate with the stadium, Harbor Point and the new docks), each
@@ -30,26 +30,40 @@ const WALL_W = -60, WALL_N = -60, WALL_BEACH = SEA_Z + 62;
 // four streets round it; cx, cz: its middle
 const superblock = (id, d, i0, j0) => ({ id, d, i0, j0, x0: i0 * P + HR, z0: j0 * P + HR, x1: (i0 + 2) * P - HR, z1: (j0 + 2) * P - HR,
   cx: (i0 + 1) * P, cz: (j0 + 1) * P, node: [i0 + 1, j0 + 1], cells: [[i0, j0], [i0 + 1, j0], [i0, j0 + 1], [i0 + 1, j0 + 1]] });
-const SUPERS = [superblock('park', 'G', 4, 4), superblock('stadium', 'D', 15, 5)];
+const SUPERS = [superblock('park', 'G', 4, 4), superblock('stadium', 'D', 15, 5), superblock('mirador', 'G', 24, 5)];
 const PARK = SUPERS[0], STAD = SUPERS[1];
 const superOf = (i, j) => SUPERS.find(s => i >= s.i0 && i < s.i0 + 2 && j >= s.j0 && j < s.j0 + 2) || null;
 const POND = { x: 5 * P + 25, z: 5 * P - 25, r: 16 };
 // which part of the city a point is in, by when it was laid out: 'old', 28 or 65 (as the blocks' era)
 const eraAt = (x, z) => x >= V28_NX * P || z >= OLD_NZ * P ? 65 : x >= OLD_NX * P ? 28 : 'old';
 
+// the districts, a letter a block. V66 (from V65's plan): the old city's 18 columns as they were in the first 12 rows,
+// 18 more to the east, and 12 more rows below; '~' is the bay, below the old city
 const DMAP = [
-  'NNNNNNNNNNNNNNNNNN',
-  'NNNNNNNNNNNNNNNNNN',
-  'IINNNOOOONNNNNNNNN',
-  'IIIOOOOOOOOOONDDDD',
-  'IIIOGGODDDOOOODDDD',
-  'IIIOGGODDDDOOODDDD',
-  'IIILLLDDDDDOOKDDDD',
-  'IIILLLODDDOOKKDDDD',
-  'IIILLLOOOOOKKKSSKK',
-  'IILSSSSSSSOKKKSSKK',
-  'IISSSSSSSSSKKKSSKK',
-  'IISSSSSSSSSKKKSSKK',
+  'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN',
+  'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN',
+  'IINNNOOOONNNNNNNNNNNNNNNNNNNNNNNNNNN',
+  'IIIOOOOOOOOOONDDDDDDDDOOOOOOIIIINNNN',
+  'IIIOGGODDDOOOODDDDDDDDOOOOOOIIIIOKKK',
+  'IIIOGGODDDDOOODDDDDDDDOOGGOOIIIIOKKK',
+  'IIILLLDDDDDOOKDDDDDDDDOOGGOOIIIIOKKK',
+  'IIILLLODDDOOKKDDDDDDDDOOOOOOIIIIOKKK',
+  'IIILLLOOOOOKKKSSKKLLLLLLLLLLIIIIOKKK',
+  'IILSSSSSSSOKKKSSKKLLLLLLLLLLIIIIOKKK',
+  'IISSSSSSSSSKKKSSKKLLLLLLLLLLIIIIOKKK',
+  'IISSSSSSSSSKKKSSKKLLLLLLLLLLIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~SSSOOOOOOOIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~SSSOOOOOOOIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~SSSOOOOOOOIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~SSSOOOOOOOIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~SSSOOOOOOOIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~SSSOOOOOOOIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~KKKLLLLLLLIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~KKKLLLLLLLIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~KKKLLLLLLLIIIIOKKK',
+  '~~~~~~~~~~~~~~~~~~KKKSSSSSSSSSSSSKKK',
+  '~~~~~~~~~~~~~~~~~~KKKSSSSSSSSSSSSKKK',
+  '~~~~~~~~~~~~~~~~~~KKKSSSSSSSSSSSSKKK',
 ];
 const DIST = {
   N: { name: 'Northridge', ground: 1, peds: 0.55, traffic: 0.7 },
@@ -69,8 +83,19 @@ function wealthAt(x, z) {
   if (d === 'S' || d === 'D') return 2;
   return 1;
 }
-// the name on the HUD: the district's, or for V28's columns to the east, the neighbourhood's own
+// V66's neighbourhoods, by block: [name, i0, i1, j0, j1] (inclusive), the first that holds a block wins
+const V66_NAMES = [
+  ['Mirador Park', 24, 25, 5, 6], ['Mirador Heights', 18, 35, 0, 2], ['Mirador Heights', 32, 35, 3, 3],
+  ['Eastgate', 18, 21, 3, 7], ['Midtown', 22, 27, 3, 7], ['Foundry Row', 28, 31, 3, 20], ['Port Avenue', 32, 32, 4, 20],
+  ['Port of Cobalt Bay', 33, 35, 4, 23], ['Las Palmas', 18, 27, 8, 11], ['Bayview', 18, 20, 12, 17], ['Southgate', 21, 27, 12, 17],
+  ['Keel Yards', 18, 20, 18, 23], ['Mesa Verde', 21, 27, 18, 20], ['Coral Shores', 21, 32, 21, 23],
+];
+// the name on the HUD: the district's, or for V28's columns to the east and V66's land, the neighbourhood's own
 function districtName(x, z) {
+  if ((x > BAY_X - HR || z > SEA_Z - HR) && x < W + HR && z < H + HR && landAt(x, z)) {
+    const i = clamp(Math.floor(x / P), 0, NX - 1), j = clamp(Math.floor(z / P), 0, NZ - 1);
+    for (const [nm, i0, i1, j0, j1] of V66_NAMES) if (i >= i0 && i <= i1 && j >= j0 && j <= j1) return nm;
+  }
   if (x > OLD_NX * P + HR && x < BAY_X + HR && z > -HR && z < SEA_Z + HR) {
     const j = Math.floor(z / P);
     if (j <= 2) return 'Crescent Hill';
