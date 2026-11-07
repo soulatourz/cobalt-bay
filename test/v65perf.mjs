@@ -169,7 +169,13 @@ export async function v65perf({ ev, shot, step, tp }) {
         });
         maps.push({ role: sc.userData.role, at: R.info.render.calls, n, top: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 7) });
       };
-      const all = count(), m = main();
+      // (and each renderer.render of the frame: the scene, with its shadow maps first, then the post passes)
+      const renders = [], RR = R.render, SM = R.shadowMap, SR = SM.render;
+      R.render = function (sc, cm) { const a = R.info.render.calls; RR.call(this, sc, cm); renders.push([sc === cb.scene ? 'scene' : (sc && sc.isScene ? 'pass' : '?'), R.info.render.calls - a]); };
+      SM.render = function (...x) { const a = R.info.render.calls; SR.apply(this, x); renders.push(['shadows', R.info.render.calls - a]); };
+      const all = count();
+      R.render = RR; SM.render = SR;
+      const m = main();
       Cu.pass = P0;
       for (let i = 0; i < maps.length; i++) maps[i].calls = (i + 1 < maps.length ? maps[i + 1].at : null);
       let fog = null;
@@ -188,7 +194,7 @@ export async function v65perf({ ev, shot, step, tp }) {
         Cu.full(false); Cu.view(cam);
         exact = { floor: diff(v1, v2), fullVsView: diff(v1, f) };
       }
-      return { all, main: m, fog, ms: +t[1].toFixed(1), stats: Cu.stats ? Cu.stats() : null, exact, maps, lost: gl.isContextLost() };
+      return { all, main: m, fog, ms: +t[1].toFixed(1), stats: Cu.stats ? Cu.stats() : null, exact, maps, renders, lost: gl.isContextLost() };
     }, [s.cam, s.at]);
     console.log('VIEW', s.name, JSON.stringify(r));
     if (shots) await shot(s.name);
