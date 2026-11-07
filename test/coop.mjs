@@ -202,6 +202,39 @@ export async function coop({ ev, shot, step, press }) {
   ok('someone sending nonsense: no crash, no car of a type that doesn\'t exist, numbers kept on the map, the name only ever text', j0.ok && j0.peer && !j0.car && j0.x <= 2880 + 1200 && j0.z >= -600 && !j0.html, j0);
   await ev(() => window.__mockRoom.removePeer('x1'));
 
+  // ===== L. the round trip: what this game sends, read back as a friend's (10 m to the side, so they don't touch) =====
+  await ev(() => {
+    const cb = window.__cb, P = cb.Player;
+    window.__fr.on = false;
+    window.__loop = true;
+    const f0 = cb.Game.frame;
+    cb.Game.frame = function (dt) {
+      const r = f0.call(this, dt);
+      if (window.__loop) {
+        const m = JSON.parse(JSON.stringify(window.__mockRoom.mine));
+        if (m.p) m.p[0] += 10;
+        if (m.car && m.car.p) m.car.p[0] += 10;
+        m.since = Date.now() + 1000;
+        window.__mockRoom.addPeer('loop', m, { by: 'u_echo', name: 'Echo' });
+      }
+      return r;
+    };
+    if (P.vehicle) cb.Game.exitVehicle(true);
+    P.h = 0; cb.CameraRig.yaw = Math.PI;
+  });
+  await step(2, ['KeyW']);
+  await step(0.3);
+  const l0 = await ev(() => { const cb = window.__cb, P = cb.Player, R = cb.Coop.peers.get('loop'); return { me: [+P.x.toFixed(2), +P.z.toFixed(2)], echo: R && R.ped ? [+R.ped.x.toFixed(2), +R.ped.z.toFixed(2)] : null, look: R && R.ped ? R.ped.look.shirt === P.look.shirt && R.ped.look.skin === P.look.skin : false, name: R && cb.Coop.label(R) }; });
+  ok('round trip on foot: what this game sends puts you, in your own clothes, where you are (10 m over)', l0.echo && Math.abs(l0.echo[0] - (l0.me[0] + 10)) < 1 && Math.abs(l0.echo[1] - l0.me[1]) < 1 && l0.look && l0.name === 'Echo', l0);
+  await ev(() => { const cb = window.__cb, P = cb.Player; for (const o of [...cb.Vehicles.list]) if (!o.remote && !o.isPlayer && Math.hypot(o.x - P.x, o.z - P.z) < 25) o.remove(); const v = cb.Vehicles.spawn('muscle', P.x, P.z, P.h, { color: '#1d4f9c' }); cb.Game.enterVehicle(v); window.__echoCar = v; });
+  await step(1);
+  await step(2, ['KeyW']);
+  await step(0.3);
+  const l1 = await ev(() => { const cb = window.__cb, v = window.__echoCar, R = cb.Coop.peers.get('loop'); return { mine: [+v.x.toFixed(2), +v.z.toFixed(2), v.type, v.color, +(v.speed * 3.6).toFixed(0)], echo: R && R.car ? [+R.car.x.toFixed(2), +R.car.z.toFixed(2), R.car.type, R.car.color, R.car.driver] : null, ped: !!(R && R.ped) }; });
+  ok('round trip in a car: your car, same model and colour, driven, where yours is (10 m over), and you off the street', l1.echo && l1.echo[2] === 'muscle' && l1.echo[3] === '#1d4f9c' && l1.echo[4] === 'npc' && Math.abs(l1.echo[0] - (l1.mine[0] + 10)) < 2.5 && Math.abs(l1.echo[1] - l1.mine[1]) < 2.5 && !l1.ped, l1);
+  await ev(() => { window.__loop = false; window.__mockRoom.removePeer('loop'); const cb = window.__cb; if (cb.Player.vehicle) cb.Game.exitVehicle(true); });
+  await step(0.5);
+
   // ===== K. she leaves =====
   await ev(() => { window.__fr.on = false; window.__mockRoom.removePeer('f1'); });
   await step(0.6);
