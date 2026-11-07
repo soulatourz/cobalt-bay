@@ -204,7 +204,8 @@ function buildBoatModel(key) {
 }
 const Boat = {
   // the water's surface here, or -99 for dry land (the open sea runs past the beach line and round the docks)
-  water(x, z) { const w = waterSurfaceAt(x, z); if (w > -50) return w; if (z > WALL_BEACH || (z > QUAY_S + 3 && x > JX1 + 3)) return WATER_Y; return -99; },
+  // (V66: the land east of the bay runs down to the south coast's quay: dry there, however far south of the old quay)
+  water(x, z) { const w = waterSurfaceAt(x, z); if (w > -50) return w; if (BAY_EAST && x > BAY_QX - 3 && z < QUAY_S2 + 3) return -99; if (z > WALL_BEACH || (z > QUAY_S + 3 && x > JX1 + 3)) return WATER_Y; return -99; },
   seaWalls() { return this.sw || (this.sw = City.boxes.filter(b => b.sea)); },
   // the bottom under a boat: west of the jetty the beach's slope and the sea floor (groundHeight has them); east of it
   // and out past the lighthouse the game's floor is the quay's (nobody walks there), but to a boat it's deep water

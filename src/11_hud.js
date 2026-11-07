@@ -1,7 +1,8 @@
 // ============================================================
 // HUD, minimap, big map, menus, shop
 // ============================================================
-const MAP_X0 = -440, MAP_Z0 = -300, MAP_W = 2160, MAP_H = 1600;
+// (V66: out to the bigger city's east quay and its south coast, at a pixel a metre)
+const MAP_X0 = -440, MAP_Z0 = -300, MAP_W = Math.ceil(W + 280 - MAP_X0), MAP_H = Math.ceil(H + 340 - MAP_Z0);
 // faces for the people who talk to you (the portraits from the image shot list)
 const PORTRAITS = { Dee: 'P1', Juno: 'P2', Ivo: 'P3', Hollis: 'P4', Sal: 'P5', 'Desk sergeant': 'P6', Recruiter: 'P7', Armorer: 'P8', Medic: 'P9' };
 const _hv = new THREE.Vector3();
@@ -75,6 +76,8 @@ const HUD = {
     R(MAP_X0, SEA_Z + HR + SW, JX0, SHORE_Z, '#6a5f45');
     R(W + HR + SW, -60, QUAY_E, QUAY_S2, '#262a30');
     R(JX1, SEA_Z + HR + SW, QUAY_SX, QUAY_S, '#262a30');
+    // (V66: east of the bay, the land runs on south: the quays along the bay and the south coast, the streets' grey)
+    if (BAY_EAST) { R(BAY_QX, SEA_Z + HR + SW, QUAY_E, QUAY_S2, '#262a30'); R(BAY_X - HR - SW, SEA_Z, W + HR + SW, H + HR + SW, '#15191f'); }
     R(JX0, SEA_Z, JX1, JETTY_END, '#3c3c39');
     const tint = { N: '#1e291c', O: '#1c1c21', D: '#1a1d25', G: '#1f3a1d', I: '#211f1c', S: '#2b271e', K: '#1b1e24', L: '#22201e' };
     for (const b of City.blocks) R(b.x0, b.z0, b.x1, b.z1, tint[b.d]);
@@ -374,7 +377,7 @@ const HUD = {
   },
   // ---------- big map: full screen; drag or arrow keys to move, wheel / pinch / + − to zoom, click to set a waypoint ----------
   // the part of the world the map is about (it opens on you, and can't be dragged off it)
-  MAPBOX: { x0: -435, z0: -280, x1: 1620, z1: 1200 },
+  MAPBOX: { x0: -435, z0: -280, x1: W + 180, z1: H + 280 },
   initBigMap() {
     const cv = $('bigmap');
     this.mapPtr = new Map();
@@ -548,7 +551,11 @@ const HUD = {
     return [['NORTHRIDGE', 7 * P, 1 * P], ['OLD QUARTER', 8 * P, 3.5 * P], ['DOWNTOWN', 8.5 * P, 6 * P], ['CENTRAL GREEN', 5 * P, 5 * P],
       ['IRONWORKS', 1.5 * P, 7 * P], ['CALDER FLATS', 4.5 * P, 7.5 * P], ['SANDLINE', 6.5 * P, 10.5 * P], ['COBALT DOCKS', 12.5 * P, 9 * P],
       ['CRESCENT HILL', 16 * P, 1.2 * P], ['EASTGATE', 16 * P, 3.6 * P], ['STADIUM', 16 * P, 6 * P], ['HARBOR POINT', 15 * P, 10 * P],
-      ['THE BAY', 7 * P, SEA_Z + 150], ['FORT ARROYO', -240, 520], ['HOME', EST.cx, EST.z0 - 6]];
+      ['THE BAY', 9 * P, SEA_Z + 440], ['FORT ARROYO', -240, 520], ['HOME', EST.cx, EST.z0 - 6],
+      // (V66's neighbourhoods)
+      ['MIRADOR HEIGHTS', 27 * P, 1.3 * P], ['MIDTOWN', 25 * P, 3.8 * P], ['MIRADOR PARK', 25 * P, 6 * P], ['FOUNDRY ROW', 30 * P, 12 * P],
+      ['PORT OF COBALT BAY', 34.5 * P, 13 * P], ['LAS PALMAS', 23 * P, 10 * P], ['BAYVIEW', 19.5 * P, 15 * P], ['SOUTHGATE', 24.5 * P, 15 * P],
+      ['KEEL YARDS', 19.5 * P, 21 * P], ['MESA VERDE', 24.5 * P, 19.5 * P], ['CORAL SHORES', 27 * P, 22.5 * P]];
   },
   drawBigMap() {
     const cv = $('bigmap');

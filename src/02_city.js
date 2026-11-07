@@ -489,6 +489,11 @@ function genCity() {
   // bollards along quay edges
   for (let z = -40; z < QUAY_S2; z += 12) cyl(QUAY_E - 1.2, z, 0.3, 0, 0.8, '#2a2d33', 6);
   for (let x = JX1 + 6; x < QUAY_SX; x += 12) cyl(x, QUAY_S - 1.2, 0.3, 0, 0.8, '#2a2d33', 6);
+  // (V66: and along the bay's east quay and the south coast's)
+  if (BAY_EAST) {
+    for (let z = QUAY_S + 6; z < QUAY_S2 - 4; z += 12) cyl(BAY_QX + 1.2, z, 0.3, 0, 0.8, '#2a2d33', 6);
+    for (let x = BAY_QX + 6; x < QUAY_E - 4; x += 12) cyl(x, QUAY_S2 - 1.2, 0.3, 0, 0.8, '#2a2d33', 6);
+  }
 
   // ----- world boundary & water edges -----
   box(WALL_W - 4, WALL_W, -400, SEA_Z + 400, 50, 'wall');
@@ -496,6 +501,8 @@ function genCity() {
   box(QUAY_E, QUAY_E + 4, -400, QUAY_S2 + 0.5, 50, 'wall');
   // (the old south quay's edge: 02u_marina.js finds this wall by its west end, JX1)
   box(JX1, QUAY_SX + 4, QUAY_S, QUAY_S + 4, 50, 'wall');
+  // (V66: the bay's east quay, and the south coast's quay out to the east quay: nobody falls in, no boat climbs out)
+  if (BAY_EAST) { box(BAY_QX - 4, BAY_QX, QUAY_S, QUAY_S2 + 4, 50, 'wall'); box(BAY_QX - 4, QUAY_E + 4, QUAY_S2, QUAY_S2 + 4, 50, 'wall'); }
   box(JX0 - 4, JX0, BEACH_Z0, JETTY_END + 4, 50, 'wall');
   box(JX1, JX1 + 4, QUAY_S, JETTY_END + 4, 50, 'wall');
   box(JX0 - 4, JX1 + 4, JETTY_END, JETTY_END + 4, 50, 'wall');

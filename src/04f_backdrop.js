@@ -57,7 +57,8 @@ const Backdrop = {
   hills() {
     // one terrain mesh: finer near the city, coarse far away
     const xs = [], zs = [];
-    for (let x = -3600; x <= 3800; x += x > -1400 && x < 2200 ? 30 : 80) xs.push(x);
+    // (V66: the fine band runs on past the grid's new east edge)
+    for (let x = -3600; x <= Math.max(3800, W + 1000); x += x > -1400 && x < Math.max(2200, W + 400) ? 30 : 80) xs.push(x);
     for (let z = -3600; z <= SEA_Z + 900; z += z > -1400 ? 30 : 80) zs.push(z);
     const nx = xs.length, nz = zs.length;
     const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
@@ -231,8 +232,8 @@ const Backdrop = {
   // container ships at anchor offshore, waiting for a berth
   ships() {
     const pb = new PBRBuilder(), R = mulberry32(77);
-    // (off the old city's shore. V65: the one at (2300, SEA_Z + 900) would be on the new land, east of the bay)
-    const at = [[1700, SEA_Z + 1300, 0.3], [2300, SEA_Z + 900, 0.25], [900, SEA_Z + 2100, 0.35], [2900, SEA_Z + 1800, 0.2], [400, SEA_Z + 2900, 0.4], [3400, SEA_Z + 400, 0.3]];
+    // (off the shore. V66: the one that lay at (2300, SEA_Z + 900) would be on the new land: off the south coast now)
+    const at = [[1700, SEA_Z + 1300, 0.3], [2300, H + 650, 0.25], [900, SEA_Z + 2100, 0.35], [2900, SEA_Z + 1800, 0.2], [400, SEA_Z + 2900, 0.4], [3400, SEA_Z + 400, 0.3]];
     for (const [x, z, rot] of at) {
       const L = 220 + R() * 90, Wd = 32 + R() * 8;
       const c = Math.cos(rot), s = Math.sin(rot);
