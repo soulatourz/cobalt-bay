@@ -241,11 +241,12 @@ function neighbourHeight(b, x, z) {
 }
 
 // ---------- buildings ----------
-function buildBuildings() {
-  for (const b of City.bldg) buildOne(b);
-  for (const h of City.houses) buildHouse(h);
+// (seconds of work on the big map: the browser gets the main thread back every quarter of a second, Boot.breathe)
+async function buildBuildings() {
+  for (const b of City.bldg) { buildOne(b); await Boot.breathe(); }
+  for (const h of City.houses) { buildHouse(h); await Boot.breathe(); }
   buildPools();
-  buildDetails();
+  buildDetails(); await Boot.breathe();
   // meshes per chunk
   const mats = {
     fac: Facade.mat,
@@ -279,6 +280,7 @@ function buildBuildings() {
     }
     // the block's shadow: one merged copy for the near and middle maps (the widest uses the boxes below)
     Cull.shadowCopy(inChunk);
+    await Boot.breathe();
   }
   // for the widest shadow map: each building as plain boxes (its tiers, up to the parapet), the houses as blocks
   const boxes = [];

@@ -1060,83 +1060,99 @@ const Boot = {
   // around each await of the boot: the stretch since the last one, then the clock restarts after it
   pause() { const T = Boot.times; T.longest = Math.max(T.longest, Math.round(performance.now() - Boot.free)); },
   resume() { Boot.free = Boot.t = performance.now(); },
+  // the main thread handed back to the browser for a moment, once it has been held a quarter of a second, so the
+  // page never freezes for long while the city is built (scheduler.yield, or a message to itself: unlike a timer,
+  // neither is slowed down in a tab in the background)
+  async breathe() {
+    if (!Boot.times || performance.now() - Boot.free < 250) return;
+    Boot.pause();
+    if (typeof scheduler !== 'undefined' && scheduler.yield) await scheduler.yield();
+    else await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+    Boot.resume();
+  },
+  // a part of the build done: its time, then a breath if one's due
+  async step(name) { Boot.mark(name); await Boot.breathe(); },
 };
 
 // ---------- boot ----------
 async function boot(hotData) {
   window.__cbBoot = true;
   Boot.start();
-  const T = Boot.mark;
+  // (each stage timed, then a breath if one's due: Boot.step)
+  const T = Boot.step;
   // building the city takes a few seconds: say how far along it is (a short pause lets the button repaint)
   const loadBtn = $('playBtn');
   const loading = async (label, pct) => { if (loadBtn) loadBtn.textContent = `${label}… ${pct}%`; Boot.pause(); await new Promise(r => setTimeout(r, 16)); Boot.resume(); };
   try {
     Save.load(hotData && hotData.save);
     if (hotData && typeof hotData.hour === 'number') Time.hour = hotData.hour; else Time.hour = 18.4;
-    initRenderer(); T('initRenderer');
+    initRenderer(); await T('initRenderer');
     await loading('Laying out the streets', 5);
-    genCity(); T('genCity');
-    decorateCity(); T('decorateCity');
-    Garages.layout(); T('Garages.layout');
-    Dealer.layout(); T('Dealer.layout');
-    Street.layout(); T('Street.layout');
-    Shops.layout(); T('Shops.layout');
-    Money.layout(); T('Money.layout');
-    Metro.layout(); T('Metro.layout');
-    impoundLayout(); Parking.layout(); T('Parking.layout');
+    genCity(); await T('genCity');
+    decorateCity(); await T('decorateCity');
+    Garages.layout(); await T('Garages.layout');
+    Dealer.layout(); await T('Dealer.layout');
+    Street.layout(); await T('Street.layout');
+    Shops.layout(); await T('Shops.layout');
+    Money.layout(); await T('Money.layout');
+    Metro.layout(); await T('Metro.layout');
+    impoundLayout(); Parking.layout(); await T('Parking.layout');
     // (V65: raised road decks, their boxes, piers and walkable slabs, before the collision is indexed: 02v_highway.js)
-    Highway.layout(); T('Highway.layout');
-    buildCollision(); T('buildCollision');
-    initBlockGrid(); T('initBlockGrid');
+    Highway.layout(); await T('Highway.layout');
+    buildCollision(); await T('buildCollision');
+    initBlockGrid(); await T('initBlockGrid');
     await loading('Loading the art', 25);
-    Boot.pause(); await Assets.load(); Boot.resume(); T('Assets.load');
+    Boot.pause(); await Assets.load(); Boot.resume(); await T('Assets.load');
     await loading('Raising the buildings', 40);
-    initSky(); T('initSky');
-    initEnvironment(); T('initEnvironment');
-    buildWorld(); T('buildWorld');
-    HighwayArt.init(); T('HighwayArt.init');
+    initSky(); await T('initSky');
+    initEnvironment(); await T('initEnvironment');
+    await buildWorld(); await T('buildWorld');
+    HighwayArt.init(); await T('HighwayArt.init');
     await loading('Fuelling the cars', 70);
-    FX.init(); T('FX.init');
-    Post.init(); T('Post.init');
-    Vehicles.init(); T('Vehicles.init');
-    MetroRun.init(); T('MetroRun.init');
+    FX.init(); await T('FX.init');
+    Post.init(); await T('Post.init');
+    Vehicles.init(); await T('Vehicles.init');
+    // every car's body, built now so a new model never stalls a frame mid-game (30-70 ms each)
+    for (const k of Object.keys(VTYPES)) { buildCarModel(k); if (Save.d.settings.quality === 'high') buildCarModel(k, true); await Boot.breathe(); }
+    await T('car models');
+    MetroRun.init(); await T('MetroRun.init');
     await loading('Waking the city', 85);
-    Humans.init(); T('Humans.init');
+    Humans.init(); await T('Humans.init');
     GunMeshes.init();
     Shots.init();
     Grenades.init();
     Arsenal.init();
-    Player.init(); T('weapons and player');
+    Player.init(); await T('weapons and player');
     const s = City.places.safehouse;
     if (hotData && hotData.player) Player.place(hotData.player.x, hotData.player.z, hotData.player.h);
     else Player.place(s.x, s.z, s.h);
     // a car waiting outside the safehouse
     const starter = Vehicles.spawn('compact', s.x + 9, 7 * P + 6.0, Math.PI / 2, { parked: true, color: '#2a6f73' });
     starter.missionCar = false; starter.fuel = 0.8;
-    Missions.init();
-    CityJobs.init();
-    Homes.init();
-    HQLife.init();
-    BaseLife.init();
-    CityLife.init();
-    Brain.init();
-    Banks.init();
-    Casino.init();
-    Garages.init();
-    Dealer.init();
-    Outfitter.init();
-    Heist.init();
-    Loot.init();
-    Chop.init();
-    Staff.init();
-    Household.init();
-    Biz.init();
-    Pickups.init(); T('missions and city life');
+    Missions.init(); await Boot.breathe();
+    CityJobs.init(); await Boot.breathe();
+    Homes.init(); await Boot.breathe();
+    HQLife.init(); await Boot.breathe();
+    BaseLife.init(); await Boot.breathe();
+    CityLife.init(); await Boot.breathe();
+    Brain.init(); await Boot.breathe();
+    Banks.init(); await Boot.breathe();
+    Casino.init(); await Boot.breathe();
+    Garages.init(); await Boot.breathe();
+    Dealer.init(); await Boot.breathe();
+    Outfitter.init(); await Boot.breathe();
+    Heist.init(); await Boot.breathe();
+    Loot.init(); await Boot.breathe();
+    Chop.init(); await Boot.breathe();
+    Staff.init(); await Boot.breathe();
+    Household.init(); await Boot.breathe();
+    Biz.init(); await Boot.breathe();
+    Pickups.init(); await T('missions and city life');
     // shadow casting by area for the city-wide merged meshes (04ab_light)
-    Cull.scan(); T('Cull.scan');
+    await Cull.scan(); await T('Cull.scan');
     HUD.init();
     Input.init();
-    Voices.init(); T('HUD and input');
+    Voices.init(); await T('HUD and input');
     Boot.pause();
     window.claude?.hot?.snapshot?.(() => ({ save: Save.d, player: { x: Player.x, z: Player.z, h: Player.h }, hour: Time.hour }));
     Game.state = 'title';

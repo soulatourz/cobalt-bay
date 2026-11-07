@@ -498,9 +498,10 @@ const Cull = {
   },
   // after everything is built: the city-wide merged meshes that cast shadows get split, and the building chunks are
   // listed for the main view's reach
-  scan() {
+  async scan() {
     const known = new Set([...this.near, ...this.sets.map(s => s.whole).filter(Boolean)]), _b = new THREE.Box3();
     for (const o of scene.children.slice()) {
+      await Boot.breathe();
       if (!o.isMesh || o.isInstancedMesh || !o.castShadow || known.has(o) || o.geometry.isInstancedBufferGeometry) continue;
       if (!o.geometry.attributes.position || o.geometry.attributes.position.count < 3000 || Array.isArray(o.material)) continue;
       if (o.geometry.drawRange.count !== Infinity) continue;

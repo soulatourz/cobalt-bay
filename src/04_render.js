@@ -812,43 +812,44 @@ function stationRamps() {
 }
 
 // ---------- the static world ----------
-function buildWorld() {
-  makeTextures();
-  makeMaterials();
+// (the parts are timed into the boot's stages, and the browser gets the main thread back between them: Boot.step)
+async function buildWorld() {
+  makeTextures(); await Boot.step('bw.makeTextures');
+  makeMaterials(); await Boot.step('bw.makeMaterials');
   World.lampOnU = { value: 0 };
-  LampMap.init();
-  AOMap.init();
-  buildGround();
-  makeSignAtlas(); makeAdAtlas(); makePadTexture(); makeGraffitiAtlas();
-  Facade.init();
-  buildBuildings();
-  StationsGfx.init();
-  DriveGfx.init();
-  Money.build();
-  MetroGfx.init();
-  GarageGfx.init();
-  DealerGfx.init();
-  MarketGfx.init();
-  CinemaArt.init();
-  BowlArt.init();
-  HotelArt.init();
-  PierArt.init();
-  MarinaArt.init();
-  Tow.initGfx();
+  LampMap.init(); await Boot.step('bw.LampMap.init');
+  AOMap.init(); await Boot.step('bw.AOMap.init');
+  buildGround(); await Boot.step('bw.buildGround');
+  makeSignAtlas(); makeAdAtlas(); makePadTexture(); makeGraffitiAtlas(); await Boot.step('bw.atlases');
+  Facade.init(); await Boot.step('bw.Facade.init');
+  await buildBuildings(); await Boot.step('bw.buildBuildings');
+  StationsGfx.init(); await Boot.step('bw.StationsGfx.init');
+  DriveGfx.init(); await Boot.step('bw.DriveGfx.init');
+  Money.build(); await Boot.step('bw.Money.build');
+  MetroGfx.init(); await Boot.step('bw.MetroGfx.init');
+  GarageGfx.init(); await Boot.step('bw.GarageGfx.init');
+  DealerGfx.init(); await Boot.step('bw.DealerGfx.init');
+  MarketGfx.init(); await Boot.step('bw.MarketGfx.init');
+  CinemaArt.init(); await Boot.step('bw.CinemaArt.init');
+  BowlArt.init(); await Boot.step('bw.BowlArt.init');
+  HotelArt.init(); await Boot.step('bw.HotelArt.init');
+  PierArt.init(); await Boot.step('bw.PierArt.init');
+  MarinaArt.init(); await Boot.step('bw.MarinaArt.init');
+  Tow.initGfx(); await Boot.step('bw.Tow.initGfx');
   // (now the shop windows and lobbies are known, their light goes into the lamp map)
-  LampMap.draw();
-  Hoods.init();
-  Street.init();
-  Backdrop.init();
-  Estate.init();
-  Mansion.init();
-  Interiors.init();
-  PoliceHQ.init();
-  FortArroyo.init();
-  Resort.init();
-  Stadium.init();
-  Match.init();
-  Flora.init();
+  LampMap.draw(); await Boot.step('bw.LampMap.draw');
+  Hoods.init(); await Boot.step('bw.Hoods.init');
+  Street.init(); await Boot.step('bw.Street.init');
+  Backdrop.init(); await Boot.step('bw.Backdrop.init');
+  Estate.init(); await Boot.step('bw.Estate.init');
+  Mansion.init(); await Boot.step('bw.Mansion.init');
+  Interiors.init(); await Boot.step('bw.Interiors.init');
+  PoliceHQ.init(); await Boot.step('bw.PoliceHQ.init');
+  FortArroyo.init(); await Boot.step('bw.FortArroyo.init');
+  Resort.init(); await Boot.step('bw.Resort.init');
+  Stadium.init(); await Boot.step('bw.Stadium.init');
+  Match.init(); await Boot.step('bw.Match.init');
+  Flora.init(); await Boot.step('bw.Flora.init');
   // night-time switches
   World.onTimeOfDay = (n, lampOn) => {
     World.lampOnU.value = lampOn;
