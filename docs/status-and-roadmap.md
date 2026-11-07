@@ -6,6 +6,36 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V66: the city four times the size (November 2026)
+- **The map, four times the area** (asked for on November 6: "more roads and a map 4x bigger"; then, for the land, "Make the land 3x"): 36 × 24 blocks, 2.9 × 1.9 km, where it was 18 × 12. The old city and the east side are exactly as they were. South of the old shore is now a bay, open to the sea at its south end, and the new land wraps round it to the east and the south-east: three times the land there was.
+- **Eleven new neighbourhoods**, each with its own kind of building, its people and its traffic, and its name under the minimap and on the map:
+  - **Mirador Heights**: houses on the slopes under the hills, all along the north.
+  - **Midtown**: streets of storefronts and plazas east of Eastgate (which now runs four blocks further east), round **Mirador Park**: lawns, paths, a fountain and benches.
+  - **Foundry Row**: warehouses and yards, the long industrial strip down the east side.
+  - **Port Avenue**: diners, motels and bars facing the port.
+  - **The Port of Cobalt Bay**: a container terminal along the new east quay, with its cranes and its stacks.
+  - **Las Palmas**: bungalows and walk-ups.
+  - **Bayview**: waterfront apartments looking across the bay at the old city.
+  - **Southgate**: a main street of shops.
+  - **Keel Yards**: boatyards on the bay.
+  - **Mesa Verde**: working-class flats.
+  - **Coral Shores**: apartments, pools and palms along the south coast, with a promenade on the seawall: a palm every 18 m, benches facing the sea, and lamps.
+- **More roads**: about three times the street length there was, with the new streets' names on the signs at the corners. They join the old ones, so you can drive from the Old Quarter right round the bay to Coral Shores, and the GPS and the police find their way across.
+- **The Bay Loop**, an elevated freeway 6.6 km round the new half of the city, 9 m up over the four streets that frame it (Tamarind Ave along the bay, the south coast road, the east quay road and Crestline Dr under the hills). Two lanes each way with a barrier down the middle, and a sweeping curve at each corner.
+  - **Four interchanges**, one on each side (Mirador Heights, the Port of Cobalt Bay, Coral Shores and Keel Yards), each with a ramp on and a ramp off in each direction. A sign over the road 90 m before each exit ("EXIT 3, CORAL SHORES, RIGHT LANE"), and lamps along the barrier at night.
+  - **Its own traffic**: cars come up the ramps from the streets, take the curves, and go off at the exits into the streets below. At a ramp's foot they wait for people crossing.
+  - **Faster up there**: the traffic police only pull you over on the freeway above 133 km/h (83 mph), where in town it's 105 km/h (65 mph). Leave a car up there and nobody tickets or tows it.
+  - **Chases**: the police follow you up the ramps, along the deck and down an exit. No roadblocks or spike strips while you're up there, and a spike strip under the deck no longer bursts the tyres of a car driving over it 9 m up.
+  - **The GPS** takes the freeway when it's quicker: across the new half, about 3 minutes 45 seconds against 4 minutes 35 by the streets. The map shows it as a pale band with its ramps.
+- **Places in the new neighbourhoods**: three more gas stations (in Midtown, Southgate and on Port Avenue), three banks (Mirador National, Southgate Savings and Foundry Federal) and ten more ATMs. The new neighbourhoods have their own shops, cafés, restaurants and bars, open like the old city's, and they come up for sale on the brokers' list too.
+- **On the water**: the bay is open water: sail across it from the marina. The new quays are walls a boat can't climb.
+- **Lighter to run**, so the bigger city fits on a laptop:
+  - Only what's in view is drawn: the city's trees, lamps, signs and the like are sorted into 200 m squares, and only the squares you can see go to the graphics card each frame. The biggest meshes are cut into 400 m pieces the same way. At street level that's about two-thirds fewer triangles to draw.
+  - Memory: about 630 MB for the bigger city, less than the smaller one took in V65 (670 MB), where it was 1.3 GB before this work. The buildings are stored compactly, and pictures drawn at the start are let go once they're on the graphics card.
+  - Loading: the city no longer freezes the page for six seconds while it's built; the longest pause is under a second.
+  - The traffic lights change colour on the graphics card, and the street lights' glow on the ground and the shading at the foot of buildings now cover the whole map.
+- Tested: TESTED
+
 ### V65: businesses (November 2026)
 - **Buy a business or start one** (asked for on November 6: "business I can start, startups, I can buy restaurants, dealerships, casinos, hotels"), with light management. Built by a helper agent in its own copy of the game and merged here; in src/10zw_business.js.
 - **The phone (I) has a Business row.** It shows your places with this week's figures, anything waiting on a decision, the places for sale, starting a company, and the last weekly report.
@@ -764,7 +794,7 @@ Asked for on November 6: more to do with stolen jewellery than pawning it; all f
 Asked the same day: somewhere to sell cars stolen from the dealership (Larkspur won't take back its own; Dee only buys the one model he's after, at a flat export price). Picked: new papers (a shady mechanic swaps the plates and VIN; a couple of days on any dealer buys it, even Larkspur), export orders (overseas buyers order high-end cars, loaded into a container at the docks before the ship sails), and a chop shop at the docks that takes any stolen car once you've lost the police and pays what it's worth less $100,000 (a fifth of its worth for the cheaper cars, where that would leave next to nothing). Shipped as V61.
 
 ## Next up
-- Next: V66, the map four times the size (three times the land, with a bay) with new roads and districts and a freeway. The plan is in docs/v65-plan.md, written when the map was going to be V65; the businesses were ready first and shipped as V65. Then giving people rides and more ways to help.
+- Next: giving people rides and more ways to help (a second Claude session has it). After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
 - Since November 7 the work runs in parallel: helpers on their own branches in the GitHub repository soulatourz/cobalt-bay (the map's groundwork, performance, the highway's decks, a full test run), the businesses in a separate copy, and a second Claude session on the rides. One session merges and publishes.
-- Everything else asked for so far has shipped: a bodyguard and a driver in V62, stolen cars in V61, stolen jewellery in V60, people in V59, the helicopter on dates in V58, the party life in V57, dating in V56, the aim lock in V55.1, the busier city in V55; the people's brains, the stairs and the marina in V54.
+- Everything else asked for so far has shipped: the bigger city and the freeway in V66, businesses in V65, the home in V64, quicker running and easier expensive cars in V63, a bodyguard and a driver in V62, stolen cars in V61, stolen jewellery in V60, people in V59, the helicopter on dates in V58, the party life in V57, dating in V56, the aim lock in V55.1, the busier city in V55; the people's brains, the stairs and the marina in V54.
 - A check of the art pipeline (older idea, not started).
