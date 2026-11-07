@@ -629,7 +629,8 @@ function genCity() {
 // a V65 block, by its district's letter: for now what the city's own generators make of it (the districts' own
 // looks come in later phases: docs/v65-plan.md §4). H: the block's helpers, H.rnd its stream
 function v65Block(dch, bi, bj, x0, x1, z0, z1, key, H) {
-  if (dch === 'N' && bj < 2) { genRichBlock(bi, bj, x0, x1, z0, z1, key, H); City.blockGround[bj * NX + bi] = 8; }
+  if (STATION_SITES[key]) eastStation(bi, bj, x0, x1, z0, z1, key, H);
+  else if (dch === 'N' && bj < 2) { genRichBlock(bi, bj, x0, x1, z0, z1, key, H); City.blockGround[bj * NX + bi] = 8; }
   else if (dch === 'D') genEastgateBlock(bi, bj, x0, x1, z0, z1, key, H);
   else if (dch === 'L') genLowBlock(bi, bj, x0, x1, z0, z1, key, H);
   else if (dch === 'S') genHarborBlock(bi, bj, x0, x1, z0, z1, key, H);

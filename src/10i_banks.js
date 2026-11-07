@@ -12,6 +12,8 @@
 const BANK_NAMES = ['COBALT SAVINGS', 'BAYLINE TRUST', 'HARBOR CREDIT UNION', 'CALDER & STONE', 'PALM ROW BANK', 'MERIDIAN BAY BANK'];
 // and on the east side
 const EAST_BANKS = ['EASTGATE TRUST', 'CRESCENT PRIVATE BANK'];
+// and in V66's neighbourhoods
+const V66_BANKS = ['MIRADOR NATIONAL', 'SOUTHGATE SAVINGS', 'FOUNDRY FEDERAL'];
 const Banks = {
   list: [], job: null,
   // ---- which offices become banks: big enough for a lobby, a counter and a vault, spread across town ----
@@ -20,10 +22,11 @@ const Banks = {
     const era = s => eraAt((s.b.x0 + s.b.x1) / 2, (s.b.z0 + s.b.z1) / 2);
     const pick = this.pick(shops.filter(s => era(s) === 'old'), BANK_NAMES.length, []);
     const east = this.pick(shops.filter(s => era(s) === 28), EAST_BANKS.length, pick);
-    const picked = pick.concat(east);
+    const v66 = this.pick(shops.filter(s => era(s) === 65), V66_BANKS.length, pick.concat(east));
+    const picked = pick.concat(east, v66);
     this.list = picked;
     picked.forEach((s, i) => {
-      s.kind = 'bank'; s.bankName = i < pick.length ? BANK_NAMES[i] : EAST_BANKS[i - pick.length];
+      s.kind = 'bank'; s.bankName = i < pick.length ? BANK_NAMES[i] : i < pick.length + east.length ? EAST_BANKS[i - pick.length] : V66_BANKS[i - pick.length - east.length];
       this.collide(s);
     });
   },
