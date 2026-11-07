@@ -290,7 +290,8 @@ const Coop = {
     v.steer = C.st; v.siren = C.sir; v.onGround = true; v.onDeck = C.y > groundHeight(C.x, C.z) + 0.6; v.asleep = false;
     v.health = 1000; v.dead = false; v.burn = 0;
     if (inCar) {
-      if (v.driver !== 'npc' || v.drvLook !== R.drvLook) { if (v.drv) { Humans.release(v.drv.slot); v.drv = null; } R.drvLook = R.look; v.drvLook = R.look; }
+      // (and in new clothes, if they've changed at the wheel)
+      if (v.driver !== 'npc' || (R.look && v.drvLook !== R.look)) { if (v.drv) { Humans.release(v.drv.slot); v.drv = null; } v.drvLook = R.look; }
       v.driver = 'npc'; v.hideDriver = false;
     } else { v.driver = null; v.hideDriver = true; }
   },
@@ -316,6 +317,7 @@ const Coop = {
       if (R.st === 'ride' && R.rd && R.look) {
         if (R.rd === this.myPeer && mine) want = mine;
         else { const D = this.peers.get(R.rd); if (D && D.car) want = D.car; }
+        if (want && !this.canCarry(want)) want = null;
       }
       if (R.paxFor && R.paxFor !== want) { if (!R.paxFor.removed && R.paxFor.paxLook === R.look) R.paxFor.clearPassenger(); R.paxFor = null; }
       // (an empty seat only: someone already beside you, a date say, keeps it)
@@ -345,7 +347,7 @@ const Coop = {
     let best = null, bd = 3.2 * 3.2;
     for (const R of this.peers.values()) {
       const v = R.car;
-      if (!v || v.removed || !R.cur || R.cur.st !== 'car' || !(R.cur.car && R.cur.car.in) || Math.abs(v.y - P.y) > 2.5) continue;
+      if (!v || v.removed || !this.canCarry(v) || !R.cur || R.cur.st !== 'car' || !(R.cur.car && R.cur.car.in) || Math.abs(v.y - P.y) > 2.5) continue;
       const dd = this.boxD2(v, P.x, P.z);
       if (dd < bd) { bd = dd; best = R; }
     }
@@ -353,6 +355,9 @@ const Coop = {
     if (best) { const nv = Vehicles.nearestEnterable(P.x, P.z, 3.2); if (nv && !nv.dead && this.boxD2(nv, P.x, P.z) < bd) return null; }
     return best;
   },
+  // (a seat beside them to ride in: a car, or a helicopter with its two seats side by side, as for a date; not a
+  // motorbike, a boat, a tank or a plane)
+  canCarry(v) { return !v.dead && !v.t.moto && (!v.t.air || (v.t.air === 'heli' && Math.abs(v.model.seat[0]) > 0.3)) && !v.t.tracked && !v.t.boat; },
   // (their passenger seat taken: by someone of theirs, or another friend riding with them)
   seatTaken(R) { return !!(R.cur && R.cur.car && R.cur.car.px); },
   prompt(key) {
@@ -431,7 +436,8 @@ const Coop = {
       if (d > 0) Time.addHours(d);
       else { Time.hour += d; if (Time.hour < 0) { Time.hour += 24; Save.d.day = Math.max(0, (Save.d.day || 0) - 1); } }
     }
-    Time.speed = host.ts;
+    // (the clock's speed is every copy's own, the same everywhere: only the hour is shared, so nobody else's numbers
+    // can run anyone's clock, or the people's sense of time, fast or slow)
     // the weather: theirs (while the setting is the live sky), and it stays till they change it
     if (host.wx && (Save.d.settings.weather || 'live') === 'live') {
       if (Weather.kind !== host.wx) Weather.set(host.wx);
