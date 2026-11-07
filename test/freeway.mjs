@@ -202,7 +202,8 @@ export async function freeway({ ev, shot }) {
     window.__tgt = cb.Traffic.target; cb.Traffic.target = () => 8;
     window.__fw.clearNear(p.x, p.z, 160);
     // you: a little way up the ramp already (a car slowing for the turn into it with a cop on its tail gets rammed,
-    // which is the police's way, not the freeway's); the cop on the street 60 m short of where the ramp's road starts
+    // which is the police's way, not the freeway's); the cop 35 m behind you along the way, on the street before the
+    // turn into the ramp (near enough to see you: 58 m, or you're away before the chase starts)
     const i0 = up.path.findIndex(o => o.y > 1.5), a0 = up.path[i0], a1 = up.path[i0 + 1];
     window.__fw.car('sedan', a0.x, a0.z, Math.atan2(a1.x - a0.x, a1.z - a0.z), a0.y, 10);
     // the route: up the ramp, the freeway round the corner, and the exit at interchange 4 (every exit taken while it
@@ -210,7 +211,11 @@ export async function freeway({ ev, shot }) {
     window.__fw.pilot({ c: 'cw', path: up.path.slice(i0), mi: (up.mainIdx + 1) % BL.lanes.cw[0].pts.length, cruise: 25 });
     H.FREEWAY.exitP = 1;
     cb.Police.setHeat(1);
-    const u = cb.Vehicles.spawn('police', p.x - Math.sin(h) * 60, p.z - Math.cos(h) * 60, h);
+    let back = 0, j = i0;
+    while (j > 0 && back < 35) { back += Math.hypot(up.path[j].x - up.path[j - 1].x, up.path[j].z - up.path[j - 1].z); j--; }
+    const c0 = up.path[j], c1 = up.path[j + 1], hc = Math.atan2(c1.x - c0.x, c1.z - c0.z), more = Math.max(0, 35 - back);
+    const u = cb.Vehicles.spawn('police', c0.x - Math.sin(hc) * more, c0.z - Math.cos(hc) * more, hc, c0.y > 0.5 ? { y: c0.y } : {});
+    u.vx = Math.sin(hc) * 6; u.vz = Math.cos(hc) * 6;
     cb.Police.makePursuit(u); u.missionCar = true;
     window.__cop = u; window.__ch = { copUp: 0, both: 0, copDown: 0, falls: 0, lastY: u.y, playerUp: 0, phase: 0, minAfter: 1e9, maxD: 0, after: 0 };
   });
