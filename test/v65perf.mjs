@@ -199,9 +199,10 @@ export async function v65perf({ ev, shot, step, tp }) {
     for (const u of [cb.World.lampU, cb.World.aoU]) if (u) for (const k in u) pick(u[k].value);
     for (const t of texs) {
       const im = t.image; if (!im || !im.width) continue;
-      const b = im.width * im.height * 4 * (t.generateMipmaps !== false && t.minFilter !== cb.THREE.LinearFilter && t.minFilter !== cb.THREE.NearestFilter ? 4 / 3 : 1);
+      const [tw, th] = t.userData && t.userData.gpuSize && cb.GpuOnly && im === cb.GpuOnly.stub ? t.userData.gpuSize : [im.width, im.height];
+      const b = tw * th * 4 * (t.generateMipmaps !== false && t.minFilter !== cb.THREE.LinearFilter && t.minFilter !== cb.THREE.NearestFilter ? 4 / 3 : 1);
       out.tex.n++; out.tex.gpuMB += b / MB;
-      if (typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement) { out.tex.canvases++; out.tex.canvasMB += im.width * im.height * 4 / MB; }
+      if (typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement && !(cb.GpuOnly && im === cb.GpuOnly.stub)) { out.tex.canvases++; out.tex.canvasMB += im.width * im.height * 4 / MB; }
     }
     for (const k in out.geo) { out.geo[k].jsMB = +out.geo[k].jsMB.toFixed(1); out.geo[k].gpuMB = +out.geo[k].gpuMB.toFixed(1); }
     for (const k of ['gpuMB', 'canvasMB']) out.tex[k] = +out.tex[k].toFixed(1);

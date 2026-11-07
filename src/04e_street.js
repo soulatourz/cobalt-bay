@@ -28,12 +28,12 @@ const LampMap = {
     this.tex.wrapS = this.tex.wrapT = THREE.ClampToEdgeWrapping;
     World.lampU = { tLampMap: { value: this.tex }, uLampRect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
   },
-  // the whole map drawn, sent up to the GPU, and the canvas let go once it's there (26 MB)
+  // the whole map drawn, sent up to the GPU, and the canvas let go once it's there (26 MB; drawn again if a lost
+  // context comes back)
   draw() {
     this.tex.image = this.paint(0, 0, this.rw, this.rh);
-    GpuOnly.texture(this.tex, null);
+    if (!this._sent) { this._sent = true; GpuOnly.texture(this.tex, () => this.paint(0, 0, this.rw, this.rh)); } else this.tex.userData.gpuRelease();
     this.tex.needsUpdate = true;
-    if (!this._restore) { this._restore = true; renderer.domElement.addEventListener('webglcontextrestored', () => { if (!GpuOnly.lost) this.draw(); }); }
   },
   // the map's pixels from (px, pz), w x h of them, on a canvas of that size (cv, or a new one): the whole map, or a
   // patch of it. Only what reaches into it is drawn, and the light adds up, so a patch comes out as the whole map

@@ -181,14 +181,16 @@ const Cascades = {
 // shadow maps of a frame everything is put back the way the main view wants it, so any other picture drawn before
 // the next frame finds the main view's tiles too.
 const _cullFr = new THREE.Frustum(), _cullM = new THREE.Matrix4(), _cullS = new THREE.Sphere();
-// ---------- static geometry kept on the GPU only ----------
-// The city's static meshes (the building chunks, their shadow copies and stand-ins, the regions of the merged meshes)
-// let go of their JS copy of each buffer once it's on the GPU: nothing reads them again (nothing raycasts the city's
-// meshes, and their bounding spheres are worked out before), and on a laptop's GPU, which shares the computer's
-// memory, the copy was the same bytes twice. The cost: after a lost WebGL context (the graphics driver reset) the
-// city can't be sent up again, so the game saves and asks for a reload instead (GpuOnly.lost).
+// ---------- what's kept only on the GPU ----------
+// Geometry (GpuOnly.on, off unless a page sets window.__cbGpuOnly = true): the city's static meshes (the building
+// chunks, their shadow copies and stand-ins, the regions of the merged meshes) let go of their JS copy of each buffer
+// once it's on the GPU. Nothing reads them again (nothing raycasts the city's meshes, and their bounding spheres and
+// boxes are worked out before), and on a laptop's GPU, which shares the computer's memory, the copy is the same bytes
+// twice (about 190 MB at 36 x 24). The cost: after a lost WebGL context (the graphics driver reset) the city can't go
+// up again, so the game saves and asks for a reload (GpuOnly.lost). Off, three.js brings everything back by itself.
+// Canvases (GpuOnly.texture) are let go whichever: see there.
 const GpuOnly = {
-  on: true, bytes: 0, n: 0, lost: false,
+  on: typeof window !== 'undefined' && window.__cbGpuOnly === true, bytes: 0, n: 0, lost: false,
   // (as a BufferAttribute's onUpload callback: `this` is the attribute)
   free() { this.goneBytes = this.array.byteLength; GpuOnly.bytes += this.goneBytes; GpuOnly.n++; this.array = null; },
   geo(g) {
@@ -200,30 +202,35 @@ const GpuOnly = {
     if (g.index) g.index.onUpload(GpuOnly.free);
     return g;
   },
-  // a texture drawn on a canvas: the canvas let go once the picture is on the GPU. Whoever still holds the canvas to
-  // draw on it again (a TV, a board of room numbers) gets it back as they set needsUpdate, and it's kept from then
-  // on; one nobody holds is gone, and nobody can have drawn on it. redraw() makes it again if a lost context comes
-  // back with the city (without one, it's let go only when the geometry is too: GpuOnly.on).
-  canvasBytes: 0,
+  // a texture drawn on a canvas: the canvas let go once the picture is on the GPU, a 1 x 1 stand-in in its place.
+  // Whoever still holds the canvas to draw on it again (a TV, a board of room numbers) gets it back as they set
+  // needsUpdate, and it's kept from then on; one nobody holds is gone, and nobody can have drawn on it. If a lost
+  // context comes back, redraw() makes the picture again; without one the stand-in goes up (a plain colour where the
+  // picture was, until a reload) rather than nothing at all.
+  canvasBytes: 0, stub: null,
   texture(tex, redraw) {
-    if (!tex || !tex.image || !tex.image.getContext || (!this.on && !redraw)) return tex;
-    const size = { width: tex.image.width, height: tex.image.height };
+    if (!tex || !tex.image || !tex.image.getContext) return tex;
+    const area = tex.image.width * tex.image.height;
+    tex.userData.gpuSize = [tex.image.width, tex.image.height];
     let ref = null, kept = false;
+    const stub = GpuOnly.stub || (GpuOnly.stub = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }));
     const release = () => {
       tex.onUpdate = null;
-      if (kept || !tex.image || !tex.image.getContext) return;
-      ref = new WeakRef(tex.image); tex.image = size;
-      GpuOnly.canvasBytes += size.width * size.height * 4;
+      if (kept || !tex.image || tex.image === stub || !tex.image.getContext) return;
+      ref = new WeakRef(tex.image); tex.image = stub;
+      GpuOnly.canvasBytes += area * 4;
     };
     tex.onUpdate = release;
+    // (a picture drawn whole again on a new canvas: let that one go too, once it's up)
+    tex.userData.gpuRelease = () => { kept = false; tex.onUpdate = release; };
     Object.defineProperty(tex, 'needsUpdate', { configurable: true, set(v) {
       if (v !== true) return;
-      if (tex.image === size) { const c = ref && ref.deref(); if (!c) return; tex.image = c; kept = true; GpuOnly.canvasBytes -= size.width * size.height * 4; }
+      if (tex.image === stub) { const c = ref && ref.deref(); if (!c) return; tex.image = c; kept = true; GpuOnly.canvasBytes -= area * 4; }
       tex.version++; tex.source.needsUpdate = true;
     } });
     // (a copy shares the picture: one that's been copied keeps its canvas)
     const clone = tex.clone;
-    tex.clone = function () { if (tex.image === size) { const c = ref && ref.deref(); if (c) tex.image = c; } kept = true; return clone.call(this); };
+    tex.clone = function () { if (tex.image === stub) { const c = ref && ref.deref(); if (c) tex.image = c; } kept = true; return clone.call(this); };
     if (redraw) renderer.domElement.addEventListener('webglcontextrestored', () => { if (GpuOnly.lost) return; tex.image = redraw(); kept = false; tex.version++; tex.source.needsUpdate = true; tex.onUpdate = release; });
     return tex;
   },
