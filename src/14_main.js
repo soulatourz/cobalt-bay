@@ -1045,46 +1045,60 @@ const Game = {
   },
 };
 
+// ---------- how long the boot takes, stage by stage ----------
+// Every stage is timed, in ms, into window.__cbBootT (the perf tests read it): `stages` one by one, `total`, and
+// `longest`, the longest the page went without handing the main thread back to the browser (a frozen page).
+const Boot = {
+  t0: 0, t: 0, free: 0, times: null,
+  start() { this.times = window.__cbBootT = { stages: {}, total: 0, longest: 0 }; this.t0 = this.t = this.free = performance.now(); },
+  mark(name) { const t = performance.now(), T = Boot.times; T.stages[name] = (T.stages[name] || 0) + Math.round(t - Boot.t); Boot.t = t; T.total = Math.round(t - Boot.t0); },
+  // around each await of the boot: the stretch since the last one, then the clock restarts after it
+  pause() { const T = Boot.times; T.longest = Math.max(T.longest, Math.round(performance.now() - Boot.free)); },
+  resume() { Boot.free = Boot.t = performance.now(); },
+};
+
 // ---------- boot ----------
 async function boot(hotData) {
   window.__cbBoot = true;
+  Boot.start();
+  const T = Boot.mark;
   // building the city takes a few seconds: say how far along it is (a short pause lets the button repaint)
   const loadBtn = $('playBtn');
-  const loading = async (label, pct) => { if (loadBtn) loadBtn.textContent = `${label}… ${pct}%`; await new Promise(r => setTimeout(r, 16)); };
+  const loading = async (label, pct) => { if (loadBtn) loadBtn.textContent = `${label}… ${pct}%`; Boot.pause(); await new Promise(r => setTimeout(r, 16)); Boot.resume(); };
   try {
     Save.load(hotData && hotData.save);
     if (hotData && typeof hotData.hour === 'number') Time.hour = hotData.hour; else Time.hour = 18.4;
-    initRenderer();
+    initRenderer(); T('initRenderer');
     await loading('Laying out the streets', 5);
-    genCity();
-    decorateCity();
-    Garages.layout();
-    Dealer.layout();
-    Street.layout();
-    Shops.layout();
-    Money.layout();
-    Metro.layout();
-    impoundLayout(); Parking.layout();
-    buildCollision();
-    initBlockGrid();
+    genCity(); T('genCity');
+    decorateCity(); T('decorateCity');
+    Garages.layout(); T('Garages.layout');
+    Dealer.layout(); T('Dealer.layout');
+    Street.layout(); T('Street.layout');
+    Shops.layout(); T('Shops.layout');
+    Money.layout(); T('Money.layout');
+    Metro.layout(); T('Metro.layout');
+    impoundLayout(); Parking.layout(); T('Parking.layout');
+    buildCollision(); T('buildCollision');
+    initBlockGrid(); T('initBlockGrid');
     await loading('Loading the art', 25);
-    await Assets.load();
+    Boot.pause(); await Assets.load(); Boot.resume(); T('Assets.load');
     await loading('Raising the buildings', 40);
-    initSky();
-    initEnvironment();
-    buildWorld();
+    initSky(); T('initSky');
+    initEnvironment(); T('initEnvironment');
+    buildWorld(); T('buildWorld');
     await loading('Fuelling the cars', 70);
-    FX.init();
-    Post.init();
-    Vehicles.init();
-    MetroRun.init();
+    FX.init(); T('FX.init');
+    Post.init(); T('Post.init');
+    Vehicles.init(); T('Vehicles.init');
+    MetroRun.init(); T('MetroRun.init');
     await loading('Waking the city', 85);
-    Humans.init();
+    Humans.init(); T('Humans.init');
     GunMeshes.init();
     Shots.init();
     Grenades.init();
     Arsenal.init();
-    Player.init();
+    Player.init(); T('weapons and player');
     const s = City.places.safehouse;
     if (hotData && hotData.player) Player.place(hotData.player.x, hotData.player.z, hotData.player.h);
     else Player.place(s.x, s.z, s.h);
@@ -1108,12 +1122,13 @@ async function boot(hotData) {
     Chop.init();
     Staff.init();
     Household.init();
-    Pickups.init();
+    Pickups.init(); T('missions and city life');
     // shadow casting by area for the city-wide merged meshes (04ab_light)
-    Cull.scan();
+    Cull.scan(); T('Cull.scan');
     HUD.init();
     Input.init();
-    Voices.init();
+    Voices.init(); T('HUD and input');
+    Boot.pause();
     window.claude?.hot?.snapshot?.(() => ({ save: Save.d, player: { x: Player.x, z: Player.z, h: Player.h }, hour: Time.hour }));
     Game.state = 'title';
     window.__cbReady = true;

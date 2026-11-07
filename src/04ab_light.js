@@ -166,14 +166,32 @@ const Cascades = {
   cap(obj, upTo = 'mid') { Cull.limit(obj, upTo); },
 };
 
-// ---------- shadow casting by area ----------
-// Trees, street lights and street furniture are each one instanced mesh for the whole city: one draw call in the main
-// view. For the sharper shadow maps, which only cover the area around the view, each also gets copies split into
-// 200 m tiles, so a map only draws the tiles it touches instead of every tree in the city. The copies are hidden from
-// the main view and shown only while the shadow maps are drawn (a sentinel, first in the scene, switches them for
-// each map). The widest map uses the whole mesh again, for the big things only.
+// ---------- what each picture draws: the main view culled by tile, shadow casting by area ----------
+// Trees, street lights, signals and street furniture are each one instanced mesh for the whole city, and a few merged
+// meshes (yard junk and fences, café tables, carts, utility poles, signs) cover the whole city too. All of them are
+// cut into 200 m tiles:
+// - the sharper shadow maps, which only cover the area round the view, draw only the tiles they touch: copies that
+//   are hidden from the main view and shown while each map is drawn (a sentinel, first in the scene, switches them
+//   for each map);
+// - the main view draws only the tiles in its frustum and within its reach (Cull.view, every frame). An instanced
+//   mesh's tiles in view are packed into one copy of it, so it is still one draw call, of only what can be seen; a
+//   merged mesh is split into one mesh per tile at build time (three.js culls those against the frustum itself);
+// - the whole mesh is kept for the widest shadow map only (the big things), and is hidden from the main view.
+// Building chunks (merged per 240 m) are hidden past the reach as well, checked four times a second. After the
+// shadow maps of a frame everything is put back the way the main view wants it, so any other picture drawn before
+// the next frame finds the main view's tiles too.
+const _cullFr = new THREE.Frustum(), _cullM = new THREE.Matrix4(), _cullS = new THREE.Sphere();
+// one pending upload range per buffer, grown to cover every change until three.js uploads it (and clears it)
+function markRange(attr, start, count) {
+  const r = attr.updateRanges;
+  if (r.length) { const a = r[0], e = Math.max(a.start + a.count, start + count); a.start = Math.min(a.start, start); a.count = e - a.start; }
+  else attr.addUpdateRange(start, count);
+  attr.needsUpdate = true;
+}
 const Cull = {
-  TILE: 200, sets: [],
+  TILE: 200, sets: [], views: [], regions: [], bld: [], bldT: -1e9, bldReach: 0, mode: 'view',
+  // how far the main view draws: 'haze' (as far as the haze lets anything show) or 'fog' (three.js's fog far + 60 m)
+  REACH: 'haze',
   init() {
     if (this.sentinel) return;
     const g = new THREE.BufferGeometry();
@@ -183,52 +201,241 @@ const Cull = {
     s.onBeforeShadow = (r, o, cam, sc) => this.pass(sc);
     scene.add(s);
     scene.children.splice(scene.children.indexOf(s), 1); scene.children.unshift(s);
+    // three.js draws the shadow maps inside renderer.render, after it has listed what the picture will show: once
+    // they're done, everything goes back to what the pictures draw
+    const sm = renderer.shadowMap, draw = sm.render;
+    sm.render = function (lights, sc, cam) { draw.call(this, lights, sc, cam); Cull.restore(); };
   },
-  // kind: 'big' (trees: in every map), 'thin' (poles: the near and middle maps), 'small' (furniture: the near map)
+  // an instanced mesh over the whole city. kind: 'big' (trees: in every shadow map), 'thin' (poles: the near and
+  // middle maps), 'small' (furniture: the near map). One that casts no shadow is cut up for the main view only.
   chunk(mesh, kind = 'big') {
-    if (!mesh || !mesh.isInstancedMesh || !mesh.castShadow) return mesh;
+    if (!mesh || !mesh.isInstancedMesh) return mesh;
     const n = mesh.count, arr = mesh.instanceMatrix.array, T = this.TILE;
-    // only worth it for the heavy ones; the rest cast as a whole into the maps their kind allows
-    const g0 = mesh.geometry, tris = (g0.index ? g0.index.count : g0.attributes.position.count) / 3 * n;
-    if (tris < 24000 || n < 8) { this.sets.push({ whole: mesh, chunks: [], kind }); return mesh; }
-    const groups = new Map(), tileOf = new Int32Array(n), slotOf = new Int32Array(n);
+    const groups = new Map();
     for (let i = 0; i < n; i++) {
       const k = Math.floor((arr[i * 16 + 12] + 200) / T) * 1000 + Math.floor((arr[i * 16 + 14] + 200) / T);
       let g = groups.get(k); if (!g) { g = []; groups.set(k, g); }
       g.push(i);
     }
-    if (groups.size < 2) { this.sets.push({ whole: mesh, chunks: [], kind }); return mesh; }
-    const chunks = [];
-    for (const list of groups.values()) {
-      const c = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length);
-      list.forEach((i, j) => { tileOf[i] = chunks.length; slotOf[i] = j; c.instanceMatrix.array.set(arr.subarray(i * 16, i * 16 + 16), j * 16); });
-      if (mesh.instanceColor) {
-        c.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3);
-        list.forEach((i, j) => c.instanceColor.array.set(mesh.instanceColor.array.subarray(i * 3, i * 3 + 3), j * 3));
-      }
+    // a handful, or all in one place: drawn whole, and cast whole into the maps its kind allows
+    if (n < 8 || groups.size < 2) { if (mesh.castShadow) this.sets.push({ whole: mesh, chunks: [], kind }); return mesh; }
+    // shadow copies only for the heavy ones (the rest cast whole into the maps their kind allows)
+    const g0 = mesh.geometry, tris = (g0.index ? g0.index.count : g0.attributes.position.count) / 3 * n;
+    const S = this.tiles(mesh, kind, [...groups.values()], mesh.castShadow && tris >= 24000);
+    if (mesh.castShadow) this.sets.push(S);
+    this.views.push(S);
+    return mesh;
+  },
+  // the instances sorted tile by tile into one array, each tile a run of it: a tile's shadow copy has its run as its
+  // own buffer, and the main view's copy packs together the runs of the tiles in view
+  tiles(mesh, kind, lists, shadows) {
+    const n = mesh.count, nT = lists.length, src = mesh.instanceMatrix.array, g = mesh.geometry;
+    mesh.updateMatrixWorld();
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const S = {
+      whole: mesh, kind, chunks: [], view: null, n, nT, gs: g.boundingSphere,
+      start: new Int32Array(nT + 1), pos: new Int32Array(n), tileOf: new Int32Array(n), M: new Float32Array(n * 16), C: null,
+      // each tile: its bounding sphere (x, y, z, r; redone after a change), in view, where its run is in the view copy
+      sph: new Float32Array(nT * 4), dirty: new Uint8Array(nT).fill(1), vis: new Uint8Array(nT), at: new Int32Array(nT).fill(-1), order: [],
+    };
+    let p = 0;
+    lists.forEach((list, k) => {
+      S.start[k] = p;
+      for (const i of list) { S.pos[i] = p; S.tileOf[i] = k; S.M.set(src.subarray(i * 16, i * 16 + 16), p * 16); p++; }
+    });
+    S.start[nT] = p;
+    if (shadows) for (let k = 0; k < nT; k++) {
+      const s = S.start[k], e = S.start[k + 1], c = new THREE.InstancedMesh(g, mesh.material, e - s);
+      c.instanceMatrix = new THREE.InstancedBufferAttribute(S.M.subarray(s * 16, e * 16), 16);
       c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
       c.castShadow = true; c.receiveShadow = false; c.visible = false;
       c.customDepthMaterial = mesh.customDepthMaterial; c.customDistanceMaterial = mesh.customDistanceMaterial;
       c.frustumCulled = true; c.computeBoundingSphere();
       c.name = 'shadow-tile';
       (mesh.parent || scene).add(c);
-      chunks.push(c);
+      S.chunks.push(c);
     }
-    // the game keeps changing the whole mesh (a tree hidden when the camera is inside it, a lamp post knocked down):
-    // pass each change on to the tile copy
+    const v = S.view = new THREE.InstancedMesh(g, mesh.material, n);
+    v.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16).setUsage(THREE.DynamicDrawUsage);
+    v.count = 0; v.visible = false; v.frustumCulled = false; v.castShadow = false; v.receiveShadow = mesh.receiveShadow;
+    v.position.copy(mesh.position); v.quaternion.copy(mesh.quaternion); v.scale.copy(mesh.scale);
+    v.renderOrder = mesh.renderOrder; v.layers.mask = mesh.layers.mask; v.name = 'view-tiles';
+    if (mesh.instanceColor) this.colors(S, mesh.instanceColor.array);
+    (mesh.parent || scene).add(v);
+    // the game keeps changing the whole mesh (a tree crown hidden while the camera is inside it, a lamp post knocked
+    // down): each change goes on into its tile's run, its shadow copy and the view, each uploading just that instance
     const I = THREE.InstancedMesh.prototype;
-    mesh.setMatrixAt = function (i, m) {
-      I.setMatrixAt.call(this, i, m);
-      const c = chunks[tileOf[i]];
-      if (c) { I.setMatrixAt.call(c, slotOf[i], m); c.instanceMatrix.needsUpdate = true; c.boundingSphere = null; }
-    };
-    mesh.setColorAt = function (i, col) {
-      I.setColorAt.call(this, i, col);
-      const c = chunks[tileOf[i]];
-      if (c) { I.setColorAt.call(c, slotOf[i], col); c.instanceColor.needsUpdate = true; }
-    };
-    this.sets.push({ whole: mesh, chunks, kind });
-    return mesh;
+    mesh.setMatrixAt = function (i, m) { I.setMatrixAt.call(this, i, m); Cull.setInst(S, i, m, null); };
+    mesh.setColorAt = function (i, c) { I.setColorAt.call(this, i, c); Cull.setInst(S, i, null, c); };
+    return S;
+  },
+  // instance colours, as they're first set: the sorted copy, the shadow copies' runs of it, the view copy's own
+  colors(S, src) {
+    const C = S.C = new Float32Array(S.n * 3);
+    if (src) for (let i = 0; i < S.n; i++) { const p = S.pos[i] * 3; C[p] = src[i * 3]; C[p + 1] = src[i * 3 + 1]; C[p + 2] = src[i * 3 + 2]; }
+    S.chunks.forEach((c, k) => { c.instanceColor = new THREE.InstancedBufferAttribute(C.subarray(S.start[k] * 3, S.start[k + 1] * 3), 3); });
+    const vc = S.view.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(S.n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    for (const k of S.order) vc.array.set(C.subarray(S.start[k] * 3, S.start[k + 1] * 3), S.at[k] * 3);
+    if (S.order.length) markRange(vc, 0, S.n * 3);
+  },
+  setInst(S, i, m, col) {
+    const p = S.pos[i], k = S.tileOf[i], r = p - S.start[k], c = S.chunks[k], o = S.at[k];
+    if (m) {
+      m.toArray(S.M, p * 16);
+      S.dirty[k] = 1;
+      if (c) { markRange(c.instanceMatrix, r * 16, 16); c.boundingSphere = null; }
+      if (o >= 0) { const a = S.view.instanceMatrix; m.toArray(a.array, (o + r) * 16); markRange(a, (o + r) * 16, 16); }
+    }
+    if (col) {
+      if (!S.C) this.colors(S, null);
+      col.toArray(S.C, p * 3);
+      if (c) markRange(c.instanceColor, r * 3, 3);
+      if (o >= 0) { const a = S.view.instanceColor; col.toArray(a.array, (o + r) * 3); markRange(a, (o + r) * 3, 3); }
+    }
+  },
+  // a tile's bounding sphere, in the world: round the geometry's own sphere at each of its instances
+  sphere(S, k) {
+    const M = S.M, gs = S.gs, gx = gs.center.x, gy = gs.center.y, gz = gs.center.z;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let p = S.start[k], e = S.start[k + 1]; p < e; p++) {
+      const o = p * 16;
+      const r = gs.radius * Math.sqrt(Math.max(M[o] * M[o] + M[o + 1] * M[o + 1] + M[o + 2] * M[o + 2], M[o + 4] * M[o + 4] + M[o + 5] * M[o + 5] + M[o + 6] * M[o + 6], M[o + 8] * M[o + 8] + M[o + 9] * M[o + 9] + M[o + 10] * M[o + 10]));
+      const x = M[o] * gx + M[o + 4] * gy + M[o + 8] * gz + M[o + 12], y = M[o + 1] * gx + M[o + 5] * gy + M[o + 9] * gz + M[o + 13], z = M[o + 2] * gx + M[o + 6] * gy + M[o + 10] * gz + M[o + 14];
+      if (x - r < x0) x0 = x - r; if (x + r > x1) x1 = x + r;
+      if (y - r < y0) y0 = y - r; if (y + r > y1) y1 = y + r;
+      if (z - r < z0) z0 = z - r; if (z + r > z1) z1 = z + r;
+    }
+    const W = S.whole.matrixWorld;
+    _cullS.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).applyMatrix4(W);
+    const q = k * 4;
+    S.sph[q] = _cullS.center.x; S.sph[q + 1] = _cullS.center.y; S.sph[q + 2] = _cullS.center.z;
+    S.sph[q + 3] = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 * W.getMaxScaleOnAxis();
+    S.dirty[k] = 0;
+  },
+  // the view copy after tiles came into view or went out of it: the runs still in view keep their order (moving up
+  // over the gaps), the new ones go on the end; what moved or arrived is uploaded as one range
+  pack(S) {
+    const order = S.order, V = S.view;
+    let w = 0, off = 0, first = Infinity;
+    for (let q = 0; q < order.length; q++) {
+      const k = order[q];
+      if (!S.vis[k]) { S.at[k] = -1; continue; }
+      if (S.at[k] !== off) { this.copyRun(S, k, off); if (off < first) first = off; }
+      order[w++] = k; off += S.start[k + 1] - S.start[k];
+    }
+    order.length = w;
+    for (let k = 0; k < S.nT; k++) if (S.vis[k] && S.at[k] < 0) {
+      this.copyRun(S, k, off); if (off < first) first = off;
+      order.push(k); off += S.start[k + 1] - S.start[k];
+    }
+    if (first < off) { markRange(V.instanceMatrix, first * 16, (off - first) * 16); if (S.C) markRange(V.instanceColor, first * 3, (off - first) * 3); }
+    V.count = off;
+  },
+  copyRun(S, k, off) {
+    const s = S.start[k], e = S.start[k + 1];
+    S.view.instanceMatrix.array.set(S.M.subarray(s * 16, e * 16), off * 16);
+    if (S.C) S.view.instanceColor.array.set(S.C.subarray(s * 3, e * 3), off * 3);
+    S.at[k] = off;
+  },
+  // how far the main view draws. 'fog' (the V65 plan): three.js's fog far + 60 m. 'haze': where the haze (04a_atmos)
+  // takes 98.5% of anything's colour, looking level from the camera's height. The haze is light (about a third at
+  // 1.7 km from the street, less from up high), so in clear air that's far past the city and nothing that shows is
+  // dropped; under water, or wherever the haze is thick, it comes in close.
+  reach(camY) {
+    if (this.REACH === 'fog') return scene.fog ? scene.fog.far + 60 : Infinity;
+    const F = Atmos.U.uFogP.value;
+    if (F.w < 0.985) return Infinity;
+    const d = F.x * Math.exp(-F.y * Math.max(camY, 0));
+    return d > 1e-9 ? 4.2 / d : Infinity;
+  },
+  // before the main view is drawn: the tiles it can see packed into the view copies, the regions and building chunks
+  // past its reach hidden
+  view(cam = camera) {
+    this.mode = 'view';
+    cam.updateMatrixWorld();
+    _cullM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    _cullFr.setFromProjectionMatrix(_cullM);
+    const e = cam.matrixWorld.elements, cx = e[12], cy = e[13], cz = e[14], far = this.reach(cy);
+    for (const S of this.views) {
+      let changed = false;
+      for (let k = 0; k < S.nT; k++) {
+        if (S.dirty[k]) this.sphere(S, k);
+        const q = k * 4, x = S.sph[q], y = S.sph[q + 1], z = S.sph[q + 2], r = S.sph[q + 3];
+        let v = Math.hypot(x - cx, y - cy, z - cz) - r < far;
+        if (v) { _cullS.center.set(x, y, z); _cullS.radius = r; v = _cullFr.intersectsSphere(_cullS); }
+        if ((v ? 1 : 0) !== S.vis[k]) { S.vis[k] = v ? 1 : 0; changed = true; }
+      }
+      if (changed) this.pack(S);
+    }
+    const out = b => Math.hypot(b.center.x - cx, b.center.y - cy, b.center.z - cz) - b.radius > far;
+    for (const G of this.regions) for (const r of G.parts) r.userData.out = out(r.userData.ws);
+    // (the building chunks a few times a second, or at once when the reach grows: coming up out of the water)
+    const now = performance.now();
+    if (now - this.bldT > 250 || far > this.bldReach * 1.05) {
+      this.bldT = now; this.bldReach = far;
+      for (const m of this.bld) m.userData.out = out(m.userData.ws);
+    }
+    this.restore();
+  },
+  // what the pictures draw (put back after the shadow maps): the main view's tiles, or everything (Cull.full)
+  restore() {
+    const full = this.mode === 'full';
+    for (const s of this.sets) for (const c of s.chunks) c.visible = false;
+    for (const m of this.far) m.visible = false;
+    for (const S of this.views) { S.whole.visible = full; S.view.visible = !full && S.view.count > 0; }
+    for (const G of this.regions) { if (G.whole) G.whole.visible = false; for (const r of G.parts) r.visible = full || !r.userData.out; }
+    for (const m of this.bld) m.visible = full || !m.userData.out;
+  },
+  // (the old name for it: before a picture, the tiles and stand-ins of the shadow maps out of it)
+  reset() { this.restore(); },
+  // pictures that look elsewhere (the barbershop's mirror, the cinema's film) draw everything, until Cull.view
+  full(on) { this.mode = on ? 'full' : 'view'; this.restore(); },
+  // a merged mesh spread over the city, split by tile for the views (three.js culls each piece against the frustum,
+  // Cull.view those past the reach). If it casts shadows it stays as it was for the shadow maps (and is split there
+  // by scan), out of the views; if not, it's gone.
+  region(mesh) {
+    if (!mesh || !mesh.isMesh || mesh.isInstancedMesh || Array.isArray(mesh.material) || mesh.material.transparent) return;
+    const g = mesh.geometry, P = g.attributes.position, I = g.index, T = this.TILE;
+    if (g.groups.length || Object.keys(g.morphAttributes).length || Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute)) return;
+    mesh.updateMatrixWorld();
+    const e = mesh.matrixWorld.elements, nTri = (I ? I.count : P.count) / 3, tiles = new Map();
+    for (let t = 0; t < nTri; t++) {
+      let sx = 0, sz = 0;
+      for (let k = 0; k < 3; k++) {
+        const i = I ? I.getX(t * 3 + k) : t * 3 + k, x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+        sx += e[0] * x + e[4] * y + e[8] * z + e[12]; sz += e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+      const key = Math.floor((sx / 3 + 200) / T) * 1000 + Math.floor((sz / 3 + 200) / T);
+      let a = tiles.get(key); if (!a) { a = []; tiles.set(key, a); }
+      a.push(t);
+    }
+    if (tiles.size < 2) return;
+    const parent = mesh.parent || scene, parts = [];
+    for (const list of tiles.values()) {
+      const pg = new THREE.BufferGeometry();
+      for (const nm in g.attributes) {
+        const A = g.attributes[nm], n = A.itemSize, src = A.array, out = new src.constructor(list.length * 3 * n);
+        let o = 0;
+        for (const t of list) for (let k = 0; k < 3; k++) { const i = (I ? I.getX(t * 3 + k) : t * 3 + k) * n; for (let c = 0; c < n; c++) out[o++] = src[i + c]; }
+        pg.setAttribute(nm, new THREE.BufferAttribute(out, n, A.normalized));
+      }
+      pg.computeBoundingSphere();
+      const r = new THREE.Mesh(pg, mesh.material);
+      r.position.copy(mesh.position); r.quaternion.copy(mesh.quaternion); r.scale.copy(mesh.scale);
+      r.matrixAutoUpdate = mesh.matrixAutoUpdate; r.matrix.copy(mesh.matrix); r.matrixWorld.copy(mesh.matrixWorld);
+      r.castShadow = false; r.receiveShadow = mesh.receiveShadow; r.renderOrder = mesh.renderOrder; r.layers.mask = mesh.layers.mask;
+      r.name = 'view-region'; r.userData.out = false; r.userData.ws = pg.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
+      parent.add(r); parts.push(r);
+    }
+    if (!mesh.castShadow) { parent.remove(mesh); g.dispose(); }
+    this.regions.push({ whole: mesh.castShadow ? mesh : null, parts });
+  },
+  // what the main view drew last (for the tests)
+  stats() {
+    let tiles = 0, inView = 0, inst = 0, drawn = 0, parts = 0, partsOn = 0;
+    for (const S of this.views) { tiles += S.nT; inView += S.order.length; inst += S.n; drawn += S.view.count; }
+    for (const G of this.regions) for (const r of G.parts) { parts++; if (!r.userData.out) partsOn++; }
+    return { meshes: this.views.length, tiles, inView, inst, drawn, regions: this.regions.length, parts, partsOn, bld: this.bld.length, bldOn: this.bld.filter(m => !m.userData.out).length, reach: Math.round(Math.min(this.reach(camera.position.y), 1e6)), mode: this.REACH };
   },
   // several meshes in one place (a block's walls, trims, roofs...) cast through one merged copy (positions only):
   // one draw per block in the near and middle maps instead of one per material; the widest map uses stand-ins
@@ -284,7 +491,8 @@ const Cull = {
     }
     this.sets.push({ whole: mesh, chunks, kind });
   },
-  // after everything is built: the city-wide merged meshes that cast shadows get split
+  // after everything is built: the city-wide merged meshes that cast shadows get split, and the building chunks are
+  // listed for the main view's reach
   scan() {
     const known = new Set([...this.near, ...this.sets.map(s => s.whole).filter(Boolean)]), _b = new THREE.Box3();
     for (const o of scene.children.slice()) {
@@ -296,24 +504,27 @@ const Cull = {
       if (ext < 260) continue;
       this.splitMesh(o, _b.max.y - _b.min.y < 8 ? 'thin' : 'big');
     }
+    this.bld = (World.buildingMeshes || []).slice();
+    for (const m of this.bld) {
+      m.updateMatrixWorld();
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      m.userData.ws = m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld); m.userData.out = false;
+    }
   },
-  // the widest map draws stand-ins: plain boxes for the buildings instead of every ledge and window frame
+  // the widest shadow map draws stand-ins: plain boxes for the buildings instead of every ledge and window frame
   near: [], far: [], limited: new Map(),
   // casts only into the maps up to 'near' or 'mid' (switched per map, so a skipped one costs nothing)
   limit(obj, upTo) { if (obj.castShadow) this.limited.set(obj, { upTo, gone: 0 }); },
   notFar(mesh) { if (mesh && mesh.castShadow) this.near.push(mesh); },
   farOnly(mesh) { mesh.castShadow = true; mesh.visible = false; mesh.frustumCulled = false; this.far.push(mesh); scene.add(mesh); },
-  // before the frame: the main view draws the whole meshes, never the tiles or stand-ins
-  reset() {
-    for (const s of this.sets) for (const c of s.chunks) c.visible = false;
-    for (const m of this.far) m.visible = false;
-  },
   // as each shadow map starts: the tiles that could throw a shadow into it. Its camera looks down the light; a tile
   // counts if it's over the map's square and not so far up the light that even its tallest thing (a palm, a lamp
-  // post, a bin) couldn't reach down into the map
+  // post, a bin) couldn't reach down into the map. (The whole meshes, out of the main view, are back in for it.)
   pass(sc) {
     const role = sc.userData.role || 'near', D = sc.userData.D || 1000, sinEl = sc.userData.sinEl || 0.5, R = sc.right;
     const M = sc.matrixWorldInverse.elements;
+    for (const S of this.views) S.whole.visible = true;
+    for (const G of this.regions) if (G.whole) G.whole.visible = true;
     for (const m of this.near) m.castShadow = role !== 'far';
     for (const m of this.far) m.visible = role === 'far';
     for (const [o, L] of this.limited) {

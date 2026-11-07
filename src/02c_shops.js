@@ -164,9 +164,26 @@ const Shops = {
     for (const s of this.list) { const r = s.rect; if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return s; }
     return null;
   },
+  // the shops with their door within rad of (x, z), in the list's order. (Asked every frame or so by the people and
+  // the city's life: the doors are listed by 80 m cell, made the first time and again whenever the list grows, so
+  // only the cells round the point are looked at instead of all two thousand shops.)
   near(x, z, rad, out = []) {
     out.length = 0;
-    for (const s of this.list) if (d2(x, z, s.door.x, s.door.z) < rad * rad) out.push(s);
+    const L = this.list, C = 80;
+    // (a wide search looks at them all)
+    if (rad > 600) { for (const s of L) if (d2(x, z, s.door.x, s.door.z) < rad * rad) out.push(s); return out; }
+    if (this._cl !== L || this._cn !== L.length) {
+      this._cl = L; this._cn = L.length; this._cells = new Map();
+      L.forEach((s, i) => { const k = Math.floor(s.door.x / C) * 65536 + Math.floor(s.door.z / C); let a = this._cells.get(k); if (!a) this._cells.set(k, a = []); a.push(i); });
+    }
+    const r2 = rad * rad, idx = this._idx || (this._idx = []);
+    idx.length = 0;
+    for (let i = Math.floor((x - rad) / C); i <= Math.floor((x + rad) / C); i++) for (let j = Math.floor((z - rad) / C); j <= Math.floor((z + rad) / C); j++) {
+      const a = this._cells.get(i * 65536 + j);
+      if (a) for (const n of a) if (d2(x, z, L[n].door.x, L[n].door.z) < r2) idx.push(n);
+    }
+    if (idx.length > 1) idx.sort((p, q) => p - q);
+    for (const n of idx) out.push(L[n]);
     return out;
   },
 };

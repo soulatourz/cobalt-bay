@@ -634,14 +634,16 @@ const Post = {
   render(dt) {
     // (a barbershop's mirrors and the cinema's film see everyone; the main view only whoever it might show)
     const special = (typeof BarberMirror !== 'undefined' && BarberMirror.rec) || (typeof CinemaScreen !== 'undefined' && CinemaScreen.on);
-    if (special) Humans.cull(false);
+    // (they look other ways than the main view: every tile of the city-wide meshes for them, 04ab_light)
+    if (special) { Humans.cull(false); Cull.full(true); }
     // (a barbershop's mirrors, drawn first: what they reflect)
     if (typeof BarberMirror !== 'undefined' && BarberMirror.rec) BarberMirror.render();
     // (the cinema's film: the city from its camera, onto the screen)
     if (typeof CinemaScreen !== 'undefined' && CinemaScreen.on) CinemaScreen.render();
     Humans.cull(!special && (World.indoor || 0) < 0.5);
-    if (!this.on) { Cull.reset(); renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
-    Cull.reset();
+    // the main view: only the tiles of the city-wide meshes it can see
+    Cull.view(camera);
+    if (!this.on) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
     renderer.setRenderTarget(this.beauty);
     renderer.render(scene, camera);
     if (this.full) {

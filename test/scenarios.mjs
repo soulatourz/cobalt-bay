@@ -2978,6 +2978,7 @@ export { pierdbg, pier, pierride, pierprof, pierlook } from './pier.mjs';
 export { marinadbg, marina, marinalook, marinacafe } from "./marina.mjs";
 export { minds } from "./people.mjs";
 export { crowdperf, crowdprof, crowdlook, halfrate, thincheck, fadelook, spawndiag, sparediag } from "./crowd.mjs";
+export { v65perf } from "./v65perf.mjs";
 export { aimlock } from "./aimlock.mjs";
 export { dating } from "./dating.mjs";
 export { housepaths, curvylook, curvycmp, talkdbg, talkfit, robdbg, meetdbg, jeweldbg, jewelnear, dirdbg, pawnnear, safelook, chopdbg, chopdbg2, redline, towdbg, guarddbg, staffdbg, gundbg, ridedbg, boxesnear, fistdbg, salpics, salmap, estatelook, sprintgait, mansionlook, galleryjunk, pyramid } from "./datedbg.mjs";

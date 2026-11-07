@@ -218,9 +218,19 @@ function styleFor(b) {
 const fArr = (wt, fh, bW, seed, ww, wh, sill, rec, gH, gT, nFl, gl, mull, fr, xtra, door) => [wt, fh, bW, seed, ww, wh, sill, rec, gH, gT, nFl, gl, mull, fr, xtra, door];
 
 // ---------- party walls: a wall pressed against a neighbour has no windows (or isn't drawn at all) ----------
+// (every wall asks about a few points along it, so the buildings are listed by 32 m cell, each in every cell its
+// footprint covers: a point is checked against the few buildings round it instead of all of them)
+const NbCells = { list: null, n: 0, map: new Map(), C: 32 };
 function neighbourHeight(b, x, z) {
+  const N = NbCells, C = N.C;
+  if (N.list !== City.bldg || N.n !== City.bldg.length) {
+    N.list = City.bldg; N.n = City.bldg.length; N.map.clear();
+    for (const o of City.bldg) for (let i = Math.floor(o.x0 / C); i <= Math.floor(o.x1 / C); i++) for (let j = Math.floor(o.z0 / C); j <= Math.floor(o.z1 / C); j++) {
+      const k = i * 65536 + j; let a = N.map.get(k); if (!a) N.map.set(k, a = []); a.push(o);
+    }
+  }
   let best = 0;
-  for (const o of City.bldg) {
+  for (const o of N.map.get(Math.floor(x / C) * 65536 + Math.floor(z / C)) || []) {
     if (o === b) continue;
     if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) best = Math.max(best, o.h);
   }
