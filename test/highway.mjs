@@ -51,7 +51,8 @@ export async function highway({ ev, shot, step }) {
   await clear();
   const parked = await ev(() => {
     const cb = window.__cb, v = cb.Vehicles.spawn('sedan', -401, 700, 0, { parked: true, color: '#c23a2a' });
-    window.__hwyParked = v;
+    // (kept: Traffic clears away a car nobody's in more than 300 m from the player, and the drive starts 320 m off)
+    v.missionCar = true; window.__hwyParked = v;
     const p = cb.Peds.spawnAt(-397.5, 693, { tag: 'hwytest', h: Math.PI });
     window.__hwyPed = p; p.state = 'wait'; p.hp0 = p.hp;
     window.__hwyPin = () => { const q = window.__hwyPed; if (q && !q.rag) { q.x = -397.5; q.z = 693; q.vx = q.vz = 0; } };
@@ -66,7 +67,8 @@ export async function highway({ ev, shot, step }) {
   await look('over-the-parked-car', [-370, 14, 714], [-401, 6, 700]);
   r = r.concat(await until(['KeyW'], 'cb.Player.vehicle.z > 790', carProbe, 600));
   await shot('down-the-ramp');
-  r = r.concat(await until(['KeyW'], 'cb.Player.vehicle.z > 845', carProbe, 600));
+  // (braking from here, it stops a good 30 m short of the post's south fence)
+  r = r.concat(await until(['KeyW'], 'cb.Player.vehicle.z > 835', carProbe, 600));
   r = r.concat(await until(['KeyS'], 'cb.Player.vehicle.speed < 0.3', carProbe, 400));
   await shot('stopped-at-the-bottom');
   {
@@ -77,9 +79,9 @@ export async function highway({ ev, shot, step }) {
     ok('along the deck at over 100 km/h', top > 27.78, { kmh: +(top * 3.6).toFixed(1), onDeckFrames: span.filter(q => q[7]).length, spanFrames: span.length });
     ok('off the far ramp and back on the ground, not a scratch on it (no snagging at the ramp ends)', last[2] > 880 && Math.abs(last[1] - 0.15) < 0.01 && last[6] >= 999, { end: last });
   }
-  const after = await ev(() => { const v = window.__hwyParked, p = window.__hwyPed; return { x: v.x, y: v.y, z: v.z, h: v.h, hp: v.health, asleep: v.asleep, ped: { rag: !!p.rag, state: p.state, hp: p.hp, hp0: p.hp0, y: +p.y.toFixed(2) } }; });
-  ok('the car parked under the deck is untouched by the one driving over it', Math.abs(after.x - parked.x) < 1e-6 && Math.abs(after.z - parked.z) < 1e-6 && Math.abs(after.y - parked.y) < 1e-6 && after.hp === parked.hp && after.asleep, { before: parked, after });
-  ok('and the man standing under the deck is not knocked down by it (the people\'s car check is by height)', !after.ped.rag && after.ped.state !== 'fly' && after.ped.hp === after.ped.hp0, after.ped);
+  const after = await ev(() => { const v = window.__hwyParked, p = window.__hwyPed; return { removed: !!v.removed, pedGone: !!p.removed, x: v.x, y: v.y, z: v.z, h: v.h, hp: v.health, asleep: v.asleep, ped: { rag: !!p.rag, state: p.state, hp: p.hp, hp0: p.hp0, y: +p.y.toFixed(2) } }; });
+  ok('the car parked under the deck is untouched by the one driving over it', !after.removed && Math.abs(after.x - parked.x) < 1e-6 && Math.abs(after.z - parked.z) < 1e-6 && Math.abs(after.y - parked.y) < 1e-6 && after.hp === parked.hp && after.asleep, { before: parked, after });
+  ok('and the man standing under the deck is not knocked down by it (the people\'s car check is by height)', !after.pedGone && !after.ped.rag && after.ped.state !== 'fly' && after.ped.hp === after.ped.hp0, after.ped);
 
   // ===== 2. a car driven underneath, across under the span between two pier pairs, passes clear =====
   await clear();
@@ -100,16 +102,17 @@ export async function highway({ ev, shot, step }) {
     const a = cb.Vehicles.spawn('sedan', -397.5, 650, Math.PI, { y: 9 });
     const b = cb.Vehicles.spawn('van', -404.5, 520, 0, { y: 5 });
     const c = cb.Vehicles.spawn('compact', -396, 690, 0);
+    for (const v of [a, b, c]) v.missionCar = true;
     window.__hwyS = [a, b, c];
     cb.Player.place(-380, 600, 0);
     return { a: [a.y, a.onDeck], b: [+b.y.toFixed(4), b.onDeck, +H.deckAt(-404.5, 520, 99).toFixed(4)], c: [c.y, c.onDeck] };
   });
   await step(3);
-  const sp1 = await ev(() => { const [a, b, c] = window.__hwyS; a.asleep = false; a.vx = 0; a.vz = -4; return { a: [a.y, a.z], b: [+b.y.toFixed(4), +b.z.toFixed(4), b.asleep], c: [c.y] }; });
+  const sp1 = await ev(() => { const [a, b, c] = window.__hwyS; a.asleep = false; a.vx = 0; a.vz = -4; return { a: [a.y, a.z], b: [+b.y.toFixed(4), +b.z.toFixed(4), b.asleep], c: [c.y], gone: [a, b, c].filter(v => v.removed).length }; });
   await step(3);
   const sp2 = await ev(() => { const [a] = window.__hwyS; return { a: [+a.y.toFixed(4), +a.z.toFixed(2), a.onDeck] }; });
   await look('spawned-on-the-deck', [-372, 16, 612], [-401, 7, 660]);
-  ok('a car spawned on the deck (at y 9) stands on it, and stays on it standing and rolling along', sp0.a[0] === 9 && sp0.a[1] && sp1.a[0] === 9 && sp2.a[0] === 9 && sp2.a[1] < 649 && sp2.a[2], { sp0: sp0.a, sp1: sp1.a, sp2: sp2.a });
+  ok('a car spawned on the deck (at y 9) stands on it, and stays on it standing and rolling along', !sp1.gone && sp0.a[0] === 9 && sp0.a[1] && sp1.a[0] === 9 && sp2.a[0] === 9 && sp2.a[1] < 649 && sp2.a[2], { sp0: sp0.a, sp1: sp1.a, sp2: sp2.a });
   ok('one spawned on a ramp at a rough height stands on the ramp, held there by its brakes; one spawned under the deck stands on the ground', Math.abs(sp0.b[0] - sp0.b[2]) < 1e-3 && Math.abs(sp1.b[1] - 520) < 0.05 && Math.abs(sp1.b[0] - sp0.b[0]) < 0.01 && sp0.c[0] === 0.15 && !sp0.c[1] && sp1.c[0] === 0.15, { sp0, sp1 });
 
   // ===== 4. on foot up the ramp and along the deck =====
@@ -127,7 +130,7 @@ export async function highway({ ev, shot, step }) {
   }
 
   // ===== 5. out of a car up on the deck, and knocked down up there: on the deck =====
-  await ev(() => { const cb = window.__cb, v = cb.Vehicles.spawn('sedan', -397.5, 690, Math.PI, { y: 9 }); window.__hwyCar = v; cb.Player.place(-397.5, 692, Math.PI); cb.Game.enterVehicle(v); });
+  await ev(() => { const cb = window.__cb, v = cb.Vehicles.spawn('sedan', -397.5, 690, Math.PI, { y: 9 }); v.missionCar = true; window.__hwyCar = v; cb.Player.place(-397.5, 692, Math.PI); cb.Game.enterVehicle(v); });
   await step(0.5);
   await ev(() => { window.__cb.Game.exitVehicle(); });
   r = await until([], 'cb.Player.state === "foot" && !cb.Player.vehicle', '[+cb.Player.y.toFixed(3), cb.Player.state]', 150);
@@ -151,6 +154,7 @@ export async function highway({ ev, shot, step }) {
   const flt = await ev(() => {
     const cb = window.__cb, H = window.__cbHwy, V = cb.Vehicles;
     const under = V.spawn('sedan', -401, 712, Math.PI), over = V.spawn('sedan', -401, 700, Math.PI, { y: 9 }), ahead = V.spawn('sedan', -401, 688, Math.PI, { y: 9 });
+    for (const v of [under, over, ahead]) v.missionCar = true;
     window.__hwyF = [under, over, ahead];
     cb.Game.frame(1 / 30);
     const o1 = H.obstacleAhead(under, 0, -1, 30), o2 = H.obstacleAhead(over, 0, -1, 30);
