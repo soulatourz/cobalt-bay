@@ -2989,3 +2989,4 @@ export { chop } from "./chop.mjs";
 export { staff } from "./staff.mjs";
 export { v63 } from "./v63.mjs";
 export { mansion } from "./mansion.mjs";
+export { highway } from "./highway.mjs";
