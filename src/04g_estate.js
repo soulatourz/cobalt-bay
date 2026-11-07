@@ -599,6 +599,6 @@ function makeWoodTexture() {
     }
     g.fillStyle = 'rgba(40,25,10,0.45)'; g.fillRect(x, 0, 1.5, 1024);
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso;
+  const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso;
   return t;
 }

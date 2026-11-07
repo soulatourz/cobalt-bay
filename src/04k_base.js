@@ -71,7 +71,8 @@ function makeBaseAtlas() {
   { const x = 1664, y = 896, w = 228, h = 128; g.fillStyle = '#4a5248'; g.fillRect(x, y, w, h); g.fillStyle = '#6a6e68'; g.fillRect(x + 40, y, 40, h); g.fillStyle = '#3a4038'; g.fillRect(x + 130, y + 30, 50, 40); g.strokeStyle = '#e8e8e0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + w / 2 - 20, y + h / 2); g.lineTo(x + w / 2 + 20, y + h / 2); g.moveTo(x + w / 2, y + h / 2 - 20); g.lineTo(x + w / 2, y + h / 2 + 20); g.stroke(); txt(x + 4, y + 4, 80, 20, 'CAM 3', '#e8e8e0', null, 600, 0.8); }
   // a health poster: a heart and the line
   { const x = 1920, y = 896, w = 128, h = 128; g.fillStyle = '#f4f2ea'; g.fillRect(x, y, w, h); g.fillStyle = '#c8302a'; g.beginPath(); g.moveTo(x + 64, y + 82); g.bezierCurveTo(x + 20, y + 52, x + 34, y + 18, x + 64, y + 38); g.bezierCurveTo(x + 94, y + 18, x + 108, y + 52, x + 64, y + 82); g.fill(); txt(x, y + 92, w, 28, 'STAY READY', '#2e4a32', null, 800, 0.86); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  // (the canvas let go once it's on the GPU: GpuOnly.texture, 04ab_light)
+  const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
   return t;
 }
 const BASE_CELLS = { n36: [0, 0, 256, 256], n18: [256, 0, 256, 256], name: [512, 0, 1024, 128], sub: [512, 128, 1024, 128], warn: [1536, 0, 512, 256],

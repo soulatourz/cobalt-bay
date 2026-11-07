@@ -74,7 +74,8 @@ function makePHQAtlas() {
   textFit('police', 'POLICE', '#f4f4f0', 0.86, 900, 0.98);
   textFit('lotText', 'POLICE VEHICLES ONLY', '#f2efe6', 0.6, 800);
   { const [x, y, w, h] = at('exitSign'); g.fillStyle = '#1a5a2a'; g.fillRect(x, y, w, h); textFit('exitSign', 'EXIT', '#f2fff2', 0.7, 900, 0.8); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  // (the canvas let go once it's on the GPU: GpuOnly.texture, 04ab_light)
+  const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
   return t;
 }
 

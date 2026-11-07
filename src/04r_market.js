@@ -480,7 +480,9 @@ const MarketGfx = {
   },
   uvRect(W, H, x, y, w, h) { return [x / W, 1 - (y + h) / H, (x + w) / W, 1 - y / H]; },
   canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; },
-  tex(c, rep) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } return t; },
+  // (the canvas let go once the picture is on the GPU, unless it's drawn on again: GpuOnly.texture, 04ab_light; the
+  // market's, the cinema's, the bowling alley's, the hotel's and the pier's pictures all come through here)
+  tex(c, rep) { const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } return t; },
   // ---------- textures ----------
   // the store's floor: polished vinyl tiles, 30 cm, the odd one a shade darker (the canvas covers 2.4 m)
   floorTex() {

@@ -193,19 +193,38 @@ const GpuOnly = {
   free() { GpuOnly.bytes += this.array.byteLength; GpuOnly.n++; this.array = null; },
   geo(g) {
     if (!this.on || !g) return g;
+    // (what three.js and Box3.setFromObject would otherwise work out from the arrays later)
     if (!g.boundingSphere) g.computeBoundingSphere();
+    if (!g.boundingBox) g.computeBoundingBox();
     for (const k in g.attributes) g.attributes[k].onUpload(GpuOnly.free);
     if (g.index) g.index.onUpload(GpuOnly.free);
     return g;
   },
-  // a texture drawn once on a canvas: the canvas let go once the picture is on the GPU (redraw() makes it again if a
-  // lost context comes back and the city with it)
+  // a texture drawn on a canvas: the canvas let go once the picture is on the GPU. Whoever still holds the canvas to
+  // draw on it again (a TV, a board of room numbers) gets it back as they set needsUpdate, and it's kept from then
+  // on; one nobody holds is gone, and nobody can have drawn on it. redraw() makes it again if a lost context comes
+  // back with the city (without one, it's let go only when the geometry is too: GpuOnly.on).
   canvasBytes: 0,
   texture(tex, redraw) {
+    if (!tex || !tex.image || !tex.image.getContext || (!this.on && !redraw)) return tex;
     const size = { width: tex.image.width, height: tex.image.height };
-    const release = () => { tex.onUpdate = null; GpuOnly.canvasBytes += size.width * size.height * 4; tex.image = size; };
+    let ref = null, kept = false;
+    const release = () => {
+      tex.onUpdate = null;
+      if (kept || !tex.image || !tex.image.getContext) return;
+      ref = new WeakRef(tex.image); tex.image = size;
+      GpuOnly.canvasBytes += size.width * size.height * 4;
+    };
     tex.onUpdate = release;
-    if (redraw) renderer.domElement.addEventListener('webglcontextrestored', () => { if (GpuOnly.lost) return; tex.image = redraw(); tex.needsUpdate = true; tex.onUpdate = release; });
+    Object.defineProperty(tex, 'needsUpdate', { configurable: true, set(v) {
+      if (v !== true) return;
+      if (tex.image === size) { const c = ref && ref.deref(); if (!c) return; tex.image = c; kept = true; GpuOnly.canvasBytes -= size.width * size.height * 4; }
+      tex.version++; tex.source.needsUpdate = true;
+    } });
+    // (a copy shares the picture: one that's been copied keeps its canvas)
+    const clone = tex.clone;
+    tex.clone = function () { if (tex.image === size) { const c = ref && ref.deref(); if (c) tex.image = c; } kept = true; return clone.call(this); };
+    if (redraw) renderer.domElement.addEventListener('webglcontextrestored', () => { if (GpuOnly.lost) return; tex.image = redraw(); kept = false; tex.version++; tex.source.needsUpdate = true; tex.onUpdate = release; });
     return tex;
   },
   init() {
