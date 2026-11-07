@@ -99,6 +99,7 @@ class NpcDog {
 
 // states that take someone out of a line, off a chair or away from a post
 const LIFE_GONE = new Set(['flee', 'fly', 'down', 'getup', 'fight', 'cower', 'handsup', 'film', 'watch', 'call']);
+const _lifePark = [];
 const CityLife = {
   pedK: 1, carK: 1, rhythmT: 0, shopT: 0, slowT: 0, terraces: [], carts: [], clubs: new Map(), walkers: [], porches: new Map(), peds: new Set(),
   // pedestrians and traffic through the day (a share of the usual numbers)
@@ -171,7 +172,8 @@ const CityLife = {
       const dd = d2(v.x, v.z, px, pz);
       if (dd < 40 * 40 || dd > 150 * 150) continue;
       const fx = Math.sin(v.h), fz = Math.cos(v.h), rx = -Math.cos(v.h), rz = Math.sin(v.h);
-      for (const sp of City.parking) {
+      // (the spaces up to 41 m off: a space it can take is 14-40 m ahead and up to 3.2 m to the side)
+      for (const sp of Parking.near(v.x, v.z, 41, _lifePark)) {
         if (sp.car || sp.kind !== 'curb') continue;
         const dx = sp.x - v.x, dz = sp.z - v.z, along = dx * fx + dz * fz;
         if (along < 14 || along > 40) continue;

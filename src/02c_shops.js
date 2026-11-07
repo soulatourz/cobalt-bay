@@ -186,6 +186,12 @@ const Shops = {
     for (const n of idx) out.push(L[n]);
     return out;
   },
+  // the farthest any shop's spot outside (out) is from its door: a search by the spots outside within r looks
+  // through Shops.near(x, z, r + gap())
+  gap() {
+    if (this._gl !== this.list || this._gn !== this.list.length) { this._gl = this.list; this._gn = this.list.length; this._gap = 0; for (const s of this.list) this._gap = Math.max(this._gap, Math.hypot(s.out.x - s.door.x, s.out.z - s.door.z)); }
+    return this._gap + 0.5;
+  },
 };
 
 // a rectangle minus some rectangles inside it, as a few boxes (rows of cells, merged down the rows)

@@ -69,6 +69,26 @@ const Parking = {
     }
     return meter ? 'meter' : 'curb';
   },
+  // the city's parking spaces within r of (x, z), in City.parking's own order (so whoever goes through them finds the
+  // same one first as when they went through the whole list). The spaces are listed by 80 m cell, made the first
+  // time and again whenever the list changes (they don't move), so only the cells round the point are looked at
+  // instead of every space in the city: the cars parking (Traffic, CityLife.tryPark) and the driver (Staff).
+  near(x, z, r, out = []) {
+    out.length = 0;
+    const L = City.parking, C = 80, idx = this._ni || (this._ni = []), r2 = r * r;
+    if (this._pl !== L || this._pn !== L.length) {
+      this._pl = L; this._pn = L.length; const M = this._pc = new Map();
+      L.forEach((s, n) => { const k = Math.floor(s.x / C) * 65536 + Math.floor(s.z / C); let a = M.get(k); if (!a) M.set(k, a = []); a.push(n); });
+    }
+    idx.length = 0;
+    for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
+      const a = this._pc.get(i * 65536 + j);
+      if (a) for (const n of a) if (d2(x, z, L[n].x, L[n].z) < r2) idx.push(n);
+    }
+    if (idx.length > 1) idx.sort((p, q) => p - q);
+    for (const n of idx) out.push(L[n]);
+    return out;
+  },
   // the street furniture near a point on the sidewalk (from a grid built once)
   curbThings(x, z) {
     if (!this.grid) {

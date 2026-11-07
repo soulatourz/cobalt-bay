@@ -407,8 +407,11 @@ const Traffic = {
       for (const v of Vehicles.list) if (v.parkedSpot) parked++;
       // (more along the curbs when the city is busier)
       const cap = Math.round((Save.d.settings.quality === 'high' ? 42 : 26) * clamp(0.7 + 0.3 * Crowds.lv()[1] * Crowds.auto, 0.8, 1.45));
-      for (let k = 0; k < 40 && parked < cap; k++) {
-        const sp = City.parking[(Math.random() * City.parking.length) | 0];
+      // (a few tries a tick among the spaces within reach: V66's city has three times the spaces, and 40 tries over
+      // all of them came to under one useful try a tick, where the old city's came to two or three)
+      const near = Parking.near(px, pz, 165, this._pkNear || (this._pkNear = []));
+      for (let k = 0; k < 4 && parked < cap && near.length; k++) {
+        const sp = near[(Math.random() * near.length) | 0];
         if (sp.car) continue;
         // (the depots' spots keep their own vehicles: CityJobs)
         if (sp.tag && sp.tag !== 'taxi') continue;
