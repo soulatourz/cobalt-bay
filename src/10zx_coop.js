@@ -146,12 +146,21 @@ const Coop = {
     };
   },
   // someone else's look: only the fields ours has, each the same kind of thing (anything else is dropped), then filled in
+  // (the words a look can have, field by field: everything this game's own looks use, from a few hundred made up at
+  // random and yours; a colour is any colour. Anything else could leave a figure without a part to draw)
+  lookVals() {
+    if (this._lv) return this._lv;
+    const V = {}, add = (L) => { for (const k in L) if (typeof L[k] === 'string') (V[k] = V[k] || new Set()).add(L[k]); };
+    for (let i = 0; i < 400; i++) { try { add(randomLook()); } catch (e) { break; } }
+    add(Player.look);
+    return (this._lv = V);
+  },
   cleanLook(L) {
-    const ref = Player.look, o = {};
+    const ref = Player.look, o = {}, V = this.lookVals();
     for (const k in ref) {
       if (!(k in L)) continue;
       const a = ref[k], b = L[k];
-      if (typeof a === 'string' || (a === null && typeof b === 'string')) { if (typeof b === 'string' && b.length <= 32 && !/[<>]/.test(b)) o[k] = b; }
+      if (typeof a === 'string' || (a === null && typeof b === 'string')) { if (typeof b === 'string' && (/^#[0-9a-fA-F]{6}$/.test(b) || (V[k] && V[k].has(b)))) o[k] = b; }
       else if (typeof a === 'number' || (a === null && typeof b === 'number')) { if (typeof b === 'number' && isFinite(b)) o[k] = clamp(b, -10, 10); }
       else if (typeof a === 'boolean') { if (typeof b === 'boolean') o[k] = b; }
       else if (Array.isArray(a)) { if (Array.isArray(b) && b.length <= 12 && b.every(x => typeof x === 'number' && isFinite(x))) o[k] = b.map(x => clamp(x, -10, 10)); }
@@ -233,7 +242,9 @@ const Coop = {
     if (R.ped && !R.ped.removed && !R.lookNew) return;
     this.dropPed(R);
     R.lookNew = false;
-    const p = Peds.spawnAt(S.x, S.z, { look: R.look, state: 'remote', h: S.h, noMind: true, tag: 'remote' });
+    let p;
+    // (a look this game can't draw after all: someone ordinary instead)
+    try { p = Peds.spawnAt(S.x, S.z, { look: R.look, state: 'remote', h: S.h, noMind: true, tag: 'remote' }); } catch (e) { R.look = fillLook(null); p = Peds.spawnAt(S.x, S.z, { look: R.look, state: 'remote', h: S.h, noMind: true, tag: 'remote' }); }
     p.remote = R; p.maxHp = p.hp = 1e6; p.curious = false;
     p.rx = S.x; p.ry = S.y; p.rz = S.z; p.rh = S.h; p.y = S.y;
     // (untouchable here: what happens to them happens in their own city)
