@@ -6,6 +6,7 @@
 // ============================================================
 const TSTOP = {
   speed: 29,                 // m/s: about 65 mph, 105 km/h, on city streets
+  hwySpeed: 37,              // m/s: about 83 mph, 133 km/h, on the Bay Loop (its limit is 100 km/h)
   sight: 60, close: 24,      // how far a patrol car sees an offence (with a clear line), and sees it regardless
   pullTime: 16,              // seconds to stop once the lights come on
   cool: 150,                 // after a ticket, a while before the next
@@ -28,10 +29,12 @@ const TrafficStops = {
     const u = this.witness(v);
     if (u) this.begin(u, off);
   },
+  // how fast is too fast here: on the Bay Loop's deck, its own (V66)
+  limitFor(v) { return typeof BayLoop !== 'undefined' && v.onDeck && BayLoop.onLoop(v.x, v.z) ? TSTOP.hwySpeed : TSTOP.speed; },
   offence(v) {
-    const sp = v.speed;
+    const sp = v.speed, lim = this.limitFor(v);
     // speeding
-    if (sp > TSTOP.speed) return { kind: 'speeding', what: `Speeding, ${Units.speed(sp)} ${Units.speedLabel().toLowerCase()}`, fine: 150 + Math.round((sp - TSTOP.speed) * 2) * 25 };
+    if (sp > lim) return { kind: 'speeding', what: `Speeding, ${Units.speed(sp)} ${Units.speedLabel().toLowerCase()}`, fine: 150 + Math.round((sp - lim) * 2) * 25 };
     // through a red light: into a signalled crossing while it shows red your way
     const i = Math.round(v.x / P), j = Math.round(v.z / P), n = Signals.control(i, j);
     const inside = !!n && n.type === 'signal' && Math.abs(v.x - i * P) < HR - 1 && Math.abs(v.z - j * P) < HR - 1;
@@ -108,7 +111,7 @@ const TrafficStops = {
         cop.target = this.spot(v, cop);
       } else if (c.t > TSTOP.pullTime) this.fail('Failed to stop for the police');
       // still flooring it a few seconds after the lights came on, or pulling away from them: that's running
-      else if (v && c.t > 7 && v.speed > TSTOP.speed) this.fail('Failed to stop for the police');
+      else if (v && c.t > 7 && v.speed > this.limitFor(v)) this.fail('Failed to stop for the police');
       else if (c.t > 5 && Math.hypot(u.x - ref.x, u.z - ref.z) > 110) this.fail('Fled from the police');
       return;
     }
@@ -209,6 +212,8 @@ const TrafficStops = {
         // (not under the elevated line: its piers stand along the curb, and a car stopped short of them would block
         // the lane, with the officer walking up through the traffic queuing behind it)
         if (typeof Metro !== 'undefined' && (Metro.under(v.x, v.z, 4) || Metro.under(v.x + fx * 30, v.z + fz * 30, 4))) continue;
+        // (V66: nor under the Bay Loop, for the same reason)
+        if (typeof BayLoop !== 'undefined' && BayLoop.ready && (BayLoop.under(v.x, v.z, 4) || BayLoop.under(v.x + fx * 30, v.z + fz * 30, 4))) continue;
         this.npc = { u, v, ph: 'pull', t: 0, cruise: v.ai.cruise };
         // (over to the curb)
         if (v.ai.route) { v.ai.offset = 5.6; v.ai.path = buildLanePath(v.ai.route, 5.6); }

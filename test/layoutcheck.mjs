@@ -46,7 +46,8 @@ const BROWSER = ['window', 'document', 'navigator', 'localStorage', 'sessionStor
 const WANT = ['City', 'genCity', 'decorateCity', 'Garages', 'Dealer', 'Street', 'Shops', 'Money', 'Metro', 'impoundLayout', 'Parking', 'buildCollision',
   'initBlockGrid', 'blockAt', 'P', 'HR', 'SW', 'NX', 'NZ', 'W', 'H', 'OLD_NX', 'OLD_NZ', 'V28_NX', 'SEA_Z', 'BAY_X', 'BAY_QX', 'QUAY_S', 'QUAY_S2', 'QUAY_E',
   'JX0', 'JX1', 'JETTY_END', 'BEACH_Z0', 'SHORE_Z', 'DMAP', 'DIST', 'PARK', 'STAD', 'SUPERS', 'nodeValid', 'nodeNeighbors', 'nearestNode', 'gridRoute', 'onRoad',
-  'districtAt', 'districtName', 'wealthAt', 'groundHeight', 'surfaceAt', 'waterSurfaceAt', 'landAt', 'SURF', 'Banks', 'Camps'];
+  'districtAt', 'districtName', 'wealthAt', 'groundHeight', 'surfaceAt', 'waterSurfaceAt', 'landAt', 'SURF', 'Banks', 'Camps',
+  'Highway', 'BayLoop', 'BAYLOOP', 'Decks', 'DECK', 'deckAt', 'floorAt', 'resolveCircle', 'raycastStatic', 'Freeway', 'LANE', 'Traffic', 'buildLanePath', 'pathFollow'];
 export function loadGame(root = ROOT) {
   const dir = new URL('src/', root);
   let js = '';
@@ -71,7 +72,9 @@ export function loadGame(root = ROOT) {
 export function runLayout(g) {
   const steps = [['genCity', () => g.genCity()], ['decorateCity', () => g.decorateCity()], ['Garages', () => g.Garages.layout()], ['Dealer', () => g.Dealer.layout()],
     ['Street', () => g.Street.layout()], ['Shops', () => g.Shops.layout()], ['Money', () => g.Money.layout()], ['Metro', () => g.Metro.layout()],
-    ['impound', () => g.impoundLayout()], ['Parking', () => g.Parking.layout()], ['collision', () => g.buildCollision()], ['blockGrid', () => g.initBlockGrid()]];
+    ['impound', () => g.impoundLayout()], ['Parking', () => g.Parking.layout()],
+    // (V66: the freeway's decks, as boot() lays them out, before the collision is indexed)
+    ['Highway', () => g.Highway && g.Highway.layout()], ['collision', () => g.buildCollision()], ['blockGrid', () => g.initBlockGrid()]];
   const ms = {};
   for (const [n, f] of steps) { const c = process.cpuUsage(); f(); const d = process.cpuUsage(c); ms[n] = Math.round((d.user + d.system) / 1000); }
   return ms;

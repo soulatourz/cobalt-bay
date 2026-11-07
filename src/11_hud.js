@@ -120,6 +120,8 @@ const HUD = {
     g.stroke();
     g.fillStyle = '#d9822b';
     for (const r of City.ramps) { g.save(); g.translate(r.x, r.z); g.rotate(-r.h); g.fillRect(-3, -6, 6, 12); g.restore(); }
+    // (V66: the Bay Loop, a pale band over its streets: 02w_bayloop.js)
+    if (typeof BayLoop !== 'undefined') BayLoop.drawMap(g);
     if (typeof Metro !== 'undefined' && Metro.path.length) {
       g.strokeStyle = '#3f7fe8'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
       g.beginPath(); Metro.path.forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.stroke();
@@ -363,6 +365,9 @@ const HUD = {
     const fx = Math.sin(Player.h), fz = Math.cos(Player.h);
     const look = Player.vehicle ? 18 : 4;
     const a = nearestNode(Player.x + fx * look, Player.z + fz * look), b = nearestNode(obj.x, obj.z);
+    // (V66: a route that takes the Bay Loop where that's quicker, or from on it: 08b_freeway.js; else the streets)
+    const fw = typeof Freeway !== 'undefined' && Freeway.ready ? Freeway.gps(a, b, obj) : null;
+    if (fw) { this.gps = fw; return; }
     const route = gridRoute(a, b);
     if (!route) { this.gps = [{ x: Player.x, z: Player.z }, { x: obj.x, z: obj.z }]; return; }
     const pts = [{ x: Player.x, z: Player.z }];

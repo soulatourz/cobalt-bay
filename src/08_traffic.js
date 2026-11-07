@@ -180,6 +180,8 @@ const Traffic = {
     else if (ai.mode === 'fuel') Fuel.drive(v, ai, dt);
     else if (ai.mode === 'idle') { v.throttle = 0; v.handbrake = true; v.steer = 0; }
     else if (ai.mode === 'air') Aircraft.autopilot(v, dt);
+    // (V66: on the Bay Loop, along its lanes: 08b_freeway.js)
+    else if (ai.mode === 'hwy') Freeway.drive(v, ai, dt);
   },
   driveTraffic(v, ai, dt) {
     ai.panic = Math.max(0, ai.panic - dt);
@@ -194,6 +196,8 @@ const Traffic = {
       ai.route.shift(); ai.seg = Math.max(0, ai.seg - 1);
       this.extend(ai);
     }
+    // (V66: now and then a car heading for the Bay Loop takes an on-ramp: 08b_freeway.js)
+    if (ai.mode === 'traffic' && typeof Freeway !== 'undefined' && Freeway.ready) { Freeway.maybeEnter(v, ai); if (v.ai !== ai) return; }
     if (ai.off > 16) this.reroute(v);
     v.indicate = ai.turnType && ai.turnDist < 34 && ai.panic <= 0 ? (ai.turnType === 1 ? 1 : -1) : 0;
     // reversing out of trouble
@@ -334,6 +338,8 @@ const Traffic = {
     if (best) best.remove();
   },
   trySpawn() {
+    // (V66: near the Bay Loop some of the new traffic starts on it: 08b_freeway.js)
+    if (typeof Freeway !== 'undefined' && Math.random() < Freeway.share() && Freeway.trySpawn()) return;
     const px = Player.x, pz = Player.z;
     // (on a road 55 to 150 m off, or almost half the time one ahead where the camera's looking, so the street
     // you see has its traffic too; never popping up in plain view closer than 110 m, only where a building
