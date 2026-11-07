@@ -9,7 +9,7 @@ export async function drivethru({ ev, shot, step, press }) {
   const L = await ev(() => {
     const cb = window.__cb, D = cb.City.driveThrus[0];
     if (!D) return null;
-    return { key: D.key, zl: D.zl, B: D.bldg, win: D.win, board: D.board, drives: cb.City.drives.length, mine: D.drives.length, shop: D.shop && { name: D.shop.name, kind: D.shop.kind, open: cb.Shops.open(D.shop, 12.6), closed: !cb.Shops.open(D.shop, 3) }, stalls: D.stalls.length, ground: cb.City.blockGround[D.bj * 18 + D.bi] };
+    return { key: D.key, zl: D.zl, B: D.bldg, win: D.win, board: D.board, drives: cb.City.drives.length, mine: D.drives.length, shop: D.shop && { name: D.shop.name, kind: D.shop.kind, open: cb.Shops.open(D.shop, 12.6), closed: !cb.Shops.open(D.shop, 3) }, stalls: D.stalls.length, ground: cb.City.blockGround[D.bj * cb.NX + D.bi] };
   });
   ok('a drive-thru on its block: the lane, the restaurant, its dining room a shop (six till one), the driveways, its parking', L && L.key === '9,3' && L.mine === 4 && L.drives >= 12 && L.shop && L.shop.name === 'COMET BURGER' && L.shop.kind === 'restaurant' && L.shop.open && L.shop.closed && L.stalls > 30 && L.ground === 10, L);
   if (!L) { done(); return; }
