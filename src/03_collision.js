@@ -256,3 +256,7 @@ function pointFree(x, z, r, y) {
   }
   return true;
 }
+// (V65) the ground under something at height y: the street, or a raised road deck within a step under it (deckAt,
+// 02v_highway.js). What vehicles stand on: the street under a viaduct never lifts anything up onto it, and the deck
+// never lets what's on it drop through. Away from the decks it's just groundHeight.
+function groundAt(x, z, y) { const g = groundHeight(x, z), d = deckAt(x, z, y); return d > g ? d : g; }

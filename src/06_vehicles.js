@@ -37,6 +37,9 @@ class Vehicle {
     this.gear = 1; this.rpm = 850; this.shiftT = 0; this.axs = 0; this.ays = 0; this.onGround = true; this.inWater = 0;
     this.surfMu = 1; this.surfRoll = 0.012; this.surfBump = 0; this.surfT = 0; this.assist = false; this.tqMul = 1; this.dead = false;
     this.y = groundHeight(x, z); this.vy = 0; this.airTime = 0;
+    // (V65: spawned at a height, opts.y, it stands on the road deck there: 02v_highway.js)
+    this.onDeck = false;
+    if (opts.y !== undefined) { const dk = deckAt(x, z, opts.y); if (dk > this.y) { this.y = dk; this.onDeck = true; } }
     this.health = 1000; this.burn = 0;
     this.driver = null; this.ai = null; this.isPlayer = false; this.asleep = !!opts.parked; this.parked = !!opts.parked;
     this.lastHit = 0; this.lastDent = 0; this.siren = false; this.wheelSpin = 0; this.slip = 0; this.delta = 0;
@@ -135,7 +138,8 @@ class Vehicle {
     if (T.boat) { Boat.step(this, T, dt); return; }
     this.surfT -= dt;
     if (this.surfT <= 0) {
-      this.surfT = 0.15; const s = this.surf = surfaceAt(this.x, this.z);
+      // (V65: up on a road deck it's the deck's asphalt, whatever the ground under it is)
+      this.surfT = 0.15; const s = this.surf = this.onDeck ? SURF.road : surfaceAt(this.x, this.z);
       // shredded tyres: running on the rims, sliding and shaking
       const b = this.burst;
       // (all-terrain tyres bite on dirt, grass and sand)
@@ -152,6 +156,7 @@ class Vehicle {
     this.fullLock = !this.isPlayer;
     if (this.landK) this.landK = Math.max(0, this.landK - dt * 2.2);
     if (T.tracked) tankPhysics(this, T, dt); else carPhysics(this, T, dt);
+    if (this.onDeck && this.onGround && this.slope && !T.tracked) this.gradePull(dt);
     this.collideStatic();
     this.followGround(dt);
     if (this.dead) { this.vx *= Math.exp(-1.2 * dt); this.vz *= Math.exp(-1.2 * dt); this.w *= Math.exp(-2 * dt); }
@@ -193,9 +198,20 @@ class Vehicle {
       if (-vn > 2.5) this.onImpact(-vn, cpx, cpz, null, nx, nz);
     }
   }
+  // (V65) on a deck's ramp, gravity along the slope: going up it slows the car, coming down it gathers speed. A car
+  // stopped on it with nothing on the pedals stays put, as it would on the brakes. Only on decks: the stunt ramps and
+  // the beach drive exactly as they always have.
+  gradePull(dt) {
+    if (Math.abs(this.fwd) < 0.5 && !(this.gas > 0.05)) return;
+    const a = GRAV * Math.sin(this.slope);   // (slope < 0 with the nose up: a pull back)
+    this.vx += Math.sin(this.h) * a * dt; this.vz += Math.cos(this.h) * a * dt;
+  }
   followGround(dt) {
     const T = this.t;
-    const gh = groundHeight(this.x, this.z);
+    // (V65: the ground is the street, or a road deck within a step of the wheels (02v_highway.js): a car on the
+    // street under a viaduct never feels it, and one up on it never drops through)
+    const g0 = groundHeight(this.x, this.z), dk = deckAt(this.x, this.z, this.y), gh = dk > g0 ? dk : g0;
+    this.onDeck = dk > g0;
     if (this.onGround) {
       if (gh < this.y - 0.3) {
         this.onGround = false; this.airTime = 0;
@@ -234,10 +250,10 @@ class Vehicle {
         if (this.isPlayer) Missions.onLanded(this);
       }
     }
-    // slope under the car (ramps, beach)
+    // slope under the car (ramps, beach; V65: and a deck's ramps, under each axle)
     if (this.onGround) {
       const sh = Math.sin(this.h), ch = Math.cos(this.h), zf = T.L / 2 - T.ohF, zr = -(T.L / 2 - T.ohR);
-      const gf = groundHeight(this.x + sh * (T.mo + zf), this.z + ch * (T.mo + zf)), gr = groundHeight(this.x + sh * (T.mo + zr), this.z + ch * (T.mo + zr));
+      const gf = groundAt(this.x + sh * (T.mo + zf), this.z + ch * (T.mo + zf), this.y), gr = groundAt(this.x + sh * (T.mo + zr), this.z + ch * (T.mo + zr), this.y);
       this.slope = damp(this.slope, -Math.atan2(gf - gr, zf - zr), 14, dt);
     }
     const ws = waterSurfaceAt(this.x, this.z);

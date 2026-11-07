@@ -485,7 +485,8 @@ const Game = {
   finishExit(v, x, z, h) {
     this.releaseCar(v, v.speed);
     Player.vehicle = null;
-    Player.place(x, z, h);
+    // (V65: out of a car up on a road deck, onto the deck)
+    Player.place(x, z, h, v.onDeck ? v.y : undefined);
     Input.setTouchLabels(false);
   },
   exitVehicle(force) {
@@ -516,7 +517,8 @@ const Game = {
     if (!force && sp <= 9) { if (Player.state === 'car') Player.beginExit(); return; }
     const cands = [doorSpot(v, 1), doorSpot(v, -1), v.local(0, v.t.L / 2 + 1), v.local(0, -v.t.L / 2 - 1)];
     let [ex, ez] = cands[0];
-    for (const [x, z] of cands) if (pointFree(x, z, 0.4)) { ex = x; ez = z; break; }
+    // (V65: exitFree: up on a road deck, a spot on the deck, not out over the parapet)
+    for (const [x, z] of cands) if (exitFree(v, x, z, 0.4)) { ex = x; ez = z; break; }
     this.releaseCar(v, sp);
     Player.vehicle = null;
     Player.place(ex, ez, v.h);
@@ -1068,6 +1070,8 @@ async function boot(hotData) {
     Money.layout();
     Metro.layout();
     impoundLayout(); Parking.layout();
+    // (V65: raised road decks, their boxes, piers and walkable slabs, before the collision is indexed: 02v_highway.js)
+    Highway.layout();
     buildCollision();
     initBlockGrid();
     await loading('Loading the art', 25);
@@ -1076,6 +1080,7 @@ async function boot(hotData) {
     initSky();
     initEnvironment();
     buildWorld();
+    HighwayArt.init();
     await loading('Fuelling the cars', 70);
     FX.init();
     Post.init();

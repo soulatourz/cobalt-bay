@@ -84,7 +84,9 @@ function speedControl(v, target) {
 function obstacleAhead(v, dirx, dirz, maxD) {
   let best = maxD, what = null;
   const rx = -dirz, rz = dirx, hw = v.t.Wd / 2;
-  const test = (ox, oz, ow, obj) => {
+  // (V65: anything on another level, up on a road deck or down on the street under it, isn't in the way: DECK.level)
+  const test = (ox, oz, ow, obj, oy) => {
+    if (Math.abs(oy - v.y) > DECK.level) return;
     const dx = ox - v.x, dz = oz - v.z;
     const ahead = dx * dirx + dz * dirz;
     if (ahead < 0.5 || ahead > best) return;
@@ -95,18 +97,18 @@ function obstacleAhead(v, dirx, dirz, maxD) {
   const ex = v.x + dirx * maxD, ez = v.z + dirz * maxD;
   const bx0 = Math.min(v.x, ex), bx1 = Math.max(v.x, ex), bz0 = Math.min(v.z, ez), bz1 = Math.max(v.z, ez);
   let cells = Bins.carsBox(bx0 - hw - 2.4, bz0 - hw - 2.4, bx1 + hw + 2.4, bz1 + hw + 2.4, _obCells);
-  for (let ci = 0; ci < cells.length; ci++) for (const o of cells[ci]) if (o !== v && !o.removed) test(o.x, o.z, o.t.Wd / 2 + 0.2, o);
+  for (let ci = 0; ci < cells.length; ci++) for (const o of cells[ci]) if (o !== v && !o.removed) test(o.x, o.z, o.t.Wd / 2 + 0.2, o, o.y);
   cells = Bins.pedsBox(bx0 - hw - 1.2, bz0 - hw - 1.2, bx1 + hw + 1.2, bz1 + hw + 1.2, _obCells);
   const pl = hw + 0.85;
   for (let ci = 0; ci < cells.length; ci++) for (const p of cells[ci]) {
-    if (p.removed) continue;
+    if (p.removed || Math.abs(p.y - v.y) > DECK.level) continue;
     // (the cheap test first: whether a walker is on the road only matters if they're in the way)
     const dx = p.x - v.x, dz = p.z - v.z, ahead = dx * dirx + dz * dirz;
     if (ahead < 0.5 || ahead > best || Math.abs(dx * rx + dz * rz) >= pl) continue;
     if (p.state === 'walk' && !onRoad(p.x, p.z)) continue;
     best = ahead; what = p;
   }
-  if (!Player.vehicle && !Player.riding) test(Player.x, Player.z, 0.4, Player);
+  if (!Player.vehicle && !Player.riding) test(Player.x, Player.z, 0.4, Player, Player.y);
   return what ? { d: best, o: what } : null;
 }
 const _obCells = [], _boxCells = [];
@@ -207,7 +209,8 @@ const Traffic = {
     if (ai.yieldT < -0.5 && ai.mode === 'traffic') {
       ai.yieldT = 0;
       for (const u of Vehicles.list) {
-        if (!u.siren || u.dead || u === v) continue;
+        // (V65: not for a siren on another level, on a road deck over the street or under it)
+        if (!u.siren || u.dead || u === v || Math.abs(u.y - v.y) > DECK.level) continue;
         const dx = u.x - v.x, dz = u.z - v.z, dd = dx * dx + dz * dz;
         if (dd > 32 * 32) continue;
         const behind = -(dx * Math.sin(v.h) + dz * Math.cos(v.h));
@@ -247,7 +250,8 @@ const Traffic = {
       if (dN > HR + 0.5 && dN < HR + 9) {
         const cells = Bins.carsBox(nx - HR, nz - HR, nx + HR, nz + HR, _boxCells);
         box: for (let ci = 0; ci < cells.length; ci++) for (const o of cells[ci]) {
-          if (o === v || o.dead || o.removed) continue;
+          // (V65: a car up on a road deck over the crossing isn't in it)
+          if (o === v || o.dead || o.removed || Math.abs(o.y - v.y) > DECK.level) continue;
           if (Math.abs(o.x - nx) < HR - 0.5 && Math.abs(o.z - nz) < HR - 0.5 && o.speed > 0.5) {
             const ofw = (o.vx * (nx - v.x) + o.vz * (nz - v.z));
             if (ofw < 0 || Math.abs(Math.sin(o.h - v.h)) > 0.5) { target = Math.min(target, Math.max(0, (dN - HR - 1.5) * 0.8)); blocked = true; break box; }
