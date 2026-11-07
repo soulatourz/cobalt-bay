@@ -115,12 +115,18 @@ function artDraw(g, key, x, y, w, h, mode = 'cover', fy = 0.5) {
   else { const s = Math.max(w / iw, h / ih), sw = w / s, sh = h / s; g.drawImage(img, (iw - sw) / 2, (ih - sh) * fy, sw, sh, x, y, w, h); }
   return true;
 }
+// a picture: packed into the page, or (the version to share, build.mjs --share) a file next to it, which can be slower,
+// or not come at all: then on without it rather than waiting for ever
+async function loadImg(uri) {
+  const img = new Image();
+  img.src = uri;
+  try { await img.decode(); } catch (e) { if (!img.complete) await new Promise(r => { img.onload = r; img.onerror = r; }); }
+  return img;
+}
 const Assets = {
   async load() {
     const jobs = Object.entries(ASSETS).map(async ([name, uri]) => {
-      const img = new Image();
-      img.src = uri;
-      try { await img.decode(); } catch (e) { await new Promise(r => { img.onload = r; img.onerror = r; }); }
+      const img = await loadImg(uri);
       const t = new THREE.Texture(img);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = maxAniso;
@@ -130,9 +136,7 @@ const Assets = {
     });
     // people: the face detail masks (data, not colour) and the packed meshes
     const faces = Object.entries(PEOPLE_TEX).map(async ([name, uri]) => {
-      const img = new Image();
-      img.src = uri;
-      try { await img.decode(); } catch (e) { await new Promise(r => { img.onload = r; img.onerror = r; }); }
+      const img = await loadImg(uri);
       const t = new THREE.Texture(img);
       t.colorSpace = THREE.NoColorSpace;
       t.anisotropy = maxAniso;
@@ -143,9 +147,7 @@ const Assets = {
     const fonts = ['44px Bungee', '44px Limelight', '44px Pacifico', '700 44px Oswald', '700 44px "Big Shoulders Display"', '600 30px "Barlow Semi Condensed"'];
     const fontJob = document.fonts ? Promise.race([Promise.all(fonts.map(f => document.fonts.load(f).catch(() => null))), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
     const art = Object.entries(typeof ART !== 'undefined' ? ART : {}).map(async ([name, uri]) => {
-      const img = new Image();
-      img.src = uri;
-      try { await img.decode(); } catch (e) { await new Promise(r => { img.onload = r; img.onerror = r; }); }
+      const img = await loadImg(uri);
       if (img.naturalWidth) Art[name] = img;
     });
     await Promise.all([...jobs, ...faces, ...art, PeopleData.load(), fontJob]);

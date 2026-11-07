@@ -11,7 +11,9 @@ const scenario = process.argv[2] || 'smoke';
 const W = Number(process.argv[3] || 960), H = Number(process.argv[4] || 540);
 const out = '/tmp/claude-0/shots/' + scenario + (process.argv[3] ? '-' + W + 'x' + H : '') + (process.env.TAG ? '-' + process.env.TAG : '');
 mkdirSync(out, { recursive: true });
-const server = http.createServer((req, res) => { const p = path.join(root, req.url.split('?')[0]); try { res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); res.end(readFileSync(p)); } catch (e) { res.writeHead(404); res.end(); } });
+// (each file with its type: the version to share loads its code as a module and its pictures as files, PAGE=share/test.html)
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.txt': 'text/plain' };
+const server = http.createServer((req, res) => { const p = path.join(root, req.url.split('?')[0]); try { const body = readFileSync(p); res.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); res.end(body); } catch (e) { res.writeHead(404); res.end(); } });
 await new Promise(r => server.listen(0, r));
 const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const mobile = scenario.startsWith('mobile');
@@ -37,7 +39,7 @@ await page.addInitScript(() => { window.__cbManual = true; });
 if (process.env.INITJS) await page.addInitScript({ content: process.env.INITJS });
 // (the co-op tests: a stand-in for the page's live connection, which only the claude.ai viewer gives a page)
 if (/^coop/.test(scenario)) await page.addInitScript({ path: new URL('./mockclaude.js', import.meta.url).pathname });
-await page.goto('http://localhost:' + server.address().port + '/test.html');
+await page.goto('http://localhost:' + server.address().port + '/' + (process.env.PAGE || 'test.html'));
 await page.waitForFunction(() => window.__cbReady === true, null, { timeout: 90000 });
 
 const ev = (fn, arg) => page.evaluate(fn, arg);

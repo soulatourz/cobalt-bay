@@ -11,8 +11,18 @@ const HEAD_C = { m: [0, 1.6763, 0.0419, 1.6663], f: [0, 1.6933, 0.0552, 1.6833] 
 // ---------- the packed meshes (src/03c_people.js) ----------
 const PeopleData = {
   geos: {}, bodies: {},
+  // (a file: three tries, a moment apart, then the reason, for the message on the loading screen)
+  async fetchText(url) {
+    for (let i = 0; ; i++) {
+      try { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + r.statusText); return (await r.text()).trim(); }
+      catch (e) { if (i >= 2) throw new Error(`the people's file (${url}) didn't load: ${e.message}`); await new Promise(res => setTimeout(res, 800)); }
+    }
+  },
   async load() {
-    const bin = Uint8Array.from(atob(PEOPLE_BLOB), c => c.charCodeAt(0));
+    // (packed into the page; or, in the version to share, a file of its own next to it: build.mjs --share)
+    const src = PEOPLE_BLOB;
+    const b64 = typeof src === 'string' ? src : await this.fetchText(src.url);
+    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const buf = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     for (const m of PEOPLE_MANIFEST.meshes) this.geos[m.name] = this.geometry(m, buf);
     // (each near body: the direction round its arms, for tattoos)
