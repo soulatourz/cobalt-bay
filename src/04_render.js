@@ -267,7 +267,7 @@ const AOMap = {
 
 // ---------- ground: streets, sidewalks, curbs, lawns, plazas, sand ----------
 const GROUND_GLSL = `
-uniform sampler2D uBlocks, tAsph, tAsphN, tConcG, tConcGN, tGrassG, tAO, tLampMap;
+uniform sampler2D uBlocks, uRoads, tAsph, tAsphN, tConcG, tConcGN, tGrassG, tAO, tLampMap;
 uniform vec4 uAORect, uLampRect;
 uniform float uTimeG, uLampOnG;
 uniform vec4 uDrv[16];
@@ -283,11 +283,31 @@ vec3 gNm(sampler2D t, vec2 uv, float s){ vec3 n = texture2D(t, uv).xyz * 2.0 - 1
 const float P = ${P.toFixed(1)}; const float HR = ${HR.toFixed(1)}; const float SW = ${SW.toFixed(1)};
 const float NX = ${NX.toFixed(1)}; const float NZ = ${NZ.toFixed(1)};
 const vec4 PARK = vec4(${PARK.x0.toFixed(1)}, ${PARK.z0.toFixed(1)}, ${PARK.x1.toFixed(1)}, ${PARK.z1.toFixed(1)});
-const vec4 STAD = vec4(${STAD.x0.toFixed(1)}, ${STAD.z0.toFixed(1)}, ${STAD.x1.toFixed(1)}, ${STAD.z1.toFixed(1)});
 const vec3 POND = vec3(${POND.x.toFixed(1)}, ${POND.z.toFixed(1)}, ${POND.r.toFixed(1)});
 float blockType(vec2 p){
   vec2 bi = clamp(floor(p / P), vec2(0.0), vec2(NX - 1.0, NZ - 1.0));
   return floor(texture2D(uBlocks, (bi + 0.5) / vec2(NX, NZ)).r * 255.0 / 20.0 + 0.5);
+}
+// is the block p is in (the nearest one, off the grid) land? (V65: the bay's blocks are water)
+bool landCell(vec2 p){
+  vec2 bi = clamp(floor(p / P), vec2(0.0), vec2(NX - 1.0, NZ - 1.0));
+  return texture2D(uBlocks, (bi + 0.5) / vec2(NX, NZ)).g > 0.5;
+}
+// the streets (02_city.js ROADS): at crossing n, r the street south, g the street east, b the crossing (1) or the
+// middle of a superblock (0.5); nothing off the grid
+vec4 roadsAt(vec2 n){
+  vec4 c = texture2D(uRoads, (clamp(n, vec2(0.0), vec2(NX, NZ)) + 0.5) / vec2(NX + 1.0, NZ + 1.0));
+  return (n.x < 0.0 || n.y < 0.0 || n.x > NX || n.y > NZ) ? vec4(0.0) : c;
+}
+// is the street along a line there, t along it (as streetAt in 02_city.js)? s0, s1: the crossings at the ends of the
+// stretch t is on, a the first's index along the line; seg: s0's byte for the stretch; dt: how far t is from the
+// nearest crossing (s0 when near0). Along a stretch with street, less the ground of a superblock it runs into; and
+// within a half road of a crossing (the streets' ends at the edges of the grid and by the water)
+bool streetLine(float seg, vec4 s0, vec4 s1, float t, float a, float dt, bool near0){
+  if (dt < HR && (near0 ? s0.b : s1.b) > 0.75) return true;
+  if (seg < 0.5) return false;
+  bool m0 = s0.b > 0.25 && s0.b < 0.75, m1 = s1.b > 0.25 && s1.b < 0.75;
+  return !(m0 && t - a * P < P - HR) && !(m1 && (a + 1.0) * P - t < P - HR);
 }
 vec3 concreteAt(vec2 p, float tone){
   vec2 q = vec2(p.x, -p.y) / 3.0;
@@ -316,9 +336,12 @@ void groundEval(vec2 p){
   vec2 ln = floor(p / P + 0.5);
   vec2 d = abs(p - ln * P);
   bool inParkX = p.x > PARK.x && p.x < PARK.z, inParkZ = p.y > PARK.y && p.y < PARK.w;
-  bool inStadX = p.x > STAD.x && p.x < STAD.z, inStadZ = p.y > STAD.y && p.y < STAD.w;
-  bool lineX = ln.x >= 0.0 && ln.x <= NX && p.y > -HR && p.y < H + HR && !(ln.x == 5.0 && inParkZ) && !(ln.x == 16.0 && inStadZ);
-  bool lineZ = ln.y >= 0.0 && ln.y <= NZ && p.x > -HR && p.x < W + HR && !(ln.y == 5.0 && inParkX) && !(ln.y == 6.0 && inStadX);
+  // the north-south street along x = ln.x * P and the east-west one along z = ln.y * P, where they are there
+  vec2 bk = floor(p / P);
+  vec4 sx0 = roadsAt(vec2(ln.x, bk.y)), sx1 = roadsAt(vec2(ln.x, bk.y + 1.0));
+  vec4 sz0 = roadsAt(vec2(bk.x, ln.y)), sz1 = roadsAt(vec2(bk.x + 1.0, ln.y));
+  bool lineX = streetLine(sx0.r, sx0, sx1, p.y, bk.y, d.y, ln.y == bk.y);
+  bool lineZ = streetLine(sz0.g, sz0, sz1, p.x, bk.x, d.x, ln.x == bk.x);
   bool rx = lineX && d.x < HR, rz = lineZ && d.y < HR;
   gNt = vec3(0.0, 0.0, 1.0); gRough = 0.9;
   vec2 tuv = vec2(p.x, -p.y);
@@ -388,7 +411,7 @@ void groundEval(vec2 p){
   float dx = lineX ? d.x - HR : 1e3, dz = lineZ ? d.y - HR : 1e3;
   float de = min(dx, dz);
   float ty = blockType(p);
-  bool inside = p.x > -HR && p.y > -HR && p.x < W + HR && p.y < H + HR;
+  bool inside = p.x > -HR && p.y > -HR && p.x < W + HR && p.y < H + HR && landCell(p);
   if (de < SW && (inside || de < SW)) {
     bool nearX = dx <= dz;
     float toX = nearX ? d.y : d.x;          // distance along the street from the intersection centre
@@ -438,7 +461,8 @@ void groundEval(vec2 p){
     gAlb = c; return;
   }
   // ---------------- beyond the street grid ----------------
-  if (p.y > H + HR + SW) {
+  // (south of the old city's shore street: the beach and the promenade west of the jetty)
+  if (p.y > ${(SEA_Z + HR + SW).toFixed(1)}) {
     if (p.x < ${JX0.toFixed(1)}) {
       if (p.y > ${BEACH_Z0.toFixed(1)}) {
         // the beach: pale sand, rippled by the wind, darker and glossy where the sea wets it
@@ -454,7 +478,7 @@ void groundEval(vec2 p){
         gAlb = sand; return;
       }
       // the oceanfront: a walk, a strip of lawn with the palms, the bike path, then sand
-      float bz = p.y - ${(H + HR + SW).toFixed(1)};
+      float bz = p.y - ${(SEA_Z + HR + SW).toFixed(1)};
       if (bz < 3.5) {
         vec3 c = concreteAt(p, 1.1) * vec3(1.03, 1.0, 0.95);
         vec2 j = abs(fract(p / 1.5 + 0.5) - 0.5) * 1.5;
@@ -475,7 +499,8 @@ void groundEval(vec2 p){
       gRough = 0.98; gAlb = sand; return;
     }
   }
-  if (p.y > H + HR + SW || p.x > W + HR + SW) {
+  // (the quays: off the land, south of the old shore and east of the grid)
+  if (!inside && (p.y > ${(SEA_Z + HR + SW).toFixed(1)} || p.x > W + HR + SW)) {
     // the docks: big concrete slabs, oil, yellow safety lines
     vec3 c = concreteAt(p, 0.95) * (0.85 + 0.2 * n1);
     vec2 j = abs(fract(p / 6.0 + 0.5) - 0.5) * 6.0; if (min(j.x, j.y) < 0.05) c *= 0.8;
@@ -617,16 +642,20 @@ void groundEval(vec2 p){
   gRough = 0.55; gAlb = c;
 }`;
 function makeGroundMaterial() {
+  // (each block's ground in r; whether it's land in g)
   const data = new Uint8Array(NX * NZ * 4);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const t = City.blockGround[j * NX + i];
-    data[(j * NX + i) * 4] = t * 20; data[(j * NX + i) * 4 + 3] = 255;
+    data[(j * NX + i) * 4] = t * 20; data[(j * NX + i) * 4 + 1] = LAND[j * NX + i] * 255; data[(j * NX + i) * 4 + 3] = 255;
   }
   const tex = new THREE.DataTexture(data, NX, NZ, THREE.RGBAFormat);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
+  // the streets: the same bytes onRoad reads (02_city.js ROADS)
+  const roads = new THREE.DataTexture(ROADS, NX + 1, NZ + 1, THREE.RGBAFormat);
+  roads.magFilter = roads.minFilter = THREE.NearestFilter; roads.needsUpdate = true;
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 });
   World.groundUniforms = {
-    uBlocks: { value: tex }, uTimeG: Atmos.U.uTime, uLampOnG: World.lampOnU,
+    uBlocks: { value: tex }, uRoads: { value: roads }, uTimeG: Atmos.U.uTime, uLampOnG: World.lampOnU,
     tAsph: { value: Tex.asphalt_c }, tAsphN: { value: Tex.asphalt_n }, tConcG: { value: Tex.concrete_c }, tConcGN: { value: Tex.concrete_n }, tGrassG: { value: Tex.grass_c },
     tAO: World.aoU.tAO, uAORect: World.aoU.uAORect, tLampMap: World.lampU.tLampMap, uLampRect: World.lampU.uLampRect,
     // the driveways (x0, z0, x1, z1)
@@ -648,13 +677,15 @@ function makeGroundMaterial() {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gAlb * texture2D(tLampMap, (vGW.xz - uLampRect.xy) * uLampRect.zw).rgb * uLampOnG * 1.5;')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= gAOv; reflectedLight.indirectSpecular *= gAOv; reflectedLight.directDiffuse *= mix(1.0, gAOv, 0.5);');
   };
-  mat.customProgramCacheKey = () => 'ground-4';
+  mat.customProgramCacheKey = () => 'ground-5';
   return mat;
 }
 // the raised parts of the ground (everything that isn't street) and the curb faces round them
 function raisedAreas() {
   const A = City.blocks.map(b => [b.x0, b.x1, b.z0, b.z1, b.d === 'G']);
-  A.push([-500, QUAY_E, -500, -HR], [-500, -HR, -HR, H + HR], [W + HR, QUAY_E, -HR, QUAY_S], [-500, JX0, H + HR, BEACH_Z0], [JX0, W + HR, H + HR, QUAY_S], [JX0, JX1, QUAY_S, JETTY_END]);
+  // (the north verge; the west verge down to the old shore; the east quay's apron; the promenade; the old port quay,
+  // which ends at the bay's east side once there's land beyond it (V65); the jetty)
+  A.push([-500, QUAY_E, -500, -HR], [-500, -HR, -HR, SEA_Z + HR], [W + HR, QUAY_E, -HR, QUAY_S2], [-500, JX0, SEA_Z + HR, BEACH_Z0], [JX0, QUAY_SR, SEA_Z + HR, QUAY_S], [JX0, JX1, QUAY_S, JETTY_END]);
   return A;
 }
 function buildGround() {
@@ -667,6 +698,8 @@ function buildGround() {
   const holes = City.pools.map(p => [p.x0, p.x1, p.z0, p.z1]).concat(City.blocks.filter(b => b.d === 'G').map(b => [b.x0, b.x1, b.z0, b.z1]));
   for (const [a0, a1, b0, b1] of cutRects([-500, JX0, -500, BEACH_Z0], holes)) road.quad([a0, 0, b0], [a0, 0, b1], [a1, 0, b1], [a1, 0, b0], white);
   road.quad([JX0, 0, -500], [JX0, 0, QUAY_S], [QUAY_E, 0, QUAY_S], [QUAY_E, 0, -500], white);
+  // (V65: and the land east of the bay, down to the south coast's quay)
+  if (QUAY_S2 > QUAY_S) road.quad([BAY_QX, 0, QUAY_S], [BAY_QX, 0, QUAY_S2], [QUAY_E, 0, QUAY_S2], [QUAY_E, 0, QUAY_S], white);
   add(road);
   // the beach slope
   const beach = new GeoBuilder();
@@ -724,8 +757,11 @@ function buildGround() {
       }
     }
   }
-  face(-HR, -HR, W + HR, -HR, 0, 1, false); face(-HR, H + HR, W + HR, H + HR, 0, -1, false);
-  face(-HR, -HR, -HR, H + HR, 1, 0, false); face(W + HR, -HR, W + HR, H + HR, -1, 0, false);
+  // (the grid's outer curbs: the old shore's along the old city and V28, the west edge down to it; V65: the bay's east
+  // shore and the south coast)
+  face(-HR, -HR, W + HR, -HR, 0, 1, false); face(-HR, SEA_Z + HR, QUAY_SR, SEA_Z + HR, 0, -1, false);
+  face(-HR, -HR, -HR, SEA_Z + HR, 1, 0, false); face(W + HR, -HR, W + HR, H + HR, -1, 0, false);
+  if (BAY_EAST) { face(BAY_X - HR, SEA_Z + HR, BAY_X - HR, H + HR, 1, 0, false); face(BAY_X - HR, H + HR, W + HR, H + HR, 0, -1, false); }
   face(-500, BEACH_Z0, JX0, BEACH_Z0, 0, 1, false);
   const cm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   const cmesh = new THREE.Mesh(curb.build(), cm); cmesh.receiveShadow = true; scene.add(cmesh);
