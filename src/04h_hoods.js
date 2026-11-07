@@ -169,7 +169,8 @@ const Hoods = {
       if (!bld.p.length) return;
       const m = new THREE.Mesh(bld.build(), mat);
       m.castShadow = shadow; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
-      scene.add(m);
+      // (all over the city: the views draw it by region, 04ab_light)
+      scene.add(m); Cull.region(m);
     };
     add(pb, pbrMaterial({ key: 'hoods', lampLit: true }));
     add(chain, pbrMaterial({ key: 'chain', map: makeChainTexture(), mat: { alphaTest: 0.4, side: THREE.DoubleSide } }), false);

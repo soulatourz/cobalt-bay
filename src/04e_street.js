@@ -365,7 +365,7 @@ const Street = {
     }
     if (pb.p.length) {
       const mesh = new THREE.Mesh(pb.build(), pbrMaterial({ key: 'names', map: tex }));
-      scene.add(mesh);
+      scene.add(mesh); Cull.region(mesh);
     }
   },
   stopSigns() {
@@ -391,9 +391,10 @@ const Street = {
       }
     }
     if (post.p.length) {
-      scene.add(new THREE.Mesh(post.build(), pbrMaterial({ key: 'post' })));
-      const sm = pbrMaterial({ key: 'stop', map: tex, mat: { alphaTest: 0.5 } });
-      scene.add(new THREE.Mesh(sign.build(), sm));
+      const pm = new THREE.Mesh(post.build(), pbrMaterial({ key: 'post' }));
+      scene.add(pm); Cull.region(pm);
+      const sm = new THREE.Mesh(sign.build(), pbrMaterial({ key: 'stop', map: tex, mat: { alphaTest: 0.5 } }));
+      scene.add(sm); Cull.region(sm);
     }
   },
   utilityLines() {
@@ -419,9 +420,9 @@ const Street = {
     }
     if (poles.p.length) {
       const pm = new THREE.Mesh(poles.build(), pbrMaterial({ key: 'pole' }));
-      pm.castShadow = true; pm.receiveShadow = true; scene.add(pm); Cascades.cap(pm, 'mid');
+      pm.castShadow = true; pm.receiveShadow = true; scene.add(pm); Cascades.cap(pm, 'mid'); Cull.region(pm);
       const wm = new THREE.Mesh(wires.build(), pbrMaterial({ key: 'wire', mat: { side: THREE.DoubleSide } }));
-      scene.add(wm);
+      scene.add(wm); Cull.region(wm);
     }
   },
   smallProps() {

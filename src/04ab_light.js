@@ -190,6 +190,9 @@ function markRange(attr, start, count) {
 }
 const Cull = {
   TILE: 200, sets: [], views: [], regions: [], bld: [], bldT: -1e9, bldReach: 0, mode: 'view',
+  // a merged mesh is split for the views into regions this size (each one more draw call when it's in view, so
+  // bigger than the tiles), and only if it's heavy enough for that to pay
+  REGION: 400, REGION_MIN: 20000,
   // how far the main view draws: 'haze' (as far as the haze lets anything show) or 'fog' (three.js's fog far + 60 m)
   REACH: 'haze',
   init() {
@@ -338,15 +341,16 @@ const Cull = {
     S.at[k] = off;
   },
   // how far the main view draws. 'fog' (the V65 plan): three.js's fog far + 60 m. 'haze': where the haze (04a_atmos)
-  // takes 98.5% of anything's colour, looking level from the camera's height. The haze is light (about a third at
-  // 1.7 km from the street, less from up high), so in clear air that's far past the city and nothing that shows is
-  // dropped; under water, or wherever the haze is thick, it comes in close.
+  // takes 99.3% of anything's colour (its optical depth reaches 5), looking level from the camera's height (a ray
+  // climbing to a tower's top meets a little less: hence 99.3, not 98). The haze is light (about 40% at 1.7 km
+  // from the street, less from up high), so in clear air that's far past the city and nothing that shows is
+  // dropped; in a storm it's about 3.5 km, under water about 110 m.
   reach(camY) {
     if (this.REACH === 'fog') return scene.fog ? scene.fog.far + 60 : Infinity;
-    const F = Atmos.U.uFogP.value;
-    if (F.w < 0.985) return Infinity;
+    const F = Atmos.U.uFogP.value, D = 5;
+    if (F.w < 1 - Math.exp(-D)) return Infinity;
     const d = F.x * Math.exp(-F.y * Math.max(camY, 0));
-    return d > 1e-9 ? 4.2 / d : Infinity;
+    return d > 1e-9 ? D / d : Infinity;
   },
   // before the main view is drawn: the tiles it can see packed into the view copies, the regions and building chunks
   // past its reach hidden
@@ -395,8 +399,9 @@ const Cull = {
   // by scan), out of the views; if not, it's gone.
   region(mesh) {
     if (!mesh || !mesh.isMesh || mesh.isInstancedMesh || Array.isArray(mesh.material) || mesh.material.transparent) return;
-    const g = mesh.geometry, P = g.attributes.position, I = g.index, T = this.TILE;
+    const g = mesh.geometry, P = g.attributes.position, I = g.index, T = this.REGION;
     if (g.groups.length || Object.keys(g.morphAttributes).length || Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute)) return;
+    if ((I ? I.count : P.count) / 3 < this.REGION_MIN) return;
     mesh.updateMatrixWorld();
     const e = mesh.matrixWorld.elements, nTri = (I ? I.count : P.count) / 3, tiles = new Map();
     for (let t = 0; t < nTri; t++) {

@@ -253,7 +253,7 @@ const CityLife = {
         this.terraces.push({ s, x, z, chairs, peds: [null, null], t: 0 });
       }
     }
-    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), Interiors.mats ? Interiors.mats.solid || pbrMaterial({ key: 'lifeFurn' }) : pbrMaterial({ key: 'lifeFurn' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), Interiors.mats ? Interiors.mats.solid || pbrMaterial({ key: 'lifeFurn' }) : pbrMaterial({ key: 'lifeFurn' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); Cull.region(m); }
   },
   // ---------- food carts ----------
   buildCarts() {
@@ -289,8 +289,9 @@ const CityLife = {
         this.carts.push({ ki, name, open: LIFE_CARTS[ki].slice(3), x, z, h, vendorAt: { x: vx, z: vz, h: Math.atan2(-ox, -oz) }, front: { x: cx0, z: cz0, h: Math.atan2(ox, oz) }, along, vendor: null, line: [], serveT: rand(6, 14) });
       }
     }
-    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), pbrMaterial({ key: 'lifeCarts' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
-    if (art.p.length) { const m = new THREE.Mesh(art.build(), Interiors.mk ? Interiors.mk('lifeArt', makeLifeAtlas()) : new THREE.MeshStandardMaterial({ map: makeLifeAtlas() })); scene.add(m); }
+    // (all over the city: the views draw them by region, 04ab_light)
+    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), pbrMaterial({ key: 'lifeCarts' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); Cull.region(m); }
+    if (art.p.length) { const m = new THREE.Mesh(art.build(), Interiors.mk ? Interiors.mk('lifeArt', makeLifeAtlas()) : new THREE.MeshStandardMaterial({ map: makeLifeAtlas() })); scene.add(m); Cull.region(m); }
   },
   // ---------- people we look after ----------
   // room for one more figure on screen (the everyday extras never take the last few)
