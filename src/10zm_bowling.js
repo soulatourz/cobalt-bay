@@ -700,7 +700,7 @@ const Bowling = {
       items.push({ id: 'bw1', name: 'A game on your own', desc: `${fmtCents(pr)} a game, ${fmtCents(BOWL_PRICE.shoes)} the shoes · ${this.freeLanes()} lanes free`, price: pr + BOWL_PRICE.shoes, ok: this.freeLanes() > 0, custom: () => this.rent(false) });
       items.push({ id: 'bw2', name: 'A game against someone from the bar', desc: 'A regular who\'ll take you on (they pay their own)', price: pr + BOWL_PRICE.shoes, ok: this.freeLanes() > 0, custom: () => this.rent(true) });
     } else {
-      if (S.over) items.push({ id: 'bwa', name: 'Another game', desc: `Same lane, ${S.opp ? 'the same opponent' : 'on your own'}`, price: pr, custom: () => this.again() });
+      if (S.over) items.push({ id: 'bwa', name: 'Another game', desc: `Same lane, ${S.opp ? 'the same opponent' : 'on your own'}`, price: pr, custom: () => this.again(true) });
       items.push({ id: 'bwr', name: 'Return your shoes', desc: S.over || !S.started ? 'All done for now' : 'End the game here', price: 0, custom: () => this.done(true) });
     }
     HUD.openShop('custom', {
@@ -931,9 +931,10 @@ const Bowling = {
     Player.health = Math.min(Player.maxHealth, Player.health + 5);
     Save.write();
   },
-  again() {
+  // (from the desk's panel it's already paid for: the panel takes the price before it calls this)
+  again(paid) {
     const S = this.session; if (!S) return;
-    if (!Money.pay(this.price())) { HUD.toast('Not enough money for another game'); return; }
+    if (!paid && !Money.pay(this.price())) { HUD.toast('Not enough money for another game'); return; }
     for (const B of S.G.bowlers) { B.rolls = []; B.splits = []; }
     S.G.cur = 0; S.over = false; S.phase = 'wait'; this.fresh(S.L);
     if (!S.active && S.shoes && S.ball) this.begin();

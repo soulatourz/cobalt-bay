@@ -512,6 +512,8 @@ const Meals = {
   // first), or have it standing at the counter if every seat is taken
   order(sp, rec, key, price) {
     const m = MEALS[key];
+    // (your own place: on the house)
+    if (rec && typeof Biz !== 'undefined' && Biz.mine(rec.shop)) price = 0;
     if (!m || Acts.cur || !payOr(price)) return;
     const P = Player;
     let s = null;

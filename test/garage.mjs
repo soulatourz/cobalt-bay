@@ -11,7 +11,8 @@ export async function garage({ page, ev, shot, step, press, state }) {
   const L = await ev(() => {
     const cb = window.__cb, G = cb.Garages;
     const inR = (x, z, g, m = 0) => x > g.x0 - m && x < g.x1 + m && z > g.z0 - m && z < g.z1 + m;
-    return G.list.map(g => ({
+    // (the six in town: your own workshop at home, V64, has its own test, test/mansion.mjs)
+    return G.list.filter(g => !g.home).map(g => ({
       id: g.id, len: +g.len.toFixed(1), D: +g.D.toFixed(1), tt: g.tt.map(v => +v.toFixed(1)), out: +g.out.toFixed(2),
       bldg: cb.City.bldg.filter(b => b.x0 < g.x1 - 0.2 && b.x1 > g.x0 + 0.2 && b.z0 < g.z1 - 0.2 && b.z1 > g.z0 + 0.2).length,
       trees: cb.City.trees.filter(t => inR(t.x, t.z, g)).length, lamps: cb.City.lamps.filter(l => inR(l.x, l.z, g)).length,
@@ -20,7 +21,7 @@ export async function garage({ page, ev, shot, step, press, state }) {
   });
   ok('six tuning garages laid out and built, nothing left standing inside', L.length === 6 && L.every(g => g.bldg === 0 && g.trees === 0 && g.lamps === 0 && g.door && g.gfx), L);
   // ----- from the street: each one -----
-  const G = await ev(() => window.__cb.Garages.list.map(g => ({ id: g.id, door: g.doorPt, nx: g.W.nx, nz: g.W.nz, tx: g.W.tx, tz: g.W.tz, tt: g.tt, lift: g.lift, mouth: g.mouth })));
+  const G = await ev(() => window.__cb.Garages.list.filter(g => !g.home).map(g => ({ id: g.id, door: g.doorPt, nx: g.W.nx, nz: g.W.nz, tx: g.W.tx, tz: g.W.tz, tt: g.tt, lift: g.lift, mouth: g.mouth })));
   for (const g of G) {
     await ev(([g]) => { const P = window.__cb.Player; if (P.vehicle) window.__cb.Game.exitVehicle(true); P.place(g.mouth[0] + g.nx * 8, g.mouth[1] + g.nz * 8, 0); }, [g]);
     await step(1.2);

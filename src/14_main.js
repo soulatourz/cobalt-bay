@@ -756,6 +756,7 @@ const Game = {
     Chop.reset();
     Staff.reset();
     Household.reset();
+    Biz.reset();
     Save.reset();
     Homes.resetSave();
     Arsenal.cur = 'fists'; Arsenal.mag = {}; Arsenal.init(); Player.onSwitch();
@@ -873,7 +874,7 @@ const Game = {
       if (Police.heatLevel > 0) HUD.hint('heat', 'The police are after you. Stay out of their sight cones (on the map) until the bar under HEAT fills. A respray at Marlow Motors works too, if nobody is watching.');
     } else if (!this.over) {
       if (S.enterPressed && Acts.cur && !Casino.open) Acts.skip();
-      else if (S.enterPressed && !Dating.interact() && !Money.interactMug() && !Homes.interact() && !Interiors.interact() && !HQLife.interact() && !BaseLife.interact() && !ResortLife.interact() && !Match.interact() && !Money.interact() && !MetroRun.interact() && !Dealer.interact() && !Parking.interact() && !Tow.interact() && !Cinema.interact() && !Bowling.interact() && !Hotel.interact() && !Pier.interact() && !Marina.interact() && !Market.interact() && !Wear.interact() && !Chop.vanInteract() && !Staff.interact() && !Household.interact() && !People.interact() && !Brain.interact() && !Meals.interact()) this.tryEnter();
+      else if (S.enterPressed && !Dating.interact() && !Money.interactMug() && !Biz.interact() && !Homes.interact() && !Interiors.interact() && !HQLife.interact() && !BaseLife.interact() && !ResortLife.interact() && !Match.interact() && !Money.interact() && !MetroRun.interact() && !Dealer.interact() && !Parking.interact() && !Tow.interact() && !Cinema.interact() && !Bowling.interact() && !Hotel.interact() && !Pier.interact() && !Marina.interact() && !Market.interact() && !Wear.interact() && !Chop.vanInteract() && !Staff.interact() && !Household.interact() && !People.interact() && !Brain.interact() && !Meals.interact()) this.tryEnter();
       if (Player.anim.guard > 0.6 && Player.state === 'foot') HUD.hint('fight', IS_TOUCH ? 'Tap Punch quickly for combos.' : 'Click or R to punch, keep pressing for combos. Q kicks. Hold right-click to block.');
     }
     if (S.maskPressed && !this.over) Mask.toggle();
@@ -935,6 +936,7 @@ const Game = {
     Chop.update(dt);
     Staff.update(dt);
     Household.update(dt);
+    Biz.update(dt);
     Mask.update(dt);
     Banks.update(dt);
     Casino.update(dt);
@@ -974,7 +976,7 @@ const Game = {
     else if (!Player.vehicle && Player.state === 'foot' && !this.over && (Player.onGround || !Player.chuteOK)) {
       const nv = Vehicles.nearestEnterable(Player.x, Player.z, 3.2);
       const pp = Parking.prompt(key);
-      const hp = Dating.promptE(key) || Money.promptMug(key) || Homes.prompt(key) || Interiors.prompt(key) || HQLife.prompt(key) || BaseLife.prompt(key) || ResortLife.prompt(key) || Match.prompt(key) || Money.prompt(key) || MetroRun.prompt(key) || Dealer.prompt(key) || pp || Tow.prompt(key) || Cinema.prompt(key) || Bowling.prompt(key) || Hotel.prompt(key) || Pier.prompt(key) || Marina.prompt(key) || Market.prompt(key) || Wear.prompt(key) || Chop.vanPrompt(key) || Staff.promptE(key) || Household.promptE(key) || People.promptE(key) || Brain.prompt(key) || Meals.prompt(key);
+      const hp = Dating.promptE(key) || Money.promptMug(key) || Biz.prompt(key) || Homes.prompt(key) || Interiors.prompt(key) || HQLife.prompt(key) || BaseLife.prompt(key) || ResortLife.prompt(key) || Match.prompt(key) || Money.prompt(key) || MetroRun.prompt(key) || Dealer.prompt(key) || pp || Tow.prompt(key) || Cinema.prompt(key) || Bowling.prompt(key) || Hotel.prompt(key) || Pier.prompt(key) || Marina.prompt(key) || Market.prompt(key) || Wear.prompt(key) || Chop.vanPrompt(key) || Staff.promptE(key) || Household.promptE(key) || People.promptE(key) || Brain.prompt(key) || Meals.prompt(key);
       // (a car on show at the dealer's: its own line, with the steal in it)
       if (hp && !(nv && !nv.dead && !nv.display && d2(nv.x, nv.z, Player.x, Player.z) < 2.2 * 2.2 && !(Homes.nearSpot && Homes.nearSpot.dog))) prompt = hp;
       else if (nv && !nv.dead) {
@@ -1029,7 +1031,8 @@ const Game = {
     } else sp.intensity = 0;
   },
   frame(dt) {
-    if (this.state === 'play') this.update(dt);
+    // (if something throws mid-frame, the key presses are still cleared: a stuck E would throw every frame after)
+    if (this.state === 'play') { try { this.update(dt); } catch (e) { Input.endFrame(); throw e; } }
     else if (this.state === 'title') {
       this.time += dt;
       CameraRig.title(this.time);
@@ -1108,6 +1111,7 @@ async function boot(hotData) {
     Chop.init();
     Staff.init();
     Household.init();
+    Biz.init();
     Pickups.init();
     // shadow casting by area for the city-wide merged meshes (04ab_light)
     Cull.scan();
@@ -1154,7 +1158,7 @@ async function boot(hotData) {
       if (Game.state === 'play') DynRes.frame(rawDt, sim); else DynRes.reset(1.5);
     };
     requestAnimationFrame(frame);
-    window.__cb = { Game, Player, Vehicles, Peds, Police, Missions, City, Save, Time, Traffic, camera, renderer, scene, Input, HUD, CameraRig, Audio, FX, Humans, Bins, Crowds, Fight, Body, Post, World, Arsenal, WEAPONS, Shots, Pickups, Grenades, Holster, CarGuns, STORY, VTYPES, buildCarModel, CarModels, THREE, fillLook, LOOK_COP, Skills, Grid, pointFree, Heli, Spikes, Events, Sky, Atmos, Signals, LampMap, Flora, Facade, World, Homes, Dog, Estate, EST, Shops, Interiors, PHQ, PoliceHQ, HQLife, BASE, FortArroyo, BaseLife, Armor, Aircraft, Chute, CityLife, Brain, Mask, Banks, Beach, Swim, Voices, Underwater, SmallTalk, Weather, Umbrellas, Emergency, Casino, Resort, ResortLife, RES, Seats, Stadium, STADIUM, STAD, districtName, districtAt, Match, MATCH, WEEKDAYS, TrafficStops, TSTOP, nearestNode, nodeNeighbors, Signals, LOOK_COP_ref: LOOK_COP, Fuel, FUEL, StationsGfx, STN, FUEL_BRANDS, FUEL_PRICE, stationDriveAt, Money, MONEY, Metro, METRO, MetroRun, MetroGfx, Garages, GarageGfx, GAR, GARAGE_SITES, Dealer, DealerGfx, DEALER, Outfitter, Heist, HEIST, IN_F, Dirt, DIRT, Wash, WASH, WASH_G, Parking, PARKING, Tow, TOW, IMPOUND, DriveThru, DRIVE_MENU, DTH, DriveGfx, DRIVE_SITES, Wear, TYRE, Market, MarketGfx, MK, MarketArt, inMarket, KITCHEN, KitchenGfx, GROC, GROCERY, RECIPES, CURB, Barber, BarberArt, BARB, CUTS_M, CUTS_F, BEARDS, DYES, FADES, HAIR_SHADE, BEARD_CODE, HEAD_C, FADE_OK, pickCut, hatHair, hairStyleOf, BWORK, HP, SURF, surfaceAt, onRoad, Jewels, METALS, JEWEL_ITEMS, pickJewels, PD_W, PD_LOOK, J_WRL, CLOTH_ITEMS, CLOTH_SHOPS, CLOTH_COLS, OUTFITS, Tattoos, TAT, PeopleData, openTattoo, TAT_SPOTS, tatGet, tatSet, pickTattoos, Mods, MOD_BODY, MOD_COLORS, MOD_FINISH, modable, carSurf, Camps, CartPushers, Bodyguards, Buskers, Tourists, PoliceMemory, Instruments, Offices, BeatCops, Garbage, Deliveries, Construction, Tools, WorkCity, lineOfSight, blockAt, doorSpot, baseZone, groundHeight, inBaseArea, Art, ART, draw: () => Post.render(1 / 60), Cascades, DynRes, Cull, CityJobs, Acts, POSES, Meals, Seats, MEALS, Laundry, LaundryArt, LAUN, HOME_LAUNDRY, HomeLaundryGfx, LAUNDRY_PRICE, LAUNDRY_LINES, Cinema, CinemaArt, CinemaScreen, CinemaFilm, CN, CN_SHOWS, CN_FILMS, CN_PH, FILM_SHOTS, inCinema, inAuditorium, Bowling, BowlArt, BowlGfx, BowlPhys, BowlScore, BowlAim, BowlHUD, BowlSound, BW, BWP, PIN_SPOTS, BW_HOOKS, inBowl, bwLaneX, BW_RELEASE, BW_DELIVER_T, bwDeliverDist, bwDeliverPose, Hotel, HotelArt, HT, htFloorY, Pier, PierArt, PIER, pierDeckY, onPier, nearPier, Marina, MarinaArt, MARINA, marinaDeckY, onMarina, inMarinaWater, MARINA_BOATS, Boat, PIER_FOOD, PIER_PRIZES, PIER_GAMES, MealProps, Seats, Meals, htFloorAt, inHotel, inHotelTower, htSouthRoom, HOTEL_MINIBAR, HOTEL_ROOMSVC, HOTEL_BAR, Dating, People, PEOPLE_LINES, PEOPLE_DIRS, GUN_ORDER, Loot, LOOT, LOOT_SAL, LootSafeGfx, Chop, CHOP, Staff, STAFF, Household, HOUSE_STAFF, Mansion, EST, DATE_ACTS, DATE_ORDER, DATE_JOBS, Perks, Markers, P, NX, NZ, W, H, SEA_Z, BAY_X, BAY_QX, OLD_NX, OLD_NZ, V28_NX, SUPERS, landAt, eraAt };
+    window.__cb = { Game, Player, Vehicles, Peds, Police, Missions, City, Save, Time, Traffic, camera, renderer, scene, Input, HUD, CameraRig, Audio, FX, Humans, Bins, Crowds, Fight, Body, Post, World, Arsenal, WEAPONS, Shots, Pickups, Grenades, Holster, CarGuns, STORY, VTYPES, buildCarModel, CarModels, THREE, fillLook, LOOK_COP, Skills, Grid, pointFree, Heli, Spikes, Events, Sky, Atmos, Signals, LampMap, Flora, Facade, World, Homes, Dog, Estate, EST, Shops, Interiors, PHQ, PoliceHQ, HQLife, BASE, FortArroyo, BaseLife, Armor, Aircraft, Chute, CityLife, Brain, Mask, Banks, Beach, Swim, Voices, Underwater, SmallTalk, Weather, Umbrellas, Emergency, Casino, Resort, ResortLife, RES, Seats, Stadium, STADIUM, STAD, districtName, districtAt, Match, MATCH, WEEKDAYS, TrafficStops, TSTOP, nearestNode, nodeNeighbors, Signals, LOOK_COP_ref: LOOK_COP, Fuel, FUEL, StationsGfx, STN, FUEL_BRANDS, FUEL_PRICE, stationDriveAt, Money, MONEY, Metro, METRO, MetroRun, MetroGfx, Garages, GarageGfx, GAR, GARAGE_SITES, Dealer, DealerGfx, DEALER, Outfitter, Heist, HEIST, IN_F, Dirt, DIRT, Wash, WASH, WASH_G, Parking, PARKING, Tow, TOW, IMPOUND, DriveThru, DRIVE_MENU, DTH, DriveGfx, DRIVE_SITES, Wear, TYRE, Market, MarketGfx, MK, MarketArt, inMarket, KITCHEN, KitchenGfx, GROC, GROCERY, RECIPES, CURB, Barber, BarberArt, BARB, CUTS_M, CUTS_F, BEARDS, DYES, FADES, HAIR_SHADE, BEARD_CODE, HEAD_C, FADE_OK, pickCut, hatHair, hairStyleOf, BWORK, HP, SURF, surfaceAt, onRoad, Jewels, METALS, JEWEL_ITEMS, pickJewels, PD_W, PD_LOOK, J_WRL, CLOTH_ITEMS, CLOTH_SHOPS, CLOTH_COLS, OUTFITS, Tattoos, TAT, PeopleData, openTattoo, TAT_SPOTS, tatGet, tatSet, pickTattoos, Mods, MOD_BODY, MOD_COLORS, MOD_FINISH, modable, carSurf, Camps, CartPushers, Bodyguards, Buskers, Tourists, PoliceMemory, Instruments, Offices, BeatCops, Garbage, Deliveries, Construction, Tools, WorkCity, lineOfSight, blockAt, doorSpot, baseZone, groundHeight, inBaseArea, Art, ART, draw: () => Post.render(1 / 60), Cascades, DynRes, Cull, CityJobs, Acts, POSES, Meals, Seats, MEALS, Laundry, LaundryArt, LAUN, HOME_LAUNDRY, HomeLaundryGfx, LAUNDRY_PRICE, LAUNDRY_LINES, Cinema, CinemaArt, CinemaScreen, CinemaFilm, CN, CN_SHOWS, CN_FILMS, CN_PH, FILM_SHOTS, inCinema, inAuditorium, Bowling, BowlArt, BowlGfx, BowlPhys, BowlScore, BowlAim, BowlHUD, BowlSound, BW, BWP, PIN_SPOTS, BW_HOOKS, inBowl, bwLaneX, BW_RELEASE, BW_DELIVER_T, bwDeliverDist, bwDeliverPose, Hotel, HotelArt, HT, htFloorY, Pier, PierArt, PIER, pierDeckY, onPier, nearPier, Marina, MarinaArt, MARINA, marinaDeckY, onMarina, inMarinaWater, MARINA_BOATS, Boat, PIER_FOOD, PIER_PRIZES, PIER_GAMES, MealProps, Seats, Meals, htFloorAt, inHotel, inHotelTower, htSouthRoom, HOTEL_MINIBAR, HOTEL_ROOMSVC, HOTEL_BAR, Dating, People, PEOPLE_LINES, PEOPLE_DIRS, GUN_ORDER, Loot, LOOT, LOOT_SAL, LootSafeGfx, Chop, CHOP, Staff, STAFF, Household, HOUSE_STAFF, Mansion, EST, DATE_ACTS, DATE_ORDER, DATE_JOBS, Perks, Markers, Biz, BIZ, BIZ_ECON, BIZ_BIG, BIZ_UPS, BIZ_IDEAS, BIZ_EVENTS, P, NX, NZ, W, H, SEA_Z, BAY_X, BAY_QX, OLD_NX, OLD_NZ, V28_NX, SUPERS, landAt, eraAt };
   } catch (err) {
     console.error(err);
     const m = $('loadMsg'); if (m) m.textContent = 'Something went wrong while building the city: ' + (err && err.message ? err.message : err);

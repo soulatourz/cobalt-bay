@@ -389,7 +389,8 @@ const Dating = {
     let rap = 16 + taste.spark * 22;
     rap += this.style().score;
     // (at your own party, or on the yacht: they know who you are, and what you've got)
-    if (mode !== 'street') rap += 14;
+    // (V64: not the people who work for you: being their employer is no head start)
+    if (mode !== 'street' && mode !== 'staff') rap += 14;
     const M = p.mind;
     if (M) { rap += clamp(M.op || 0, -1, 1) * 25; if (M.knows && M.knows.sev > 0.3) rap -= 30; }
     if (Police.heatLevel > 0) rap -= 25;
@@ -724,7 +725,9 @@ const Dating = {
     const bar = $('tkMood');
     bar.style.width = (k * 100).toFixed(0) + '%';
     // (an everyday chat warms up green, not pink)
-    bar.className = k > 0.78 ? (chat ? 'warm' : 'hot') : k < 0.25 ? 'cold' : chat ? 'chat' : '';
+    // (nor with the staff who keep work and life apart)
+    const plain = chat || (T.mode === 'staff' && !(T.staff && T.staff.open));
+    bar.className = k > 0.78 ? (plain ? 'warm' : 'hot') : k < 0.25 ? 'cold' : plain ? 'chat' : '';
     $('tkYou').textContent = T.you || '';
     $('tkYou').hidden = !T.you;
     $('tkLine').textContent = T.line ? `“${T.line}”` : '…';
@@ -785,7 +788,7 @@ const Dating = {
     if (P.view === 'ring') { this.decline(); return; }
     if (P.busy) return;
     if ((P.view === 'acts' || P.view === 'msg' || P.view === 'call') && P.c && !P.direct && !P.c.gone) { P.view = 'contact'; this.renderPhone(); return; }
-    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
+    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff' || P.view === 'biz') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
     this.closePhone();
   },
   hearts(c) { const n = Math.round(clamp(c.rel, 0, 100) / 20), f = c.kind === 'friend'; return (f ? '★' : '♥').repeat(n) + (f ? '☆' : '♡').repeat(5 - n); },
@@ -831,6 +834,8 @@ const Dating = {
       });
       // (V62: people you hire)
       Staff.phoneRow(this, P, opt);
+      // (businesses you own, or could)
+      Biz.phoneRow(this, P, opt);
       if (this.date) opt({ text: `Call off the date with ${this.date.c.name}`, fn: () => { this.endDate('cancel'); this.closePhone(); } }, 'They won\'t like it');
     } else if (P.view === 'contact' && c) {
       const top = add('phCard');
@@ -865,6 +870,8 @@ const Dating = {
       if (!P.busy) for (const o of P.after || []) opt(o);
     } else if (P.view === 'staff') {
       Staff.phoneView(this, P, add, opt);
+    } else if (P.view === 'biz') {
+      Biz.phoneView(this, P, add, opt);
     } else if (P.view === 'msg') {
       add('phH', c ? c.name : 'Messages');
       for (const m of P.msgs) add('phMsg' + (m.me ? ' me' : ''), m.text);

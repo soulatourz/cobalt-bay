@@ -23,8 +23,8 @@ Object.assign(Dealer, {
     if (DEALER.doorBox) DEALER.doorBox.onBreak = (how, who) => this.breakGlass('door', how, who);
   },
   isOpen() { const h = Time.hour; return h >= DEALER.hours[0] && h < DEALER.hours[1]; },
-  // (going out with someone in car sales: 10% off)
-  price(type) { const p = DEALER.prices[type] || 0; return Perks.has('dealer') ? Math.round(p * 0.9 / 50) * 50 : p; },
+  // (going out with someone in car sales: 10% off; and if Larkspur's yours, what the cars cost you)
+  price(type) { const p = DEALER.prices[type] || 0; if (typeof Biz !== 'undefined' && Biz.owns('dealer')) return Math.round(p * BIZ_ECON.dealer.c / 50) * 50; return Perks.has('dealer') ? Math.round(p * 0.9 / 50) * 50 : p; },
   // what it'll fetch traded in: a little over half, less for damage
   tradeIn(c) { const v = Homes.cars.get(c.id), hp = v && !v.removed ? clamp(v.health / 1000, 0.3, 1) : 1; return Math.round((DEALER.prices[c.type] || 0) * 0.55 * (0.6 + 0.4 * hp) / 50) * 50; },
   // ---------- each frame ----------
@@ -359,7 +359,7 @@ Object.assign(Dealer, {
   buy() {
     const S = this.session, type = S.type, p = this.price(type), T = VTYPES[type];
     const bay = this.freeBay();
-    if (bay < 0) { this.flash('Your garage at home is full (8 cars). Sell one of yours first.', 'bad'); Audio.dry(); return; }
+    if (bay < 0) { this.flash(`Your garage at home is full (${EST.bays.length} cars). Sell one of yours first.`, 'bad'); Audio.dry(); return; }
     if (!Money.can(p)) { this.flash(`Not enough in your account (${fmtMoney(p)})`, 'bad'); Audio.dry(); return; }
     Money.pay(p);
     const H = Save.d.home, c = { id: H.nextId++, type, color: S.col, bay, fuel: 1 };

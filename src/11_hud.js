@@ -1042,7 +1042,7 @@ const HUD = {
   },
   closeShop() { this.shopOpen = false; $('shop').hidden = true; Input.focusGame(); },
   shopList() {
-    if (this.shopKind === 'custom' && this.shopOpts) return this.shopOpts.items();
+    if (this.shopKind === 'custom' && this.shopOpts) { const it = this.shopOpts.items; return typeof it === 'function' ? it() : it || []; }
     if (this.shopKind === 'wardrobe') return Homes.wardrobeItems();
     const v = Player.vehicle;
     if (this.shopKind !== 'arms') {

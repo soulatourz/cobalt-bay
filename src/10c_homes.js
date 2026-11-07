@@ -86,6 +86,8 @@ const Homes = {
   giftBay() {
     const used = new Set(Save.d.home.cars.map(c => c.bay));
     for (const i of [5, 6, 2, 3, 7, 0, 1, 4]) if (i < EST.bays.length && !used.has(i)) return i;
+    // (then the gallery behind the house, V64)
+    for (let i = 8; i < EST.bays.length; i++) if (!used.has(i)) return i;
     return -1;
   },
   garageCount() { return Save.d.home.cars.filter(c => c.bay !== 'pad').length; },
@@ -285,7 +287,7 @@ const Homes = {
     Acts.start({
       name: 'Workout', steps,
       end: { x: EST.gym.x, z: EST.gym.z, h: -Math.PI / 2 },
-      cancel: () => Estate.rackBar(),
+      cancel: () => { Estate.rackBar(); if (typeof Household !== 'undefined') Household.trainBoost = false; },
       done: () => this.trained('An hour in the gym'),
     });
   },

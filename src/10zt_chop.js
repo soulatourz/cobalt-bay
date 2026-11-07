@@ -79,7 +79,7 @@ const Chop = {
     out.push({ id: 'chop', name: `Chop the ${T} for parts`, desc: `It's worth ${fmtMoney(w)}${this.cond(v) < 0.99 ? ' with the dents' : ''}: they pay ${under ? 'that less $100,000' : 'a fifth of that'}, in cash, and it's in pieces by morning`, price: 0, btnText: fmtMoney(pay), custom: () => this.chop(v, pay) });
     if (this.stolen(v)) {
       const fee = this.fee(v), c = this.rec(v), room = !!c || Homes.garageCount() < EST.bays.length;
-      out.push({ id: 'papers', name: 'New papers', desc: room ? 'New plates and a new VIN. Two days, then it\'s in your garage at home, clean: any dealer will buy it' : 'Your garage at home is full (8 cars): make room first', price: fee, ok: room, custom: () => this.papers(v) });
+      out.push({ id: 'papers', name: 'New papers', desc: room ? 'New plates and a new VIN. Two days, then it\'s in your garage at home, clean: any dealer will buy it' : `Your garage at home is full (${EST.bays.length} cars): make room first`, price: fee, ok: room, custom: () => this.papers(v) });
     }
     out.push({ id: 'leave', name: 'Drive off', desc: 'Not today', price: 0, btnText: 'Leave', custom: () => {} });
     return out;
