@@ -139,7 +139,9 @@ const Police = {
       const x = n[0] * P, z = n[1] * P;
       const dist = Math.hypot(x - px, z - pz);
       if (dist < 85) continue;
-      if (dist < 160 && Traffic.visible(x, z, 0.35) && lineOfSight(camera.position.x, camera.position.z, x, z)) continue;
+      // (V65: with you up on a road deck the camera looks down from up there, and the deck hides the street under it)
+      const C = camera.position;
+      if (dist < 160 && Traffic.visible(x, z, 0.35) && (onDeckAt(px, pz, Player.y + 1) ? raycastStatic(C.x, C.y, C.z, x, 1.6, z) >= 0.999 : lineOfSight(C.x, C.z, x, z))) continue;
       let clear = true;
       for (const o of Vehicles.list) if (d2(o.x, o.z, x, z) < 12 * 12) { clear = false; break; }
       if (!clear) continue;
@@ -166,6 +168,9 @@ const Police = {
     // (you a floor or more above or below them, up a building or down in the metro: a straight line from their
     // eyes to you, floors and ceilings in the way)
     if (py !== undefined && e.y !== undefined && Math.abs(py - e.y) > 2.2) return Shots.clear(e.x, e.y, e.z, px, py, pz);
+    // (V65: either of them up on a road deck or its ramp: the line between them at their own heights, not the
+    // street's, where the deck's piers, fill and parapets stand)
+    if (py !== undefined && e.y !== undefined && (onDeckAt(e.x, e.z, e.y) || onDeckAt(px, pz, py))) return d < 3 || raycastStatic(e.x, e.y, e.z, px, py, pz) >= 0.999;
     return d < 3 || lineOfSight(e.x, e.z, px, pz);
   },
   // every few frames: who is looking where, and can any of them see the player
