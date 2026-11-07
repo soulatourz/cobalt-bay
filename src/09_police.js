@@ -453,7 +453,10 @@ const Police = {
       else if (dist < 18) target = Math.min(target, pv + (this.heatLevel >= 3 ? 3 : 1) + Math.max(0, dist - 8) * 0.9);
     }
     // (V66: no faster than the freeway's curves and ramps allow, give or take: 08b_freeway.js)
-    if (ai.path && !ai.los && typeof Freeway !== 'undefined') target = Math.min(target, Freeway.pathSpeed(ai, v, 1.3));
+    if (typeof Freeway !== 'undefined' && Freeway.ready) {
+      if (ai.path && !ai.los) target = Math.min(target, Freeway.pathSpeed(ai, v, 1.3));
+      if (v.onDeck) target = Math.min(target, Freeway.aheadSpeed(v, 1.3));
+    }
     speedControl(v, target);
     if (hb) v.handbrake = true;
     if (ad > 1.4 && v.speed > 12) v.handbrake = true;

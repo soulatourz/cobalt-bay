@@ -73,6 +73,21 @@ const Freeway = {
     }
     return best;
   },
+  // the speed the freeway ahead of a car allows (its curves, its ramps' turns), for one not on a path of its own: a
+  // police car driving straight at you up there (09_police.js)
+  aheadSpeed(v, k = 1) {
+    const L = BayLoop.locate(v.x, v.z, v.y);
+    if (!L) return Infinity;
+    const P = L.c ? BayLoop.lanes[L.c][L.lane].pts : L.rp.path, n = P.length;
+    let d = 0, px = v.x, pz = v.z, best = Infinity;
+    for (let m = 1; m < 45 && d < FREEWAY.look; m++) {
+      const idx = L.c ? (L.i + m) % n : L.i + m;
+      if (idx >= n) break;
+      const p = P[idx]; d += Math.hypot(p.x - px, p.z - pz); px = p.x; pz = p.z;
+      if (p.v !== undefined) best = Math.min(best, Math.sqrt((p.v * k) * (p.v * k) + 2 * FREEWAY.brake * d));
+    }
+    return best;
+  },
   onDamaged(v, amount, src) {
     const ai = v.ai;
     if (ai && src && src.isPlayer) { ai.panic = 8; ai.cruise = Math.min(32, ai.cruise + 4); }
@@ -227,13 +242,19 @@ const Freeway = {
     const evs = c => BayLoop.ramps.filter(rp => rp.c === c);
     // where it starts
     if (start.node) { if (!nodeValid(start.node[0], start.node[1])) return null; xadd(S, G.gid(start.node[0], start.node[1]), 0, null); }
-    // (on the street into an on-ramp, heading for it: up it from here is one way to go)
+    if (start.lane) { const { c, i } = start.lane; for (const rp of evs(c)) xadd(S, G.G0 + rp.id, this.laneTime(c, i, rp.mainIdx), { main: c, from: i, to: rp.mainIdx }); }
+    if (start.ramp) { const rp = start.ramp, rest = rp.time - (rp.path[start.i] ? rp.path[start.i].t : 0); if (rp.kind === 'on') xadd(S, G.G0 + rp.id, rest, { onPart: rp, i: start.i }); else xadd(S, G.gid(rp.ic.Nin[0], rp.ic.Nin[1]), rest + (P - 30) / FREEWAY.streetV, { offPart: rp, i: start.i }); }
+    // (alongside an exit's taper: down it from here is one way to go too)
+    if (start.offRamp) { const rp = start.offRamp.rp, i = start.offRamp.i; xadd(S, G.gid(rp.ic.Nin[0], rp.ic.Nin[1]), rp.time - (rp.path[i] ? rp.path[i].t : 0) + (P - 30) / FREEWAY.streetV, { offPart: rp, i }); }
+    // (on the street into an on-ramp, heading for it: up it from here is one way to go too)
     if (start.onRamp) { const rp = start.onRamp.rp, i = start.onRamp.i; xadd(S, G.G0 + rp.id, rp.time - (rp.path[i] ? rp.path[i].t : 0), { onPart: rp, i }); }
-    else if (start.lane) { const { c, i } = start.lane; for (const rp of evs(c)) xadd(S, G.G0 + rp.id, this.laneTime(c, i, rp.mainIdx), { main: c, from: i, to: rp.mainIdx }); }
-    else if (start.ramp) { const rp = start.ramp, rest = rp.time - (rp.path[start.i] ? rp.path[start.i].t : 0); if (rp.kind === 'on') xadd(S, G.G0 + rp.id, rest, { onPart: rp, i: start.i }); else xadd(S, G.gid(rp.ic.Nin[0], rp.ic.Nin[1]), rest + (P - 30) / FREEWAY.streetV, { offPart: rp, i: start.i }); }
     // where it ends
     if (goal.node) { if (!nodeValid(goal.node[0], goal.node[1])) return null; xadd(G.gid(goal.node[0], goal.node[1]), T, 0, null); }
-    else { const { c, i } = goal.lane; for (const rp of evs(c)) xadd(G.G0 + rp.id, T, this.laneTime(c, rp.mainIdx, i), { main: c, from: rp.mainIdx, to: i }); }
+    else {
+      // (a goal just behind a join, alongside a ramp's taper, is there already: not round the loop to it)
+      const { c, i } = goal.lane, LT = BayLoop.lanes[c][0].T;
+      for (const rp of evs(c)) { const t = this.laneTime(c, rp.mainIdx, i), near = LT - t < 2; xadd(G.G0 + rp.id, T, near ? 0 : t, { main: c, from: rp.mainIdx, to: near ? rp.mainIdx : i }); }
+    }
     // (both on the same side of the freeway with nothing to join between them: straight along it)
     if (start.lane && goal.lane && start.lane.c === goal.lane.c) {
       const c = start.lane.c, t = this.laneTime(c, start.lane.i, goal.lane.i);
@@ -290,7 +311,17 @@ const Freeway = {
   // where someone (at x, z, height y) is, as a route's start: on the freeway (its lane or a ramp) or the crossing ahead
   startAt(x, z, y, h) {
     const L = BayLoop.locate(x, z, y);
-    if (L && L.c) return { lane: { c: L.c, i: BayLoop.laneIdx(L.c, 0, L.s) } };
+    if (L && L.c) {
+      const i = BayLoop.laneIdx(L.c, 0, L.s), st = { lane: { c: L.c, i } };
+      // (alongside an exit's taper, just past where it leaves the lane: down it is still a way to go)
+      for (const rp of BayLoop.ramps) {
+        if (rp.kind !== 'off' || rp.c !== L.c || this.laneTime(L.c, rp.mainIdx, i) > 1.6) continue;
+        let bi = -1, bd = 36;
+        for (let k = 0; k < Math.min(rp.path.length, 20); k++) { const d = d2(rp.path[k].x, rp.path[k].z, x, z); if (d < bd) { bd = d; bi = k; } }
+        if (bi >= 0) st.offRamp = { rp, i: Math.min(bi + 2, rp.path.length - 1) };
+      }
+      return st;
+    }
     if (L && L.rp) return { ramp: L.rp, i: L.i };
     const fx = Math.sin(h), fz = Math.cos(h), st = { node: nearestNode(x + fx * 18, z + fz * 18) };
     // (on the street that leads into an on-ramp, heading its way, short of the ramp: up it is a way to go too, the
@@ -334,14 +365,14 @@ const Freeway = {
     return this.pathFor(steps, 0);
   },
   // whether a police car may drive straight at its target (at tx, tz, height ty): on the same level, and where either
-  // of them is on the freeway, only both on the same side of it (or the same ramp) and close (beyond that the lanes go
-  // round the curves, and the ramps have walls: straight at you would be through a parapet)
+  // of them is on the freeway, only both on the same side of it (or the same ramp) and close, 15 m (beyond that the
+  // lanes go round the curves, and the ramps have walls: straight at you would be through a parapet)
   losOk(v, tx, tz, ty, dist) {
     if (Math.abs(v.y - ty) >= 3) return false;
     if (v.y < 0.4 && ty < 0.4) return true;
     const a = BayLoop.locate(v.x, v.z, v.y), b = BayLoop.locate(tx, tz, ty);
     if (!a && !b) return true;
-    return !!a && !!b && dist < 30 && (a.c ? a.c === b.c : a.rp === b.rp);
+    return !!a && !!b && dist < 15 && (a.c ? a.c === b.c : a.rp === b.rp);
   },
 };
 // (for the tests: test/freeway.mjs)

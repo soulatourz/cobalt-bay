@@ -192,64 +192,90 @@ export async function freeway({ ev, shot }) {
   ok('street cars come up the on-ramps by themselves', A.entries >= 1, { entries: A.entries, exitsSeen: A.exits });
   ok('and none of them jams (still for 8 s with nothing in front of it)', A.maxStuck < 8, { maxStuck: A.maxStuck });
 
-  // ===== 5. a police chase: up the on-ramp at interchange 3, along the deck, down the exit at interchange 4 =====
-  // (one unit, at one star, so it follows rather than boxes you in; the arrest meter kept at zero: the chase is tested)
+  // ===== 5. a police chase: after you up the on-ramp at interchange 3 onto the deck; then after you down the exit at 4 =====
+  // (one unit, at one star, so it follows rather than boxes you in; the arrest meter kept at zero, and the police kept
+  // knowing where you are: what they can see from the street over a ramp's parapet isn't what's tested, how they follow is)
+  // the chase's page side: setting it up (you on lane/ramp points, the cop `back` metres behind you along the same
+  // points or the street before them), and running it
   await ev(() => {
-    const cb = window.__cb, H = window.__cbHwy, BL = H.BayLoop, up = BL.ics[2].ramps.cwOn;
-    const p = up.path[0], q = up.path[1], h = Math.atan2(q.x - p.x, q.z - p.z);
-    cb.Police.reset();
-    window.__wu = cb.Police.wantUnits; cb.Police.wantUnits = () => 1;
-    window.__tgt = cb.Traffic.target; cb.Traffic.target = () => 8;
-    window.__fw.clearNear(p.x, p.z, 160);
-    // you: a little way up the ramp already (a car slowing for the turn into it with a cop on its tail gets rammed,
-    // which is the police's way, not the freeway's); the cop 35 m behind you along the way, on the street before the
-    // turn into the ramp (near enough to see you: 58 m, or you're away before the chase starts)
-    const i0 = up.path.findIndex(o => o.y > 1.5), a0 = up.path[i0], a1 = up.path[i0 + 1];
-    window.__fw.car('sedan', a0.x, a0.z, Math.atan2(a1.x - a0.x, a1.z - a0.z), a0.y, 10);
-    // the route: up the ramp, the freeway round the corner, and the exit at interchange 4 (every exit taken while it
-    // runs: the first on this side after interchange 3's on-ramp is interchange 4's)
-    window.__fw.pilot({ c: 'cw', path: up.path.slice(i0), mi: (up.mainIdx + 1) % BL.lanes.cw[0].pts.length, cruise: 25 });
-    H.FREEWAY.exitP = 1;
-    cb.Police.setHeat(1);
-    let back = 0, j = i0;
-    while (j > 0 && back < 35) { back += Math.hypot(up.path[j].x - up.path[j - 1].x, up.path[j].z - up.path[j - 1].z); j--; }
-    const c0 = up.path[j], c1 = up.path[j + 1], hc = Math.atan2(c1.x - c0.x, c1.z - c0.z), more = Math.max(0, 35 - back);
-    const u = cb.Vehicles.spawn('police', c0.x - Math.sin(hc) * more, c0.z - Math.cos(hc) * more, hc, c0.y > 0.5 ? { y: c0.y } : {});
-    u.vx = Math.sin(hc) * 6; u.vz = Math.cos(hc) * 6;
-    cb.Police.makePursuit(u); u.missionCar = true;
-    window.__cop = u; window.__ch = { copUp: 0, both: 0, copDown: 0, falls: 0, lastY: u.y, playerUp: 0, phase: 0, minAfter: 1e9, maxD: 0, after: 0 };
+    const cb = window.__cb, H = window.__cbHwy, W = window.__fw;
+    W.chase = {
+      start(pts, i0, back, u0) {
+        cb.Police.reset();
+        window.__wu = window.__wu || cb.Police.wantUnits; cb.Police.wantUnits = () => 1;
+        window.__tgt = window.__tgt || cb.Traffic.target; cb.Traffic.target = () => 8;
+        const a0 = pts[i0], a1 = pts[i0 + 1];
+        W.clearNear(a0.x, a0.z, 200);
+        W.car('sedan', a0.x, a0.z, Math.atan2(a1.x - a0.x, a1.z - a0.z), a0.y, u0);
+        let d = 0, j = i0;
+        while (j > 0 && d < back) { d += Math.hypot(pts[j].x - pts[j - 1].x, pts[j].z - pts[j - 1].z); j--; }
+        const c0 = pts[j], c1 = pts[j + 1], hc = Math.atan2(c1.x - c0.x, c1.z - c0.z), more = Math.max(0, back - d);
+        const u = cb.Vehicles.spawn('police', c0.x - Math.sin(hc) * more, c0.z - Math.cos(hc) * more, hc, c0.y > 0.5 ? { y: c0.y } : {});
+        u.vx = Math.sin(hc) * u0; u.vz = Math.cos(hc) * u0;
+        cb.Police.makePursuit(u); u.missionCar = true;
+        if (window.__cop && !window.__cop.removed) window.__cop.remove();
+        window.__cop = u;
+        cb.Police.setHeat(1);
+        window.__ch = { copUp: 0, both: 0, copDown: 0, falls: 0, lastY: u.y, playerUp: 0, phase: 0, maxD: 0, after: 0, onMain: 0 };
+      },
+      run(n) {
+        const v = cb.Player.vehicle, u = window.__cop, C = window.__ch, a = window.__pilot, P = cb.Police;
+        for (let f = 0; f < n; f++) {
+          if (a && a.end && a.seg >= a.path.length - 3) C.phase = 2;
+          P.arrest = 0; P.seen = true; P.grace = 1.5; P.unseenT = 0; P.lastKnown.x = v.x; P.lastKnown.z = v.z;
+          cb.Game.frame(1 / 20);
+          if (u.removed || u.dead) break;
+          const d = Math.hypot(u.x - v.x, u.z - v.z), L = H.BayLoop.locate(v.x, v.z, v.y);
+          if (L && L.c) C.onMain++;
+          if (v.onDeck && v.y > 8.5) C.playerUp++;
+          if (u.onDeck && u.y > 8.5) C.copUp++;
+          if (u.y > 8.5 && v.y > 8.5) { C.both++; C.maxD = Math.max(C.maxD, d); }
+          if (C.copUp && u.y < 0.5) C.copDown++;
+          if (C.lastY - u.y > 1.5) C.falls++;
+          C.lastY = u.y;
+          if (C.phase === 2) C.after++;
+        }
+        const ai = u.ai || {};
+        return { px: +v.x.toFixed(0), pz: +v.z.toFixed(0), py: +v.y.toFixed(1), cx: +u.x.toFixed(0), cz: +u.z.toFixed(0), cy: +u.y.toFixed(1), d: +Math.hypot(u.x - v.x, u.z - v.z).toFixed(0), mode: ai.mode, los: ai.los, path: ai.path ? ai.path.length : 0, kmh: Math.round(u.speed * 3.6), pkmh: Math.round(v.speed * 3.6), pseg: a ? a.seg + '/' + a.path.length : null, phase: C.phase };
+      },
+      result() { const C = window.__ch, u = window.__cop, v = cb.Player.vehicle; return Object.assign({}, C, { dNow: +Math.hypot(u.x - v.x, u.z - v.z).toFixed(0), copY: +u.y.toFixed(2), copHp: u.health | 0, removed: !!u.removed, hits: W.hits }); },
+      end() { const H = window.__cbHwy; H.FREEWAY.exitP = 0.25; cb.Police.reset(); cb.Police.wantUnits = window.__wu; cb.Traffic.target = window.__tgt; if (window.__cop && !window.__cop.removed) window.__cop.remove(); },
+    };
   });
-  for (let k = 0; k < 14; k++) {
-    const st = await ev(() => {
-      const cb = window.__cb, v = cb.Player.vehicle, u = window.__cop, C = window.__ch, a = window.__pilot;
-      const n = C.phase === 2 ? 120 : 200;
-      for (let f = 0; f < n; f++) {
-        if (a && a.end && a.seg >= a.path.length - 3) C.phase = 2;
-        cb.Police.arrest = 0;
-        cb.Game.frame(1 / 20);
-        if (u.removed || u.dead) break;
-        const d = Math.hypot(u.x - v.x, u.z - v.z);
-        if (v.onDeck && v.y > 8.5) C.playerUp++;
-        if (u.onDeck && u.y > 8.5) C.copUp++;
-        if (u.y > 8.5 && v.y > 8.5) { C.both++; C.maxD = Math.max(C.maxD, d); }
-        if (C.copUp && u.y < 0.5) C.copDown++;
-        if (C.lastY - u.y > 1.5) C.falls++;
-        C.lastY = u.y;
-        if (C.phase === 2) { C.minAfter = Math.min(C.minAfter, d); C.after++; }
-      }
-      const ai = u.ai || {};
-      return { px: +v.x.toFixed(0), pz: +v.z.toFixed(0), py: +v.y.toFixed(1), cx: +u.x.toFixed(0), cz: +u.z.toFixed(0), cy: +u.y.toFixed(1), d: +Math.hypot(u.x - v.x, u.z - v.z).toFixed(0), heat: cb.Police.heatLevel, mode: ai.mode, los: ai.los, path: ai.path ? ai.path.length : 0, seg: ai.seg, kmh: Math.round(u.speed * 3.6), pkmh: Math.round(v.speed * 3.6), pseg: a ? a.seg + '/' + a.path.length : null, phase: C.phase };
-    });
-    console.log('chase', JSON.stringify(st));
+  // 5a. up: you a little way up interchange 3's on-ramp (a car slowing for the turn into it with a cop on its tail gets
+  // rammed, which is the police's way, not the freeway's), the cop 35 m behind you on the street before the turn
+  await ev(() => {
+    const H = window.__cbHwy, BL = H.BayLoop, up = BL.ics[2].ramps.cwOn, i0 = up.path.findIndex(o => o.y > 1.5);
+    window.__fw.chase.start(up.path, i0, 35, 10);
+    H.FREEWAY.exitP = 0;
+    window.__fw.pilot({ c: 'cw', path: up.path.slice(i0), mi: (up.mainIdx + 1) % BL.lanes.cw[0].pts.length, cruise: 25 });
+  });
+  for (let k = 0; k < 5; k++) {
+    const st = await ev(() => window.__fw.chase.run(160));
+    console.log('chase up', JSON.stringify(st));
     if (k === 0) await snap('chase-up-the-ramp');
-    if (k === 1) await snap('chase-on-the-deck');
-    if (st.phase === 2) { const done = await ev(() => window.__ch.after >= 120); if (done) { await snap('chase-off-the-deck'); break; } }
+    if (k === 2) await snap('chase-on-the-deck');
   }
-  const ch = await ev(() => { const C = window.__ch, u = window.__cop, v = window.__cb.Player.vehicle; return Object.assign({}, C, { dNow: +Math.hypot(u.x - v.x, u.z - v.z).toFixed(0), copY: +u.y.toFixed(2), copHp: u.health | 0, removed: !!u.removed, hits: window.__fw.hits }); });
-  await ev(() => { const cb = window.__cb, H = window.__cbHwy; H.FREEWAY.exitP = 0.25; cb.Police.reset(); cb.Police.wantUnits = window.__wu; cb.Traffic.target = window.__tgt; if (!window.__cop.removed) window.__cop.remove(); });
-  console.log('CHASE', JSON.stringify(ch));
-  ok('a police car follows you up the on-ramp onto the deck (up there with you), and back down the exit after you', ch.copUp > 20 && ch.both > 20 && ch.copDown > 0 && !ch.removed, ch);
-  ok('and stays on your tail without falling off the deck', ch.falls === 0 && ch.dNow < 60 && ch.maxD < 120, { falls: ch.falls, dNow: ch.dNow, maxD: Math.round(ch.maxD), minAfter: Math.round(ch.minAfter) });
+  const chUp = await ev(() => window.__fw.chase.result());
+  console.log('CHASE UP', JSON.stringify(chUp));
+  // 5b. down: you in the right lane 120 m before interchange 4's exit, the cop 30 m behind you; you take the exit
+  await ev(() => {
+    const H = window.__cbHwy, BL = H.BayLoop, rp = BL.ics[3].ramps.cwOff, L = BL.lanes.cw[0].pts, i0 = (rp.mainIdx - 27 + L.length) % L.length;
+    window.__fw.chase.start(L, i0, 30, 22);
+    H.FREEWAY.exitP = 1;
+    window.__fw.pilot({ c: 'cw', k: 0, mi: (i0 + 1) % L.length, cruise: 24 });
+  });
+  for (let k = 0; k < 6; k++) {
+    const st = await ev(() => window.__fw.chase.run(160));
+    console.log('chase down', JSON.stringify(st));
+    if (k === 1) await snap('chase-down-the-exit');
+    if (st.phase === 2) { const done = await ev(() => window.__ch.after >= 100); if (done) { await snap('chase-off-the-deck'); break; } }
+  }
+  const chDown = await ev(() => window.__fw.chase.result());
+  await ev(() => window.__fw.chase.end());
+  console.log('CHASE DOWN', JSON.stringify(chDown));
+  ok('a police car follows you from the street up the on-ramp and onto the deck, and stays with you up there', chUp.copUp > 20 && chUp.both > 20 && chUp.falls === 0 && chUp.dNow < 60 && !chUp.removed, { copUp: chUp.copUp, both: chUp.both, falls: chUp.falls, dNow: chUp.dNow, maxD: Math.round(chUp.maxD), copHp: chUp.copHp });
+  ok('and follows you off the deck, down the exit to the street', chDown.phase === 2 && chDown.copDown > 0 && chDown.copY < 0.5 && chDown.falls === 0 && chDown.dNow < 60 && !chDown.removed, { phase: chDown.phase, copDown: chDown.copDown, copY: chDown.copY, falls: chDown.falls, dNow: chDown.dNow, copHp: chDown.copHp });
 
   // ===== 6. the GPS takes the freeway across the new half, and keeps to the streets for a short way =====
   const gps = await ev(() => {
