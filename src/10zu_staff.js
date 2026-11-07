@@ -282,7 +282,9 @@ const Staff = {
     // someone right up in your face (not one of yours): step in between, and stay there till they've backed off
     let crowd = this.crowd;
     if (crowd && (crowd.removed || crowd.dead || crowd.rag || crowd.state === 'sit' || P.state !== 'foot' || Dating.talk || d2(crowd.x, crowd.z, P.x, P.z) > 2.3 * 2.3)) crowd = this.crowd = null;
-    if (!crowd && P.state === 'foot' && !Dating.talk) for (const p of Peds.list) { if (p === g || p.dead || p.rag || p.removed || p.cop || p.tag === 'date' || p.myGuard || p.staff) continue; if (d2(p.x, p.z, P.x, P.z) < 1.6 * 1.6 && p.state !== 'sit' && p.state !== 'flee') { crowd = this.crowd = p; break; } }
+    // (the nearest of them, not whoever comes first in the list, and someone nearer than the one they're on takes over:
+    // on a busy sidewalk someone just passing close behind you can be in the list before the one in your face)
+    if (P.state === 'foot' && !Dating.talk) { let bd = crowd ? Math.min(d2(crowd.x, crowd.z, P.x, P.z), 1.6 * 1.6) : 1.6 * 1.6; for (const p of Peds.list) { if (p === g || p === crowd || p.dead || p.rag || p.removed || p.cop || p.tag === 'date' || p.myGuard || p.staff) continue; const dq = d2(p.x, p.z, P.x, P.z); if (dq < bd && p.state !== 'sit' && p.state !== 'flee') { bd = dq; crowd = this.crowd = p; } } }
     if (crowd) {
       const ux = crowd.x - P.x, uz = crowd.z - P.z, ul = Math.hypot(ux, uz) || 1, side = ((g.x - P.x) * uz - (g.z - P.z) * ux) >= 0 ? 1 : -1;
       this.gMove(g, P.x + ux / ul * 0.82 + uz / ul * side * 0.3, P.z + uz / ul * 0.82 - ux / ul * side * 0.3, dt, Math.atan2(ux, uz), true);
