@@ -1,5 +1,7 @@
 # V65 plan: Cobalt Bay at 36 × 24 blocks (the map four times the size)
 
+(Shipping as V66: the businesses were ready first and went out as V65. The branches keep their v65- names.)
+
 Written November 6, 2026, from a read-only survey of the code. Phases and who has them are at the end. Decided by
 the owner on November 7: **the land three times today's, with the bay** below the old city (36 × 24 blocks; the map
 is 4×). The alternative, 45 columns for four times the land, was turned down.
