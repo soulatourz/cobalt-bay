@@ -67,6 +67,7 @@ const _bDiag = [[18, 18], [-18, 18], [18, -18], [-18, -18]];
 const CART_FOOD = [['a hot dog', 5, 15, 'A hot dog with everything.'], ['tacos', 6, 18, 'Three tacos, extra salsa.'], ['an ice cream', 4, 8, 'Two scoops. It\'s melting already.'],
   ['a coffee', 3, 6, 'Strong and hot. Exactly right.'], ['a fruit cup', 4, 10, 'Mango, lime and chili.'], ['an elote', 4, 10, 'Corn on a stick, cheese and chili.']];
 
+const _brainShops = [];
 const Brain = {
   on: true, list: [], next: 0, frameThinks: 0, calls: [], incidents: [], incId: 0, spots: new Map(), spotCell: 48,
   stats: { thinks: 0, goals: {}, reactions: {}, calls: 0, reports: 0, cancelled: 0, robbed: 0, meets: 0, nearmiss: 0, greets: 0, refused: 0 },
@@ -323,7 +324,8 @@ const Brain = {
     let w = M.work;
     if (!w) {
       const hr = Time.hour, cands = [];
-      for (const s of Shops.list) {
+      // (the shops round about, in the list's order: the same ones as going through them all)
+      for (const s of Shops.near(p.x, p.z, 260 + Shops.gap(), _brainShops)) {
         const d = d2(s.out.x, s.out.z, p.x, p.z);
         if (d < 25 * 25 || d > 260 * 260) continue;
         if (s.kind === 'club' || s.kind === 'bar') continue;

@@ -99,6 +99,7 @@ class NpcDog {
 
 // states that take someone out of a line, off a chair or away from a post
 const LIFE_GONE = new Set(['flee', 'fly', 'down', 'getup', 'fight', 'cower', 'handsup', 'film', 'watch', 'call']);
+const _lifePark = [];
 const CityLife = {
   pedK: 1, carK: 1, rhythmT: 0, shopT: 0, slowT: 0, terraces: [], carts: [], clubs: new Map(), walkers: [], porches: new Map(), peds: new Set(),
   // pedestrians and traffic through the day (a share of the usual numbers)
@@ -171,7 +172,8 @@ const CityLife = {
       const dd = d2(v.x, v.z, px, pz);
       if (dd < 40 * 40 || dd > 150 * 150) continue;
       const fx = Math.sin(v.h), fz = Math.cos(v.h), rx = -Math.cos(v.h), rz = Math.sin(v.h);
-      for (const sp of City.parking) {
+      // (the spaces up to 41 m off: a space it can take is 14-40 m ahead and up to 3.2 m to the side)
+      for (const sp of Parking.near(v.x, v.z, 41, _lifePark)) {
         if (sp.car || sp.kind !== 'curb') continue;
         const dx = sp.x - v.x, dz = sp.z - v.z, along = dx * fx + dz * fz;
         if (along < 14 || along > 40) continue;
@@ -224,6 +226,7 @@ const CityLife = {
   // ---------- the café tables out front ----------
   buildTerraces() {
     const pb = new PBRBuilder(), R = mulberry32(911), metal = RM.metal;
+    pb.compact = true;
     for (const s of Shops.list) {
       const k = s.kind;
       if (!(k === 'cafe' || (k === 'restaurant' && R() < 0.5) || (k === 'bar' && R() < 0.4))) continue;
@@ -253,11 +256,12 @@ const CityLife = {
         this.terraces.push({ s, x, z, chairs, peds: [null, null], t: 0 });
       }
     }
-    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), Interiors.mats ? Interiors.mats.solid || pbrMaterial({ key: 'lifeFurn' }) : pbrMaterial({ key: 'lifeFurn' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), Interiors.mats ? Interiors.mats.solid || pbrMaterial({ key: 'lifeFurn' }) : pbrMaterial({ key: 'lifeFurn' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); Cull.region(m); }
   },
   // ---------- food carts ----------
   buildCarts() {
     const R = mulberry32(4242), pb = new PBRBuilder(), art = new PBRBuilder(), metal = RM.metal;
+    pb.compact = art.compact = true;
     const blocks = City.blocks.filter(b => ['G', 'D', 'S', 'O', 'N', 'K'].includes(b.d));
     for (const b of blocks) {
       if (R() > (b.d === 'G' ? 1 : 0.45)) continue;
@@ -289,8 +293,9 @@ const CityLife = {
         this.carts.push({ ki, name, open: LIFE_CARTS[ki].slice(3), x, z, h, vendorAt: { x: vx, z: vz, h: Math.atan2(-ox, -oz) }, front: { x: cx0, z: cz0, h: Math.atan2(ox, oz) }, along, vendor: null, line: [], serveT: rand(6, 14) });
       }
     }
-    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), pbrMaterial({ key: 'lifeCarts' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
-    if (art.p.length) { const m = new THREE.Mesh(art.build(), Interiors.mk ? Interiors.mk('lifeArt', makeLifeAtlas()) : new THREE.MeshStandardMaterial({ map: makeLifeAtlas() })); scene.add(m); }
+    // (all over the city: the views draw them by region, 04ab_light)
+    if (pb.p.length) { const m = new THREE.Mesh(pb.build(), pbrMaterial({ key: 'lifeCarts' })); m.castShadow = true; m.receiveShadow = true; scene.add(m); Cull.region(m); }
+    if (art.p.length) { const m = new THREE.Mesh(art.build(), Interiors.mk ? Interiors.mk('lifeArt', makeLifeAtlas()) : new THREE.MeshStandardMaterial({ map: makeLifeAtlas() })); scene.add(m); Cull.region(m); }
   },
   // ---------- people we look after ----------
   // room for one more figure on screen (the everyday extras never take the last few)

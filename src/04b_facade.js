@@ -748,6 +748,52 @@ const Facade = {
 };
 
 // ---------- geometry ----------
+// ---------- compact geometry for the city's big merged meshes ----------
+// A builder's triangles as an indexed geometry: where a quad's two triangles meet (a b c, then a c d, as quad() and
+// the walls write them) the shared corners are stored once, 4 corners a quad instead of 6; normals as bytes and
+// colours as 16-bit numbers, both in four parts (a laptop's Direct3D has no three-part formats of those sizes and
+// would convert them), roughness and metalness as bytes. Positions, uvs (in metres) and anything else stay floats.
+// The picture is the same: axis-aligned normals are exact as bytes (others within half a degree), the colours
+// within 1/65535, roughness and metalness within 1/255. A: [[name, plain array, item size, 'normal' | 'color' |
+// 'unit' | 'float']]. (Set builder.compact for it: some code walks a geometry six corners to a quad.)
+function packTriangles(A) {
+  const nv = A[0][1].length / A[0][2], map = new Int32Array(nv);
+  // every corner in the form it's stored in first: two corners are one where what's stored is the same
+  const S = A.map(([name, a, s, kind]) => {
+    let lo = Infinity, hi = -Infinity;
+    if (kind === 'color' || kind === 'unit') for (let i = 0; i < a.length; i++) { const v = a[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    let full, size = s, norm = true;
+    if (kind === 'normal') {
+      full = new Int8Array(nv * 4); size = 4;
+      for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { const v = a[i * 3 + k]; full[i * 4 + k] = Math.round((v < -1 ? -1 : v > 1 ? 1 : v) * 127); }
+    } else if (kind === 'color' && lo >= 0 && hi <= 1) {
+      full = new Uint16Array(nv * 4); size = 4;
+      for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) full[i * 4 + k] = Math.round(a[i * 3 + k] * 65535); full[i * 4 + 3] = 65535; }
+    } else if (kind === 'unit' && lo >= 0 && hi <= 1) {
+      full = new Uint8Array(nv * s);
+      for (let i = 0; i < full.length; i++) full[i] = Math.round(a[i] * 255);
+    } else { full = new Float32Array(a); norm = false; }
+    return { name, full, size, norm };
+  });
+  const same = (i, j) => { for (const T of S) { const f = T.full, z = T.size; for (let k = 0; k < z; k++) if (f[i * z + k] !== f[j * z + k]) return false; } return true; };
+  let nn = 0;
+  for (let t = 0; t + 2 < nv; t += 3) {
+    map[t] = nn++; map[t + 1] = nn++; map[t + 2] = nn++;
+    if (t + 5 < nv && same(t + 3, t) && same(t + 4, t + 2)) { map[t + 3] = map[t]; map[t + 4] = map[t + 2]; map[t + 5] = nn++; t += 3; }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const T of S) {
+    const z = T.size, out = new T.full.constructor(nn * z);
+    for (let i = 0; i < nv; i++) { const o = map[i] * z, q = i * z; for (let k = 0; k < z; k++) out[o + k] = T.full[q + k]; }
+    g.setAttribute(T.name, new THREE.BufferAttribute(out, z, T.norm));
+  }
+  const idx = new (nn > 65535 ? Uint32Array : Uint16Array)(nv);
+  for (let i = 0; i < nv; i++) idx[i] = map[i];
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+
 class FacadeBuilder {
   constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.f0 = []; this.f1 = []; this.f2 = []; this.f3 = []; this.count = 0; }
   _v(x, y, z, nx, ny, nz, u, v, col, F) {
@@ -770,6 +816,7 @@ class FacadeBuilder {
     this._v(ax, y0, az, nx, 0, nz, 0, y0, col, F); this._v(bx, y0, bz, nx, 0, nz, len, y0, col, F); this._v(mx, y1, mz, nx, 0, nz, len / 2, y1, col, F);
   }
   build() {
+    if (this.compact) return packTriangles([['position', this.p, 3, 'float'], ['normal', this.n, 3, 'normal'], ['uv', this.u, 2, 'float'], ['color', this.c, 3, 'color'], ['aF0', this.f0, 4, 'float'], ['aF1', this.f1, 4, 'float'], ['aF2', this.f2, 4, 'float'], ['aF3', this.f3, 4, 'float']]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
@@ -864,6 +911,7 @@ class PBRBuilder {
     }
   }
   build() {
+    if (this.compact) return packTriangles([['position', this.p, 3, 'float'], ['normal', this.n, 3, 'normal'], ['uv', this.u, 2, 'float'], ['color', this.c, 3, 'color'], ['aRM', this.rm, 2, 'unit']]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));

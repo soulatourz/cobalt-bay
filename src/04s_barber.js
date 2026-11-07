@@ -143,7 +143,8 @@ const BarberArt = {
       g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x0 + 12, y0 + 56, 90 + R() * 50, 50);
     }
     // the clippings round a chair: short hairs scattered, thicker in the middle (drawn white, tinted per cut)
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+    // (the canvas let go once it's on the GPU: GpuOnly.texture, 04ab_light)
+    const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
     return t;
   },
   // a head in profile with a cut (k: 1 taper, 2 low, 3 mid, 4 high, 5 skin fade, 6 crop, 7 quiff, 8 waves)

@@ -3,37 +3,62 @@
 // green street-name signs, 4-way stops in the residential hills, wooden utility poles with sagging wires,
 // and the small things you can knock over: hydrants, trash cans, bus benches, parking meters, wheelie bins.
 // ============================================================
-const STREET_NAMES_X = ['Arroyo Ave', 'Bellavista Ave', 'Cabrillo St', 'Del Mar Ave', 'Encina St', 'Fresno Ave', 'Granada Ave', 'Hacienda Blvd', 'Ibarra St', 'Jardin Ave', 'Laurel Ave', 'Mirador St', 'Naranja Ave', 'Olivos Blvd', 'Palomar St', 'Quintana Ave', 'Rialto Blvd', 'Solana St', 'Tamarind Ave'];
-const STREET_NAMES_Z = ['Crestline Dr', 'Sunridge Blvd', 'Marisol Ave', 'Palmera Blvd', 'Rosewood Ave', 'Del Sol Blvd', 'Montecito Ave', 'Ocean Crest Blvd', 'Lucero St', 'Catalina Ave', 'Harbor Blvd', 'Seaview Ave', 'Pacific Coast Dr'];
+const STREET_NAMES_X = ['Arroyo Ave', 'Bellavista Ave', 'Cabrillo St', 'Del Mar Ave', 'Encina St', 'Fresno Ave', 'Granada Ave', 'Hacienda Blvd', 'Ibarra St', 'Jardin Ave', 'Laurel Ave', 'Mirador St', 'Naranja Ave', 'Olivos Blvd', 'Palomar St', 'Quintana Ave', 'Rialto Blvd', 'Solana St', 'Tamarind Ave',
+  // (V66: i 19..36, east of the bay)
+  'Almendro Ave', 'Bonita St', 'Cerezo Ave', 'Durazno St', 'Esmeralda Ave', 'Floresta Blvd', 'Galeon St', 'Higuera Ave', 'Isleta St', 'Jacaranda Blvd', 'Lantana Ave', 'Manzana St', 'Nogal Ave', 'Oleander St', 'Pescador Ave', 'Ribera Blvd', 'Sauce St', 'Port Rd'];
+const STREET_NAMES_Z = ['Crestline Dr', 'Sunridge Blvd', 'Marisol Ave', 'Palmera Blvd', 'Rosewood Ave', 'Del Sol Blvd', 'Montecito Ave', 'Ocean Crest Blvd', 'Lucero St', 'Catalina Ave', 'Harbor Blvd', 'Seaview Ave', 'Pacific Coast Dr',
+  // (V66: j 13..24, south of the old shore)
+  'Bayview Ave', 'Southgate Blvd', 'Anchor St', 'Driftwood Ave', 'Marlin St', 'Seabright Ave', 'Keel St', 'Mesa Verde Blvd', 'Tidewater Ave', 'Saltmarsh St', 'Shoreline Ave', 'Coral Coast Dr'];
 function lampColorAt(x, z) { const d = districtAt(x, z); return d === 'I' || d === 'K' ? [1.0, 0.6, 0.26] : [1.0, 0.86, 0.68]; }
 
 // ---------- street-light map: the pools of light on the ground (and the lower walls) at night ----------
+// It covers the whole map (V66: 36 x 24 blocks and the coasts round it, 3,100 x 2,140 m from (-120, -120)) at the
+// same pixels per metre both ways, about one per metre: rw x rh pixels over sx x sz metres.
 const LampMap = {
-  x0: -120, z0: -120, size: 1720, res: 2048,
+  x0: -120, z0: -120, rw: 3072, rh: 2120, sx: 3100, sz: 2120 * 3100 / 3072,
+  get k() { return this.rw / this.sx; },
   // shop windows and tower lobbies along the streets: [ax, az, bx, bz, nx, nz, kind] (filled in as the buildings go up)
   fronts: [],
+  // (the map is drawn once the buildings are up, LampMap.draw: no canvas is kept, see draw and patch)
   init() {
-    const c = this.canvas = document.createElement('canvas'); c.width = c.height = this.res;
-    this.ctx = c.getContext('2d');
-    this.tex = new THREE.CanvasTexture(c);
+    this.tex = new THREE.Texture();
     // (the canvas is laid out x across, z down, the way the shaders read it: no flip on the way to the GPU)
     this.tex.flipY = false;
     this.tex.colorSpace = THREE.NoColorSpace;
     this.tex.wrapS = this.tex.wrapT = THREE.ClampToEdgeWrapping;
-    World.lampU = { tLampMap: { value: this.tex }, uLampRect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.size, 1 / this.size) } };
-    this.draw();
+    World.lampU = { tLampMap: { value: this.tex }, uLampRect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
   },
+  // the whole map drawn, sent up to the GPU, and the canvas let go once it's there (26 MB; drawn again if a lost
+  // context comes back)
   draw() {
-    const g = this.ctx, k = this.res / this.size;
+    this.tex.image = this.paint(0, 0, this.rw, this.rh);
+    if (!this._sent) { this._sent = true; GpuOnly.texture(this.tex, () => this.paint(0, 0, this.rw, this.rh)); } else this.tex.userData.gpuRelease();
+    this.tex.needsUpdate = true;
+  },
+  // the map's pixels from (px, pz), w x h of them, on a canvas of that size (cv, or a new one): the whole map, or a
+  // patch of it. Only what reaches into it is drawn, and the light adds up, so a patch comes out as the whole map
+  // would there. (Drawn by the CPU, willReadFrequently, the whole map and the patches alike: a patch is read back,
+  // which a canvas on the GPU makes slow, and both come out of the same rasterizer.)
+  paint(px, pz, w, h, cv) {
+    if (!cv) cv = document.createElement('canvas');
+    if (cv.width !== w) cv.width = w;
+    if (cv.height !== h) cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true }), k = this.k, clip = [px, pz, px + w, pz + h];
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // (does a box round (qx, qz) of half-size r, in pixels, reach into it?)
+    const out = (qx, qz, r) => qx + r < clip[0] || qx - r > clip[2] || qz + r < clip[1] || qz - r > clip[3];
+    g.translate(-px, -pz);
     g.globalCompositeOperation = 'source-over';
-    g.fillStyle = '#000'; g.fillRect(0, 0, this.res, this.res);
+    g.fillStyle = '#000'; g.fillRect(px, pz, w, h);
     g.globalCompositeOperation = 'lighter';
     for (const l of City.lamps) {
       if (l.broken) continue;
       const reach = l.globe ? 0 : l.low ? 1.4 : 2.6, hx = l.x + Math.sin(l.h) * reach, hz = l.z + Math.cos(l.h) * reach;
+      const qx = (hx - this.x0) * k, qz = (hz - this.z0) * k, r = (l.globe ? 8 : 13) * k;
+      // (the pool's square, scaled and turned, stays within 1.52 r of its middle)
+      if (out(qx, qz, r * 1.52)) continue;
       const col = lampColorAt(l.x, l.z);
-      const px = (hx - this.x0) * k, pz = (hz - this.z0) * k, r = (l.globe ? 8 : 13) * k;
-      g.save(); g.translate(px, pz); g.rotate(-l.h); g.scale(1.25, 0.85);
+      g.save(); g.translate(qx, qz); g.rotate(-l.h); g.scale(1.25, 0.85);
       const grd = g.createRadialGradient(0, 0, 0, 0, 0, r);
       const cs = (a) => `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},${a})`;
       grd.addColorStop(0, cs(0.95)); grd.addColorStop(0.25, cs(0.62)); grd.addColorStop(0.6, cs(0.18)); grd.addColorStop(1, cs(0));
@@ -83,18 +108,38 @@ const LampMap = {
     // the light out of shop windows (warm) and tower lobbies (white) across the pavement in front of them
     for (const [ax, az, bx, bz, nx, nz, kind] of this.fronts) {
       const lobby = kind === 2, dep = (lobby ? 5 : 4) * k, a = lobby ? 0.2 : 0.22;
+      const x0 = (ax - this.x0) * k, z0 = (az - this.z0) * k, x1 = (bx - this.x0) * k, z1 = (bz - this.z0) * k;
+      if (out((x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0) / 2 + Math.abs(z1 - z0) / 2 + dep + 2)) continue;
       const col = lobby ? [232, 236, 240] : [255, 196, 132];
       const cs = (al) => `rgba(${col[0]},${col[1]},${col[2]},${al})`;
-      const x0 = (ax - this.x0) * k, z0 = (az - this.z0) * k, x1 = (bx - this.x0) * k, z1 = (bz - this.z0) * k;
       const grd = g.createLinearGradient(x0, z0, x0 + nx * dep, z0 + nz * dep);
       grd.addColorStop(0, cs(a)); grd.addColorStop(0.35, cs(a * 0.55)); grd.addColorStop(1, cs(0));
       g.fillStyle = grd;
       g.beginPath(); g.moveTo(x0, z0); g.lineTo(x1, z1); g.lineTo(x1 + nx * dep, z1 + nz * dep); g.lineTo(x0 + nx * dep, z0 + nz * dep); g.closePath(); g.fill();
     }
-    this.tex.needsUpdate = true;
+    return cv;
   },
-  // relight after a lamp is knocked over or repaired (a little later, so several breaks share one redraw)
-  dirty() { if (!this._t) this._t = setTimeout(() => { this._t = null; this.draw(); }, 120); },
+  // relight round a lamp knocked over or repaired at (x, z) (a little later, so several breaks share the work)
+  dirty(x, z) {
+    // (somewhere unsaid: all of it)
+    if (x === undefined) { this.todo.length = 0; clearTimeout(this._t); this._t = null; this.draw(); return; }
+    this.todo.push([x, z]);
+    if (!this._t) this._t = setTimeout(() => { this._t = null; const L = this.todo; this.todo = []; for (const [px, pz] of L) this.patch(px, pz); }, 120);
+  },
+  todo: [],
+  // the ~40 m round (x, z) (a lamp's pool reaches under 19 m from its post) drawn on a canvas of its own and copied
+  // into the texture already on the GPU, instead of the whole map drawn and uploaded again
+  patch(x, z, half = 20) {
+    // (in whole blocks of 8 pixels: whatever pattern the drawing's dithering follows, it lines up with the whole map's)
+    const k = this.k, b8 = (v, up) => (up ? Math.ceil(v / 8) : Math.floor(v / 8)) * 8;
+    const x0 = clamp(b8((x - half - this.x0) * k - 2), 0, this.rw), x1 = clamp(b8((x + half - this.x0) * k + 2, true), 0, this.rw);
+    const z0 = clamp(b8((z - half - this.z0) * k - 2), 0, this.rh), z1 = clamp(b8((z + half - this.z0) * k + 2, true), 0, this.rh);
+    if (x1 <= x0 || z1 <= z0) return;
+    const img = this.paint(x0, z0, x1 - x0, z1 - z0, this._pc || (this._pc = document.createElement('canvas'))).getContext('2d').getImageData(0, 0, x1 - x0, z1 - z0);
+    const src = new THREE.DataTexture(new Uint8Array(img.data.buffer, img.data.byteOffset, img.data.length), x1 - x0, z1 - z0);
+    // (a whole map not sent up yet goes up first, then the patch over it)
+    renderer.copyTextureToTexture(new THREE.Vector2(x0, z0), src, this.tex);
+  },
 };
 
 // people and cars in the pools of street light (and under the stadium's floodlights) at night: the lamp map as a
@@ -122,6 +167,8 @@ totalEmissiveRadiance += diffuseColor.rgb * texture2D(tLampMap, (vWPlamp.xz - uL
 // ---------- traffic signals ----------
 const Signals = {
   CYCLE: 28, nodes: new Map(), lenses: null, list: [],
+  // the clock the lenses colour themselves by (Game.time within the cycle; see updateSignals)
+  U: { value: 0 },
   key(i, j) { return i + j * 100; },
   // what controls an intersection: 'signal', 'stop' (residential 4-way stop) or nothing
   classify() {
@@ -165,6 +212,16 @@ const Street = {
     Signals.list = sigs;
     const R = mulberry32(31337);
     this.util = [];
+    // (what's standing already, by 16 m cell, each thing in every cell its keep-out reaches into: a pole goes only
+    // where nothing is, and a cell holds a handful instead of the whole city)
+    const C = 16, boxes = new Map(), circles = new Map(), key = (x, z) => Math.floor(x / C) * 65536 + Math.floor(z / C);
+    const put = (map, o, x0, z0, x1, z1) => {
+      for (let i = Math.floor(x0 / C); i <= Math.floor(x1 / C); i++) for (let j = Math.floor(z0 / C); j <= Math.floor(z1 / C); j++) {
+        const k = i * 65536 + j; let a = map.get(k); if (!a) map.set(k, a = []); a.push(o);
+      }
+    };
+    for (const bx of City.boxes) put(boxes, bx, bx.x0 - 0.5, bx.z0 - 0.5, bx.x1 + 0.5, bx.z1 + 0.5);
+    for (const c of City.circles) put(circles, c, c.x - c.r - 0.6, c.z - c.r - 0.6, c.x + c.r + 0.6, c.z + c.r + 0.6);
     for (const blk of City.blocks) {
       if (blk.d !== 'N' && blk.d !== 'I' && blk.d !== 'L') continue;
       // along the rear lot line in the middle of the block
@@ -173,11 +230,12 @@ const Street = {
       for (let x = blk.x0 + 6; x <= blk.x1 - 5; x += 30) {
         const px = x + (R() - 0.5) * 2, pz = zm + (R() - 0.5) * 0.6;
         let free = true;
-        for (const bx of City.boxes) if (px > bx.x0 - 0.5 && px < bx.x1 + 0.5 && pz > bx.z0 - 0.5 && pz < bx.z1 + 0.5) { free = false; break; }
-        for (const c of City.circles) if (d2(c.x, c.z, px, pz) < (c.r + 0.6) * (c.r + 0.6)) { free = false; break; }
+        for (const bx of boxes.get(key(px, pz)) || []) if (px > bx.x0 - 0.5 && px < bx.x1 + 0.5 && pz > bx.z0 - 0.5 && pz < bx.z1 + 0.5) { free = false; break; }
+        for (const c of circles.get(key(px, pz)) || []) if (d2(c.x, c.z, px, pz) < (c.r + 0.6) * (c.r + 0.6)) { free = false; break; }
         if (!free) continue;
         run.push({ x: px, z: pz, H: 10.5 + R() * 1.2, tr: R() < 0.35 });
-        City.circles.push({ x: px, z: pz, r: 0.18, h: 10, kind: 'solid', ref: null });
+        const pole = { x: px, z: pz, r: 0.18, h: 10, kind: 'solid', ref: null };
+        City.circles.push(pole); put(circles, pole, px - 0.78, pz - 0.78, px + 0.78, pz + 0.78);
       }
       this.util.push(run);
     }
@@ -212,7 +270,7 @@ const Street = {
       const c = lampColorAt(l.x, l.z);
       Inst.lampHead.setColorAt(i, _col.setRGB(c[0], c[1], c[2]));
     });
-    Inst.lampPole.castShadow = true; Cull.chunk(Inst.lampPole, 'thin');
+    Inst.lampPole.castShadow = true; Cull.chunk(Inst.lampPole, 'thin'); Cull.chunk(Inst.lampHead, 'thin');
     Inst.lampPole.frustumCulled = Inst.lampHead.frustumCulled = false;
     scene.add(Inst.lampPole, Inst.lampHead);
 
@@ -238,24 +296,27 @@ const Street = {
     sigs.forEach((s, i) => setInst(sp, i, s.x, groundBase(s.x, s.z), s.z, s.rot));
     sp.castShadow = true; sp.frustumCulled = false; scene.add(sp); Cull.chunk(sp, 'thin');
     Inst.sigPoles = sp;
-    // lenses: three per head, coloured every frame from the signal phase
+    // lenses: three per head (red, amber, green) and the walk sign, each coloured on the GPU from its signal's phase.
+    // The instance colour carries what the shader needs (the signal's offset in the cycle, its axis, which lens), so
+    // nothing is written per frame but the clock.
     const lensGeo = new THREE.CircleGeometry(0.13, 8);
     lensGeo.rotateY(Math.PI); lensGeo.translate(0, 0, -0.165);
     const nL = sigs.length * heads.length * 3 + sigs.length;
-    const lm = new THREE.InstancedMesh(lensGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), Math.max(1, nL));
+    const lm = new THREE.InstancedMesh(lensGeo, signalLensMaterial(), Math.max(1, nL));
     let li = 0;
     const m = new THREE.Matrix4(), mr = new THREE.Matrix4();
     for (const s of sigs) {
       s.lens = li;
       mr.makeRotationY(s.rot);
-      for (const hx of heads) for (const ly of [5.88, 5.55, 5.22]) {
+      const ax = s.axis === 'x' ? 1 : 0;
+      for (const hx of heads) for (const [k, ly] of [5.88, 5.55, 5.22].entries()) {
         m.makeTranslation(hx, ly, 0).premultiply(mr).premultiply(new THREE.Matrix4().makeTranslation(s.x, groundBase(s.x, s.z), s.z));
-        lm.setMatrixAt(li, m); lm.setColorAt(li, _col.setRGB(0.05, 0.05, 0.05)); li++;
+        lm.setMatrixAt(li, m); lm.setColorAt(li, _col.setRGB(s.n.off, ax, k)); li++;
       }
       m.makeTranslation(0, 2.85, -0.17).premultiply(mr).premultiply(new THREE.Matrix4().makeTranslation(s.x, groundBase(s.x, s.z), s.z));
-      s.ped = li; lm.setMatrixAt(li, m); lm.setColorAt(li, _col.setRGB(0.05, 0.05, 0.05)); li++;
+      s.ped = li; lm.setMatrixAt(li, m); lm.setColorAt(li, _col.setRGB(s.n.off, ax, 3)); li++;
     }
-    lm.frustumCulled = false; scene.add(lm);
+    lm.frustumCulled = false; scene.add(lm); Cull.chunk(lm, 'small');
     Signals.lenses = lm;
     // ---- street-name signs on the mast arms, and stop signs ----
     this.nameSigns(sigs);
@@ -286,23 +347,28 @@ const Street = {
     scene.add(World.lhBeam);
     void high;
   },
+  // (the names in an atlas of 64 cells, four across and sixteen down: V66 has 37 + 25 street names)
   nameSigns(sigs) {
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 512;
-    const g = c.getContext('2d');
-    const names = [...STREET_NAMES_X, ...STREET_NAMES_Z];
-    names.forEach((nm, i) => {
-      const x = (i % 4) * 512, y = Math.floor(i / 4) * 64;
-      g.fillStyle = '#0f5a32'; g.fillRect(x, y, 512, 64);
-      g.strokeStyle = '#f2f2ee'; g.lineWidth = 3; g.strokeRect(x + 4, y + 4, 504, 56);
-      g.fillStyle = '#f6f6f2'; g.font = '600 40px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(nm, x + 256, y + 34);
-    });
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
-    const pb = new PBRBuilder();
+    const atlas = () => {
+      const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+      const g = c.getContext('2d');
+      const names = [...STREET_NAMES_X, ...STREET_NAMES_Z];
+      names.forEach((nm, i) => {
+        const x = (i % 4) * 512, y = Math.floor(i / 4) * 64;
+        g.fillStyle = '#0f5a32'; g.fillRect(x, y, 512, 64);
+        g.strokeStyle = '#f2f2ee'; g.lineWidth = 3; g.strokeRect(x + 4, y + 4, 504, 56);
+        g.fillStyle = '#f6f6f2'; g.font = '600 40px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(nm, x + 256, y + 34);
+      });
+      return c;
+    };
+    // (the canvas is let go once the atlas is on the GPU: 8 MB)
+    const tex = GpuOnly.texture(new THREE.CanvasTexture(atlas()), atlas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
+    const pb = new PBRBuilder(); pb.compact = true;
     for (const s of sigs) {
       // the sign names the cross street: travelling along x you cross a north-south street (named by i)
       const idx = s.axis === 'x' ? s.n.i : STREET_NAMES_X.length + s.n.j;
-      const u0 = (idx % 4) / 4, u1 = u0 + 0.25, v1 = 1 - Math.floor(idx / 4) / 8, v0 = v1 - 0.125;
+      const u0 = (idx % 4) / 4, u1 = u0 + 0.25, v1 = 1 - Math.floor(idx / 4) / 16, v0 = v1 - 1 / 16;
       const y0 = 6.45, y1 = 6.95, a0 = 0.9, a1 = 2.3;
       const rot = s.rot, cr = Math.cos(rot), sr = Math.sin(rot), by = groundBase(s.x, s.z);
       const L = (ax, az, y) => [s.x + ax * cr + az * sr, y + by, s.z - ax * sr + az * cr];
@@ -312,7 +378,7 @@ const Street = {
     }
     if (pb.p.length) {
       const mesh = new THREE.Mesh(pb.build(), pbrMaterial({ key: 'names', map: tex }));
-      scene.add(mesh);
+      scene.add(mesh); Cull.region(mesh);
     }
   },
   stopSigns() {
@@ -323,7 +389,7 @@ const Street = {
     oct(62, '#f4f4f0'); oct(57, '#c41e24');
     g.fillStyle = '#ffffff'; g.font = 'bold 34px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 64, 66);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const sign = new PBRBuilder(), post = new PBRBuilder();
+    const sign = new PBRBuilder(), post = new PBRBuilder(); sign.compact = post.compact = true;
     for (const n of Signals.nodes.values()) {
       if (n.type !== 'stop') continue;
       for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -338,13 +404,14 @@ const Street = {
       }
     }
     if (post.p.length) {
-      scene.add(new THREE.Mesh(post.build(), pbrMaterial({ key: 'post' })));
-      const sm = pbrMaterial({ key: 'stop', map: tex, mat: { alphaTest: 0.5 } });
-      scene.add(new THREE.Mesh(sign.build(), sm));
+      const pm = new THREE.Mesh(post.build(), pbrMaterial({ key: 'post' }));
+      scene.add(pm); Cull.region(pm);
+      const sm = new THREE.Mesh(sign.build(), pbrMaterial({ key: 'stop', map: tex, mat: { alphaTest: 0.5 } }));
+      scene.add(sm); Cull.region(sm);
     }
   },
   utilityLines() {
-    const poles = new PBRBuilder(), wires = new PBRBuilder();
+    const poles = new PBRBuilder(), wires = new PBRBuilder(); poles.compact = wires.compact = true;
     const wood = _c('#5a4634'), wc = _c('#151515');
     const arms = [-1.1, -0.4, 0.4, 1.1];
     for (const run of this.util) {
@@ -366,9 +433,9 @@ const Street = {
     }
     if (poles.p.length) {
       const pm = new THREE.Mesh(poles.build(), pbrMaterial({ key: 'pole' }));
-      pm.castShadow = true; pm.receiveShadow = true; scene.add(pm); Cascades.cap(pm, 'mid');
+      pm.castShadow = true; pm.receiveShadow = true; scene.add(pm); Cascades.cap(pm, 'mid'); Cull.region(pm);
       const wm = new THREE.Mesh(wires.build(), pbrMaterial({ key: 'wire', mat: { side: THREE.DoubleSide } }));
-      scene.add(wm);
+      scene.add(wm); Cull.region(wm);
     }
   },
   smallProps() {
@@ -417,24 +484,35 @@ function wire(pb, a, b, sag, col) {
     pb.quad([p0[0] - sx, p0[1], p0[2] - sz], [p1[0] - sx, p1[1], p1[2] - sz], [p1[0] + sx, p1[1], p1[2] + sz], [p0[0] + sx, p0[1], p0[2] + sz], col, [0.5, 0.4]);
   }
 }
-// signal lenses follow the phase; pedestrian heads show the walking figure (white) or the hand (orange)
+// signal lenses follow the phase; pedestrian heads show the walking figure (white) or the hand (orange). The lenses
+// work it out themselves on the GPU (signalLensMaterial): all they need is the clock, within the cycle.
 function updateSignals() {
-  const lm = Signals.lenses;
-  if (!lm) return;
-  const on = [[1.6, 0.08, 0.05], [1.7, 0.95, 0.1], [0.15, 1.5, 0.75]], off = [[0.09, 0.02, 0.02], [0.09, 0.07, 0.02], [0.02, 0.07, 0.05]];
-  for (const s of Signals.list) {
-    const st = Signals.state(s.n, s.axis);
-    let li = s.lens;
-    for (let h = 0; h < 2; h++) for (let k = 0; k < 3; k++) {
-      const lit = (k === 0 && st === 2) || (k === 1 && st === 1) || (k === 2 && st === 0);
-      const c = lit ? on[k] : off[k];
-      lm.setColorAt(li++, _col.setRGB(c[0], c[1], c[2]));
-    }
-    // the walk sign is for people crossing alongside this traffic
-    const walk = st === 0;
-    lm.setColorAt(s.ped, walk ? _col.setRGB(1.3, 1.3, 1.25) : _col.setRGB(1.4, 0.45, 0.08));
-  }
-  lm.instanceColor.needsUpdate = true;
+  const C = Signals.CYCLE;
+  Signals.U.value = ((Game.time || 0) % C + C) % C;
+}
+// the lenses' material: the instance colour holds (the signal's offset in its cycle, 1 for an x-axis signal, the lens:
+// 0 red, 1 amber, 2 green, 3 the walk sign), and the colour comes from Signals.state's timings (keep them in step)
+function signalLensMaterial() {
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSigT = Signals.U;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uSigT;')
+      .replace('#include <color_vertex>', `#include <color_vertex>
+#ifdef USE_INSTANCING_COLOR
+{
+  float c = mod( uSigT + instanceColor.r, 28.0 );
+  // 0 green, 1 amber, 2 red: z-traffic green 0-11, amber 11-14; x-traffic green 15-25, amber 25-27.2
+  float st = instanceColor.g > 0.5 ? ( c >= 15.0 && c < 25.0 ? 0.0 : ( c >= 25.0 && c < 27.2 ? 1.0 : 2.0 ) ) : ( c < 11.0 ? 0.0 : ( c < 14.0 ? 1.0 : 2.0 ) );
+  float k = instanceColor.b;
+  vColor = k > 2.5 ? ( st < 0.5 ? vec3( 1.3, 1.3, 1.25 ) : vec3( 1.4, 0.45, 0.08 ) )
+    : k > 1.5 ? ( st < 0.5 ? vec3( 0.15, 1.5, 0.75 ) : vec3( 0.02, 0.07, 0.05 ) )
+    : k > 0.5 ? ( st > 0.5 && st < 1.5 ? vec3( 1.7, 0.95, 0.1 ) : vec3( 0.09, 0.07, 0.02 ) )
+    : ( st > 1.5 ? vec3( 1.6, 0.08, 0.05 ) : vec3( 0.09, 0.02, 0.02 ) );
+}
+#endif`);
+  };
+  m.customProgramCacheKey = () => 'signal-lens';
+  return m;
 }
 
 // ---------- knocked-over lamp posts, flying street furniture ----------
@@ -447,7 +525,7 @@ function breakLamp(lamp, vx, vz) {
   Broken.lamps.push(lamp);
   const c = City.circles.find(cc => cc.ref === lamp);
   if (c) c.dead = true;
-  LampMap.dirty();
+  LampMap.dirty(lamp.x, lamp.z);
 }
 function breakSmall(s, vx, vz, vy = 4) {
   if (!s.alive) return;
@@ -477,7 +555,7 @@ function updateBrokenProps(dt, px, pz) {
       Inst.lampPole.instanceMatrix.needsUpdate = Inst.lampHead.instanceMatrix.needsUpdate = true;
       const c = City.circles.find(cc => cc.ref === l); if (c) c.dead = false;
       Broken.lamps.splice(i, 1);
-      LampMap.dirty();
+      LampMap.dirty(l.x, l.z);
     }
   }
   for (let i = Broken.small.length - 1; i >= 0; i--) {

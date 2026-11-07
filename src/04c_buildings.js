@@ -4,13 +4,14 @@
 // billboards; pastel beach apartments with balconies; brick warehouses and metal sheds; Spanish, ranch and
 // craftsman houses. Everything is merged per 240 m chunk so the camera and the shadows skip what they can't see.
 // ============================================================
+// (each chunk's builders write compact geometry: packTriangles, 04b_facade)
 const Chunks = {
   size: 240, map: new Map(),
   key(x, z) { return Math.floor((x + 200) / this.size) + ',' + Math.floor((z + 200) / this.size); },
   get(x, z) {
     const k = this.key(x, z);
     let c = this.map.get(k);
-    if (!c) { c = { fac: new FacadeBuilder(), trim: new PBRBuilder(), roof: new PBRBuilder(), tile: new PBRBuilder(), shingle: new PBRBuilder(), glow: new PBRBuilder(), ads: new PBRBuilder(), pads: new PBRBuilder(), pool: new PBRBuilder(), basin: new PBRBuilder() }; this.map.set(k, c); }
+    if (!c) { c = { fac: new FacadeBuilder(), trim: new PBRBuilder(), roof: new PBRBuilder(), tile: new PBRBuilder(), shingle: new PBRBuilder(), glow: new PBRBuilder(), ads: new PBRBuilder(), pads: new PBRBuilder(), pool: new PBRBuilder(), basin: new PBRBuilder() }; for (const b in c) c[b].compact = true; this.map.set(k, c); }
     return c;
   },
 };
@@ -51,7 +52,8 @@ function makeSignAtlas() {
     // light boxes glow all over, neon letters only on their own
     if (R() < 0.45) { e.globalCompositeOperation = 'lighter'; e.fillStyle = bg; e.globalAlpha = 0.35; e.fillRect(x, y, cw, ch); e.globalAlpha = 1; e.globalCompositeOperation = 'source-over'; }
   }
-  const t = (c) => { const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; tx.minFilter = THREE.LinearMipmapLinearFilter; return tx; };
+  // (the canvases let go once they're on the GPU: GpuOnly.texture, 04ab_light)
+  const t = (c) => { const tx = GpuOnly.texture(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; tx.minFilter = THREE.LinearMipmapLinearFilter; return tx; };
   Tex.signs = t(cA); Tex.signsE = t(cE);
 }
 // (id: the picture made for it, when there is one; the headline goes on top of the photo)
@@ -108,7 +110,7 @@ function makeAdAtlas() {
     g.translate(x + 34, y + 140); g.scale(sx, 1); g.fillText(a.t, 0, 0); g.restore();
     g.fillStyle = ink; g.globalAlpha = 0.9; g.font = '600 30px "Barlow Semi Condensed", Arial, sans-serif'; g.fillText(a.s, x + 36, y + 200); g.globalAlpha = 1;
   });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
   Tex.ads = t;
 }
 // spray-painted tags for the walls and shutters of the poorer streets: invented words, bubble letters with
@@ -154,7 +156,7 @@ function makeGraffitiAtlas() {
     }
     g.restore();
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
   Tex.graf = t;
 }
 function makePadTexture() {
@@ -218,9 +220,19 @@ function styleFor(b) {
 const fArr = (wt, fh, bW, seed, ww, wh, sill, rec, gH, gT, nFl, gl, mull, fr, xtra, door) => [wt, fh, bW, seed, ww, wh, sill, rec, gH, gT, nFl, gl, mull, fr, xtra, door];
 
 // ---------- party walls: a wall pressed against a neighbour has no windows (or isn't drawn at all) ----------
+// (every wall asks about a few points along it, so the buildings are listed by 32 m cell, each in every cell its
+// footprint covers: a point is checked against the few buildings round it instead of all of them)
+const NbCells = { list: null, n: 0, map: new Map(), C: 32 };
 function neighbourHeight(b, x, z) {
+  const N = NbCells, C = N.C;
+  if (N.list !== City.bldg || N.n !== City.bldg.length) {
+    N.list = City.bldg; N.n = City.bldg.length; N.map.clear();
+    for (const o of City.bldg) for (let i = Math.floor(o.x0 / C); i <= Math.floor(o.x1 / C); i++) for (let j = Math.floor(o.z0 / C); j <= Math.floor(o.z1 / C); j++) {
+      const k = i * 65536 + j; let a = N.map.get(k); if (!a) N.map.set(k, a = []); a.push(o);
+    }
+  }
   let best = 0;
-  for (const o of City.bldg) {
+  for (const o of N.map.get(Math.floor(x / C) * 65536 + Math.floor(z / C)) || []) {
     if (o === b) continue;
     if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) best = Math.max(best, o.h);
   }
@@ -231,11 +243,12 @@ function neighbourHeight(b, x, z) {
 }
 
 // ---------- buildings ----------
-function buildBuildings() {
-  for (const b of City.bldg) buildOne(b);
-  for (const h of City.houses) buildHouse(h);
+// (seconds of work on the big map: the browser gets the main thread back every quarter of a second, Boot.breathe)
+async function buildBuildings() {
+  for (const b of City.bldg) { buildOne(b); await Boot.breathe(); }
+  for (const h of City.houses) { buildHouse(h); await Boot.breathe(); }
   buildPools();
-  buildDetails();
+  buildDetails(); await Boot.breathe();
   // meshes per chunk
   const mats = {
     fac: Facade.mat,
@@ -269,6 +282,11 @@ function buildBuildings() {
     }
     // the block's shadow: one merged copy for the near and middle maps (the widest uses the boxes below)
     Cull.shadowCopy(inChunk);
+    // (and once on the GPU, the chunk's buffers aren't kept in JS memory as well: GpuOnly, 04ab_light; nor are its
+    // builders, whose plain arrays hold every number again at twice the size)
+    for (const m of inChunk) GpuOnly.geo(m.geometry);
+    Chunks.map.delete(k);
+    await Boot.breathe();
   }
   // for the widest shadow map: each building as plain boxes (its tiers, up to the parapet), the houses as blocks
   const boxes = [];

@@ -144,7 +144,7 @@ const DriveGfx = {
   },
   // ---------- the textures ----------
   canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; },
-  tex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; },
+  tex(c) { const t = GpuOnly.texture(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; },
   // the comet: a five-pointed star with three streaks behind it
   comet(g, B, x, y, r) {
     g.save(); g.translate(x, y);

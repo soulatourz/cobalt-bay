@@ -239,12 +239,24 @@ function makeMaterials() {
 }
 
 // ---------- contact shadow under buildings and trees (baked, very soft) ----------
+// It covers the whole map (V66: about 3,100 x 2,140 m from (-120, -120), as the lamp map does) on the texel grid it
+// had before, 1,152 texels to 1,720 m (about 1.5 m a texel), so the old city's shadows land on the same texels:
+// rw x rh texels over sx x sz metres.
 const AOMap = {
-  x0: -120, z0: -120, size: 1720, res: 1152,
+  x0: -120, z0: -120, rw: 2077, rh: 1434, sx: 2077 * 1720 / 1152, sz: 1434 * 1720 / 1152,
   init() {
-    const c = document.createElement('canvas'); c.width = c.height = this.res;
-    const g = c.getContext('2d'), k = this.res / this.size;
-    g.fillStyle = '#fff'; g.fillRect(0, 0, this.res, this.res);
+    const tex = new THREE.CanvasTexture(this.paint());
+    // (x across, z down the canvas, as the ground shader reads it: no flip)
+    tex.flipY = false;
+    tex.colorSpace = THREE.NoColorSpace; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    // (the canvas is let go once the map is on the GPU: 12 MB)
+    GpuOnly.texture(tex, () => this.paint());
+    World.aoU = { tAO: { value: tex }, uAORect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.sx, 1 / this.sz) } };
+  },
+  paint() {
+    const c = document.createElement('canvas'); c.width = this.rw; c.height = this.rh;
+    const g = c.getContext('2d'), k = this.rw / this.sx;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, this.rw, this.rh);
     const rect = (x0, z0, x1, z1, e, a) => { g.fillStyle = `rgba(0,0,0,${a})`; g.fillRect((x0 - e - this.x0) * k, (z0 - e - this.z0) * k, (x1 - x0 + 2 * e) * k, (z1 - z0 + 2 * e) * k); };
     for (const b of City.boxes) {
       if (!(b.kind === 'bldg' || b.kind === 'house' || b.kind === 'container')) continue;
@@ -259,11 +271,7 @@ const AOMap = {
       grd.addColorStop(0, 'rgba(0,0,0,0.2)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = grd; g.fillRect((t.x - 4 * t.s - this.x0) * k, (t.z - 4 * t.s - this.z0) * k, 8 * t.s * k, 8 * t.s * k);
     }
-    const tex = new THREE.CanvasTexture(c);
-    // (x across, z down the canvas, as the ground shader reads it: no flip)
-    tex.flipY = false;
-    tex.colorSpace = THREE.NoColorSpace; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    World.aoU = { tAO: { value: tex }, uAORect: { value: new THREE.Vector4(this.x0, this.z0, 1 / this.size, 1 / this.size) } };
+    return c;
   },
 };
 
@@ -826,43 +834,44 @@ function stationRamps() {
 }
 
 // ---------- the static world ----------
-function buildWorld() {
-  makeTextures();
-  makeMaterials();
+// (the parts are timed into the boot's stages, and the browser gets the main thread back between them: Boot.step)
+async function buildWorld() {
+  makeTextures(); await Boot.step('bw.makeTextures');
+  makeMaterials(); await Boot.step('bw.makeMaterials');
   World.lampOnU = { value: 0 };
-  LampMap.init();
-  AOMap.init();
-  buildGround();
-  makeSignAtlas(); makeAdAtlas(); makePadTexture(); makeGraffitiAtlas();
-  Facade.init();
-  buildBuildings();
-  StationsGfx.init();
-  DriveGfx.init();
-  Money.build();
-  MetroGfx.init();
-  GarageGfx.init();
-  DealerGfx.init();
-  MarketGfx.init();
-  CinemaArt.init();
-  BowlArt.init();
-  HotelArt.init();
-  PierArt.init();
-  MarinaArt.init();
-  Tow.initGfx();
+  LampMap.init(); await Boot.step('bw.LampMap.init');
+  AOMap.init(); await Boot.step('bw.AOMap.init');
+  buildGround(); await Boot.step('bw.buildGround');
+  makeSignAtlas(); makeAdAtlas(); makePadTexture(); makeGraffitiAtlas(); await Boot.step('bw.atlases');
+  Facade.init(); await Boot.step('bw.Facade.init');
+  await buildBuildings(); await Boot.step('bw.buildBuildings');
+  StationsGfx.init(); await Boot.step('bw.StationsGfx.init');
+  DriveGfx.init(); await Boot.step('bw.DriveGfx.init');
+  Money.build(); await Boot.step('bw.Money.build');
+  MetroGfx.init(); await Boot.step('bw.MetroGfx.init');
+  GarageGfx.init(); await Boot.step('bw.GarageGfx.init');
+  DealerGfx.init(); await Boot.step('bw.DealerGfx.init');
+  MarketGfx.init(); await Boot.step('bw.MarketGfx.init');
+  CinemaArt.init(); await Boot.step('bw.CinemaArt.init');
+  await BowlArt.init(); await Boot.step('bw.BowlArt.init');
+  HotelArt.init(); await Boot.step('bw.HotelArt.init');
+  PierArt.init(); await Boot.step('bw.PierArt.init');
+  MarinaArt.init(); await Boot.step('bw.MarinaArt.init');
+  Tow.initGfx(); await Boot.step('bw.Tow.initGfx');
   // (now the shop windows and lobbies are known, their light goes into the lamp map)
-  LampMap.draw();
-  Hoods.init();
-  Street.init();
-  Backdrop.init();
-  Estate.init();
-  Mansion.init();
-  Interiors.init();
-  PoliceHQ.init();
-  FortArroyo.init();
-  Resort.init();
-  Stadium.init();
-  Match.init();
-  Flora.init();
+  LampMap.draw(); await Boot.step('bw.LampMap.draw');
+  Hoods.init(); await Boot.step('bw.Hoods.init');
+  Street.init(); await Boot.step('bw.Street.init');
+  Backdrop.init(); await Boot.step('bw.Backdrop.init');
+  Estate.init(); await Boot.step('bw.Estate.init');
+  Mansion.init(); await Boot.step('bw.Mansion.init');
+  Interiors.init(); await Boot.step('bw.Interiors.init');
+  PoliceHQ.init(); await Boot.step('bw.PoliceHQ.init');
+  FortArroyo.init(); await Boot.step('bw.FortArroyo.init');
+  Resort.init(); await Boot.step('bw.Resort.init');
+  Stadium.init(); await Boot.step('bw.Stadium.init');
+  Match.init(); await Boot.step('bw.Match.init');
+  Flora.init(); await Boot.step('bw.Flora.init');
   // night-time switches
   World.onTimeOfDay = (n, lampOn) => {
     World.lampOnU.value = lampOn;

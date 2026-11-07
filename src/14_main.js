@@ -1050,79 +1050,111 @@ const Game = {
   },
 };
 
+// ---------- how long the boot takes, stage by stage ----------
+// Every stage is timed, in ms, into window.__cbBootT (the perf tests read it): `stages` one by one, `total`, and
+// `longest`, the longest the page went without handing the main thread back to the browser (a frozen page).
+const Boot = {
+  t0: 0, t: 0, free: 0, acc: 0, times: null,
+  start() { this.times = window.__cbBootT = { stages: {}, total: 0, longest: 0 }; this.t0 = this.t = this.free = performance.now(); this.acc = 0; },
+  // (a stage's time is its own work, the breaths it took in the middle left out)
+  mark(name) { const t = performance.now(), T = Boot.times; T.stages[name] = (T.stages[name] || 0) + Math.round(Boot.acc + t - Boot.t); Boot.acc = 0; Boot.t = t; T.total = Math.round(t - Boot.t0); },
+  // around each await of the boot: the stretch since the last one, then the clock restarts after it
+  pause() { const T = Boot.times, t = performance.now(); T.longest = Math.max(T.longest, Math.round(t - Boot.free)); Boot.acc += t - Boot.t; },
+  resume() { Boot.free = Boot.t = performance.now(); },
+  // the main thread handed back to the browser for a moment, once it has been held a quarter of a second, so the
+  // page never freezes for long while the city is built (scheduler.yield, or a message to itself: unlike a timer,
+  // neither is slowed down in a tab in the background)
+  async breathe() {
+    if (!Boot.times || performance.now() - Boot.free < 250) return;
+    Boot.pause();
+    if (typeof scheduler !== 'undefined' && scheduler.yield) await scheduler.yield();
+    else await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+    Boot.resume();
+  },
+  // a part of the build done: its time, then a breath if one's due
+  async step(name) { Boot.mark(name); await Boot.breathe(); },
+};
+
 // ---------- boot ----------
 async function boot(hotData) {
   window.__cbBoot = true;
+  Boot.start();
+  // (each stage timed, then a breath if one's due: Boot.step)
+  const T = Boot.step;
   // building the city takes a few seconds: say how far along it is (a short pause lets the button repaint)
   const loadBtn = $('playBtn');
-  const loading = async (label, pct) => { if (loadBtn) loadBtn.textContent = `${label}… ${pct}%`; await new Promise(r => setTimeout(r, 16)); };
+  const loading = async (label, pct) => { if (loadBtn) loadBtn.textContent = `${label}… ${pct}%`; Boot.pause(); await new Promise(r => setTimeout(r, 16)); Boot.resume(); };
   try {
     Save.load(hotData && hotData.save);
     if (hotData && typeof hotData.hour === 'number') Time.hour = hotData.hour; else Time.hour = 18.4;
-    initRenderer();
+    initRenderer(); await T('initRenderer');
     await loading('Laying out the streets', 5);
-    genCity();
-    decorateCity();
-    Garages.layout();
-    Dealer.layout();
-    Street.layout();
-    Shops.layout();
-    Money.layout();
-    Metro.layout();
-    impoundLayout(); Parking.layout();
+    genCity(); await T('genCity');
+    decorateCity(); await T('decorateCity');
+    Garages.layout(); await T('Garages.layout');
+    Dealer.layout(); await T('Dealer.layout');
+    Street.layout(); await T('Street.layout');
+    Shops.layout(); await T('Shops.layout');
+    Money.layout(); await T('Money.layout');
+    Metro.layout(); await T('Metro.layout');
+    impoundLayout(); Parking.layout(); await T('Parking.layout');
     // (V65: raised road decks, their boxes, piers and walkable slabs, before the collision is indexed: 02v_highway.js)
-    Highway.layout();
-    buildCollision();
-    initBlockGrid();
+    Highway.layout(); await T('Highway.layout');
+    buildCollision(); await T('buildCollision');
+    initBlockGrid(); await T('initBlockGrid');
     await loading('Loading the art', 25);
-    await Assets.load();
+    Boot.pause(); await Assets.load(); Boot.resume(); await T('Assets.load');
     await loading('Raising the buildings', 40);
-    initSky();
-    initEnvironment();
-    buildWorld();
-    HighwayArt.init();
+    initSky(); await T('initSky');
+    initEnvironment(); await T('initEnvironment');
+    await buildWorld(); await T('buildWorld');
+    HighwayArt.init(); await T('HighwayArt.init');
     await loading('Fuelling the cars', 70);
-    FX.init();
-    Post.init();
-    Vehicles.init();
-    MetroRun.init();
+    FX.init(); await T('FX.init');
+    Post.init(); await T('Post.init');
+    Vehicles.init(); await T('Vehicles.init');
+    // every car's body, built now so a new model never stalls a frame mid-game (30-70 ms each)
+    for (const k of Object.keys(VTYPES)) { buildCarModel(k); if (Save.d.settings.quality === 'high') buildCarModel(k, true); await Boot.breathe(); }
+    await T('car models');
+    MetroRun.init(); await T('MetroRun.init');
     await loading('Waking the city', 85);
-    Humans.init();
+    Humans.init(); await T('Humans.init');
     GunMeshes.init();
     Shots.init();
     Grenades.init();
     Arsenal.init();
-    Player.init();
+    Player.init(); await T('weapons and player');
     const s = City.places.safehouse;
     if (hotData && hotData.player) Player.place(hotData.player.x, hotData.player.z, hotData.player.h);
     else Player.place(s.x, s.z, s.h);
     // a car waiting outside the safehouse
     const starter = Vehicles.spawn('compact', s.x + 9, 7 * P + 6.0, Math.PI / 2, { parked: true, color: '#2a6f73' });
     starter.missionCar = false; starter.fuel = 0.8;
-    Missions.init();
-    CityJobs.init();
-    Homes.init();
-    HQLife.init();
-    BaseLife.init();
-    CityLife.init();
-    Brain.init();
-    Banks.init();
-    Casino.init();
-    Garages.init();
-    Dealer.init();
-    Outfitter.init();
-    Heist.init();
-    Loot.init();
-    Chop.init();
-    Staff.init();
-    Household.init();
-    Biz.init();
-    Pickups.init();
+    Missions.init(); await Boot.breathe();
+    CityJobs.init(); await Boot.breathe();
+    Homes.init(); await Boot.breathe();
+    HQLife.init(); await Boot.breathe();
+    BaseLife.init(); await Boot.breathe();
+    CityLife.init(); await Boot.breathe();
+    Brain.init(); await Boot.breathe();
+    Banks.init(); await Boot.breathe();
+    Casino.init(); await Boot.breathe();
+    Garages.init(); await Boot.breathe();
+    Dealer.init(); await Boot.breathe();
+    Outfitter.init(); await Boot.breathe();
+    Heist.init(); await Boot.breathe();
+    Loot.init(); await Boot.breathe();
+    Chop.init(); await Boot.breathe();
+    Staff.init(); await Boot.breathe();
+    Household.init(); await Boot.breathe();
+    Biz.init(); await Boot.breathe();
+    Pickups.init(); await T('missions and city life');
     // shadow casting by area for the city-wide merged meshes (04ab_light)
-    Cull.scan();
+    await Cull.scan(); await T('Cull.scan');
     HUD.init();
     Input.init();
-    Voices.init();
+    Voices.init(); await T('HUD and input');
+    Boot.pause();
     window.claude?.hot?.snapshot?.(() => ({ save: Save.d, player: { x: Player.x, z: Player.z, h: Player.h }, hour: Time.hour }));
     Game.state = 'title';
     window.__cbReady = true;
@@ -1163,7 +1195,7 @@ async function boot(hotData) {
       if (Game.state === 'play') DynRes.frame(rawDt, sim); else DynRes.reset(1.5);
     };
     requestAnimationFrame(frame);
-    window.__cb = { Game, Player, Vehicles, Peds, Police, Missions, City, Save, Time, Traffic, camera, renderer, scene, Input, HUD, CameraRig, Audio, FX, Humans, Bins, Crowds, Fight, Body, Post, World, Arsenal, WEAPONS, Shots, Pickups, Grenades, Holster, CarGuns, STORY, VTYPES, buildCarModel, CarModels, THREE, fillLook, LOOK_COP, Skills, Grid, pointFree, Heli, Spikes, Events, Sky, Atmos, Signals, LampMap, Flora, Facade, World, Homes, Dog, Estate, EST, Shops, Interiors, PHQ, PoliceHQ, HQLife, BASE, FortArroyo, BaseLife, Armor, Aircraft, Chute, CityLife, Brain, Mask, Banks, Beach, Swim, Voices, Underwater, SmallTalk, Weather, Umbrellas, Emergency, Casino, Resort, ResortLife, RES, Seats, Stadium, STADIUM, STAD, districtName, districtAt, Match, MATCH, WEEKDAYS, TrafficStops, TSTOP, nearestNode, nodeNeighbors, Signals, LOOK_COP_ref: LOOK_COP, Fuel, FUEL, StationsGfx, STN, FUEL_BRANDS, FUEL_PRICE, stationDriveAt, Money, MONEY, Metro, METRO, MetroRun, MetroGfx, Garages, GarageGfx, GAR, GARAGE_SITES, Dealer, DealerGfx, DEALER, Outfitter, Heist, HEIST, IN_F, Dirt, DIRT, Wash, WASH, WASH_G, Parking, PARKING, Tow, TOW, IMPOUND, DriveThru, DRIVE_MENU, DTH, DriveGfx, DRIVE_SITES, Wear, TYRE, Market, MarketGfx, MK, MarketArt, inMarket, KITCHEN, KitchenGfx, GROC, GROCERY, RECIPES, CURB, Barber, BarberArt, BARB, CUTS_M, CUTS_F, BEARDS, DYES, FADES, HAIR_SHADE, BEARD_CODE, HEAD_C, FADE_OK, pickCut, hatHair, hairStyleOf, BWORK, HP, SURF, surfaceAt, onRoad, Jewels, METALS, JEWEL_ITEMS, pickJewels, PD_W, PD_LOOK, J_WRL, CLOTH_ITEMS, CLOTH_SHOPS, CLOTH_COLS, OUTFITS, Tattoos, TAT, PeopleData, openTattoo, TAT_SPOTS, tatGet, tatSet, pickTattoos, Mods, MOD_BODY, MOD_COLORS, MOD_FINISH, modable, carSurf, Camps, CartPushers, Bodyguards, Buskers, Tourists, PoliceMemory, Instruments, Offices, BeatCops, Garbage, Deliveries, Construction, Tools, WorkCity, lineOfSight, blockAt, doorSpot, baseZone, groundHeight, inBaseArea, Art, ART, draw: () => Post.render(1 / 60), Cascades, DynRes, Cull, CityJobs, Acts, POSES, Meals, Seats, MEALS, Laundry, LaundryArt, LAUN, HOME_LAUNDRY, HomeLaundryGfx, LAUNDRY_PRICE, LAUNDRY_LINES, Cinema, CinemaArt, CinemaScreen, CinemaFilm, CN, CN_SHOWS, CN_FILMS, CN_PH, FILM_SHOTS, inCinema, inAuditorium, Bowling, BowlArt, BowlGfx, BowlPhys, BowlScore, BowlAim, BowlHUD, BowlSound, BW, BWP, PIN_SPOTS, BW_HOOKS, inBowl, bwLaneX, BW_RELEASE, BW_DELIVER_T, bwDeliverDist, bwDeliverPose, Hotel, HotelArt, HT, htFloorY, Pier, PierArt, PIER, pierDeckY, onPier, nearPier, Marina, MarinaArt, MARINA, marinaDeckY, onMarina, inMarinaWater, MARINA_BOATS, Boat, PIER_FOOD, PIER_PRIZES, PIER_GAMES, MealProps, Seats, Meals, htFloorAt, inHotel, inHotelTower, htSouthRoom, HOTEL_MINIBAR, HOTEL_ROOMSVC, HOTEL_BAR, Dating, People, PEOPLE_LINES, PEOPLE_DIRS, GUN_ORDER, Loot, LOOT, LOOT_SAL, LootSafeGfx, Chop, CHOP, Staff, STAFF, Household, HOUSE_STAFF, Mansion, EST, DATE_ACTS, DATE_ORDER, DATE_JOBS, Perks, Markers, Biz, BIZ, BIZ_ECON, BIZ_BIG, BIZ_UPS, BIZ_IDEAS, BIZ_EVENTS, P, NX, NZ, W, H, SEA_Z, BAY_X, BAY_QX, OLD_NX, OLD_NZ, V28_NX, SUPERS, landAt, eraAt, gridRoute, nodeValid };
+    window.__cb = { Game, Player, Vehicles, Peds, Police, Missions, City, Save, Time, Traffic, camera, renderer, scene, Input, HUD, CameraRig, Audio, FX, Humans, Bins, Crowds, Fight, Body, Post, World, Arsenal, WEAPONS, Shots, Pickups, Grenades, Holster, CarGuns, STORY, VTYPES, buildCarModel, CarModels, THREE, fillLook, LOOK_COP, Skills, Grid, pointFree, Heli, Spikes, Events, Sky, Atmos, Signals, LampMap, Flora, Facade, World, Homes, Dog, Estate, EST, Shops, Interiors, PHQ, PoliceHQ, HQLife, BASE, FortArroyo, BaseLife, Armor, Aircraft, Chute, CityLife, Brain, Mask, Banks, Beach, Swim, Voices, Underwater, SmallTalk, Weather, Umbrellas, Emergency, Casino, Resort, ResortLife, RES, Seats, Stadium, STADIUM, STAD, districtName, districtAt, Match, MATCH, WEEKDAYS, TrafficStops, TSTOP, nearestNode, nodeNeighbors, Signals, LOOK_COP_ref: LOOK_COP, Fuel, FUEL, StationsGfx, STN, FUEL_BRANDS, FUEL_PRICE, stationDriveAt, Money, MONEY, Metro, METRO, MetroRun, MetroGfx, Garages, GarageGfx, GAR, GARAGE_SITES, Dealer, DealerGfx, DEALER, Outfitter, Heist, HEIST, IN_F, Dirt, DIRT, Wash, WASH, WASH_G, Parking, PARKING, Tow, TOW, IMPOUND, DriveThru, DRIVE_MENU, DTH, DriveGfx, DRIVE_SITES, Wear, TYRE, Market, MarketGfx, MK, MarketArt, inMarket, KITCHEN, KitchenGfx, GROC, GROCERY, RECIPES, CURB, Barber, BarberArt, BARB, CUTS_M, CUTS_F, BEARDS, DYES, FADES, HAIR_SHADE, BEARD_CODE, HEAD_C, FADE_OK, pickCut, hatHair, hairStyleOf, BWORK, HP, SURF, surfaceAt, onRoad, Jewels, METALS, JEWEL_ITEMS, pickJewels, PD_W, PD_LOOK, J_WRL, CLOTH_ITEMS, CLOTH_SHOPS, CLOTH_COLS, OUTFITS, Tattoos, TAT, PeopleData, openTattoo, TAT_SPOTS, tatGet, tatSet, pickTattoos, Mods, MOD_BODY, MOD_COLORS, MOD_FINISH, modable, carSurf, Camps, CartPushers, Bodyguards, Buskers, Tourists, PoliceMemory, Instruments, Offices, BeatCops, Garbage, Deliveries, Construction, Tools, WorkCity, lineOfSight, blockAt, doorSpot, baseZone, groundHeight, inBaseArea, Art, ART, draw: () => Post.render(1 / 60), Cascades, DynRes, Cull, GpuOnly: typeof GpuOnly !== 'undefined' ? GpuOnly : null, floorAt, neighbourHeight, CityJobs, Acts, POSES, Meals, Seats, MEALS, Laundry, LaundryArt, LAUN, HOME_LAUNDRY, HomeLaundryGfx, LAUNDRY_PRICE, LAUNDRY_LINES, Cinema, CinemaArt, CinemaScreen, CinemaFilm, CN, CN_SHOWS, CN_FILMS, CN_PH, FILM_SHOTS, inCinema, inAuditorium, Bowling, BowlArt, BowlGfx, BowlPhys, BowlScore, BowlAim, BowlHUD, BowlSound, BW, BWP, PIN_SPOTS, BW_HOOKS, inBowl, bwLaneX, BW_RELEASE, BW_DELIVER_T, bwDeliverDist, bwDeliverPose, Hotel, HotelArt, HT, htFloorY, Pier, PierArt, PIER, pierDeckY, onPier, nearPier, Marina, MarinaArt, MARINA, marinaDeckY, onMarina, inMarinaWater, MARINA_BOATS, Boat, PIER_FOOD, PIER_PRIZES, PIER_GAMES, MealProps, Seats, Meals, htFloorAt, inHotel, inHotelTower, htSouthRoom, HOTEL_MINIBAR, HOTEL_ROOMSVC, HOTEL_BAR, Dating, People, PEOPLE_LINES, PEOPLE_DIRS, GUN_ORDER, Loot, LOOT, LOOT_SAL, LootSafeGfx, Chop, CHOP, Staff, STAFF, Household, HOUSE_STAFF, Mansion, EST, DATE_ACTS, DATE_ORDER, DATE_JOBS, Perks, Markers, Biz, BIZ, BIZ_ECON, BIZ_BIG, BIZ_UPS, BIZ_IDEAS, BIZ_EVENTS, P, NX, NZ, W, H, SEA_Z, BAY_X, BAY_QX, OLD_NX, OLD_NZ, V28_NX, SUPERS, landAt, eraAt, gridRoute, nodeValid };
   } catch (err) {
     console.error(err);
     const m = $('loadMsg'); if (m) m.textContent = 'Something went wrong while building the city: ' + (err && err.message ? err.message : err);

@@ -657,8 +657,7 @@ const Vehicles = {
     this.tireSlots = this.tireSlotsK.std;
     this.rimSlots = {};
     for (const k in this.rimMeshes) this.rimSlots[k] = new WheelSlots(this.rimMeshes[k], this.rimMeshes[k].instanceMatrix.count);
-    // build every body now (30-70 ms each) so a new model never stalls a frame mid-game
-    for (const k of Object.keys(VTYPES)) { buildCarModel(k); if (hiQ) buildCarModel(k, true); }
+    // (every body is built at the boot, so a new model never stalls a frame mid-game: 14_main.js, a few at a time)
     this.spot = new THREE.SpotLight(0xfff1d6, 0, 70, 0.55, 0.6, 1.2);
     this.spot.target = new THREE.Object3D();
     scene.add(this.spot, this.spot.target);

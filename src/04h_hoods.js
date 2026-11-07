@@ -53,6 +53,8 @@ const Hoods = {
   init() {
     const B = CURB;
     const pb = new PBRBuilder(), chain = new PBRBuilder();
+    // (compact geometry: packTriangles, 04b_facade)
+    pb.compact = chain.compact = true;
     const steel = _c('#8d9296'), dark = _c('#16171a'), wood = _c('#7a5c40');
     // ---- fences ----
     for (const f of City.fences) {
@@ -169,7 +171,8 @@ const Hoods = {
       if (!bld.p.length) return;
       const m = new THREE.Mesh(bld.build(), mat);
       m.castShadow = shadow; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
-      scene.add(m);
+      // (all over the city: the views draw it by region, 04ab_light)
+      scene.add(m); Cull.region(m);
     };
     add(pb, pbrMaterial({ key: 'hoods', lampLit: true }));
     add(chain, pbrMaterial({ key: 'chain', map: makeChainTexture(), mat: { alphaTest: 0.4, side: THREE.DoubleSide } }), false);

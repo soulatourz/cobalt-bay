@@ -164,15 +164,30 @@ function groundHeight(x, z) {
 // the floor under someone standing at height y, from the walkable floors above the ground (City.slabs): flat slabs
 // { x0, x1, z0, z1, y } and stair runs { ..., ya, yb, axis } rising from ya at the low-coordinate end to yb at the
 // other. Only a floor within a step of the feet counts (so you walk under a slab, and up a stair). -Infinity: none
+// (asked for everyone on a floor every frame: the slabs are listed by 16 m cell, each in every cell it covers, made
+// again whenever the list grows; heights are read as they are, since some floors move, like the hotel's)
+const SlabCells = { list: null, n: 0, map: new Map(), all: [] };
 function floorAt(x, z, y) {
-  let best = -Infinity;
-  for (let i = 0; i < City.slabs.length; i++) {
-    const s = City.slabs[i];
-    if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
-    const top = s.axis ? lerp(s.ya, s.yb, s.axis === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0)) : s.y;
-    if (top <= y + 0.5 && top > best) best = top;
+  const S = SlabCells;
+  if (S.list !== City.slabs || S.n !== City.slabs.length) {
+    S.list = City.slabs; S.n = City.slabs.length; S.map.clear(); S.all = [];
+    for (const s of City.slabs) {
+      const i0 = Math.floor(s.x0 / 16), i1 = Math.floor(s.x1 / 16), j0 = Math.floor(s.z0 / 16), j1 = Math.floor(s.z1 / 16);
+      // (one too big to list, or with no edges, is checked every time)
+      if (!((i1 - i0 + 1) * (j1 - j0 + 1) <= 4096)) { S.all.push(s); continue; }
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * 65536 + j; let a = S.map.get(k); if (!a) S.map.set(k, a = []); a.push(s); }
+    }
   }
+  let best = -Infinity;
+  const L = S.map.get(Math.floor(x / 16) * 65536 + Math.floor(z / 16));
+  if (L) for (let i = 0; i < L.length; i++) { const t = slabTop(L[i], x, z); if (t <= y + 0.5 && t > best) best = t; }
+  for (let i = 0; i < S.all.length; i++) { const t = slabTop(S.all[i], x, z); if (t <= y + 0.5 && t > best) best = t; }
   return best;
+}
+// a slab's top at (x, z), or NaN off it
+function slabTop(s, x, z) {
+  if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) return NaN;
+  return s.axis ? lerp(s.ya, s.yb, s.axis === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0)) : s.y;
 }
 function waterSurfaceAt(x, z) {
   { const P0 = EST.pool; if (x > P0.x0 && x < P0.x1 && z > P0.z0 && z < P0.z1) return EST.y - 0.1; }

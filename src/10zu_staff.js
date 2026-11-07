@@ -367,7 +367,8 @@ const Staff = {
     if (this.ride) return;
     const P = Player;
     let best = null, bs = Infinity;
-    for (const s of City.parking) {
+    // (the spaces up to 71 m off, in the list's order: the same ones, and the same pick, as going through them all)
+    for (const s of Parking.near(P.x, P.z, 71)) {
       if (s.kind !== 'curb' || s.car) continue;
       const d = Math.hypot(s.x - P.x, s.z - P.z);
       if (d < 14 || d > 70) continue;
