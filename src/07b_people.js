@@ -535,6 +535,8 @@ class Ped {
       case 'remote': Coop.pedAi(this, dt); if (this.removed) return; break;
       // (V69: playing beach volleyball: 10zz_volley.js)
       case 'vb': Volley.pedAi(this, dt); break;
+      // (V70: in the band on the stage at Eastgate Stadium: 10zz_concert.js)
+      case 'gig': Concert.pedAi(this, dt); break;
       // walking up to you to ask something (10zr_people.js)
       case 'approach': People.ai(this, dt); if (this.removed) return; break;
       case 'work': Construction.ai(this, dt); break;
@@ -549,12 +551,12 @@ class Ped {
       if (Math.abs(this.pvx) + Math.abs(this.pvz) < 0.05) this.pvx = this.pvz = 0;
     }
     // scenery (not on the way in or out through an office lobby's doors, which the walls' collision doesn't have)
-    if (this.state !== 'walk' && this.state !== 'wait' && this.state !== 'idle' && this.state !== 'chat' && this.state !== 'sit' && this.state !== 'xwait' && this.state !== 'bathe' && this.state !== 'camp' && this.state !== 'busk' && this.state !== 'remote' && !(this.state === 'goto' && this.target && this.target.ghost)) {
+    if (this.state !== 'walk' && this.state !== 'wait' && this.state !== 'idle' && this.state !== 'chat' && this.state !== 'sit' && this.state !== 'xwait' && this.state !== 'bathe' && this.state !== 'camp' && this.state !== 'busk' && this.state !== 'remote' && this.state !== 'gig' && !(this.state === 'goto' && this.target && this.target.ghost)) {
       const st = Vehicles._st; st.x = this.x; st.z = this.z;
       if (resolveCircle(st, 0.32, this.y, null)) { this.x = st.x; this.z = st.z; }
     }
     // (at the beach or the pool: lying on a towel, up in the lifeguard tower, swimming)
-    if ((this.state === 'bathe' || this.state === 'camp') && this.fixY !== undefined) this.y = damp(this.y, this.fixY, 12, dt);
+    if ((this.state === 'bathe' || this.state === 'camp' || this.state === 'gig') && this.fixY !== undefined) this.y = damp(this.y, this.fixY, 12, dt);
     else if (this.state === 'sit' && this.sitY !== undefined) this.y = damp(this.y, this.sitY, 12, dt);
     // (a friend: at their own height, on a deck, up the stairs or in the water)
     else if (this.state === 'remote' && this.ry !== undefined) this.y = damp(this.y, this.ry, 20, dt);

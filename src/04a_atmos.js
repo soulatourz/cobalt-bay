@@ -365,7 +365,7 @@ function initSky() {
 
 const _todA = { zen: new THREE.Color(), hor: new THREE.Color(), haze: new THREE.Color(), lc: new THREE.Color() };
 function updateTimeOfDay(dt, focus) {
-  Time.addHours(dt * Time.speed);
+  Time.addHours(dt * Time.speed * (Time.slow || 1));
   const hr = Time.hour;
   let a = TOD[0], b = TOD[1];
   for (let i = 0; i < TOD.length - 1; i++) if (hr >= TOD[i].h && hr < TOD[i + 1].h) { a = TOD[i]; b = TOD[i + 1]; break; }
@@ -635,13 +635,15 @@ const Post = {
     // (the graphics were reset and the city's buffers are on the GPU only: nothing to draw with, see GpuOnly)
     if (GpuOnly.lost) return;
     // (a barbershop's mirrors and the cinema's film see everyone; the main view only whoever it might show)
-    const special = (typeof BarberMirror !== 'undefined' && BarberMirror.rec) || (typeof CinemaScreen !== 'undefined' && CinemaScreen.on);
+    const special = (typeof BarberMirror !== 'undefined' && BarberMirror.rec) || (typeof CinemaScreen !== 'undefined' && CinemaScreen.on) || (typeof GigCam !== 'undefined' && GigCam.on);
     // (they look other ways than the main view: every tile of the city-wide meshes for them, 04ab_light)
     if (special) { Humans.cull(false); Cull.full(true); }
     // (a barbershop's mirrors, drawn first: what they reflect)
     if (typeof BarberMirror !== 'undefined' && BarberMirror.rec) BarberMirror.render();
     // (the cinema's film: the city from its camera, onto the screen)
     if (typeof CinemaScreen !== 'undefined' && CinemaScreen.on) CinemaScreen.render();
+    // (V70: the camera for the big screens at a concert)
+    if (typeof GigCam !== 'undefined' && GigCam.on) GigCam.render();
     Humans.cull(!special && (World.indoor || 0) < 0.5);
     // the main view: only the tiles of the city-wide meshes it can see
     Cull.view(camera);

@@ -69,6 +69,7 @@ const Match = {
   hasTicket() { return this.ticketDay === (Save.d.day || 0); },
   // on the map: the stadium, and what's on tonight
   blips() {
+    if (typeof Concert !== 'undefined' && Concert.isDay()) return Concert.blips();
     const S = STADIUM, P = this.phase(), V = this.visitors();
     const desc = P.on ? (P.ph === 'full' ? 'Full time' : `Game night: Eastgate FC v ${titleCase(V.name)}${P.ph === 'pre' ? ', kick-off at 8' : ''} · tickets $${MATCH.ticket} at the gates`) : `Next game: ${this.nextGame().toLowerCase().replace(/^\w/, c => c.toUpperCase())}`;
     return [{ x: S.cx, z: S.cz + S.in.hz + S.depth + 2, glyph: '\u26bd', color: P.on && P.ph !== 'full' ? '#7be093' : '#9aa4b2', small: !P.on, name: 'Eastgate Stadium', desc }];
@@ -87,6 +88,7 @@ const Match = {
   drawBoard(force) {
     const B = Stadium.board;
     if (!B) return;
+    if (typeof Concert !== 'undefined' && Concert.drawBoard(B, force)) return;
     const P = this.phase(), V = this.visitors(), s = P.on && P.ph !== 'pre' ? this.score(P.min) : null;
     const clock = !P.on ? 'NEXT GAME ' + this.nextGame() : P.ph === 'pre' ? 'KICK-OFF 20:00' : P.ph === 'half' ? 'HALF TIME' : P.ph === 'full' ? 'FULL TIME' : Math.min(90, Math.floor(P.min) + 1) + "'";
     const key = [P.on, P.on && V.short, s && s.join('-'), clock].join('|');
@@ -168,7 +170,7 @@ const Match = {
     }
     g.setAttribute('aShirt', new THREE.InstancedBufferAttribute(shirt, 3));
     g.setAttribute('aFan', new THREE.InstancedBufferAttribute(fan, 4));
-    this.crowdU = { uFill: { value: 0 }, uCheer: { value: 0 }, uCheerAway: { value: 0 }, uTimeC: { value: 0 }, uHome: { value: [new THREE.Color(), new THREE.Color()] }, uAway: { value: [new THREE.Color(), new THREE.Color()] } };
+    this.crowdU = { uFill: { value: 0 }, uCheer: { value: 0 }, uCheerAway: { value: 0 }, uTimeC: { value: 0 }, uNoAway: { value: 0 }, uHome: { value: [new THREE.Color(), new THREE.Color()] }, uAway: { value: [new THREE.Color(), new THREE.Color()] } };
     const awayMask = new Float32Array(n);
     for (let i = 0; i < n; i++) awayMask[i] = seats[i].away ? 1 : 0;
     g.setAttribute('aAway', new THREE.InstancedBufferAttribute(awayMask, 1));
@@ -178,13 +180,15 @@ const Match = {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 attribute float aPart; attribute vec3 aShirt; attribute vec4 aFan; attribute float aAway;
-uniform float uFill, uCheer, uCheerAway, uTimeC; uniform vec3 uHome[2]; uniform vec3 uAway[2];
+uniform float uFill, uCheer, uCheerAway, uTimeC, uNoAway; uniform vec3 uHome[2]; uniform vec3 uAway[2];
 varying vec3 vFanCol;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
 {
   float seed = aFan.z;
   // not here yet: folded away
   if (aFan.w > uFill) transformed *= 0.0;
+  // (at a concert: nobody behind the stage)
+  if (aAway > 0.5 && uNoAway > 0.5) transformed *= 0.0;
   // cheering: arms up (mirrored about the shoulder) and on their toes; the rest of the time a little fidget
   float ch = mix(uCheer, uCheerAway, aAway) * step(0.22, fract(seed * 7.3));
   float bob = sin(uTimeC * (6.0 + seed * 3.0) + seed * 40.0);
@@ -218,8 +222,11 @@ varying vec3 vFanCol;`)
     // the stands fill from half past six to kick-off and empty after the final whistle
     let fill = 0;
     if (P.on) fill = P.ph === 'pre' ? clamp((h - MATCH.arrive) / (MATCH.kick - MATCH.arrive), 0, 1) * 0.93 : P.ph === 'full' ? clamp((MATCH.leave - h) / (MATCH.leave - MATCH.kick - 1.75), 0, 1) * 0.93 : 0.93;
+    // (V70: a concert night fills them too)
+    const gig = !P.on && typeof Concert !== 'undefined' ? Concert.standFill() : 0;
+    if (gig > 0) fill = gig;
     const U = this.crowdU;
-    U.uFill.value = fill; U.uTimeC.value += dt;
+    U.uFill.value = fill; U.uTimeC.value += dt; U.uNoAway.value = gig > 0 ? 1 : 0;
     this.crowd.visible = fill > 0.01 && d < 600;
     if (P.ph !== this.lastPh) { this.onPhase(P, this.lastPh); this.lastPh = P.ph; }
     // the match itself, played out when you're near enough to see it
@@ -233,7 +240,8 @@ varying vec3 vFanCol;`)
     const press = this.sim ? this.sim.excite : 0;
     U.uCheer.value = Math.max(this.cheer, press * 0.35);
     U.uCheerAway.value = this.cheerAway;
-    if (typeof Audio !== 'undefined') { Audio.crowdLevel = P.on && fill > 0.05 ? clamp(1.25 - d / 220, 0, 1) * fill : 0; Audio.crowdExcite = Math.max(this.cheer, this.cheerAway * 0.6, press * 0.5); }
+    if (gig > 0) Concert.standMood(U);
+    if (typeof Audio !== 'undefined') { Audio.crowdLevel = (P.on || gig > 0) && fill > 0.05 ? clamp(1.25 - d / 220, 0, 1) * fill : 0; Audio.crowdExcite = gig > 0 ? Concert.excite : Math.max(this.cheer, this.cheerAway * 0.6, press * 0.5); }
     this.updateFans(dt, P, d);
     this.gate(P);
     if ((this.boardT = (this.boardT || 0) - dt) <= 0) { this.boardT = 0.25; this.drawBoard(); }

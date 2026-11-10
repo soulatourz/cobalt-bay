@@ -139,7 +139,7 @@ const Stadium = {
   },
   // the floodlights blaze at night, the ring lights under the roof too
   update() {
-    const n = smooth01((Time.night - 0.2) / 0.5);
+    const n = smooth01((Time.night - 0.2) / 0.5) * (typeof Concert !== 'undefined' ? Concert.flood : 1);
     if (this.glowMat) this.glowMat.color.setScalar(0.85 + 1.6 * n);
     if (this.litU) this.litU.value = n;
   },

@@ -424,7 +424,7 @@ const Homes = {
       if (dd > 200 * 200) this.endParty();
       else Audio.partyLevel = clamp(1 - (Math.sqrt(dd) - 30) / 90, 0, 1) * (inHouse(px, pz) ? 1 : 0.7);
     }
-    if (Player.dancing && (Player.speed > 0.6 || Player.vehicle || (!this.party && !(Interiors.inside && Interiors.inside.kind === 'club')))) Player.dancing = false;
+    if (Player.dancing && (Player.speed > 0.6 || Player.vehicle || (!this.party && !(Interiors.inside && Interiors.inside.kind === 'club') && !(typeof Concert !== 'undefined' && Concert.watching)))) Player.dancing = false;
     // inside the house the room lights fill in the shadows (and light the guests)
     const cp = camera.position;
     const inShop = Shops.at(cp.x, cp.z);
