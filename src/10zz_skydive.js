@@ -194,7 +194,8 @@ const Skydive = {
       if (!P.chute || P.onGround) { this.land(); return; }
       // flaring: both toggles down just before the ground
       const flare = Input.state.handbrake;
-      P.skyVy = flare ? (agl < 8 ? -1.2 : -3.0) : agl > 120 ? -7.5 : -4.6;
+      // (the sink rate wanted; gravity keeps pulling against the canopy's drag, hence the GRAV / 3.5)
+      P.skyVy = (flare ? (agl < 8 ? -1.2 : -3.0) : agl > 120 ? -7.5 : -4.6) + GRAV / 3.5;
       P.skyFlare = flare;
       P.anim.over = flare ? POSES.skyFlare : POSES.skyHang; P.anim.overW = 1;
       this.windLevel = 0.15;
