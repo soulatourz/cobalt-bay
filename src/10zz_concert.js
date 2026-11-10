@@ -426,7 +426,7 @@ varying vec3 vFanCol; varying float vPhone;`)
   if (aPart > 2.5) {
     transformed.y = mix(transformed.y, 2.84 - transformed.y + 0.08 * sin(uTimeG * 2.2 + seed * 30.0) * phone, raise);
     transformed.x += raise * sin(uTimeG * 1.6 + seed * 20.0) * 0.12 * (transformed.y - 1.4) * phone;
-    vPhone = phone * smoothstep(1.85, 1.95, transformed.y);
+    vPhone = phone * smoothstep(1.94, 1.975, transformed.y);
   }
   transformed.y += hop + 0.015 * sin(uTimeG * 3.0 + seed * 40.0);
   // making room for you as you go through
@@ -440,7 +440,7 @@ varying vec3 vFanCol; varying float vPhone;`)
 }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uWash; varying vec3 vFanCol; varying float vPhone;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vFanCol;')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vFanCol * uWash + vec3(2.2, 2.3, 2.6) * vPhone;');
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vFanCol * uWash + vec3(1.1, 1.15, 1.3) * vPhone;');
     };
     m.customProgramCacheKey = () => 'gigcrowd-1';
     Stadium.lit(m, 0.5);
