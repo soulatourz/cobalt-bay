@@ -34,7 +34,9 @@ const TrafficStops = {
   offence(v) {
     const sp = v.speed, lim = this.limitFor(v);
     // speeding
-    if (sp > lim) return { kind: 'speeding', what: `Speeding, ${Units.speed(sp)} ${Units.speedLabel().toLowerCase()}`, fine: 150 + Math.round((sp - lim) * 2) * 25 };
+    // (V75: and no driving licence on top, until you've passed your test)
+    const nl = Save.d.licence ? 0 : 200, nlw = Save.d.licence ? '' : ', and no licence';
+    if (sp > lim) return { kind: 'speeding', what: `Speeding, ${Units.speed(sp)} ${Units.speedLabel().toLowerCase()}${nlw}`, fine: 150 + Math.round((sp - lim) * 2) * 25 + nl };
     // through a red light: into a signalled crossing while it shows red your way
     const i = Math.round(v.x / P), j = Math.round(v.z / P), n = Signals.control(i, j);
     const inside = !!n && n.type === 'signal' && Math.abs(v.x - i * P) < HR - 1 && Math.abs(v.z - j * P) < HR - 1;
@@ -42,7 +44,7 @@ const TrafficStops = {
     this.inX = key;
     if (entered && sp > 6) {
       const axis = Math.abs(v.vx) > Math.abs(v.vz) ? 'x' : 'z';
-      if (Signals.state(n, axis) === 2) return { kind: 'red', what: 'Running a red light', fine: 250 };
+      if (Signals.state(n, axis) === 2) return { kind: 'red', what: 'Running a red light' + nlw, fine: 250 + nl };
     }
     return null;
   },
