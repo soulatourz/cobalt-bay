@@ -140,6 +140,7 @@ const CameraRig = {
     if (Thrill.ride && Thrill.camera(dt)) return;
     if (PalmKey.flight && PalmKey.camera(dt)) return;
     if (Parasail.ride && Parasail.camera(dt)) return;
+    if (Horses.ride && Horses.camera(dt)) return;
     if (DriveThru.eat && PL.vehicle && DriveThru.camera(dt)) return;
     {
       const hv = PL.state === 'car' ? PL.vehicle : null;

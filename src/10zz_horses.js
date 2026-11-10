@@ -196,5 +196,21 @@ const Horses = {
     HUD.toast(`Back at the paddock after ${Math.max(1, Math.round(R.t / 60 * 60 / 60))} minutes in the saddle. Rosa takes the reins`);
     HUD.say('Rosa', pick(['You\'re a natural. Come back at sunset, it\'s magic.', 'She liked you, I can tell.', 'Good ride! Same time next week?']), 3.5);
   },
+  // the view: behind and above you in the saddle, the mouse to look round
+  camera(dt) {
+    const R = this.ride;
+    if (!R) return false;
+    R.yaw = (R.yaw || 0) - Input.mdx * 0.0026 * Save.d.settings.sens;
+    R.pitch = clamp((R.pitch === undefined ? 0.28 : R.pitch) - Input.mdy * 0.0022 * Save.d.settings.sens, -0.1, 1.0);
+    Input.mdx = 0; Input.mdy = 0;
+    const H = R.me, c = camera.position, a = H.h + Math.PI + R.yaw, d = 6.5, hy = Player.y + 0.9;
+    const tx = H.x + Math.sin(a) * Math.cos(R.pitch) * d, ty = hy + Math.sin(R.pitch) * d, tz = H.z + Math.cos(a) * Math.cos(R.pitch) * d;
+    if (!R.camInit) { c.set(tx, ty, tz); R.camInit = true; }
+    const k = 1 - Math.exp(-5 * dt); c.x += (tx - c.x) * k; c.y += (Math.max(ty, groundHeight(c.x, c.z) + 0.5) - c.y) * k; c.z += (tz - c.z) * k;
+    camera.lookAt(H.x + Math.sin(H.h) * 2, hy, H.z + Math.cos(H.h) * 2);
+    CameraRig.tx = Player.x; CameraRig.ty = Player.y + 1; CameraRig.tz = Player.z;
+    if (Math.abs(camera.fov - 60) > 0.05) { camera.fov = 60; camera.updateProjectionMatrix(); FX.resize && FX.resize(); }
+    return true;
+  },
   snort() { if (!Audio.ready || !Audio.ctx) return; Audio.noise(Audio.ctx.currentTime, 0.4, 0.04, 'bandpass', 600, 1.5, 300); },
 };

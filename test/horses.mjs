@@ -25,7 +25,7 @@ export async function horses({ ev, shot, step }) {
   await step(5, ['KeyW']);
   const h1 = await ev(() => { const R = window.__cb.Horses.ride; return { gait: R.gait, v: +R.me.v.toFixed(2), x: R.me.x, rosaD: +Math.hypot(R.guide.x - R.me.x, R.guide.z - R.me.z).toFixed(1) }; });
   ok('up in the saddle ($60): W walks on, Rosa alongside', x0.act === 'Horse riding' && x0.cash === 4940 && h1.gait === 1 && h1.v > 1.2 && h1.x - x0.x > 3 && h1.rosaD < 5, { ...x0, ...h1 });
-  await ev(() => { const cb = window.__cb, R = cb.Horses.ride; cb.CameraRig.yaw = R.me.h + Math.PI - 0.8; cb.CameraRig.pitch = 0.1; });
+  await ev(() => { const cb = window.__cb, R = cb.Horses.ride; R.yaw = -0.8; R.pitch = 0.2; });
   await step(0.5, ['KeyW']);
   await shot('riding-walk');
   await step(4, ['KeyW', 'ShiftLeft']);
@@ -34,7 +34,7 @@ export async function horses({ ev, shot, step }) {
   // into the shallows
   for (let i = 0; i < 8; i++) await step(0.25, ['KeyW', 'ShiftLeft', 'KeyD']);
   await step(2, ['KeyW', 'ShiftLeft']);
-  await ev(() => { const cb = window.__cb, R = cb.Horses.ride; cb.CameraRig.yaw = R.me.h + Math.PI + 1.0; cb.CameraRig.pitch = 0.08; });
+  await ev(() => { const cb = window.__cb, R = cb.Horses.ride; R.yaw = 1.2; R.pitch = 0.15; });
   await step(0.6, ['KeyW', 'ShiftLeft']);
   await shot('riding-canter');
   const h3 = await ev(() => { const R = window.__cb.Horses.ride; return { onBeach: R.me.z > window.__cb.Horses.pad.z0 - 1, rosaD: +Math.hypot(R.guide.x - R.me.x, R.guide.z - R.me.z).toFixed(1) }; });
