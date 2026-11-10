@@ -134,6 +134,11 @@ const StreetRace = {
     if (!this.meets.length) return;
     const night = this.isNight(), racing = !!this.cur;
     this.near = null;
+    // the music at a meet: someone's car stereo, the house party's groove (13_audio.js), loud near it
+    let lvl = 0;
+    for (const m of this.meets) if (m.built) { const d = Math.sqrt(d2(Player.x, Player.z, m.sx + m.d[0] * 40, m.sz + m.d[1] * 40)); lvl = Math.max(lvl, clamp(1 - (d - 25) / 110, 0, 1) * 0.8); }
+    if (lvl > 0) { Audio.partyOn = true; Audio.partyLevel = lvl; this.music = true; }
+    else if (this.music) { this.music = false; Audio.partyLevel = 0; Audio.partyOn = false; }
     for (const m of this.meets) {
       const dd = d2(Player.x, Player.z, m.sx, m.sz);
       if (!m.built) { if (night && !racing && dd < SRACE.load * SRACE.load) this.build(m); continue; }
@@ -495,11 +500,15 @@ const StreetRace = {
     }
     // lost (off the course, or stuck a while) where you can't see it: put back on the course a little further on
     ai.lostT = ai.off > 10 || (ai.stuckN || 0) >= 3 ? (ai.lostT || 0) + dt : 0;
-    if (ai.lostT > 2 && (d2(v.x, v.z, Player.x, Player.z) > 140 * 140 || !Traffic.visible(v.x, v.z, 0.2))) {
+    // (or stuck fast for a good while, even in view: better that than sitting there for the rest of the race)
+    if (ai.lostT > 2 && (d2(v.x, v.z, Player.x, Player.z) > 140 * 140 || !Traffic.visible(v.x, v.z, 0.2) || (ai.stuckN || 0) >= 5)) {
       ai.lostT = 0; ai.stuckN = 0;
-      const k = Math.min(ai.k + 1, R.line.length - 1), p = R.line[k], q = R.line[Math.min(k + 1, R.line.length - 1)];
-      const h = headingTo(q.x - p.x, q.z - p.z), x = p.x + Math.cos(h) * ai.latNow * -1, z = p.z + Math.sin(h) * ai.latNow;
-      if (!Traffic.visible(x, z, 0.2)) { v.x = x; v.z = z; v.h = h; v.vx = Math.sin(h) * 8; v.vz = Math.cos(h) * 8; v.w = 0; ai.seg = k; }
+      // (the first crossing ahead that's out of your sight)
+      for (let k = Math.min(ai.k + 1, R.line.length - 2); k < Math.min(ai.k + 5, R.line.length - 1); k++) {
+        const p = R.line[k], q = R.line[k + 1];
+        const h = headingTo(q.x - p.x, q.z - p.z), x = p.x + Math.cos(h) * ai.latNow * -1, z = p.z + Math.sin(h) * ai.latNow;
+        if (!Traffic.visible(x, z, 0.2)) { v.x = x; v.z = z; v.h = h; v.vx = Math.sin(h) * 8; v.vz = Math.cos(h) * 8; v.w = 0; ai.seg = k; break; }
+      }
     }
   },
   blips() {
