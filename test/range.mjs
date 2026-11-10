@@ -23,8 +23,8 @@ export async function range({ ev, shot, step }) {
   await step(4);
   const z2 = await ev(() => { const Z = window.__cb.Zipline; return { u: +Z.r.u.toFixed(2), v: +Z.r.v.toFixed(1) }; });
   await shot('zipline');
-  const z3 = await ev(async () => { const cb = window.__cb; for (let f = 0; f < 30 * 40 && cb.Acts.cur; f++) cb.Game.frame(1 / 30); const Z = cb.Zipline; return { act: !!cb.Acts.cur, max: +Z.r.max.toFixed(1), onDeck: Math.abs(cb.Player.y - Z.deckY) < 0.5, zips: cb.Save.d.sky && cb.Save.d.sky.zips }; });
-  ok('E: down the cable, quicker and quicker, braked at the deck and off onto it', z2.u > 0.1 && z2.v > 8 && !z3.act && z3.max > 15 && z3.max < 30 && z3.onDeck && z3.zips >= 1, [z2, z3]);
+  const z3 = await ev(async () => { const cb = window.__cb; for (let f = 0; f < 30 * 40 && cb.Acts.cur; f++) cb.Game.frame(1 / 30); const Z = cb.Zipline; return { act: !!cb.Acts.cur, max: +Z.r.max.toFixed(1), onDeck: cb.Player.state === 'foot' && Math.abs(cb.Player.x - (cb.ZIP.x1 + 9.2)) < 1.5, zips: cb.Save.d.sky && cb.Save.d.sky.zips }; });
+  ok('E: down the cable, quicker and quicker, braked at the deck, unclipped and down the steps', z2.u > 0.1 && z2.v > 8 && !z3.act && z3.max > 15 && z3.max < 30 && z3.onDeck && z3.zips >= 1, [z2, z3]);
   // the range
   await ev(() => { const cb = window.__cb, A = cb.Golf.askAt; cb.Player.place(A.x, A.z, Math.PI); });
   await step(1);

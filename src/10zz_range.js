@@ -65,7 +65,7 @@ const Zipline = {
     const L = Math.hypot(this.b.x - this.a.x, this.b.z - this.a.z), h = Math.atan2(this.b.x - this.a.x, this.b.z - this.a.z);
     const R = this.r = { u: 0, v: 0, L, h, max: 0 };
     const p0 = this.at(0);
-    Acts.start({ name: 'Zip line', smooth: true, cutIn: true, end: { x: ZIP.x1 + 1, z: ZIP.z1, h, y: this.deckY }, steps: [
+    Acts.start({ name: 'Zip line', smooth: true, cutIn: true, end: { x: ZIP.x1 + 9.2, z: ZIP.z1, h }, steps: [
       { label: 'Clipped on', dur: 1e9, x: p0.x, z: p0.z, h, y: p0.y - 2.15, cam: h + Math.PI + 0.4, pitch: 0.35, skipTo: 1,
         enter: () => { this.trolley.visible = true; HUD.toast('Harness, helmet, the lift up the tower, clipped onto the cable'); },
         drive: (a) => { a.over = POSES.zipHang; a.overW = 1; this.place(0); return 0; },
@@ -82,7 +82,7 @@ const Zipline = {
     const R = this.r, L = R.L;
     // along the cable: gravity down the slope, air and the wheels holding it back, the brake at the end
     const p = this.at(R.u), q = this.at(Math.min(1, R.u + 0.01)), slope = (p.y - q.y) / (L * 0.01);
-    let acc = 9.8 * slope / Math.sqrt(1 + slope * slope) - 0.012 * R.v * R.v - 0.3;
+    let acc = 9.8 * slope / Math.sqrt(1 + slope * slope) - 0.008 * R.v * R.v - 0.3;
     if (R.u > 0.93) acc = -Math.max(6, R.v * R.v / (2 * Math.max(0.5, (1 - R.u) * L - 1)));
     R.v = Math.max(R.u > 0.9 ? 0.6 : 0, R.v + acc * dt);
     R.max = Math.max(R.max, R.v);
@@ -99,7 +99,7 @@ const Zipline = {
     const R = this.r;
     const S = Skydive.rec(); S.zips = (S.zips || 0) + 1; Save.write();
     HUD.toast(`160 metres, ${Units.speed(R ? R.max : 0)} ${Units.speedLabel().toLowerCase()} at the fastest`);
-    HUD.say('Staff', pick(['Brilliant! Down the steps when you\'re ready.', 'How was that?', 'Unclipping you now.']), 3);
+    HUD.say('Staff', pick(['Brilliant! How was that?', 'Unclipped. Down you go.', 'Again?']), 3);
   },
 };
 
