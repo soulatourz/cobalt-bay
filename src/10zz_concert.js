@@ -349,8 +349,8 @@ void main() { float e = abs(dot(normalize(vN), normalize(-vP))); float a = uI * 
   buildFloorCrowd() {
     const G = GIG, F = G.floor, St = G.stage, cz = G.cz, Y = CURB, R = mulberry32(7070);
     const spots = [];
-    for (let x = F.x0 + 0.45; x < F.x1; x += 0.62) for (let z = -F.hz + 0.4; z < F.hz; z += 0.6) {
-      const px = x + (R() - 0.5) * 0.36, pz = cz + z + (R() - 0.5) * 0.34;
+    for (let x = F.x0 + 0.45; x < F.x1; x += 0.78) for (let z = -F.hz + 0.4; z < F.hz; z += 0.74) {
+      const px = x + (R() - 0.5) * 0.4, pz = cz + z + (R() - 0.5) * 0.4;
       // (thick at the front, thinning out to the back; none in the sound desk)
       const k = (px - F.x0) / (F.x1 - F.x0), dens = k < 0.3 ? 0.92 : lerp(0.82, 0.2, (k - 0.3) / 0.7);
       if (R() > dens) continue;
@@ -403,19 +403,21 @@ void main() { float e = abs(dot(normalize(vN), normalize(-vP))); float a = uI * 
     this.hideA = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); this.hideA.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aHide', this.hideA);
     this.fanW = fan; this.near = new Map(); this.nearT = 0;
-    const U = this.crowdU = { uFill: { value: 0 }, uBeat: { value: 0 }, uJump: { value: 0 }, uHands: { value: 0 }, uPhones: { value: 0 }, uTimeG: { value: 0 }, uWash: { value: new THREE.Color() }, uPl: { value: new THREE.Vector2(1e5, 1e5) }, uTee: { value: [new THREE.Color('#16171a'), new THREE.Color('#e8e6e0')] } };
+    const U = this.crowdU = { uFill: { value: 0 }, uBeat: { value: 0 }, uJump: { value: 0 }, uHands: { value: 0 }, uPhones: { value: 0 }, uTimeG: { value: 0 }, uCam: { value: new THREE.Vector2(1e5, 1e5) }, uWash: { value: new THREE.Color() }, uPl: { value: new THREE.Vector2(1e5, 1e5) }, uTee: { value: [new THREE.Color('#16171a'), new THREE.Color('#e8e6e0')] } };
     m.onBeforeCompile = sh => {
       Atmos.inject(sh, m);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 attribute float aPart; attribute vec3 aShirt; attribute vec4 aFan; attribute float aHide;
-uniform float uFill, uBeat, uJump, uHands, uPhones, uTimeG; uniform vec2 uPl; uniform vec3 uTee[2];
+uniform float uFill, uBeat, uJump, uHands, uPhones, uTimeG; uniform vec2 uPl, uCam; uniform vec3 uTee[2];
 varying vec3 vFanCol; varying float vPhone;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
 {
   float seed = aFan.z;
   vPhone = 0.0;
-  if (aFan.w > uFill || aHide > 0.5) transformed *= 0.0;
+  // (and none right in front of the camera: up close they're only boxes)
+  vec2 icp = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+  if (aFan.w > uFill || aHide > 0.5 || length(icp - uCam) < 4.5) transformed *= 0.0;
   // jumping on the beat (some of them), hands in the air, phones up for the slow one
   float jumper = step(0.42, fract(seed * 5.1)) * uJump;
   float ph = fract(uBeat + seed * 0.12);
@@ -450,7 +452,7 @@ varying vec3 vFanCol; varying float vPhone;`)
   },
   // ---------- the crowd round you: real people (dancing, hands up, phones up), the figures further out ----------
   nearCrowd(dt, st) {
-    const P = Player, F = GIG.floor, R2 = 9 * 9, fill = this.crowdU.uFill.value;
+    const P = Player, F = GIG.floor, R2 = 6.5 * 6.5, fill = this.crowdU.uFill.value;
     const inArea = st.on && fill > 0.05 && P.x > F.x0 - 8 && P.x < F.x1 + 8 && Math.abs(P.z - GIG.cz) < F.hz + 8 && !P.vehicle;
     if ((this.nearT -= dt) <= 0) {
       this.nearT = 0.3;
@@ -459,7 +461,7 @@ varying vec3 vFanCol; varying float vPhone;`)
         const cand = [];
         this.crowdSpots.forEach((s, i) => { const d = d2(s.x, s.z, P.x, P.z); if (d < R2 && this.fanW[i * 4 + 3] <= fill && d > 0.8) cand.push([d, i]); });
         cand.sort((a, b) => a[0] - b[0]);
-        for (const [, i] of cand.slice(0, 30)) want.add(i);
+        for (const [, i] of cand.slice(0, 36)) want.add(i);
       }
       let dirty = false;
       for (const [i, p] of this.near) if (!want.has(i) || p.removed) { if (!p.removed) p.remove(); this.near.delete(i); this.hideA.array[i] = 0; dirty = true; }
@@ -568,7 +570,7 @@ varying vec3 vFanCol; varying float vPhone;`)
     const U = this.crowdU;
     U.uTimeG.value += dt;
     U.uFill.value = this.floorFill(st);
-    U.uPl.value.set(Player.x, Player.z);
+    U.uPl.value.set(Player.x, Player.z); U.uCam.value.set(camera.position.x, camera.position.z);
     // the band: on for their set, off between
     const who = st.on && st.m >= 55 && st.m < 93 ? 'sup' : st.on && st.m >= 110 && st.m < 245 ? 'head' : '';
     if (who !== this.bandWho) { if (who) this.buildBand(who); else this.unbuildBand(); }
