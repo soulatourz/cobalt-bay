@@ -533,7 +533,7 @@ varying vec3 vFanCol; varying float vPhone;`)
     for (const s of this.screens) s.visible = on;
     for (const s of this.signs) s.visible = on;
     for (const b of this.boxes) b.h = on ? b.gig : -50;
-    if (!on) { for (const f of this.fix) { f.beam.visible = false; f.head.visible = false; } this.wash.intensity = 0; }
+    if (!on) { for (const f of this.fix) { f.beam.visible = false; f.head.visible = false; } this.washOn = false; this.wash.intensity = 0; }
     else for (const f of this.fix) f.head.visible = true;
   },
   build() {
@@ -677,12 +677,13 @@ varying vec3 vFanCol; varying float vPhone;`)
     U.uWash.value.copy(c1).lerp(c2, 0.5 + 0.5 * Math.sin(now * 0.4)).multiplyScalar(lit ? 0.08 + 0.12 * this.energy * pulse : 0.0);
     // the wash on the band: the spotlight
     const W = this.wash, St = GIG.stage;
-    if (lit && this.band.length) {
+    this.washOn = !!(lit && this.band.length && !Player.vehicle);
+    if (this.washOn) {
       W.position.set(St.x1 + 6, this.Y + St.roof - 0.5, GIG.cz); W.target.position.set(St.x0 + 8, this.top + 1.2, GIG.cz); W.target.updateMatrixWorld();
       W.angle = 0.62; W.penumbra = 0.5; W.distance = 60; W.decay = 1.0;
       W.color.copy(c1).lerp(_gigC3.setRGB(1, 1, 1), sec === 'chorus' ? 0.5 + 0.4 * pulse : 0.65);
-      W.intensity = damp(W.intensity, 2600 * (0.55 + 0.45 * this.energy), 6, dt);
-    } else W.intensity = damp(W.intensity, 0, 6, dt);
+      W.intensity = damp(W.intensity, 320 * (0.55 + 0.45 * this.energy), 6, dt);
+    }
     // the moving heads
     const on = lit && (S || st.kind === 'finale' || (st.kind === 'intro' && st.u > 0.6));
     const pat = S ? (S.mode + (sec === 'chorus' ? 1 : 0)) % 4 : 2;

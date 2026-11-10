@@ -539,6 +539,8 @@ class Ped {
       case 'gig': Concert.pedAi(this, dt); break;
       // (V71: in the sky with you: 10zz_skydive.js moves them)
       case 'sky': break;
+      // (V72: pickup basketball: 10zz_hoops.js)
+      case 'hoop': Hoops.pedAi(this, dt); break;
       // walking up to you to ask something (10zr_people.js)
       case 'approach': People.ai(this, dt); if (this.removed) return; break;
       case 'work': Construction.ai(this, dt); break;

@@ -81,7 +81,7 @@ export async function concert({ ev, shot, step }) {
   });
   ok('nine o\'clock: the headliner on stage, each at their place (the drummer up on the riser), the guitars on', h0.who === 'head' && h0.placed.length >= 4 && h0.placed.every(p => p.d < 0.6 && p.onDeck) && h0.gtr, h0.placed);
   console.log('WASHPROBE', JSON.stringify(await ev(() => { const C = window.__cb.Concert, V = window.__cb.Vehicles; return { same: C.wash === V.spot, i: C.wash.intensity, inScene: !!C.wash.parent, e: C.energy }; })));
-  ok('the show: the floodlights down, the lights on the trusses moving, the wall lit, a full floor jumping with their hands up in the chorus, the band lit, the big screens on the camera', h0.flood < 0.1 && h0.beams >= 10 && h0.wall > 0.8 && h0.fill > 1 && h0.jump > 0.5 && h0.hands > 0.4 && h0.wash > 1000 && h0.cam, h0);
+  ok('the show: the floodlights down, the lights on the trusses moving, the wall lit, a full floor jumping with their hands up in the chorus, the band lit, the big screens on the camera', h0.flood < 0.1 && h0.beams >= 10 && h0.wall > 0.8 && h0.fill > 1 && h0.jump > 0.5 && h0.hands > 0.4 && h0.wash > 150 && h0.cam, h0);
   await shot('show-floor');
   // flames on the big chorus
   const f0 = await ev(() => ({ pyro: window.__cb.Concert.pyroT || 0, done: window.__cb.Concert.pyroDone }));
