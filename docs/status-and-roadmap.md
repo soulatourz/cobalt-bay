@@ -6,6 +6,15 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V94: fetch with Rocco (November 2026)
+- **When Rocco's out with you** and there's room to run (Sandline beach, the Central Green and Mirador Park, Palm Key's sand), E throws his ball where you're looking. He's off after it flat out, grabs it, trots back with it in his mouth, tail going, and drops it at your feet. Again!
+- Tested: TESTED94
+
+### V93: bonfire nights on Sandline beach (November 2026)
+- **Fridays, 8 till midnight** (dry nights): a big driftwood fire on the sand toward the east end, a ring of stones round it, logs to sit on with people on them in the firelight, someone playing guitar, sparks going up into the dark, the crackle of the fire.
+- **Sit down by the fire** (E on the free log): the evening goes by with toasted marshmallows, the guitar and the sea in the dark beyond. With a date beside you, it's one of the good ones.
+- Tested: TESTED93
+
 ### V92: Coconut Cove Mini Golf (November 2026)
 - **Nine holes** in the Ironworks yard west of the thrill park (block 0,10), behind a fence and lit at night: green felt with wooden borders. Straight in, the dogleg, bumpers, the windmill (its blades turning across the gap), a zigzag, a little bridge over a pond (in the water costs a stroke), the funnel, a long L, and the volcano to finish, the cup on top (too soft and it rolls back down). $12 a round at the hut on the street (10 till 11), $24 for two.
 - **Putting.** Look where you want it to go (an arrow on the felt shows the line), hold E and let go when the meter's where you want it. The ball rolls, bounces off the boards and drops in. Six strokes at most on a hole; Q walks off. Your card at the end, and your best round kept.
@@ -962,7 +971,7 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
 9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
-10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards, V89 horseback riding on the beach, V90 parasailing, V91 getting married, V92 mini golf.** Shipped.
+10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards, V89 horseback riding on the beach, V90 parasailing, V91 getting married, V92 mini golf, V93 bonfire nights, V94 fetch with Rocco.** Shipped.
 11. After that, more of real life: a gym class in town (there are gyms already, with workouts and yoga), an aquarium. Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
