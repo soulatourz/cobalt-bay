@@ -537,6 +537,8 @@ class Ped {
       case 'vb': Volley.pedAi(this, dt); break;
       // (V70: in the band on the stage at Eastgate Stadium: 10zz_concert.js)
       case 'gig': Concert.pedAi(this, dt); break;
+      // (V71: in the sky with you: 10zz_skydive.js moves them)
+      case 'sky': break;
       // walking up to you to ask something (10zr_people.js)
       case 'approach': People.ai(this, dt); if (this.removed) return; break;
       case 'work': Construction.ai(this, dt); break;
@@ -551,12 +553,12 @@ class Ped {
       if (Math.abs(this.pvx) + Math.abs(this.pvz) < 0.05) this.pvx = this.pvz = 0;
     }
     // scenery (not on the way in or out through an office lobby's doors, which the walls' collision doesn't have)
-    if (this.state !== 'walk' && this.state !== 'wait' && this.state !== 'idle' && this.state !== 'chat' && this.state !== 'sit' && this.state !== 'xwait' && this.state !== 'bathe' && this.state !== 'camp' && this.state !== 'busk' && this.state !== 'remote' && this.state !== 'gig' && !(this.state === 'goto' && this.target && this.target.ghost)) {
+    if (this.state !== 'walk' && this.state !== 'wait' && this.state !== 'idle' && this.state !== 'chat' && this.state !== 'sit' && this.state !== 'xwait' && this.state !== 'bathe' && this.state !== 'camp' && this.state !== 'busk' && this.state !== 'remote' && this.state !== 'gig' && this.state !== 'sky' && !(this.state === 'goto' && this.target && this.target.ghost)) {
       const st = Vehicles._st; st.x = this.x; st.z = this.z;
       if (resolveCircle(st, 0.32, this.y, null)) { this.x = st.x; this.z = st.z; }
     }
     // (at the beach or the pool: lying on a towel, up in the lifeguard tower, swimming)
-    if ((this.state === 'bathe' || this.state === 'camp' || this.state === 'gig') && this.fixY !== undefined) this.y = damp(this.y, this.fixY, 12, dt);
+    if ((this.state === 'bathe' || this.state === 'camp' || this.state === 'gig' || this.state === 'sky') && this.fixY !== undefined) this.y = damp(this.y, this.fixY, 12, dt);
     else if (this.state === 'sit' && this.sitY !== undefined) this.y = damp(this.y, this.sitY, 12, dt);
     // (a friend: at their own height, on a deck, up the stairs or in the water)
     else if (this.state === 'remote' && this.ry !== undefined) this.y = damp(this.y, this.ry, 20, dt);
@@ -1567,7 +1569,13 @@ const Player = {
     if (wd > 0.3) top *= 1 - 0.55 * clamp((wd - 0.3) / 0.9, 0, 1);
     let tvx = wx * top, tvz = wz * top;
     if (this.coverGo || this.cover) { const cv = this.coverMove(dt, wx, wz, wl, can); if (cv) { tvx = cv[0]; tvz = cv[1]; } }
-    if (this.chute) { tvx = wx * 7; tvz = wz * 7; this.vx = damp(this.vx, tvx, 1.1, dt); this.vz = damp(this.vz, tvz, 1.1, dt); }
+    if (this.chute) {
+      // (V71: a sport canopy flies faster, drifts with the wind and slows right down in a flare)
+      const cs = this.skyChute ? (this.skyFlare ? 3.0 : 9.5) : 7, wv = this.skyChute ? SKY.wind : null;
+      tvx = wx * cs + (wv ? wv.x : 0); tvz = wz * cs + (wv ? wv.z : 0); this.vx = damp(this.vx, tvx, 1.1, dt); this.vz = damp(this.vz, tvz, 1.1, dt);
+    }
+    // (V71: in freefall, the movement keys track you across the sky)
+    else if (this.freefall) { this.vx = damp(this.vx, wx * 14, 0.7, dt); this.vz = damp(this.vz, wz * 14, 0.7, dt); }
     // in the air you go where your jump sent you (only the slightest push)
     else if (!this.onGround) { this.vx = damp(this.vx, tvx, 0.35, dt); this.vz = damp(this.vz, tvz, 0.35, dt); }
     // gun up, in cover, mid-swing or squared up: short quick steps
@@ -1633,7 +1641,9 @@ const Player = {
     this.vy -= GRAV * dt;
     // out of an aircraft: the parachute opens by itself a moment into the fall and lets you down at a walk
     if (this.chuteOK && !this.onGround && !this.chute && this.vy < -5 && this.y - groundHeight(this.x, this.z) > 7) Chute.open(this);
-    if (this.chute) this.vy = damp(this.vy, -4.4, 3.5, dt);
+    if (this.chute) this.vy = damp(this.vy, this.skyVy !== undefined ? this.skyVy : -4.4, 3.5, dt);
+    // (V71: falling flat and stable, the air holds you at about 190 km/h)
+    else if (this.freefall && this.vy < 0) this.vy += GRAV * (this.vy * this.vy) / (SKY.term * SKY.term) * dt;
     this.px0 = this.x; this.pz0 = this.z;
     this.x += this.vx * dt; this.z += this.vz * dt; this.y += this.vy * dt;
     // (the ground, or a floor above it: upstairs, on the stairs)

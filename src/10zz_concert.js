@@ -246,12 +246,12 @@ const Concert = {
     const mat = Stadium.lit(pbrMaterial({ key: 'gig' }), 0.4);
     const mesh = this.mesh = new THREE.Mesh(B.build(), mat);
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.visible = false; scene.add(mesh);
-    this.kickMesh = new THREE.Mesh(kick, Stadium.lit(new THREE.MeshStandardMaterial({ color: 0x8a1c22, roughness: 0.4 }), 0.3));
+    this.kickMesh = new THREE.Mesh(kick, gigLit(new THREE.MeshStandardMaterial({ color: 0x8a1c22, roughness: 0.4 }), 0.3));
     this.kickMesh.position.set(rx + 1.25, ry + 0.3, rz - 0.3); this.kickMesh.visible = false; scene.add(this.kickMesh);
     this.glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
     this.glowMesh = new THREE.Mesh(glow.build(), this.glowMat); this.glowMesh.visible = false; scene.add(this.glowMesh);
     // the floor: black boards over the grass
-    this.floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(G.floor.x1 - St.x1 + 1, G.floor.hz * 2 + 2).rotateX(-Math.PI / 2), Stadium.lit(new THREE.MeshStandardMaterial({ map: makeGigFloor(), roughness: 0.9 }), 0.25));
+    this.floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(G.floor.x1 - St.x1 + 1, G.floor.hz * 2 + 2).rotateX(-Math.PI / 2), gigLit(new THREE.MeshStandardMaterial({ map: makeGigFloor(), roughness: 0.9 }), 0.25));
     this.floorMesh.position.set((G.floor.x1 + St.x1) / 2, Y + 0.05, cz); this.floorMesh.receiveShadow = true; this.floorMesh.visible = false; scene.add(this.floorMesh);
     // the signs over the stands: the merch and the bar
     this.signs = [];
@@ -1096,6 +1096,8 @@ varying vec3 vFanCol; varying float vPhone;`)
     A.synthTo(out, t, S.root, 2.4, 0.3, 'sawtooth', 300);
   },
 };
+// (Stadium.lit calls the material's cache key unbound: a plain material needs its own first)
+function gigLit(m, k) { m.customProgramCacheKey = () => 'gigplain'; return Stadium.lit(m, k); }
 const _gigC1 = new THREE.Color(), _gigC2 = new THREE.Color(), _gigC3 = new THREE.Color();
 
 // the black boards over the pitch
@@ -1121,7 +1123,7 @@ function makeGigGuitar(col, bass) {
   // (pointing up and to the left, across the body)
   const r = new THREE.Group(); g.rotation.order = 'YZX'; r.add(g); g.rotation.z = Math.PI / 2 - 0.5; g.position.set(0, 0, 0.12);
   const done = new Set();
-  r.traverse(o => { if (o.isMesh) { o.castShadow = true; if (!done.has(o.material)) { done.add(o.material); Stadium.lit(o.material, 0.3); } } });
+  r.traverse(o => { if (o.isMesh) { o.castShadow = true; if (!done.has(o.material)) { done.add(o.material); gigLit(o.material, 0.3); } } });
   return r;
 }
 // the wall behind the band: bars to the beat, rings, the act's name, a field of stars for the slow one; as LEDs

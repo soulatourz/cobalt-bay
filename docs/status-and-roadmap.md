@@ -6,6 +6,13 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V71: skydiving and a bungee jump (November 2026)
+- **Skydive Sandline.** At the west end of Sandline beach there's a drop zone, open 9 till 6 in fair weather: a white tent with a counter and rigs on a rack, a windsock, and a landing target out on the sand (orange and white rings round a bull's-eye). E at the counter costs $249. Half an hour of kit, briefing and climb goes by, and you're sitting in the open door of a helicopter 1,500 m over the sea off the beach, with your instructor and a camera flyer. E and you're out.
+- **The freefall.** Flat and stable at about 190 km/h, with the wind roaring and the camera above you looking down past you at the city. The movement keys move you across the sky. The instructor and the camera flyer fall beside you. The altimeter and your speed are on the screen. The instructor signals at 1,000 m, and Space pulls the ripcord. If you never pull, the reserve's automatic opener fires at 220 m.
+- **Under the canopy.** Steer for the target with the movement keys while the wind drifts you. Hold Space to flare just before the sand and you land on your feet. How close you landed is scored, and the others land beside you. Your jump video waits at the counter ($60, or T for no thanks). Every jump is counted and your closest landing kept.
+- **The bungee tower.** A red steel tower 50 m tall on the sand a little further east, with an airbag at its foot, open 10 till 7. At the booth, $89 gets you into the harness and up the lift. You stand on the edge and E dives. The cord catches you head down a few metres over the airbag and throws you back up, three or four times, then they lower you onto the airbag.
+- Tested: TESTED71
+
 ### V70: concert nights at Eastgate Stadium (November 2026)
 - **Live music on the nights with no game.** On Mondays, Tuesdays and Thursdays a band plays the stadium. A stage goes up over the west goal, with a roof of trusses full of lights, speakers hung either side, a video wall behind the band and big screens either side of the stage. Black boards go over the grass, with a crash barrier at the front and the sound desk out on the floor. Five headliners take turns (The Low Tides, Neon Harbor, Mara Vale, Iron Pelicans, Solstice Block: rock, synth, pop and electronic), each with a support act. The board over the north stand and the map say who's on.
 - **The evening.** Doors open at 7. The fans come in through the tunnels, many in the band's T-shirts, and the floor and the stands fill while music plays over the speakers. At 8 the support act plays three songs. At 9 the floodlights go down, the crowd roars, and the headliner walks on and plays eight songs. Then they go off, and the phone lights come up while the crowd calls them back for two more. At the end come the bows, confetti and fireworks over the stands, then the house lights, and everyone heads home by half past eleven.
@@ -838,8 +845,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 
 1. **V68, street race nights**: meets after dark, races for the pot and for pink slips. Shipped.
 2. **V69, a day at the beach**: lying in the sun, renting a jet ski, beach volleyball. Shipped, on Sandline beach (Coral Shores has a seawall and a promenade, not sand).
-3. **V70, live concerts**: a stage, tickets, a band, the lights and a crowd to dance in.
-4. **V71, skydiving and adventure**: parachute jumps from the helicopter and a plane, a bungee jump, a zip line.
+3. **V70, live concerts**: a stage, tickets, a band, the lights and a crowd to dance in. Shipped, at Eastgate Stadium on the nights with no game.
+4. **V71, skydiving and adventure**: skydives from a helicopter over Sandline beach and a bungee tower on the sand. Shipped (a zip line later).
 5. After that, more of real life: a street food festival, a gym in town, a golf driving range, basketball on the courts, a dog of your own to walk, fishing off the pier, an airport with flights out, a driving test, karaoke.
 
 ## Next up
