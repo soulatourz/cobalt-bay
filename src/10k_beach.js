@@ -91,6 +91,7 @@ const Beach = {
       if (typeof BUNGEE !== 'undefined' && Math.abs(x - BUNGEE.x) < 12) continue;
       // (V76: nor under the zip line's deck, or on the driving range)
       if (typeof ZIP !== 'undefined' && x > ZIP.x1 - 6 && x < ZIP.x1 + 12) continue;
+      if (typeof YOGA !== 'undefined' && Math.abs(x - YOGA.x) < 9) continue;
       if (typeof SURFING !== 'undefined' && Math.abs(x - SURFING.shack.x) < 8) continue;
       if (typeof GOLF !== 'undefined' && x > GOLF.x - 10 && x < GOLF.x + GOLF.mats * GOLF.gap + 4) continue;
       const g = r(i, 2);

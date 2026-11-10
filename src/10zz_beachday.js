@@ -152,6 +152,7 @@ const Beachday = {
     // (V76: not on the range's mats or at its hut, not by the zip line's deck, the drop zone's tent or the bungee tower)
     if (typeof GOLF !== 'undefined' && px > GOLF.x - 8 && px < GOLF.x + GOLF.mats * GOLF.gap + 1 && pz < GOLF.z + 2.5) return [];
     if (typeof ZIP !== 'undefined' && Math.abs(px - ZIP.x1 - 3) < 9) return [];
+    if (typeof YOGA !== 'undefined' && Math.abs(px - YOGA.x) < 6.5 && pz < YOGA.z + 6.5) return [];
     if (typeof SKY !== 'undefined' && Math.abs(px - SKY.hut.x) < 5) return [];
     if (typeof BUNGEE !== 'undefined' && Math.abs(px - BUNGEE.x) < 8) return [];
     // (head up the beach, feet to the water, as everyone else on the sand: 10k_beach.js)
