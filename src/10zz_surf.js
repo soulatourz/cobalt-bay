@@ -42,13 +42,14 @@ const Surf = {
     this.boardMats = cols.map(cc => new THREE.MeshStandardMaterial({ color: cc, roughness: 0.4 }));
     this.myBoard = new THREE.Mesh(bg, this.boardMats[1]); this.myBoard.visible = false; this.myBoard.castShadow = true; scene.add(this.myBoard);
     // the waves: a strip of water each, shaped every frame
-    this.waveMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.0, transparent: true, opacity: 0.92 });
+    // (the colour has an alpha too: the strip fades into the sea round its edges)
+    this.waveMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.0, transparent: true, depthWrite: false });
   },
   // ---------- the swell ----------
   makeWave() {
     const NX = 46, NZ = 14, L = SURFING.waveL, D = 22;
     const g = new THREE.PlaneGeometry(L, D, NX - 1, NZ - 1).rotateX(-Math.PI / 2);
-    g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(NX * NZ * 3), 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(NX * NZ * 4), 4));
     const mesh = new THREE.Mesh(g, this.waveMat); mesh.frustumCulled = false; mesh.receiveShadow = true; scene.add(mesh);
     const cx = (SURFING.x0 + SURFING.x1) / 2 + rand(-15, 15);
     return { mesh, g, NX, NZ, L, D, x0: cx - L / 2, z: SHORE_Z + 140, t: 0, peel: cx - L / 2, H: SURFING.H * rand(0.75, 1.2), dead: false };
@@ -78,12 +79,12 @@ const Surf = {
       // colour: sea blue-green, lighter up the face, white where it's broken or at the lip
       const lip = x >= w.peel && Math.abs(z - w.z) < 1.2 && h > w.H * 0.55 && w.z < SHORE_Z + 80;
       const foam = x < w.peel ? clamp(h / (w.H * 0.4), 0, 1) : lip ? 0.7 : 0;
-      C.setRGB(0.05 + h * 0.06, 0.32 + h * 0.08, 0.38 + h * 0.06).lerp(_surfW, foam);
-      col.setXYZ(i, C.r, C.g, C.b);
+      C.setRGB(0.014 + h * 0.012, 0.07 + h * 0.035, 0.1 + h * 0.035).lerp(_surfW, foam);
+      const ex = Math.min(ix, w.NX - 1 - ix) / 4, ez = Math.min(iz, w.NZ - 1 - iz) / 3;
+      col.setXYZW(i, C.r, C.g, C.b, clamp(Math.min(ex, ez), 0, 1) * clamp(0.35 + h / (w.H * 0.6), 0, 1));
     }
     p.needsUpdate = true; col.needsUpdate = true; w.g.computeVertexNormals();
     w.mesh.position.set(w.x0 + w.L / 2, 0, w.z);
-    this.waveMat.opacity = 0.92;
   },
   // the sea's height where you are (the waves on top of the flat sea)
   seaAt(x, z) { let h = 0; for (const w of this.waves) h = Math.max(h, this.height(w, x, z)); return WATER_Y + h; },
