@@ -21,7 +21,7 @@ export async function skydive({ ev, shot, step }) {
   const z0 = await ev(() => ({ prompt: document.getElementById('prompt').textContent, staff: !!window.__cb.Skydive.staff }));
   ok('the drop zone: someone at the counter, "Make a skydive"', /Make a skydive/.test(z0.prompt) && z0.staff, z0);
   await shot('dropzone');
-  await ev(() => { const cb = window.__cb, T = cb.SKY.target; cb.Player.place(T.x - 14, T.z - 3, Math.PI / 2); cb.CameraRig.yaw = Math.PI / 2 + 0.3; cb.CameraRig.pitch = 0.35; });
+  await ev(() => { const cb = window.__cb, T = cb.SKY.target; cb.Player.place(T.x - 16, T.z - 4, Math.PI / 2); cb.CameraRig.yaw = -Math.PI / 2 + 0.25; cb.CameraRig.pitch = 0.4; });
   await step(1);
   await shot('target');
   // pay, up in the helicopter
@@ -93,6 +93,8 @@ export async function skydive({ ev, shot, step }) {
   ok('the bungee booth ($89): up on the platform, 50 m over the sand, "Jump"', /bungee jump/.test(bg0.prompt) && bg1.cash === bg0.cash - 89 && bg1.act === 'Bungee' && bg1.y > 49 && /Jump/.test(bg1.prompt), [bg0.prompt, bg1]);
   await shot('bungee-edge');
   await ev(() => { window.__cb.Acts.skip(); });
+  await step(2.2);
+  await shot('bungee-fall');
   const trace = await ev(async () => {
     const cb = window.__cb, P = cb.Player, y0 = cb.Bungee.y0, out = [];
     for (let f = 0; f < 30 * 30; f++) { cb.Game.frame(1 / 30); if (f % 15 === 0) out.push(+(P.y - y0).toFixed(1)); if (f === 52) window.__low = P.y; if (!cb.Acts.cur) break; }

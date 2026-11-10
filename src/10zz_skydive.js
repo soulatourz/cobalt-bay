@@ -81,14 +81,14 @@ const Skydive = {
   },
   atCounter() { const A = this.askAt; return !Player.vehicle && Player.state === 'foot' && Math.hypot(Player.x - A.x, Player.z - A.z) < 2.3; },
   prompt(key) {
-    if (this.run || !this.atCounter()) return null;
+    if ((this.run && this.run.phase !== 'down') || !this.atCounter()) return null;
     const R = this.rec();
     if (!this.isOpen()) return `Skydive Sandline: jumps 9 till 6, in fair weather`;
     if (R.pending) return `${key('E')} Your jump video ($${SKY.video})  ·  ${key('T')} No thanks`;
     return `${key('E')} Make a skydive: the helicopter to 1,500 m ($${SKY.price})`;
   },
   interact() {
-    if (this.run || !this.atCounter()) return false;
+    if ((this.run && this.run.phase !== 'down') || !this.atCounter()) return false;
     const R = this.rec();
     if (!this.isOpen()) { HUD.toast('Closed: jumps from 9 till 6, when the weather\'s fair'); return true; }
     if (R.pending) {
@@ -101,6 +101,7 @@ const Skydive = {
     if (Police.heatLevel > 0) { HUD.toast('Not with the police after you'); return true; }
     if (!Money.pay(SKY.price)) { HUD.toast(`Not enough money: a jump is $${SKY.price}`); return true; }
     Audio.cash && Audio.cash();
+    if (this.run) this.cleanup();
     this.board();
     return true;
   },
@@ -114,20 +115,23 @@ const Skydive = {
     v.missionCar = true; v.locked = true; v.y = alt; v.onGround = false; v.spool = 1; v.driver = 'npc'; v.skyHeli = true;
     R.v = v; R.h = h;
     // the door: on the right side, you sitting in it with your legs out
+    // (the cabin floor is 0.75 m over the skids; the door's at the cabin's right side, a little ahead of the mast)
     const side = h - Math.PI / 2, dx = Math.sin(side), dz = Math.cos(side);
-    const sx = hx + dx * 1.05, sz = hz + dz * 1.05;
+    const [sx, sz] = v.local(-0.95, 0.35), fy = alt + 0.76;
     R.door = { x: sx, z: sz, h: side, dx, dz };
     // the instructor and the camera flyer, crouched in the cabin beside you
     const look = (i) => fillLook({ seed: 4400 + i * 31, shirt: i ? '#16171a' : '#f07a1a', pants: '#1d2433', jacket: false, hat: false, carry: null, phone: false, backpack: false, wealth: 1, fem: i === 1 });
     for (let i = 0; i < 2; i++) {
-      const p = Peds.spawnAt(sx - Math.sin(h) * (i ? 1.0 : -1.0), sz - Math.cos(h) * (i ? 1.0 : -1.0), { state: 'sky', tag: 'sky', noMind: true, h: side, look: look(i) });
+      const [px, pz] = v.local(i ? 0.25 : -0.35, i ? -0.45 : 1.35);
+      const p = Peds.spawnAt(px, pz, { state: 'sky', tag: 'sky', noMind: true, h: side, look: look(i) });
       if (!p) continue;
-      p.sky = { role: i ? 'cam' : 'ins', off: i ? { r: 4.2, a: 1.6, up: 0.6 } : { r: 2.6, a: -1.3, up: 0 }, y: alt + 0.5, out: false, chute: null };
-      p.fixY = alt + 0.5; p.y = alt + 0.5; p.keepOver = true; p.curious = false; p.noSep = true;
+      p.sky = { role: i ? 'cam' : 'ins', off: i ? { r: 4.2, a: 1.6, up: 0.6 } : { r: 2.6, a: -1.3, up: 0 }, y: fy, out: false, chute: null };
+      p.fixY = fy; p.y = fy; p.keepOver = true; p.curious = false; p.noSep = true;
+      p.anim.over = POSES.skyDoor; p.anim.overW = 1;
       R.peds.push(p);
     }
     const A = Acts.start({ name: 'Skydive', smooth: true, cutIn: true, steps: [{
-      label: 'In the door', dur: 1e9, x: sx, z: sz, h: side, y: alt + 0.55, cam: side + Math.PI + 0.55, pitch: 0.35,
+      label: 'In the door', dur: 1e9, x: sx, z: sz, h: side, y: fy, cam: side + 0.6, pitch: 0.3,
       enter: () => { Time.addHours(0.5); HUD.toast('The kit, the briefing and the climb: half an hour later you\'re at 1,500 metres'); HUD.say('Instructor', 'Sit in the door, feet out. When you\'re ready, go. Arch!', 4.5); },
       drive: (a) => { a.over = POSES.skyDoor; a.overW = 1; return 0; },
       prompt: (key) => `1,500 m over Sandline beach. ${key('E')} Jump`,
@@ -140,7 +144,7 @@ const Skydive = {
     if (!R) return;
     R.phase = 'free'; R.t = 0; R.pulled = false; R.signal = false;
     P.state = 'foot'; P.onGround = false; P.freefall = true; P.chuteOK = false;
-    P.y = R.alt + 0.3; P.vx = R.door.dx * 2.2; P.vz = R.door.dz * 2.2; P.vy = 0;
+    P.y = R.alt + 0.5; P.vx = R.door.dx * 2.2; P.vz = R.door.dz * 2.2; P.vy = 0;
     P.h = R.h;
     CameraRig.yaw = R.h; CameraRig.pitch = 0.6;
     for (const p of R.peds) { p.sky.out = true; p.sky.vy = 0; p.sky.drift = rand(-0.6, 0.6); }
@@ -152,6 +156,9 @@ const Skydive = {
     if (!R || R.pulled) return;
     R.pulled = true; R.phase = 'canopy'; R.pullAlt = P.y - groundHeight(P.x, P.z);
     P.freefall = false; P.chuteOK = true; P.skyChute = true;
+    // (a sport canopy: the square ram-air wing, not the round one out of the aircraft)
+    if (!this.ram) { this.ram = makeRamAir(['#f07a1a', '#f2efe6', '#1f5fb8']); this.ram.visible = false; scene.add(this.ram); }
+    if (Chute.g !== this.ram) { this.roundG = Chute.g; Chute.g = this.ram; }
     Chute.open(P);
     HUD.hint('skycanopy', 'Steer for the target with the movement keys. Hold Space to flare just before the sand.');
   },
@@ -224,7 +231,7 @@ const Skydive = {
       // (they open a little after you, or at 900 m)
       const agl = s.y - groundHeight(p.x, p.z);
       if ((R.phase === 'canopy' && R.t > 0) || agl < 900) {
-        if (R.phase === 'canopy' || agl < 900) { s.chute = Chute.build(); scene.add(s.chute); s.chT = 0; s.vy = -5; }
+        if (R.phase === 'canopy' || agl < 900) { s.chute = makeRamAir(s.role === 'cam' ? ['#16171a', '#e8c43a', '#16171a'] : ['#c8302a', '#f2efe6', '#c8302a']); scene.add(s.chute); s.chT = 0; s.vy = -5; }
       }
     } else {
       // under canopy: down to the target ahead of you
@@ -256,6 +263,7 @@ const Skydive = {
     const T = SKY.target, d = Math.hypot(P.x - T.x, P.z - T.z), wet = P.y < WATER_Y + 0.2 || P.z > SHORE_Z + 1;
     const soft = R.phase === 'canopy' && (R.lastVy === undefined || R.lastVy > -3.2);
     P.freefall = false; P.skyChute = false; P.skyVy = undefined; P.skyFlare = false; P.anim.overW = 0;
+    this.restoreChute();
     this.windLevel = 0;
     HUD.objective && HUD.objective('');
     const S = this.rec();
@@ -277,9 +285,12 @@ const Skydive = {
     for (const p of R.peds) { if (p.sky && p.sky.chute) scene.remove(p.sky.chute); if (!p.removed) p.remove(); }
     if (R.v && !R.v.removed) R.v.remove();
     if (Player.freefall || Player.skyChute) { Player.freefall = false; Player.skyChute = false; Player.skyVy = undefined; }
+    if (Player.chute && Chute.g === this.ram) Chute.close(Player);
+    this.restoreChute();
     this.windLevel = 0;
     this.run = null;
   },
+  restoreChute() { if (this.ram && Chute.g === this.ram) { this.ram.visible = false; Chute.g = this.roundG || null; } },
   // the wind past your ears: loud in freefall, a breath under the canopy
   windTick() {
     if (!Audio.ready || !Audio.ctx) return;
@@ -315,7 +326,7 @@ const Skydive = {
 // E at the booth at its foot ($89): the harness and the cord at your ankles, the lift up, and you're standing on
 // the edge of the platform looking down at the sand. E: you dive. The cord catches you head down a few metres
 // over the airbag and throws you back up, three or four times, then they lower you onto the airbag. Counted.
-const BUNGEE = { x: 116, z: BEACH_Z0 + 7, h: 50, cord: 21, price: 89, k: 2.0, open: [10, 19] };
+const BUNGEE = { x: 116, z: BEACH_Z0 + 7, h: 50, cord: 26, price: 89, k: 2.0, open: [10, 19] };
 POSES.bungeeDive = mkPose({ bodyPitch: 1.4, nX: -0.6, aFl0: -2.9, aAb0: 0.25, eFl0: -0.1, aFl1: -2.9, aAb1: 0.25, eFl1: -0.1, lFl0: 0.05, lFl1: 0.05 });
 POSES.bungeeHang = mkPose({ bodyPitch: 2.9, nX: -0.4, aFl0: -2.6, aAb0: 0.6, eFl0: -0.2, aFl1: -2.6, aAb1: 0.6, eFl1: -0.2, lFl0: 0.1, lAb0: 0.08, lFl1: 0.1, lAb1: 0.08 });
 POSES.bungeeEdge = mkPose({ aFl0: -0.6, aAb0: 0.9, eFl0: -0.3, aFl1: -0.6, aAb1: 0.9, eFl1: -0.3, kFl0: 0.12, kFl1: 0.12, nX: 0.45 });
@@ -382,7 +393,7 @@ const Bungee = {
     const J = this.j = { y: this.top, vy: 0, t: 0, bounces: 0, last: 0, low: 1e9, rest: false };
     const lowY = this.y0 + 1.7;
     Acts.start({ name: 'Bungee', smooth: true, cutIn: true, end: { x: T.x + 5.5, z: T.z + 1, h: -Math.PI / 2 }, steps: [
-      { label: 'On the edge', dur: 1e9, x: ex, z: ez, h: 0, y: this.top, cam: Math.PI + 0.35, pitch: 0.75, skipTo: 1,
+      { label: 'On the edge', dur: 1e9, x: ex, z: ez, h: 0, y: this.top, cam: Math.PI + 0.35, pitch: 1.05, skipTo: 1,
         enter: () => { this.cord.visible = true; HUD.toast('The harness, the cord round your ankles, the lift up: 50 metres'); HUD.say('Jump master', 'Toes over the edge. Arms out. Three, two, one...', 4); },
         drive: (a) => { a.over = POSES.bungeeEdge; a.overW = 1; this.cordTo(ex, this.top + 0.1, ez); return 0; },
         prompt: (key) => `50 m above the sand. ${key('E')} Jump` },
@@ -428,3 +439,21 @@ const Bungee = {
     this.j = null;
   },
 };
+
+// a ram-air canopy: nine cells in an arc, the lines down to the jumper's shoulders (origin at the jumper's feet,
+// flying toward +z)
+function makeRamAir(cols) {
+  const g = new THREE.Group(), n = 9, span = 8.4, chord = 2.9, R = 13, H = 6.6, cw = span / n;
+  const mats = cols.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 }));
+  const box = new THREE.BoxGeometry(cw * 1.02, 0.42, chord);
+  const lp = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i - (n - 1) / 2) * (cw / R), m = new THREE.Mesh(box, mats[i % mats.length]);
+    m.position.set(Math.sin(a) * R, H + (Math.cos(a) - 1) * R, 0); m.rotation.z = -a; m.castShadow = true;
+    g.add(m);
+    if (i % 2 === 0) for (const z of [chord * 0.4, -chord * 0.35]) lp.push(m.position.x, m.position.y - 0.21, z, i < n / 2 ? -0.22 : 0.22, 1.55, 0);
+  }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3a3a3a, transparent: true, opacity: 0.7 })));
+  return g;
+}
