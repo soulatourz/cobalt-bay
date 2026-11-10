@@ -371,6 +371,8 @@ function genCity() {
     if (typeof KART_SITES !== 'undefined' && KART_SITES[key]) { scratch(() => old(dch)); Karting.site = { bi, bj, x0, x1, z0, z1 }; continue; }
     // (V85: the thrill park, 10zz_thrill.js, the same)
     if (typeof THRILL_SITES !== 'undefined' && THRILL_SITES[key]) { scratch(() => old(dch)); Thrill.site = { bi, bj, x0, x1, z0, z1 }; continue; }
+    // (V92: the mini golf, 10zz_minigolf.js, the same)
+    if (typeof MINIGOLF_SITES !== 'undefined' && MINIGOLF_SITES[key]) { scratch(() => old(dch)); MiniGolf.site = { bi, bj, x0, x1, z0, z1 }; continue; }
     old(dch);
   }
 
