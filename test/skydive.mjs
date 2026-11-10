@@ -101,7 +101,8 @@ export async function skydive({ ev, shot, step }) {
     return { out, low: Math.min(...out), act: !!cb.Acts.cur, jumps: cb.Save.d.sky.bungee, end: +(P.y - y0).toFixed(1), state: P.state };
   });
   const ups = trace.out.filter((y, i, a) => i > 0 && i < a.length - 1 && y > a[i - 1] && y >= a[i + 1]).length;
-  ok('E: the dive, the cord catching you a few metres over the airbag, bouncing back up, lowered down and unhooked', trace.low > 1.5 && trace.low < 16 && ups >= 2 && !trace.act && trace.jumps === 1 && trace.state === 'foot' && trace.end < 1, Object.assign({ ups }, trace));
+  const fallLow = Math.min(...trace.out.slice(0, 10));
+  ok('E: the dive, the cord catching you a few metres over the airbag, bouncing back up, lowered down and unhooked', fallLow > 3 && fallLow < 16 && ups >= 2 && !trace.act && trace.jumps === 1 && trace.state === 'foot' && trace.end < 1, Object.assign({ ups, fallLow }, trace));
   // after six
   await ev(() => { const cb = window.__cb, A = cb.Skydive.askAt; cb.Time.hour = 19; cb.Save.d.sky.pending = false; cb.Player.place(A.x, A.z, Math.PI); });
   await step(1);

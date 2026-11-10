@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V72: pickup basketball (November 2026)
+- **On the neighbourhood courts.** From 8 in the morning till 9 at night, when it's dry, four people play two on two on half of the court nearest you. They check the ball at the top, pass, drive to the rim for layups, and shoot jump shots and threes from behind the arc. The ball arcs up to the rim, swishes through the net or clanks off it. A miss is anyone's ball, and a change of hands has to be taken back out beyond the arc. Ones and twos, first to 11.
+- **You.** Walk onto that half of the court and press E: one of them steps off and you're in, with a teammate. With the ball, E shoots (better when you're open and close in, and two from behind the arc) and T passes. Without it, get to a loose ball and you pick it up, E calls for it from your teammate, and on defence E goes for a steal when you're right on the one with the ball. The score's on the screen. Walk off the court to stop.
+- Tested: TESTED72
+
 ### V71: skydiving and a bungee jump (November 2026)
 - **Skydive Sandline.** At the west end of Sandline beach there's a drop zone, open 9 till 6 in fair weather: a white tent with a counter and rigs on a rack, a windsock, and a landing target out on the sand (orange and white rings round a bull's-eye). E at the counter costs $249. Half an hour of kit, briefing and climb goes by, and you're sitting in the open door of a helicopter 1,500 m over the sea off the beach, with your instructor and a camera flyer. E and you're out.
 - **The freefall.** Flat and stable at about 190 km/h, with the wind roaring and the camera above you looking down past you at the city. The movement keys move you across the sky. The instructor and the camera flyer fall beside you. The altimeter and your speed are on the screen. The instructor signals at 1,000 m, and Space pulls the ripcord. If you never pull, the reserve's automatic opener fires at 220 m.
@@ -847,7 +852,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 2. **V69, a day at the beach**: lying in the sun, renting a jet ski, beach volleyball. Shipped, on Sandline beach (Coral Shores has a seawall and a promenade, not sand).
 3. **V70, live concerts**: a stage, tickets, a band, the lights and a crowd to dance in. Shipped, at Eastgate Stadium on the nights with no game.
 4. **V71, skydiving and adventure**: skydives from a helicopter over Sandline beach and a bungee tower on the sand. Shipped (a zip line later).
-5. After that, more of real life: a street food festival, a gym in town, a golf driving range, basketball on the courts, a dog of your own to walk, fishing off the pier, an airport with flights out, a driving test, karaoke.
+5. **V72, pickup basketball** on the neighbourhood courts. Shipped.
+6. After that, more of real life: a street food festival, a gym in town, a golf driving range, a dog of your own to walk, fishing off the pier, an airport with flights out, a driving test, karaoke.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

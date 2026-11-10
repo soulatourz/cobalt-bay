@@ -397,8 +397,8 @@ const Bungee = {
         enter: () => { this.cord.visible = true; HUD.toast('The harness, the cord round your ankles, the lift up: 50 metres'); HUD.say('Jump master', 'Toes over the edge. Arms out. Three, two, one...', 4); },
         drive: (a) => { a.over = POSES.bungeeEdge; a.overW = 1; this.cordTo(ex, this.top + 0.1, ez); return 0; },
         prompt: (key) => `50 m above the sand. ${key('E')} Jump` },
-      { label: 'Bungee!', dur: 1e9, noSkip: () => true, drive: (a, dt) => this.fall(a, dt, ex, ez, lowY) },
-      { label: 'Lowered down', dur: 6.5, noSkip: () => true, drive: (a, dt) => { J.y = Math.max(lowY + 0.1, J.y - dt * 4); Player.y = J.y; a.over = POSES.bungeeHang; a.overW = 1; this.cordTo(ex, J.y + 0.9, ez); return 0; } },
+      { label: 'Bungee!', dur: 1e9, noSkip: () => true, prompt: () => null, drive: (a, dt) => this.fall(a, dt, ex, ez, lowY) },
+      { label: 'Lowered down', dur: 6.5, noSkip: () => true, prompt: () => 'Being lowered onto the airbag', drive: (a, dt) => { J.y = Math.max(lowY + 0.1, J.y - dt * 4); Player.y = J.y; a.over = POSES.bungeeHang; a.overW = 1; this.cordTo(ex, J.y + 0.9, ez); return 0; } },
     ], done: () => this.done(), cancel: () => { this.cord.visible = false; this.j = null; } });
   },
   // the fall: free, then the cord stretching (a spring with some give), back up, again, until it settles
