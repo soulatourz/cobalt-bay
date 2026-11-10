@@ -288,6 +288,8 @@ const Seats = {
     if (inResort(px, pz)) L = L.concat(ResortLife.sitSeats());
     if (typeof Hotel !== 'undefined' && inHotel(px, pz)) L = L.concat(Hotel.seats());
     if (typeof Marina !== 'undefined' && nearMarina(px, pz)) L = L.concat(Marina.seats());
+    // (V69: a towel on the sand, wherever you are on Sandline beach)
+    if (typeof Beachday !== 'undefined') L = L.concat(Beachday.towelSeat(px, pz));
     const ins = Interiors.inside, rec = ins && Interiors.built.get(ins.id);
     if (rec) L = L.concat(this.room(rec));
     return L;
@@ -314,7 +316,7 @@ const Seats = {
   },
   // where you stand when you get up: back from a table, otherwise a step forward
   standFrom(s) {
-    const fx = Math.sin(s.h), fz = Math.cos(s.h), k = s.table ? -0.55 : s.pose === 'recline' ? 0.9 : s.pose === 'tub' ? -1.25 : 0.55;
+    const fx = Math.sin(s.h), fz = Math.cos(s.h), k = s.table ? -0.55 : (s.pose === 'recline' || s.pose === 'tan') ? 0.9 : s.pose === 'tub' ? -1.25 : 0.55;
     const c = [[fx * k, fz * k], [Math.cos(s.h) * 0.6, -Math.sin(s.h) * 0.6], [-Math.cos(s.h) * 0.6, Math.sin(s.h) * 0.6], [-fx * k, -fz * k]];
     for (const [dx, dz] of c) if (pointFree(s.x + dx, s.z + dz, 0.25, s.y)) return { x: s.x + dx, z: s.z + dz, h: s.h, y: s.y };
     return { x: s.x + c[0][0], z: s.z + c[0][1], h: s.h, y: s.y };
@@ -333,7 +335,7 @@ const Meals = {
   prompt(key) {
     const s = this.spot();
     if (!s) return null;
-    return `${key('E')} ${s.kind === 'lounger' ? 'Lie in the sun' : s.kind === 'stool' ? 'Take a stool' : s.kind === 'tub' ? 'Get in the hot tub' : 'Sit down'}`;
+    return `${key('E')} ${s.kind === 'lounger' || s.kind === 'towel' ? 'Lie in the sun' : s.kind === 'stool' ? 'Take a stool' : s.kind === 'tub' ? 'Get in the hot tub' : 'Sit down'}`;
   },
   interact() {
     const s = this.spot();
@@ -346,7 +348,7 @@ const Meals = {
   playerAt(x, z) { const s = this.seat; return !!(s && Acts.cur && Math.abs(s.x - x) < 0.6 && Math.abs(s.z - z) < 0.6); },
   // the pose for a seat, held while you sit there (leaning in over the table while you eat)
   sitPose(a, s, eating) {
-    a.over = s.pose === 'recline' ? POSES.recline : s.pose === 'sofa' ? POSES.sofa : s.pose === 'stool' ? POSES.stool : s.pose === 'tub' ? POSES.tub : s.pose === 'dine' && eating ? POSES.dine : POSES.bench;
+    a.over = s.pose === 'tan' ? POSES.tan : s.pose === 'recline' ? POSES.recline : s.pose === 'sofa' ? POSES.sofa : s.pose === 'stool' ? POSES.stool : s.pose === 'tub' ? POSES.tub : s.pose === 'dine' && eating ? POSES.dine : POSES.bench;
     a.overW = 1;
   },
   sitStep(s, label) {
@@ -354,16 +356,19 @@ const Meals = {
     // (and in the stands at the stadium: over the shoulder, down at the pitch)
     const behind = s.kind === 'cinema' || s.kind === 'slot' || s.kind === 'stadium', stand = s.kind === 'stadium';
     return {
-      label, dur: Infinity, x: s.x, z: s.z, h: s.h, y: s.y, ease: 0.55, view: stand ? { dist: 3.8, ty: 1.75, side: 0.55 } : behind ? { dist: s.kind === 'slot' ? 2.2 : 3.2, ty: 1.15, side: 0.35 } : { dist: 3.1, ty: s.pose === 'recline' ? 0.75 : 1.1 },
-      cam: stand ? s.h + Math.PI - 0.22 : behind ? s.h + Math.PI - 0.4 : s.pose === 'recline' ? s.h + 0.9 : s.pose === 'stool' ? s.h + 1.4 : s.h + 0.7, pitch: stand ? 0.36 : behind ? 0.1 : s.pose === 'recline' ? 0.32 : 0.2,
+      label, dur: Infinity, x: s.x, z: s.z, h: s.h, y: s.y, ease: 0.55, view: stand ? { dist: 3.8, ty: 1.75, side: 0.55 } : behind ? { dist: s.kind === 'slot' ? 2.2 : 3.2, ty: 1.15, side: 0.35 } : { dist: 3.1, ty: (s.pose === 'recline' || s.pose === 'tan') ? 0.75 : 1.1 },
+      cam: stand ? s.h + Math.PI - 0.22 : behind ? s.h + Math.PI - 0.4 : (s.pose === 'recline' || s.pose === 'tan') ? s.h + 0.9 : s.pose === 'stool' ? s.h + 1.4 : s.h + 0.7, pitch: stand ? 0.36 : behind ? 0.1 : (s.pose === 'recline' || s.pose === 'tan') ? 0.32 : 0.2,
       drive: a => { this.sitPose(a, s, false); return 0; },
-      prompt: key => `${key('E')} ${s.pose === 'recline' ? 'Get up' : s.pose === 'tub' ? 'Get out' : 'Stand up'}`,
+      prompt: key => `${key('E')} ${(s.pose === 'recline' || s.pose === 'tan') ? 'Get up' : s.pose === 'tub' ? 'Get out' : 'Stand up'}`,
     };
   },
   // sit down where you are: E gets you up again
   sit(s) {
     this.seat = s;
-    Acts.start({ name: 'Sitting', smooth: true, steps: [this.sitStep(s, 'Sitting')], end: Seats.standFrom(s), cancel: () => this.clear(), done: () => { this.seat = null; } });
+    // (V69: on the sand, your towel under you while you're down)
+    const towel = s.kind === 'towel' && typeof Beachday !== 'undefined';
+    if (towel) Beachday.showTowel(s);
+    Acts.start({ name: 'Sitting', smooth: true, steps: [this.sitStep(s, 'Sitting')], end: Seats.standFrom(s), cancel: () => { if (towel) Beachday.hideTowel(); this.clear(); }, done: () => { if (towel) Beachday.hideTowel(); this.seat = null; } });
   },
   // ---------- a meal at a table (or a drink at the bar) ----------
   // s: the seat; m: what's served (MEALS); cutIn: you carry it over to the table (the screen dips while you do)

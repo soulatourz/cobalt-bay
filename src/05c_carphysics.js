@@ -98,6 +98,8 @@ const BOAT_KINDS = {
   sail: { name: 'Halyard 33 Sloop', style: 'boat', L: 10.2, Wd: 3.3, mass: 5200, thrust: 3.4, dragQ: 0.02, turn: 0.55, vmax: 8.5, colors: ['#f3f3ef', '#1d2c4a', '#7a1a20', '#2a5a7a'], fb: 1.15 },
 };
 for (const [k, o] of Object.entries(BOAT_KINDS)) VTYPES['b_' + k] = Object.assign({}, BOAT_BASE, o, { boatKind: k });
+// (V69) a jet ski, rented by the hour on Sandline beach: small, quick, nimble; ridden astride (body: 06h_boats.js)
+VTYPES.jetski = Object.assign({}, BOAT_BASE, { name: 'Wavecat', style: 'boat', L: 3.2, Wd: 1.18, mass: 380, thrust: 9.5, dragQ: 0.026, turn: 1.75, vmax: 20, steerMax: 0.5, jetski: true, colors: ['#f2c21c', '#e8201c', '#2c6cff', '#f2efe6', '#1aa8c8', '#38e048'] });
 // the post's airfield crash tender: the big 8x8 with a water tank instead of fuel, in fire-engine red
 VTYPES.arff = Object.assign({}, VTYPES.tanker8, { name: 'Crash Tender', colors: ['#b81c20'], mil: false, camo: false, rimCols: [0xc8ccd0] });
 // the city's marked units are black-and-white: dark lower panels, white doors and roof

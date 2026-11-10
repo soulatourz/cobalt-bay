@@ -139,6 +139,7 @@ const Moto = {
 function buildBoatModel(key) {
   if (CarModels[key]) return CarModels[key];
   if (VTYPES[key].boatKind) return buildBoatKind(key);
+  if (VTYPES[key].jetski) return buildJetski(key);
   const T = VTYPES[key], police = !!T.policeBoat, L2 = T.L / 2, Wh = T.Wd / 2;
   const G = { p: new IdxGeo(), g: new IdxGeo(), d: new IdxGeo() }, lit = new GeoBuilder();
   const white = C(0xffffff), dark = C(0x1a1b1d), deck = C(0x8a8a84), blue = C(0x1c2c52), stripe = police ? blue : C(0x2a2a2e), chrome = C(0xb8bcc2);

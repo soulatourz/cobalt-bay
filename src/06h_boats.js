@@ -110,3 +110,42 @@ function buildBoatKind(key) {
   CarModels[key] = model;
   return model;
 }
+
+// (V69) the jet ski: a short deep-V hull in its colour with a dark band at the waterline, a long padded seat, the
+// steering column and handlebars, footwells either side; the rider sits astride (seat), nothing else aboard
+function buildJetski(key) {
+  if (CarModels[key]) return CarModels[key];
+  const T = VTYPES[key], L2 = T.L / 2, Wh = T.Wd / 2;
+  const G = { p: new IdxGeo(), g: new IdxGeo(), d: new IdxGeo() }, lit = new GeoBuilder();
+  const white = C(0xffffff), dark = C(0x1a1b1d), seat = C(0x26282c), grey = C(0x5a5e66);
+  const lightParts = {};
+  const light = (name, x, y, z, r, col) => { const st = lit.p.length / 3; lit.box(x - r, x + r, y - r, y + r, z - r, z + r, col, true); (lightParts[name] = lightParts[name] || []).push([st, lit.p.length / 3]); };
+  // (y = 0 the waterline)
+  const hull = [
+    { z: -L2, w: Wh * 0.84, y0: -0.16, y1: 0.4, e: 3.2, eb: 1.3 }, { z: -L2 * 0.6, w: Wh, y0: -0.26, y1: 0.44, e: 3, eb: 1.3 },
+    { z: 0, w: Wh, y0: -0.3, y1: 0.48, e: 3, eb: 1.3 }, { z: L2 * 0.5, w: Wh * 0.84, y0: -0.22, y1: 0.54, e: 2.6, eb: 1.3 },
+    { z: L2 * 0.82, w: Wh * 0.5, y0: -0.02, y1: 0.58, e: 2.2, eb: 1.3 }, { z: L2, w: Wh * 0.14, y0: 0.2, y1: 0.58, e: 2, eb: 1.3 },
+  ];
+  airLoft(G, hull, 18, null, (x, y) => (y < 0.06 && y > -0.08 ? dark : white));
+  // the seat down the middle, the footwells either side of it (dark), the column and the bars
+  airBox(G.d, -0.27, 0.27, 0.44, 0.7, -L2 + 0.32, 0.3, seat);
+  for (const sd of [1, -1]) airBox(G.d, sd * 0.3, sd * (Wh - 0.07), 0.4, 0.43, -L2 + 0.3, 0.45, grey);
+  airBox(G.p, -0.22, 0.22, 0.46, 0.84, 0.3, 0.86, white);
+  airHubX(G.d, 0, 0.93, 0.58, 0.022, 0.78, dark);
+  for (const sd of [1, -1]) airHubX(G.d, sd * 0.33, 0.93, 0.58, 0.034, 0.12, dark);
+  airBox(G.d, -0.06, 0.06, 0.82, 0.95, 0.52, 0.64, dark);
+  // a small screen over the bars
+  airQuad(G.g, [-0.2, 0.84, 0.86], [0.2, 0.84, 0.86], [0.17, 1.0, 0.76], [-0.17, 1.0, 0.76], white, [0, 0.5, 1]);
+  light('head', 0, 0.7, L2 * 0.84, 0.05, C(0xfff4d0));
+  const paint = G.p.build(), glassG = G.g.build(), trim = G.d.build();
+  const top = new Float32Array(25); for (let i = 0; i < 25; i++) top[i] = 1.0;
+  const model = {
+    paint, glass: glassG, trim, lit: lit.build(), shadow: paint, lightParts, roofY: 1.0, top, decal: null,
+    bars: [], turret: null, hideRider: false, boxes: [[-Wh, Wh, -0.3, 0.75, -L2, L2]],
+    doorStart: { paint: paint.index.count, glass: glassG.index.count, trim: trim.index.count },
+    door: { x: Wh, za: 0.2, zb: -0.4 },
+    wheels: [], seat: [0, 0.5, -0.32], rim: 'steel', hiQ: false,
+  };
+  CarModels[key] = model;
+  return model;
+}
