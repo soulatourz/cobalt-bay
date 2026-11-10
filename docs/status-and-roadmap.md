@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V73: Taste of Cobalt Bay, a food festival (November 2026)
+- **Weekends in the Central Green**, Saturdays and Sundays from 11 till 10. Food stalls line both sides of the path running east from the middle of the park, under a yellow and red arch: Tacos El Sol, Dumpling House, Smoke & Oak BBQ, La Crêperie, Forno Pizza, the Ramen Bar, Gelato, Lemonade, Churros, Smash Burger, a beer tent and a coffee cart. Each has its own striped awning, its name over the counter, a lit menu board and someone serving. Picnic tables run down the path to the south, a DJ plays under a gazebo at the crossing, and strings of lights between the stalls come on as it gets dark. People queue at the stalls, wander from one to the next and stand about eating, busiest at lunch and in the evening. The map shows it on festival days.
+- **Eating your way round.** Walk up to a counter and E buys what they make: carnitas tacos, soup dumplings, a brisket sandwich, a crêpe, a wood-fired margherita, tonkotsu ramen, gelato, a lemonade, churros, a double smash burger, an IPA (it goes to your head) or an iced latte, each $5 to $14 and each doing you some good. Your first buy comes with a stamp card: try five different stalls in a day and the gelato's on the house. E at a picnic table sits you down.
+- Tested: TESTED73
+
 ### V72: pickup basketball (November 2026)
 - **On the neighbourhood courts.** From 8 in the morning till 9 at night, when it's dry, four people play two on two on half of the court nearest you. They check the ball at the top, pass, drive to the rim for layups, and shoot jump shots and threes from behind the arc. The ball arcs up to the rim, swishes through the net or clanks off it. A miss is anyone's ball, and a change of hands has to be taken back out beyond the arc. Ones and twos, first to 11.
 - **You.** Walk onto that half of the court and press E: one of them steps off and you're in, with a teammate. With the ball, E shoots (better when you're open and close in, and two from behind the arc) and T passes. Without it, get to a loose ball and you pick it up, E calls for it from your teammate, and on defence E goes for a steal when you're right on the one with the ball. The score's on the screen. Walk off the court to stop.
@@ -853,7 +858,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 3. **V70, live concerts**: a stage, tickets, a band, the lights and a crowd to dance in. Shipped, at Eastgate Stadium on the nights with no game.
 4. **V71, skydiving and adventure**: skydives from a helicopter over Sandline beach and a bungee tower on the sand. Shipped (a zip line later).
 5. **V72, pickup basketball** on the neighbourhood courts. Shipped.
-6. After that, more of real life: a street food festival, a gym in town, a golf driving range, a dog of your own to walk, fishing off the pier, an airport with flights out, a driving test, karaoke.
+6. **V73, a street food festival** in the Central Green at weekends. Shipped.
+7. After that, more of real life: a gym in town, a golf driving range, a dog of your own to walk, fishing off the pier, an airport with flights out, a driving test, karaoke.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

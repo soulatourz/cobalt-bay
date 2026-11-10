@@ -83,10 +83,11 @@ export async function match({ ev, shot, step, press }) {
   const ft = await ev(() => { const cb = window.__cb, M = cb.Match; return { ph: M.phase().ph, fill: +M.crowdU.uFill.value.toFixed(2), sim: !!M.sim, board: M.boardKey, out: M.fans.length }; });
   ok('full time: the board says so and the stands start to empty', ft.ph === 'full' && /FULL TIME/.test(ft.board) && ft.fill < 0.93, ft);
   // ----- a day off: no game, the board says when the next one is -----
-  await ev(() => { const cb = window.__cb; cb.Save.d.day = 7; cb.Time.hour = 20.5; cb.Match.drawBoard(true); });
+  await ev(() => { const cb = window.__cb; cb.Save.d.day = 7; cb.Time.hour = 10.5; cb.Match.drawBoard(true); });
   await step(0.5);
   const off = await ev(() => { const cb = window.__cb, M = cb.Match; return { ph: M.phase().ph, board: M.boardKey, vis: M.crowd.visible }; });
-  ok('a Monday: no game, the next one on the board', off.ph === 'off' && /NEXT GAME WEDNESDAY/.test(off.board) && !off.vis, off);
+  // (V70: Mondays are concert nights: the board says who's playing tonight instead)
+  ok('a Monday: no game; the board has the next game, or tonight\'s concert', off.ph === 'off' && (/NEXT GAME WEDNESDAY/.test(off.board) || /^gig\|/.test(off.board)) && !off.vis, off);
   const perf = await ev(() => { const cb = window.__cb; cb.Save.d.day = 5; cb.Time.hour = 20.3; return true; });
   for (let i = 0; i < 6; i++) await step(0.5);
   const cost = await ev(() => { const cb = window.__cb, t0 = performance.now(); for (let i = 0; i < 30; i++) cb.Game.frame(1 / 60); const sim = (performance.now() - t0) / 30; const t1 = performance.now(); cb.draw(); return { simMs: +sim.toFixed(2), drawMs: +(performance.now() - t1).toFixed(1), tris: cb.renderer.info.render.triangles }; });
