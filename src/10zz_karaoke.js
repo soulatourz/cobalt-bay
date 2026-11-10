@@ -208,7 +208,7 @@ const Karaoke = {
     if (on === null) { if (el) el.hidden = true; return; }
     if (!el) {
       el = document.createElement('div'); el.id = 'kara';
-      el.style.cssText = 'position:fixed;left:50%;bottom:31%;transform:translateX(-50%);max-width:92vw;text-align:center;font:700 clamp(18px,3.4vw,34px)/1.3 Arial,sans-serif;color:#f2efe6;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none;z-index:30';
+      el.style.cssText = 'position:fixed;left:50%;top:13%;transform:translateX(-50%);max-width:92vw;text-align:center;font:700 clamp(18px,3.4vw,34px)/1.3 Arial,sans-serif;color:#f2efe6;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none;z-index:30';
       document.body.appendChild(el);
     }
     el.hidden = false;
