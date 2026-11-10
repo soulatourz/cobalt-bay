@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V88: kayaks and paddleboards on the lagoon (November 2026)
+- **A rack of bright kayaks and boards** on Palm Key's north beach by the snorkel hut ($15 for the hour). In a kayak you sit low with a double paddle, the blades dipping left, right, left; on a paddleboard you stand and paddle one side and then the other. W paddles forward (Shift harder), S back-paddles, A and D turn, with the swell rocking you a little. Go out past the coral, along the over-water bungalows, or all the way round the island. Run it up on the sand and E to step off.
+- Tested: TESTED88
+
 ### V87: snorkelling in Palm Key's lagoon (November 2026)
 - **Under the turquoise** off Palm Key's north and west beaches, the sand is dotted with coral heads: pink and orange brain corals, purple and yellow branching corals, sea fans. Schools of fish wheel round them (yellow tangs, blue chromis, striped sergeants, silver jacks, pink and orange ones) and scatter when you swim close, then drift back. A sea turtle cruises the lagoon in a slow loop, flippers beating, and a ray glides over the sand. The water here is clear and light blue-green, like a pool, and you can see a long way.
 - **The snorkel hut** on the north beach, west of the jetty, lends you a mask and fins ($20). With them on you can stay down three times as long and swim half as fast again under water. Wade in off the beach and dive (Ctrl). The gear goes back to the hut when you leave the island.
@@ -935,8 +939,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
 9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
-10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there.** Shipped.
-11. After that, more of real life: a gym class in town (there are gyms already, with workouts and yoga), an aquarium, kayaks and paddleboards. Fishing off the pier and a dog that comes out with you are already in.
+10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards.** Shipped.
+11. After that, more of real life: a gym class in town (there are gyms already, with workouts and yoga), an aquarium. Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
