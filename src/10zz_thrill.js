@@ -58,7 +58,8 @@ const Thrill = {
     for (let i = 0; i < N; i++) {
       const a = (i + 1) % N, b = (i - 1 + N) % N;
       const dh = wrapAngle(H[a] - H[b]) / (2 * ds), flat = Math.abs(Math.cos(PT[i])) > 0.75;
-      roll[i] = flat ? Math.atan(v2[i] * Math.abs(dh) / GRAV) : 0;
+      // (no banking where the train only crawls: out of the station, up the chain and round the top)
+      roll[i] = flat && i >= mark[11] ? Math.atan(v2[i] * Math.abs(dh) / GRAV) : 0;
       inside.push([Math.cos(H[i]) * Math.sign(dh), 0, -Math.sin(H[i]) * Math.sign(dh)]);
     }
     // (eased in and out, not all at once)

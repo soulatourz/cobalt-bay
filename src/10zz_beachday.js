@@ -154,6 +154,7 @@ const Beachday = {
     if (typeof ZIP !== 'undefined' && Math.abs(px - ZIP.x1 - 3) < 9) return [];
     if (typeof YOGA !== 'undefined' && Math.abs(px - YOGA.x) < 6.5 && pz < YOGA.z + 6.5) return [];
     if (typeof HORSE !== 'undefined' && Math.abs(px - HORSE.x) < 14 && pz < HORSE.z + 8) return [];
+    if (typeof PARASAIL !== 'undefined' && Math.abs(px - PARASAIL.x - 1) < 4.5 && pz < PARASAIL.z + 3.5) return [];
     if (typeof SKY !== 'undefined' && Math.abs(px - SKY.hut.x) < 5) return [];
     if (typeof BUNGEE !== 'undefined' && Math.abs(px - BUNGEE.x) < 8) return [];
     // (head up the beach, feet to the water, as everyone else on the sand: 10k_beach.js)

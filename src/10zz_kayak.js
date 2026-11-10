@@ -67,7 +67,7 @@ const Kayak = {
     Audio.cash && Audio.cash();
     HUD.closeShop && HUD.closeShop();
     // (in the water at the edge of the sand in front of the rack, nose out)
-    const th = -Math.PI / 2 - 0.16, p = pkAt(th, -4), q = pkAt(th, -10);
+    const th = -Math.PI / 2 - 0.16, p = pkAt(th, -12), q = pkAt(th, -20);
     const R = this.ride = { kind, x: p.x, z: p.z, h: Math.atan2(q.x - p.x, q.z - p.z), v: 0, w: 0, t: 0, stroke: 0 };
     const g = kind === 'kayak' ? this.kay : this.board; g.visible = true; this.paddle.visible = true; R.g = g;
     const S = Save.d.palmkey = Save.d.palmkey || { trips: 0, nights: 0 }; S.paddle = (S.paddle || 0) + 1; Save.write();
@@ -92,7 +92,7 @@ const Kayak = {
     let nx = R.x + Math.sin(R.h) * R.v * dt, nz = R.z + Math.cos(R.h) * R.v * dt;
     // (the sand stops you; so do the decks' stilts)
     const g = groundHeight(nx, nz);
-    if (g > WATER_Y - 0.12 || pkDeckAt(nx, nz) !== undefined) { R.v = 0; nx = R.x; nz = R.z; }
+    if (g > WATER_Y - 0.06 || pkDeckAt(nx, nz) !== undefined) { R.v = 0; nx = R.x; nz = R.z; }
     R.x = nx; R.z = nz;
     // the swell rocking you a little
     const bob = Math.sin(R.t * 1.4) * 0.03, roll = Math.sin(R.t * 1.1) * 0.03;

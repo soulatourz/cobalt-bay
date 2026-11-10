@@ -19,7 +19,7 @@ const Snorkel = {
       const y = palmKeyHeight(p.x, p.z);
       if (y === undefined || y > WATER_Y - 1.4 || pkDeckAt(p.x, p.z) !== undefined) continue;
       if (heads.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 2.2)) continue;
-      heads.push({ x: p.x, z: p.z, y, s: 0.5 + R() * 1.3, k: Math.floor(R() * 5), r: R() * TAU });
+      heads.push({ x: p.x, z: p.z, y, s: 0.35 + R() * 0.8, k: Math.floor(R() * 5), r: R() * TAU });
     }
     this.heads = heads;
     const cols = ['#e86a8a', '#f29a3a', '#9a5ac8', '#e8d24a', '#3ab8a8'];
@@ -33,10 +33,10 @@ const Snorkel = {
     }
     this.coral = new THREE.Mesh(B.build(), pbrMaterial({ key: 'coral' })); this.coral.visible = false; scene.add(this.coral);
     // the fish: one instanced mesh, a little body and a tail, coloured by school
-    const fg = new THREE.ConeGeometry(0.09, 0.32, 6).rotateX(Math.PI / 2);
-    const tail = new THREE.ConeGeometry(0.07, 0.12, 4).rotateX(-Math.PI / 2).translate(0, 0, -0.2);
+    const fg = new THREE.SphereGeometry(0.1, 8, 6).scale(0.55, 1.1, 1.9);
+    const tail = new THREE.ConeGeometry(0.11, 0.16, 4).scale(0.3, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.26);
     const merged = this.merge([fg, tail]);
-    this.fish = new THREE.InstancedMesh(merged, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.2 }), SNORKEL.schools * SNORKEL.fish);
+    this.fish = new THREE.InstancedMesh(merged, new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x2a3a3a }), SNORKEL.schools * SNORKEL.fish);
     this.fish.frustumCulled = false; this.fish.visible = false; scene.add(this.fish);
     const FC = ['#f2d21a', '#2a7ae8', '#e8e8e0', '#f29a3a', '#9ad8f2', '#e84a8a', '#c8c8d0'];
     this.schools = [];
