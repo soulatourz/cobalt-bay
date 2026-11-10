@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V80: the Sandline Beach Run (November 2026)
+- **Saturday mornings at 8.** The race is 1.5 km on the wet sand at the water's edge, from a blue START / FINISH arch near the bungee tower out to an orange flag short of the pier and back. From 7, thirty runners in their bibs gather at the arch. At 8 the horn goes and they set off, the quick ones pulling away at the front.
+- **You.** Get a bib at the registration table by the arch before the start ($15) and line up. Run, and Shift goes harder but costs breath. Round the flag and come back under the arch for your time, your place and a finisher's medal, and your best time is kept. While you're racing the clock runs slower, so it takes a morning and not the whole day.
+- Tested: test/beachrun.mjs, 4 of 4: the arch, the table and the runners gathering; the bib; the start, with you in it and the clock slowed; and running the course to the finish (about five minutes) for a time, a place and a medal.
+
 ### V79: a hot-air balloon flight (November 2026)
 - **From Mirador Park**, at sunrise (6 till 8) and before sunset (5 till 7) when it's dry. A red, yellow, blue and white balloon stands inflated and tethered on the plaza by the fountain, its burner roaring now and then, with the pilot by the basket. E costs $150: the ropes come off, the burner roars and the ground falls away. You rise to 300 m and drift on a long, slow loop out over the city and back while you look about, then come down onto the plaza. The flight takes about three minutes, and half an hour goes by on the clock. E skips to the landing.
 - Tested: TESTED79
@@ -13,12 +18,12 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 ### V78: Cars & Coffee (November 2026)
 - **Sunday mornings**, 8 till 1, on the street in Foundry Row where the races meet at night. A dozen cars are done up and lined along both curbs (paint and finishes, liveries, wheels, body kits, some lowered or with underglow), with their owners beside them. People walk the line looking them over, coffee in hand, and a coffee truck parks at the end ($4 a coffee).
 - **Show yours.** Drive in, pull up by the entry table and press T ($20). Your car is parked in the line. At noon the judges pick Best in Show. They score what the car is (the rarer and dearer the better), what's been done to it (the paint and its finish, a livery, the wheels, the body kit, the stance, underglow, tint) and how it's kept (dirt and dents cost points). Best in Show wins $1,000. Second and third get a mention.
-- Tested: TESTED78
+- Tested: test/carshow.mjs, 5 of 5: a Sunday with a dozen cars, their owners, people and the coffee truck; a coffee; your car entered and parked in the line; the judging at noon, which a clean chrome hypercar wins ($1,000); and no show on a Tuesday.
 
 ### V77: surfing at the Point (November 2026)
 - **The swell.** Off Sandline beach between the volleyball court and the jet ski hut, waves come in every 7 to 11 seconds. They rise as they near the beach and break from the west end, the white water peeling along them. Three locals sit out the back on their boards, ride the good waves in and paddle back out.
 - **You.** The Point Surf Shack ($25) lends you a board for the session. Lying on it, the movement keys paddle you out (Shift harder). As a wave comes up behind you, face the beach and paddle with it, and Space pops you up. Riding, W runs you along the shoulder ahead of the white water, S stalls so the curl catches you up (more points), and A and D take you up and down the face. The ride ends at the end of the wave or by the beach, or the white water wipes you out. Each ride is scored and your best is kept. E hands the board back. Open 7 till 7.
-- Tested: TESTED77
+- Tested: test/surf.mjs, 6 of 6: waves rolling in and breaking, the locals and the shack; a board; paddling out; facing the beach and popping up as a wave lifts you; a scored ride; and the board handed back.
 
 ### V76: a zip line and a driving range (November 2026)
 - **The zip line.** From the top of the bungee tower on Sandline beach, a steel cable runs 160 m east down to a timber landing deck on the sand. E at the booth's second window costs $35: up the lift, clipped on, E and away. You hang under the trolley, getting quicker and quicker to about 70 km/h near the bottom, with the wind loud, until the brake catches you at the deck. Open 10 till 7.
@@ -892,7 +897,7 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 6. **V73, a street food festival** in the Central Green at weekends. Shipped.
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
-9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight.** Shipped.
+9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
 10. After that, more of real life: an airport with flights out, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
