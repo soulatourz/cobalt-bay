@@ -399,19 +399,23 @@ void main() { float e = abs(dot(normalize(vN), normalize(-vP))); float a = uI * 
     }
     g.setAttribute('aShirt', new THREE.InstancedBufferAttribute(shirt, 3));
     g.setAttribute('aFan', new THREE.InstancedBufferAttribute(fan, 4));
+    // (the ones near you are real people instead: hidden here while they are)
+    this.hideA = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); this.hideA.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('aHide', this.hideA);
+    this.fanW = fan; this.near = new Map(); this.nearT = 0;
     const U = this.crowdU = { uFill: { value: 0 }, uBeat: { value: 0 }, uJump: { value: 0 }, uHands: { value: 0 }, uPhones: { value: 0 }, uTimeG: { value: 0 }, uWash: { value: new THREE.Color() }, uPl: { value: new THREE.Vector2(1e5, 1e5) }, uTee: { value: [new THREE.Color('#16171a'), new THREE.Color('#e8e6e0')] } };
     m.onBeforeCompile = sh => {
       Atmos.inject(sh, m);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-attribute float aPart; attribute vec3 aShirt; attribute vec4 aFan;
+attribute float aPart; attribute vec3 aShirt; attribute vec4 aFan; attribute float aHide;
 uniform float uFill, uBeat, uJump, uHands, uPhones, uTimeG; uniform vec2 uPl; uniform vec3 uTee[2];
 varying vec3 vFanCol; varying float vPhone;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
 {
   float seed = aFan.z;
   vPhone = 0.0;
-  if (aFan.w > uFill) transformed *= 0.0;
+  if (aFan.w > uFill || aHide > 0.5) transformed *= 0.0;
   // jumping on the beat (some of them), hands in the air, phones up for the slow one
   float jumper = step(0.42, fract(seed * 5.1)) * uJump;
   float ph = fract(uBeat + seed * 0.12);
@@ -443,6 +447,47 @@ varying vec3 vFanCol; varying float vPhone;`)
     mesh.frustumCulled = false; mesh.visible = false; mesh.receiveShadow = true;
     scene.add(mesh);
     this.crowd = mesh;
+  },
+  // ---------- the crowd round you: real people (dancing, hands up, phones up), the figures further out ----------
+  nearCrowd(dt, st) {
+    const P = Player, F = GIG.floor, R2 = 9 * 9, fill = this.crowdU.uFill.value;
+    const inArea = st.on && fill > 0.05 && P.x > F.x0 - 8 && P.x < F.x1 + 8 && Math.abs(P.z - GIG.cz) < F.hz + 8 && !P.vehicle;
+    if ((this.nearT -= dt) <= 0) {
+      this.nearT = 0.3;
+      const want = new Set();
+      if (inArea) {
+        const cand = [];
+        this.crowdSpots.forEach((s, i) => { const d = d2(s.x, s.z, P.x, P.z); if (d < R2 && this.fanW[i * 4 + 3] <= fill && d > 0.8) cand.push([d, i]); });
+        cand.sort((a, b) => a[0] - b[0]);
+        for (const [, i] of cand.slice(0, 30)) want.add(i);
+      }
+      let dirty = false;
+      for (const [i, p] of this.near) if (!want.has(i) || p.removed) { if (!p.removed) p.remove(); this.near.delete(i); this.hideA.array[i] = 0; dirty = true; }
+      for (const i of want) {
+        if (this.near.has(i) || Humans.free.length < 12) continue;
+        const s = this.crowdSpots[i], h = Math.atan2(GIG.stage.x1 - 3 - s.x, GIG.cz - s.z) + (Math.random() - 0.5) * 0.4;
+        const p = Peds.spawnAt(s.x, s.z, { state: 'party', tag: 'gigfan', noMind: true, h, look: fillLook(this.fanLook()) });
+        if (!p) continue;
+        p.partyH = h; p.dancer = false; p.keepOver = true; p.curious = false; p.timer = 1e9; p.gigSeed = Math.random();
+        p.anim.danceStyle = Math.floor(Math.random() * 3); p.anim.danceT = Math.random() * 10;
+        this.near.set(i, p); this.hideA.array[i] = 1; dirty = true;
+      }
+      if (dirty) this.hideA.needsUpdate = true;
+    }
+    // what they're doing: dancing in the songs, arms up in the choruses and between songs, phones up for the slow one
+    const S = this.songOf(st), sec = S ? this.section(st.u) : '', U = this.crowdU.uHands.value, Ph = this.crowdU.uPhones.value;
+    for (const p of this.near.values()) {
+      if (p.removed) continue;
+      const k = p.gigSeed;
+      p.dancer = !!S && !S.ballad && sec !== 'intro' && k < 0.75 && this.energy > 0.4;
+      const up = k < U || (Ph > 0.3 && k < Ph);
+      p.anim.over = POSES.gigCheer; p.anim.overW = damp(p.anim.overW || 0, up ? 0.9 : 0, 4, dt);
+    }
+  },
+  clearNear() {
+    if (!this.near) return;
+    for (const [i, p] of this.near) { if (!p.removed) p.remove(); this.hideA.array[i] = 0; }
+    this.near.clear(); this.hideA.needsUpdate = true;
   },
   // ---------- the band ----------
   buildBand(who) {
@@ -502,7 +547,7 @@ varying vec3 vFanCol; varying float vPhone;`)
   unbuild() {
     this.built = false;
     this.setShown(false);
-    this.unbuildBand(); this.unbuildStaff();
+    this.unbuildBand(); this.unbuildStaff(); this.clearNear();
     this.watching = false;
     GigCam.on = false;
     if (this.tape) { this.tape = false; Audio.partyLevel = 0; Audio.partyOn = false; }
@@ -535,6 +580,7 @@ varying vec3 vFanCol; varying float vPhone;`)
     this.updateFans(dt, st, d);
     this.gate(st);
     this.updateInstruments();
+    this.nearCrowd(dt, st);
     // the camera on the side screens, while the band's on
     GigCam.on = !!(this.band.length && this.live(st) && d < 160);
     if (GigCam.on) GigCam.tick(dt);
@@ -852,7 +898,7 @@ varying vec3 vFanCol; varying float vPhone;`)
   },
   // ---------- watching it like the concert film ----------
   startWatch() { this.watching = true; this.shot = 0; this.shotT = 0; Player.dancing = true; this.camInit = false; HUD.hint && HUD.hint('gigwatch', 'Move to stop watching'); },
-  stopWatch() { this.watching = false; Player.dancing = false; if (Player.anim) Player.anim.overW = 0; CameraRig.lookT = 9; CameraRig.yaw = Math.atan2(GIG.stage.x1 - 4 - Player.x, GIG.cz - Player.z); },
+  stopWatch() { this.watching = false; Player.dancing = false; if (Player.anim) Player.anim.overW = 0; CameraRig.lookT = 9; CameraRig.yaw = Math.atan2(GIG.stage.x1 - 4 - Player.x, GIG.cz - Player.z) + Math.PI; },
   watchPose(dt, st) {
     const S = this.songOf(st), sec = S ? this.section(st.u) : '';
     Player.dancing = !!S && !S.ballad && sec !== 'intro';
@@ -1148,10 +1194,10 @@ void main() {
     vec2 g = floor(uv * vec2(90.0, 40.0)); float s = h1(g.x * 7.1 + g.y * 13.7);
     col = vec3(0.9, 0.92, 1.0) * step(0.985, s) * (0.5 + 0.5 * sin(uT * 2.0 + s * 60.0)) * 1.5 + mix(uC1, uC2, uv.y) * 0.1;
   }
-  col *= 0.7 + 0.6 * pulse * uE;
+  col *= 0.6 + 0.5 * pulse * uE;
   vec2 gp = fract(uv * vec2(240.0, 104.0));
   col *= 0.55 + 0.45 * step(0.22, gp.x) * step(0.22, gp.y);
-  gl_FragColor = vec4(col * uOn * 1.6, 1.0);
+  gl_FragColor = vec4(col * uOn * 0.5, 1.0);
 }`;
 // the side screens: the camera's picture (or the act's name before they're on), as a broadcast with a thin frame
 const GIG_SCREEN_FS = `uniform sampler2D uFeed, uLogo; uniform float uOn, uLive; varying vec2 vUv;

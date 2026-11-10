@@ -64,7 +64,7 @@ export async function concert({ ev, shot, step }) {
   ok('the bar: a beer', /beer/.test(b0) && b1.tipsy > 0.2, [b0, b1]);
   await ev(() => { window.__cb.Player.tipsy = 0; });
   // ---------- the support act ----------
-  await ev(() => { const cb = window.__cb, s = cb.GIG_SEGS.find(s => s.kind === 'song' && s.who === 'sup' && s.k === 1); cb.Time.hour = 19 + (s.a + 4) / 60; const S = cb.STADIUM; cb.Player.place(S.cx - 8, S.cz + 4, -Math.PI / 2); cb.CameraRig.yaw = -Math.PI / 2; cb.CameraRig.pitch = 0.08; });
+  await ev(() => { const cb = window.__cb, s = cb.GIG_SEGS.find(s => s.kind === 'song' && s.who === 'sup' && s.k === 1); cb.Time.hour = 19 + (s.a + 4) / 60; const S = cb.STADIUM; cb.Player.place(S.cx - 8, S.cz + 4, -Math.PI / 2); cb.CameraRig.yaw = Math.PI / 2; cb.CameraRig.pitch = 0.08; });
   await step(14);
   const s0 = await ev(() => { const cb = window.__cb, C = cb.Concert; return { who: C.bandWho, band: C.band.length, onStage: C.band.filter(p => Math.abs(p.y - C.top) < 0.35 || Math.abs(p.y - C.top - 0.6) < 0.35).length, slow: cb.Time.slow, song: (C.songOf(C.at()) || {}).title }; });
   ok('eight o\'clock: the support act, three of them, playing their songs; the clock slows for the music in the bowl', s0.who === 'sup' && s0.band === 3 && s0.onStage === 3 && s0.slow === 0.2 && !!s0.song, s0);
@@ -80,13 +80,14 @@ export async function concert({ ev, shot, step }) {
     return { who: C.bandWho, placed, gtr: C.gtrMesh.visible, beams: C.fix.filter(f => f.beam.visible).length, flood: C.flood, wall: +C.wallU.uOn.value.toFixed(2), fill: C.crowdU.uFill.value, jump: +C.crowdU.uJump.value.toFixed(2), hands: +C.crowdU.uHands.value.toFixed(2), wash: Math.round(C.wash.intensity), cam: cb.GigCam.on, sec: C.section(C.at().u) };
   });
   ok('nine o\'clock: the headliner on stage, each at their place (the drummer up on the riser), the guitars on', h0.who === 'head' && h0.placed.length >= 4 && h0.placed.every(p => p.d < 0.6 && p.onDeck) && h0.gtr, h0.placed);
+  console.log('WASHPROBE', JSON.stringify(await ev(() => { const C = window.__cb.Concert, V = window.__cb.Vehicles; return { same: C.wash === V.spot, i: C.wash.intensity, inScene: !!C.wash.parent, e: C.energy }; })));
   ok('the show: the floodlights down, the lights on the trusses moving, the wall lit, a full floor jumping with their hands up in the chorus, the band lit, the big screens on the camera', h0.flood < 0.1 && h0.beams >= 10 && h0.wall > 0.8 && h0.fill > 1 && h0.jump > 0.5 && h0.hands > 0.4 && h0.wash > 1000 && h0.cam, h0);
   await shot('show-floor');
   // flames on the big chorus
   const f0 = await ev(() => ({ pyro: window.__cb.Concert.pyroT || 0, done: window.__cb.Concert.pyroDone }));
   ok('flames along the front of the stage on the big chorus', f0.done, f0);
   // the view from the back, by the sound desk
-  await ev(() => { const cb = window.__cb, S = cb.STADIUM; cb.Player.place(S.cx + 14, S.cz - 6, -Math.PI / 2); cb.CameraRig.yaw = -Math.PI / 2 + 0.15; cb.CameraRig.pitch = 0.05; });
+  await ev(() => { const cb = window.__cb, S = cb.STADIUM; cb.Player.place(S.cx + 14, S.cz - 6, -Math.PI / 2); cb.CameraRig.yaw = Math.PI / 2 + 0.15; cb.CameraRig.pitch = 0.05; });
   await step(1.5);
   await shot('show-back');
   // watching it like the film
@@ -118,7 +119,7 @@ export async function concert({ ev, shot, step }) {
   });
   ok('the evening goes by slower for you in the bowl while the band plays (game minutes in 3 s)', clk.inside > 0.4 && clk.inside < 0.8 && clk.outside > 2.5, clk);
   // the slow one: phones up
-  await ev(() => { const cb = window.__cb, S = cb.STADIUM; cb.Player.place(S.cx - 4, S.cz - 3, -Math.PI / 2); cb.CameraRig.yaw = -Math.PI / 2; cb.CameraRig.pitch = 0.05; });
+  await ev(() => { const cb = window.__cb, S = cb.STADIUM; cb.Player.place(S.cx - 4, S.cz - 3, -Math.PI / 2); cb.CameraRig.yaw = Math.PI / 2; cb.CameraRig.pitch = 0.05; });
   await setHour('song', 5, 0.4);
   await step(4);
   const p0 = await ev(() => { const C = window.__cb.Concert, S = C.songOf(C.at()); return { ballad: S && S.ballad, phones: +C.crowdU.uPhones.value.toFixed(2), jump: +C.crowdU.uJump.value.toFixed(2) }; });
@@ -142,7 +143,7 @@ export async function concert({ ev, shot, step }) {
   await step(1);
   const z0 = await ev(() => { const g = window.__cb.Save.d.gigs; return { picks: g.picks, setlists: g.setlists, seen: g.seen, n: g.n }; });
   ok('right at the barrier at the end: a pick or the setlist comes your way, and you\'ve seen them live', z0.picks + z0.setlists === 1 && z0.seen.length === 1 && z0.n === 1, z0);
-  await ev(() => { const cb = window.__cb, S = cb.STADIUM; cb.Player.place(S.cx + 5, S.cz + 8, -Math.PI / 2); cb.CameraRig.yaw = -Math.PI / 2 + 0.4; cb.CameraRig.pitch = -0.55; });
+  await ev(() => { const cb = window.__cb, S = cb.STADIUM; cb.Player.place(S.cx + 5, S.cz + 8, -Math.PI / 2); cb.CameraRig.yaw = Math.PI / 2 + 0.4; cb.CameraRig.pitch = -0.55; });
   await setHour('finale', -2, 0.5);
   await step(2.5);
   await shot('fireworks');
