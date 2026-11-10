@@ -97,7 +97,7 @@ const Karaoke = {
     if (you) {
       this.queued = null;
       Acts.start({ name: 'Karaoke', smooth: true, cutIn: true, steps: [{
-        label: S.title, dur: 1e9, x: mx, z: mz, h: rec.th, y: IN_F + 0.22, cam: rec.th + Math.PI + 0.25, pitch: 0.12,
+        label: S.title, dur: 1e9, x: mx, z: mz, h: rec.th, y: IN_F + 0.22, cam: rec.th + 0.3, pitch: 0.1,
         drive: (a) => { a.over = POSES.gigSing; a.overW = 0.9; return 0; },
         prompt: (key) => `Space on each word as it lights up · ${key('E')} Stop`,
       }], done: () => { if (this.cur && this.cur.you) this.finish(true); } });
@@ -185,7 +185,7 @@ const Karaoke = {
     if (C.singer && !C.singer.removed) C.singer.remove();
     if (C.you) {
       this.ui(null);
-      if (Acts.cur && Acts.cur.def.name === 'Karaoke') Acts.skip();
+      if (Acts.cur && Acts.cur.def.name === 'Karaoke') Acts.finish(true);
       if (stopped && sc < 10) { HUD.toast('You hand the mic back'); this.applause(0.1); return; }
       const R = Save.d.kara = Save.d.kara || { songs: 0, best: 0 };
       R.songs++; R.best = Math.max(R.best, sc); Save.write();
@@ -208,7 +208,7 @@ const Karaoke = {
     if (on === null) { if (el) el.hidden = true; return; }
     if (!el) {
       el = document.createElement('div'); el.id = 'kara';
-      el.style.cssText = 'position:fixed;left:50%;bottom:20%;transform:translateX(-50%);max-width:92vw;text-align:center;font:700 clamp(18px,3.4vw,34px)/1.3 Arial,sans-serif;color:#f2efe6;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none;z-index:30';
+      el.style.cssText = 'position:fixed;left:50%;bottom:31%;transform:translateX(-50%);max-width:92vw;text-align:center;font:700 clamp(18px,3.4vw,34px)/1.3 Arial,sans-serif;color:#f2efe6;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none;z-index:30';
       document.body.appendChild(el);
     }
     el.hidden = false;
