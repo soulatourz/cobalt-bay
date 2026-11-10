@@ -1358,6 +1358,8 @@ const Dating = {
     if (!D.kissed && !T.said.noKiss) o.push({ text: `Kiss ${pr.obj} goodnight`, fn: () => this.tryKiss() });
     if (!T.said.noIn) o.push({ text: 'Can I come in?', fn: () => this.askIn() });
     if (c.stage === 'dating' && !T.said.asked && c.rel >= 55 && c.dates >= 2) o.push({ text: `Will you be my ${pr.gf}?`, fn: () => this.askOut() });
+    // (V91: with the ring in your pocket)
+    if (typeof Wedding !== 'undefined' && Wedding.canPropose(c) && !T.said.proposed) o.push({ text: 'Get down on one knee', fn: () => Wedding.propose(this, T, D, c) });
     // (V60: a piece of jewellery, at the door)
     if (Loot.canGift(Object.assign({ known: c }, T))) o.push({ text: `Give ${pr.obj} something ▸`, fn: () => { T.known = T.known || c; Loot.giftMenu(T); } });
     return o;

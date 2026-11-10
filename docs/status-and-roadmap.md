@@ -6,6 +6,23 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V91: getting married (November 2026)
+- **The ring.** Any jeweller's has engagement rings in the case by the door ($8,500).
+- **The question.** On a date with your partner, at the door at the end of the night, "Get down on one knee". If it's right (how close you are and how the night went) they say yes, and the wedding is set for the Saturday after, at half past five on Sandline beach. If not, it's "not yet", and it stings a little.
+- **The day.** A reminder in the morning. White folding chairs in rows on the sand, a petal-strewn runner up to an arch of flowers with the sea behind it, the guests in their seats, the officiant waiting. Be there by half past five and E at the arch ($15,000 for the day). You wait at the arch, the music starts and everyone stands, and your partner comes down the aisle to you. Then the vows (theirs and yours), the officiant's pronouncement, the kiss, confetti and cheering: married. It's a Saturday, so the fireworks over the bay are at half past nine.
+- **Miss it** and they waited at the arch: they're hurt, and the wedding moves to the Saturday after.
+- Tested: TESTED91
+
+### V90: parasailing off Sandline beach (November 2026)
+- **Sandline Parasail**: a booth and a striped flag on the sand between the jet ski hut and the driving range, a speedboat with a winch on its stern deck in the shallows (10 till 6, dry days, $90).
+- **Up you go.** Strapped into the harness on the flight deck, the round rainbow canopy fills behind you. The boat opens up, the winch pays out the line, and you lift off the deck to fifty-odd metres behind and over the boat as it runs a long loop along the coast, with the beach and the city on one side and open sea on the other, the wind loud. Look about with the mouse. At the end the winch brings you back down onto the deck. About ten minutes on the clock; E skips to the end.
+- Tested: TESTED90
+
+### V89: horseback riding on the beach (November 2026)
+- **Sandline Stables** at the beach's west end: a white post-and-rail paddock on the sand, a little red barn, hay bales and a trough, and three horses (a bay, a chestnut and a grey) saddled at the rail. Rosa runs the rides, 8 in the morning till 8 at night ($60 for an hour).
+- **Riding.** You're up on the bay with Rosa alongside on the chestnut. W walks on; hold Shift and it picks up to a trot and then a canter; S slows and stops; A and D steer. The legs move through a proper walk, trot and canter, the head nods, the tail swishes, the hooves thud on the sand and splash in the shallows. The whole beach is yours, as far east as the pier, and Rosa keeps up beside you. Ride back to the paddock and E to get down.
+- Tested: TESTED89
+
 ### V88: kayaks and paddleboards on the lagoon (November 2026)
 - **A rack of bright kayaks and boards** on Palm Key's north beach by the snorkel hut ($15 for the hour). In a kayak you sit low with a double paddle, the blades dipping left, right, left; on a paddleboard you stand and paddle one side and then the other. W paddles forward (Shift harder), S back-paddles, A and D turn, with the swell rocking you a little. Go out past the coral, along the over-water bungalows, or all the way round the island. Run it up on the sand and E to step off.
 - Tested: TESTED88
@@ -939,7 +956,7 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
 9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
-10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards.** Shipped.
+10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards, V89 horseback riding on the beach, V90 parasailing, V91 getting married.** Shipped.
 11. After that, more of real life: a gym class in town (there are gyms already, with workouts and yoga), an aquarium. Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up

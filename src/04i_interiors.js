@@ -996,6 +996,8 @@ const INTERIOR_FITS = {
     B.mr.box(W - 0.06, W - 0.05, IN_F + 0.3, IN_F + 2.0, -D + 1.6, -D + 2.3, _ic('#ffffff'), [0.03, 1]);
     f.fitting = { x: W * 0.55, z: -D + 1.85 };
     f.spots.push({ x: W * 0.55, z: -D + 1.9, r: 1.6, text: 'Shop for jewellery', fn: (sp, shop) => Outfitter.open(shop) });
+    // (V91: the engagement rings, in the case by the door)
+    f.spots.push({ x: 1.3, z: -1.0, r: 0.9, text: 'An engagement ring ($8,500)', fn: () => Wedding.buyRing() });
   },
 };
 

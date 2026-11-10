@@ -3019,3 +3019,4 @@ export { snorkel } from './snorkel.mjs';
 export { kayak } from './kayak.mjs';
 export { horses } from './horses.mjs';
 export { parasail } from './parasail.mjs';
+export { wedding } from './wedding.mjs';

@@ -94,6 +94,7 @@ const Beach = {
       if (typeof YOGA !== 'undefined' && Math.abs(x - YOGA.x) < 9) continue;
       if (typeof HORSE !== 'undefined' && Math.abs(x - HORSE.x) < 18) continue;
       if (typeof PARASAIL !== 'undefined' && Math.abs(x - PARASAIL.x - 1) < 6) continue;
+      if (typeof WEDDING !== 'undefined' && Math.abs(x - WEDDING.x) < 9) continue;
       if (typeof SURFING !== 'undefined' && Math.abs(x - SURFING.shack.x) < 8) continue;
       if (typeof GOLF !== 'undefined' && x > GOLF.x - 10 && x < GOLF.x + GOLF.mats * GOLF.gap + 4) continue;
       const g = r(i, 2);
