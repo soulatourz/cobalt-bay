@@ -91,6 +91,7 @@ const Beach = {
       if (typeof BUNGEE !== 'undefined' && Math.abs(x - BUNGEE.x) < 12) continue;
       // (V76: nor under the zip line's deck, or on the driving range)
       if (typeof ZIP !== 'undefined' && x > ZIP.x1 - 6 && x < ZIP.x1 + 12) continue;
+      if (typeof SURFING !== 'undefined' && Math.abs(x - SURFING.shack.x) < 8) continue;
       if (typeof GOLF !== 'undefined' && x > GOLF.x - 10 && x < GOLF.x + GOLF.mats * GOLF.gap + 4) continue;
       const g = r(i, 2);
       this.spots.push({ kind: 'sun', x, z: lerp(BEACH_Z0 + 2.6, SHORE_Z - 3.8, r(i, 3)), n: g < 0.36 ? 1 : g < 0.84 ? 2 : 3, umb: r(i, 4) < 0.55, at: r(i, 5), seed: i, people: [] });
