@@ -6,6 +6,12 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V92: Coconut Cove Mini Golf (November 2026)
+- **Nine holes** in the Ironworks yard west of the thrill park (block 0,10), behind a fence and lit at night: green felt with wooden borders. Straight in, the dogleg, bumpers, the windmill (its blades turning across the gap), a zigzag, a little bridge over a pond (in the water costs a stroke), the funnel, a long L, and the volcano to finish, the cup on top (too soft and it rolls back down). $12 a round at the hut on the street (10 till 11), $24 for two.
+- **Putting.** Look where you want it to go (an arrow on the felt shows the line), hold E and let go when the meter's where you want it. The ball rolls, bounces off the boards and drops in. Six strokes at most on a hole; Q walks off. Your card at the end, and your best round kept.
+- **On a date** they play too: their score on the card beside yours, and they love it.
+- Tested: TESTED92
+
 ### V91: getting married (November 2026)
 - **The ring.** Any jeweller's has engagement rings in the case by the door ($8,500).
 - **The question.** On a date with your partner, at the door at the end of the night, "Get down on one knee". If it's right (how close you are and how the night went) they say yes, and the wedding is set for the Saturday after, at half past five on Sandline beach. If not, it's "not yet", and it stings a little.
@@ -21,7 +27,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 ### V89: horseback riding on the beach (November 2026)
 - **Sandline Stables** at the beach's west end: a white post-and-rail paddock on the sand, a little red barn, hay bales and a trough, and three horses (a bay, a chestnut and a grey) saddled at the rail. Rosa runs the rides, 8 in the morning till 8 at night ($60 for an hour).
 - **Riding.** You're up on the bay with Rosa alongside on the chestnut. W walks on; hold Shift and it picks up to a trot and then a canter; S slows and stops; A and D steer. The legs move through a proper walk, trot and canter, the head nods, the tail swishes, the hooves thud on the sand and splash in the shallows. The whole beach is yours, as far east as the pier, and Rosa keeps up beside you. Ride back to the paddock and E to get down.
-- Tested: TESTED89
+- Tested: test/horses.mjs, 5 of 5: the stables with three horses at the rail and Rosa at the gate; up in the saddle ($60), walking on with Rosa alongside; a trot and then a canter along the sand; the beach yours with Rosa keeping up; and back at the paddock to get down.
 
 ### V88: kayaks and paddleboards on the lagoon (November 2026)
 - **A rack of bright kayaks and boards** on Palm Key's north beach by the snorkel hut ($15 for the hour). In a kayak you sit low with a double paddle, the blades dipping left, right, left; on a paddleboard you stand and paddle one side and then the other. W paddles forward (Shift harder), S back-paddles, A and D turn, with the swell rocking you a little. Go out past the coral, along the over-water bungalows, or all the way round the island. Run it up on the sand and E to step off.
@@ -30,20 +36,20 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 ### V87: snorkelling in Palm Key's lagoon (November 2026)
 - **Under the turquoise** off Palm Key's north and west beaches, the sand is dotted with coral heads: pink and orange brain corals, purple and yellow branching corals, sea fans. Schools of fish wheel round them (yellow tangs, blue chromis, striped sergeants, silver jacks, pink and orange ones) and scatter when you swim close, then drift back. A sea turtle cruises the lagoon in a slow loop, flippers beating, and a ray glides over the sand. The water here is clear and light blue-green, like a pool, and you can see a long way.
 - **The snorkel hut** on the north beach, west of the jetty, lends you a mask and fins ($20). With them on you can stay down three times as long and swim half as fast again under water. Wade in off the beach and dive (Ctrl). The gear goes back to the hut when you leave the island.
-- Tested: TESTED87
+- Tested: test/snorkel.mjs, 4 of 4: the snorkel hut and the coral; mask and fins ($20); under the water, clear and blue-green; and with the mask, twenty seconds down and most of your breath still left.
 
 ### V86: Palm Key, an island by seaplane (November 2026)
 - **Palm Key** is a small tropical island two kilometres out to sea south of Sandline, about 350 m across: white sand all round, a low green hill in the middle, palms everywhere and a turquoise lagoon. On the north beach, facing the city, are the Palm Key Lodge (an open-sided thatched pavilion with its bar and tables), the seaplane jetty out into the lagoon, and loungers and umbrellas along the sand. Off the west beach a boardwalk runs out over the water to eight over-water bungalows on stilts with thatched roofs. Hammocks hang between the palms back from the east beach. Guests lie on the loungers, stand in the lagoon, sit at the bar and laze on their bungalow decks.
 - **Getting there.** Palm Key Air's seaplane is tied up at the end of Lighthouse Marina's long pier, 7 in the morning till 7 at night ($180). It taxis out, roars across the water and lifts off, out over the bay and the open sea at 190 m, the island coming up green and white in its turquoise ring. It lands in the lagoon and taxis in to the jetty. The flight takes about a minute and a half (half an hour on the clock), the view is yours to turn with the mouse, and E skips to the landing. The plane back goes from the end of the jetty, the last one at half past seven.
 - **On the island.** The bar (a coconut rum punch, a mango smoothie, a cold beer); a lounger to lie in the sun on while the afternoon goes by; a hammock in the shade; the lagoon to swim in. Book an over-water bungalow ($600) and sleep out over the water till morning.
-- Tested: TESTED86
+- Tested: test/palmkey.mjs, 7 of 7: the seaplane at the marina with the island out at sea; aboard and taxiing out ($180); up over the sea and down in the lagoon, out on the jetty with guests about; the lodge's bar; a lounger with the afternoon going by; an over-water bungalow for the night ($600), waking at half past eight; and the seaplane back to the marina.
 
 ### V85: the Ironworks Thrill Park (November 2026)
 - **A roller coaster and a drop tower** in the yard south of the kart track (block 1,10), behind a fence, the coaster's red track and white supports over everything, with an IRONWORKS THRILL PARK sign over the station.
 - **The Ironclad**, a 213 m steel coaster ($15 at the booth by the station). From the station it rolls round onto the lift hill and climbs the chain to 22 m with a clack-clack under you and the city opening out. A turn along the top, then the first drop at fifty degrees (about 66 km/h at the bottom), a loop, an airtime hill, a banked turn and the brakes. You ride in the front seat with the view from your seat, the mouse to look about; the track banks into the turns and turns you upside down in the loop, with the wind and the screams. The train runs with other riders between your rides.
 - **The Anvil**, a 55 m drop tower in the corner ($12 at its own booth on the north side). The ring of seats rises slowly to the top with the whole city and the sea in front of you, waits there a few seconds too long, and lets go: a 30 m free fall (about 75 km/h) before the magnetic brakes catch it.
 - Open 10 in the morning till 11 at night.
-- Tested: TESTED85
+- Tested: test/thrill.mjs, 7 of 7: the park with its coaster, train and tower; the station booth; the front seat out of the station and onto the chain; the drop and the loop (about 66 km/h, upside down); back in the station; the drop tower's booth; and up to 52 m, the wait, a free fall to about 75 km/h, the brakes and back down.
 
 ### V84: Bayside Karting (November 2026)
 - **An outdoor kart track in the Ironworks**, where a yard and a warehouse were (block 1,9, near Sandline). A twisty 235 m circuit fills the block behind a chain-link fence: grey asphalt, red-and-white kerbs on the corners, walls of tyres along both sides, the start gantry with its lights over the long straight, and a booth on the street corner with the BAYSIDE KARTING sign. Open 10 in the morning till 10 at night.
@@ -53,7 +59,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 ### V83: fireworks over the bay (November 2026)
 - **Saturday nights at half past nine.** From about a quarter to nine people come down to Sandline beach and settle on the sand in twos and threes, sitting and standing, all looking out to sea, where a barge with racks of mortars and red lights is moored 230 m out. At 9:30 the shells go up: a thump from the water, sometimes a whistle, a trail of sparks climbing and the burst, with the bang reaching you a moment after the light. Twenty minutes of peonies in every colour, two-colour peonies, gold willows that hang and drip, rings, palms, crossettes that split again, crackling glitter, hearts and white salutes, with the sky lighting up at each one. After a short pause comes the finale, three and four at once, and then the beach cheers and claps.
 - **Watch it.** E on the sand sits you down (a few views, set for watching). With a date beside you, the night's made. While the show's on and you're there, the clock runs slower so it lasts.
-- Tested: TESTED83
+- Tested: test/fireworks.mjs, 5 of 5: Saturday night with the barge out on the water and people settling on the sand; at 9:30 sitting down to watch, the shells going up and bursting and the clock slowed; the finale; the end, with the beach cheering, you getting up and the clock back to normal; and later the beach empty and the barge gone.
 
 ### V82: sunrise yoga on the beach (November 2026)
 - **Every dry morning from 7 till 8** on Sandline beach: fifteen coloured mats in rows on the sand facing the sea, the instructor on hers at the front facing the class, a little speaker. The class moves together through mountain, a forward fold, warrior, tree and a side stretch and back, a pose every few seconds, with the instructor calling each one.
@@ -956,7 +962,7 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
 9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
-10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards, V89 horseback riding on the beach, V90 parasailing, V91 getting married.** Shipped.
+10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards, V89 horseback riding on the beach, V90 parasailing, V91 getting married, V92 mini golf.** Shipped.
 11. After that, more of real life: a gym class in town (there are gyms already, with workouts and yoga), an aquarium. Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
