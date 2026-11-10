@@ -538,6 +538,9 @@ const Dog = {
       }
       // sent home while out: trots off and turns up there later
       if (!inEstate(this.x, this.z) && dP > 40 && !Traffic.visible(this.x, this.z, 0.2)) this.placeNear(home.x, home.z);
+    } else if (this.state === 'fetch' && typeof Fetch !== 'undefined') {
+      // (V94: after his ball, and back with it)
+      const T = Fetch.target(this); tx = T.x; tz = T.z; want = T.v;
     }
     this.speed = damp(this.speed, want, 4, dt);
     if (this.speed > 0.05) {
