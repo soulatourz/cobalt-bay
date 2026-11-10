@@ -11,19 +11,21 @@
 // date beside you, it's about as good as a date gets. While the show's on and you're there, the clock goes by
 // slower, so it lasts.
 // ============================================================
-const FWK = { day: 5, gather: 20.75, start: 21.5, len: 1 / 3, x: 430, z: SHORE_Z + 190, slow: 0.12, crowd: 70, x0: 250, x1: 620 };
+const FWK = { day: 5, gather: 20.75, start: 21.5, len: 1 / 3, x: 430, z: SHORE_Z + 150, slow: 0.12, crowd: 70, x0: 250, x1: 620 };
 POSES.fwSit = mkPose({ ground: 0, hipY: 0.13, bodyPitch: -0.42, sX: 0.12, nX: -0.5, lFl0: -1.45, lAb0: 0.12, kFl0: 0.25, fFl0: 0.5, lFl1: -1.2, lAb1: 0.05, kFl1: 1.25, fFl1: 0.35,
   aFl0: 0.75, aAb0: 0.25, aYw0: -0.2, eFl0: -0.05, aFl1: 0.75, aAb1: 0.25, aYw1: -0.2, eFl1: -0.05 });
 POSES.fwLook = mkPose({ nX: -0.55, aFl0: 0.05, aFl1: 0.05 });
 POSES.fwPoint = mkPose({ nX: -0.55, aFl1: -2.3, aAb1: 0.15, eFl1: -0.1 });
 POSES.fwClap = mkPose({ nX: -0.4, aFl0: -1.2, aAb0: -0.45, eFl0: -1.3, aFl1: -1.2, aAb1: -0.45, eFl1: -1.3 });
+// (the bursts: how much bigger than they're written below, in speed and in the size of the stars)
+const FW_V = 2.0, FW_SZ = 1.6;
 const FW_COLS = [[1, 0.25, 0.25], [1, 0.75, 0.25], [0.3, 0.6, 1], [0.45, 1, 0.45], [1, 0.4, 0.85], [0.75, 0.45, 1], [1, 1, 1], [0.3, 1, 0.95]];
 const Fireworks = {
   built: false, peds: [], shells: [], later: [], flash: 0, show: null, watch: null, shot: 0, shotT: 0,
   isNight() { return ((Save.d.day || 0) % 7 + 7) % 7 === FWK.day; },
   init() {
     // the fireworks themselves: their own particles, big and seen from far off
-    this.sys = new ParticleSystem(6000, true);
+    this.sys = new ParticleSystem(12000, true);
     this.sys.uniforms.uFogFar.value = 4000;
     // the barge: a dark flat hull, the mortar racks, red lights at the corners
     const B = new PBRBuilder(), y = WATER_Y, x = FWK.x, z = FWK.z;
@@ -90,7 +92,7 @@ const Fireworks = {
   },
   // up from the barge: a thump, a climbing trail, and at the top the burst
   launch(kind) {
-    const x = FWK.x + rand(-11, 11), z = FWK.z + rand(-2, 2), top = rand(95, 150) * (kind === 'salute' ? 0.85 : 1);
+    const x = FWK.x + rand(-11, 11), z = FWK.z + rand(-2, 2), top = rand(115, 170) * (kind === 'salute' ? 0.85 : 1);
     const vy = Math.sqrt(2 * 9.8 * top) * 1.05, c = pick(FW_COLS);
     this.shells.push({ x, y: WATER_Y + 1.5, z, vx: rand(-2, 2), vy, vz: rand(-2, 1), kind, c, c2: pick(FW_COLS), tb: vy / 9.8 * rand(0.9, 0.97), t: 0, whistle: Math.random() < 0.3 });
     this.boom(x, z, 'thump');
@@ -101,7 +103,7 @@ const Fireworks = {
       s.t += dt; s.vy -= 9.8 * dt;
       s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
       // the trail: a few sparks dropping behind
-      for (let k = 0; k < 2; k++) this.sys.emit(s.x + rand(-0.2, 0.2), s.y, s.z + rand(-0.2, 0.2), rand(-0.6, 0.6), rand(-2, 0), rand(-0.6, 0.6), rand(0.4, 0.8), 0.9, 0.2, 1, 0.75, 0.4, 0.9, 1, 4, 0.8, 0.3, 0.1);
+      for (let k = 0; k < 3; k++) this.sys.emit(s.x + rand(-0.3, 0.3), s.y - k * s.vy * 0.005, s.z + rand(-0.3, 0.3), rand(-0.8, 0.8), rand(-3, 0), rand(-0.8, 0.8), rand(0.5, 0.9), 1.6, 0.3, 1, 0.75, 0.4, 0.9, 1, 4, 0.8, 0.3, 0.1);
       if (s.whistle && !s.wh) { s.wh = true; this.whistle(s); }
       if (s.t >= s.tb) { this.shells.splice(i, 1); this.burst(s); }
     }
@@ -109,8 +111,8 @@ const Fireworks = {
   // one star of a burst: a streak (a few particles at slightly less speed, so it draws a line out from the centre)
   star(x, y, z, vx, vy, vz, c, life, sz, drag, grav, c2, k = 3) {
     for (let j = 0; j < k; j++) {
-      const f = 1 - j * 0.07;
-      this.sys.emit(x, y, z, vx * f, vy * f, vz * f, life * (1 - j * 0.12), sz * (1 - j * 0.2), sz * 0.25, c[0], c[1], c[2], 1 - j * 0.25, drag, grav, c2[0], c2[1], c2[2]);
+      const f = (1 - j * 0.06) * FW_V, s = sz * FW_SZ;
+      this.sys.emit(x, y, z, vx * f, vy * f, vz * f, life * (1 - j * 0.12), s * (1 - j * 0.2), s * 0.25, c[0], c[1], c[2], 1 - j * 0.25, drag, grav, c2[0], c2[1], c2[2]);
     }
   },
   burst(s) {
@@ -140,7 +142,7 @@ const Fireworks = {
         for (let i = 0; i < 12; i++) {
           const u = rand(-0.6, 0.9), t = rand(0, TAU), q = Math.sqrt(1 - u * u), v = 20, vx = Math.cos(t) * q * v, vy = u * v, vz = Math.sin(t) * q * v;
           this.star(x, y, z, vx, vy, vz, c, 1.0, 2.4, 1.3, 3, c, 3);
-          this.later.push({ t: 0.9, fn: () => { const px = x + vx * 0.55, py = y + vy * 0.55 - 1.5, pz = z + vz * 0.55; for (let k = 0; k < 4; k++) { const tt = k / 4 * TAU + t; this.star(px, py, pz, Math.cos(tt) * 11, rand(-3, 6), Math.sin(tt) * 11, c, 1.4, 1.8, 1.4, 4, ember, 3); } } });
+          this.later.push({ t: 0.9, fn: () => { const px = x + vx * 0.53 * FW_V, py = y + vy * 0.53 * FW_V - 3, pz = z + vz * 0.53 * FW_V; for (let k = 0; k < 4; k++) { const tt = k / 4 * TAU + t; this.star(px, py, pz, Math.cos(tt) * 11, rand(-3, 6), Math.sin(tt) * 11, c, 1.4, 1.8, 1.4, 4, ember, 3); } } });
         }
         this.later.push({ t: 0.9 + 200 / 340, fn: () => this.boom(x, z, 'crackle', y) });
         break;
@@ -148,7 +150,7 @@ const Fireworks = {
       case 'crackle': {
         sphere(50, 20, 23, [1, 0.85, 0.6], 1.2, 1.6, 1.4, 3, [1, 0.6, 0.3], 2);
         // and then the glitter: little white pops all over where it was
-        for (let w = 0; w < 6; w++) this.later.push({ t: 1.0 + w * 0.12, fn: () => { for (let i = 0; i < 30; i++) R.emit(x + rand(-14, 14), y + rand(-14, 10), z + rand(-14, 14), 0, -1, 0, rand(0.08, 0.2), 1.6, 0.4, 1, 1, 0.95, 1, 1, 2); } });
+        for (let w = 0; w < 6; w++) this.later.push({ t: 1.0 + w * 0.12, fn: () => { for (let i = 0; i < 30; i++) R.emit(x + rand(-28, 28), y + rand(-28, 20), z + rand(-28, 28), 0, -1, 0, rand(0.08, 0.2), 2.6, 0.6, 1, 1, 0.95, 1, 1, 2); } });
         this.later.push({ t: 1.0 + 200 / 340, fn: () => this.boom(x, z, 'crackle', y) });
         break;
       }
@@ -158,12 +160,12 @@ const Fireworks = {
         for (let i = 0; i < 80; i++) { const t = i / 80 * TAU, hx = 16 * Math.pow(Math.sin(t), 3), hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); this.star(x, y, z, hx * 1.2, hy * 1.2 + 2, rand(-0.5, 0.5), pk, 2.0, 2.2, 1.4, 1.2, [0.7, 0.1, 0.3], 2); }
         break;
       }
-      case 'salute': R.emit(x, y, z, 0, 0, 0, 0.12, 14, 22, 1, 1, 1, 1, 0, 0); for (let i = 0; i < 40; i++) { const u = rand(-1, 1), t = rand(0, TAU), q = Math.sqrt(1 - u * u), v = rand(30, 40); R.emit(x, y, z, Math.cos(t) * q * v, u * v, Math.sin(t) * q * v, rand(0.15, 0.3), 1.5, 0.5, 1, 1, 0.9, 1, 3, 0); } flash = 1.2; break;
+      case 'salute': R.emit(x, y, z, 0, 0, 0, 0.12, 22, 34, 1, 1, 1, 1, 0, 0); for (let i = 0; i < 60; i++) { const u = rand(-1, 1), t = rand(0, TAU), q = Math.sqrt(1 - u * u), v = rand(60, 80); R.emit(x, y, z, Math.cos(t) * q * v, u * v, Math.sin(t) * q * v, rand(0.15, 0.3), 1.5, 0.5, 1, 1, 0.9, 1, 3, 0); } flash = 1.2; break;
     }
     // the glow in the sky, the light on everything, and the smoke left hanging
-    R.emit(x, y, z, 0, 0, 0, 0.35, 45, 60, c[0], c[1], c[2], 0.35, 0, 0);
+    R.emit(x, y, z, 0, 0, 0, 0.3, 50, 70, c[0], c[1], c[2], 0.13, 0, 0);
     this.flash = Math.min(1.6, this.flash + flash);
-    for (let i = 0; i < 4; i++) FX.smokeSys.emit(x + rand(-8, 8), y + rand(-6, 6), z + rand(-8, 8), rand(-0.5, 0.5), rand(-0.2, 0.3), rand(-0.5, 0.5), rand(6, 10), 9, 18, 0.32, 0.32, 0.34, 0.25, 0.3, 0);
+    for (let i = 0; i < 4; i++) FX.smokeSys.emit(x + rand(-14, 14), y + rand(-10, 10), z + rand(-14, 14), rand(-0.5, 0.5), rand(-0.2, 0.3), rand(-0.5, 0.5), rand(6, 10), 14, 26, 0.3, 0.3, 0.32, 0.1, 0.3, 0);
     this.boom(x, z, s.kind === 'salute' ? 'salute' : 'burst', y);
     if (s.kind === 'heart' || s.kind === 'salute' || (Math.random() < 0.15)) this.later.push({ t: 1.2, fn: () => this.cheer(0.4) });
   },
@@ -272,14 +274,16 @@ const Fireworks = {
     const P = Player, tx = FWK.x, ty = WATER_Y + 110, tz = FWK.z, c = camera.position;
     const dx = tx - P.x, dz = tz - P.z, dl = Math.hypot(dx, dz), fx = dx / dl, fz = dz / dl;
     let s;
-    if (this.shot === 0) s = [P.x - fx * 2.6 + fz * 0.9, P.y + 1.4, P.z - fz * 2.6 - fx * 0.9, tx, ty * 0.75, tz];
-    else if (this.shot === 1) s = [P.x + fz * 9 - fx * 5, P.y + 0.7, P.z - fx * 9 - fz * 5, tx - fz * 30, ty * 0.6, tz + fx * 30];
-    else s = [P.x - fx * 30 - fz * 20, P.y + 9, P.z - fz * 30 + fx * 20, tx, ty * 0.55, tz];
+    const yS = groundHeight(P.x, SHORE_Z - 1);
+    // (just in front of you, low, looking up; along the water's edge with the people in profile; out over the water)
+    if (this.shot === 0) s = [P.x + fx * 1.4 + fz * 0.5, P.y + 1.0, P.z + fz * 1.4 - fx * 0.5, tx, ty * 0.85, tz];
+    else if (this.shot === 1) s = [P.x + 14, yS + 1.5, SHORE_Z - 1.5, tx - 40, ty * 0.6, tz];
+    else s = [P.x - 60, WATER_Y + 7, SHORE_Z + 12, tx, ty * 0.6, tz];
     if (!this.camInit) { c.set(s[0], s[1], s[2]); this.camInit = true; }
     else { const k = 1 - Math.exp(-2 * dt); c.x += (s[0] - c.x) * k; c.y += (s[1] - c.y) * k; c.z += (s[2] - c.z) * k; }
     camera.lookAt(s[3], s[4], s[5]);
     CameraRig.tx = P.x; CameraRig.ty = P.y + 1.2; CameraRig.tz = P.z;
-    const fov = this.shot === 2 ? 60 : 66;
+    const fov = this.shot === 2 ? 55 : 58;
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); FX.resize && FX.resize(); }
     Input.mdx = 0; Input.mdy = 0;
     return true;

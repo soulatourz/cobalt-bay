@@ -49,7 +49,7 @@ export async function karts({ ev, shot, step }) {
   await step(0.1);
   await shot('kart-pack');
   // the last lap: across the line to finish
-  await ev(() => { const K = window.__cb.Karting, T = K.T, M = K.race.me, i = T.N - 12; M.lap = M.lapSeen = window.__cb.KART.laps; M.i = i; M.x = T.X[i]; M.z = T.Z[i]; M.h = T.H[i]; M.v = 10; });
+  await ev(() => { const K = window.__cb.Karting, T = K.T, M = K.race.me, i = T.N - 12; M.lap = M.lapSeen = window.__cb.KART.laps; M.lapT = K.race.t - 27.4; M.i = i; M.x = T.X[i]; M.z = T.Z[i]; M.h = T.H[i]; M.v = 10; });
   await step(2, ['KeyW']);
   const k3 = await ev(() => { const cb = window.__cb, R = cb.Karting.race; return { done: R && R.done, big: document.getElementById('big') ? document.getElementById('big').textContent.slice(0, 80) : '', S: cb.Save.d.karts }; });
   ok('across the line after the last lap: your place and best lap, kept', k3.done && k3.S && k3.S.races === 1 && k3.S.best > 0, k3);

@@ -8,7 +8,7 @@
 const YOGA = { x: 352, z: BEACH_Z0 + 5, hours: [7, 8], price: 10, rows: 3, cols: 5 };
 POSES.yMountain = mkPose({ aFl0: -2.9, aAb0: 0.15, eFl0: -0.05, aFl1: -2.9, aAb1: 0.15, eFl1: -0.05, nX: -0.25 });
 POSES.yFold = mkPose({ bodyPitch: 1.45, nX: 0.2, aFl0: -1.35, eFl0: 0, aFl1: -1.35, eFl1: 0, hipY: -0.04 });
-POSES.yWarrior = mkPose({ hipY: -0.28, legYaw: 1.3, lFl0: -0.9, kFl0: 0.95, lFl1: 0.35, kFl1: 0.05, lAb0: 0.2, lAb1: 0.25, aFl0: -0.15, aAb0: 1.55, eFl0: 0, aFl1: -0.15, aAb1: 1.55, eFl1: 0 });
+POSES.yWarrior = mkPose({ hipY: -0.2, lFl0: -0.75, kFl0: 0.85, lFl1: 0.5, kFl1: 0.05, lAb0: 0.3, lAb1: 0.3, aFl0: -0.15, aAb0: 1.55, eFl0: 0, aFl1: -0.15, aAb1: 1.55, eFl1: 0 });
 POSES.yTree = mkPose({ lFl1: -0.9, lAb1: 1.0, kFl1: 2.0, aFl0: -2.8, aAb0: -0.1, eFl0: -0.5, aFl1: -2.8, aAb1: -0.1, eFl1: -0.5 });
 POSES.ySide = mkPose({ aFl0: -2.9, aAb0: 0.4, eFl0: -0.1, aFl1: -0.3, aAb1: 0.35, eFl1: -0.2, bodyRoll: 0.35, nX: -0.1 });
 const YOGA_FLOW = [['yMountain', 'Breathe in, arms up: mountain'], ['yFold', 'And fold forward, let the head hang'], ['yWarrior', 'Step back: warrior. Strong legs'], ['yTree', 'Tree pose. Find a point and hold it'], ['ySide', 'Reach up and over: a side stretch'], ['yMountain', 'Back to mountain. Breathe']];
@@ -40,7 +40,12 @@ const Yoga = {
     this.stepT -= dt;
     if (this.stepT <= 0) {
       this.stepT = 6; this.step = (this.step + 1) % YOGA_FLOW.length;
-      if (this.me || Math.hypot(Player.x - YOGA.x, Player.z - YOGA.z) < 25) HUD.say('Instructor', YOGA_FLOW[this.step][1], 4.5);
+      if (this.me || Math.hypot(Player.x - YOGA.x, Player.z - YOGA.z) < 25) {
+        // (her next call, now: not queued up behind the last one)
+        HUD.subQueue = HUD.subQueue.filter(s => s.who !== 'Instructor');
+        if (HUD.subT > 0 && /^Instructor/.test(HUD.el.sub.textContent)) HUD.subT = 0.01;
+        HUD.say('Instructor', YOGA_FLOW[this.step][1], 4.5);
+      }
     }
     const pose = POSES[YOGA_FLOW[this.step][0]], k = clamp((6 - this.stepT) / 1.2, 0, 1);
     for (const p of this.peds) if (!p.removed) { p.anim.over = pose; p.anim.overW = 0.35 + 0.65 * k; }

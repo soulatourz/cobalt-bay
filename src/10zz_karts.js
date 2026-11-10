@@ -14,7 +14,7 @@ const KART = { price: 25, laps: 4, open: [10, 22], hw: 3.0, wall: 2.8, n: 6, top
 // the circuit, from the block's inside corner (x0, z0): a closed curve through these points
 const KART_PTS = [[9, 52], [30, 53], [47, 51.5], [53, 45], [51, 37], [42, 34], [32, 37], [24, 39.5], [17.5, 34], [19.5, 25], [28, 21], [42, 24], [51, 17], [49, 8], [40, 5.5], [24, 6], [11, 7.5], [5.5, 17], [5.5, 40]];
 POSES.kartSit = mkPose({ ground: 0, hipY: 0.13, bodyPitch: -0.38, nX: 0.32, lFl0: -1.42, lAb0: 0.1, kFl0: 0.22, fFl0: 0.3, lFl1: -1.42, lAb1: 0.1, kFl1: 0.22, fFl1: 0.3,
-  aFl0: -1.0, aAb0: 0.12, eFl0: -0.7, aFl1: -1.0, aAb1: 0.12, eFl1: -0.7 });
+  aFl0: -0.75, aAb0: 0.14, eFl0: -0.35, aFl1: -0.75, aAb1: 0.14, eFl1: -0.35 });
 const KART_NAMES = ['Rossi', 'Okafor', 'Lindqvist', 'Marchetti', 'Tanaka', 'Duarte', 'Brennan', 'Kowal', 'Haddad'];
 const KART_COLS = ['#e8323a', '#1f5fb8', '#f2c12e', '#2a9a4a', '#ff7a1a', '#8a3ab8'];
 const Karting = {
@@ -54,6 +54,8 @@ const Karting = {
   nrm(i) { const h = this.T.H[i]; return [Math.cos(h), -Math.sin(h)]; },
   build(ox, oz, y0) {
     const S = this.site, T = this.T, N = T.N, B = new PBRBuilder();
+    // (flat pieces, always facing up, whichever way round the corners were given)
+    const up = (a, b, c, d, col, rm) => { const cy = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); if (cy >= 0) B.quad(a, b, c, d, col, rm); else B.quad(a, d, c, b, col, rm); };
     const asph = _c('#2f3033'), base = _c('#5c6460'), red = _c('#d8263a'), white = _c('#f2efe6'), grass = _c('#3d6b3a');
     // the ground: green inside and round it, the track on top, the kerbs on the corners
     B.box(S.x0, S.x1, y0 + 0.005, y0 + 0.02, S.z0, S.z1, grass, RM.fabric);
@@ -61,13 +63,13 @@ const Karting = {
     for (let i = 0; i < N; i++) {
       const a = i, b = (i + 1) % N, [nax, naz] = this.nrm(a), [nbx, nbz] = this.nrm(b), hw = KART.hw;
       const A = (k, nx, nz, w, y) => [T.X[k] + nx * w, y, T.Z[k] + nz * w];
-      B.quad(A(a, nax, naz, hw + 0.5, yT), A(b, nbx, nbz, hw + 0.5, yT), A(b, nbx, nbz, -hw - 0.5, yT), A(a, nax, naz, -hw - 0.5, yT), asph, RM.conc);
-      if (T.K[i] > 0.05) for (const sd of [1, -1]) { const col = Math.floor(i / 3) % 2 ? red : white; B.quad(A(a, nax, naz, sd * (hw - 0.55), yK), A(b, nbx, nbz, sd * (hw - 0.55), yK), A(b, nbx, nbz, sd * (hw + 0.05), yK), A(a, nax, naz, sd * (hw + 0.05), yK), col, RM.paint); }
+      up(A(a, nax, naz, hw + 0.5, yT), A(b, nbx, nbz, hw + 0.5, yT), A(b, nbx, nbz, -hw - 0.5, yT), A(a, nax, naz, -hw - 0.5, yT), asph, RM.conc);
+      if (T.K[i] > 0.05) for (const sd of [1, -1]) { const col = Math.floor(i / 3) % 2 ? red : white; up(A(a, nax, naz, sd * (hw - 0.55), yK), A(b, nbx, nbz, sd * (hw - 0.55), yK), A(b, nbx, nbz, sd * (hw + 0.05), yK), A(a, nax, naz, sd * (hw + 0.05), yK), col, RM.paint); }
     }
     // the start line, chequered, and the grid's boxes behind it
-    { const [nx, nz] = this.nrm(0); for (let r = 0; r < 2; r++) for (let c = -6; c < 6; c++) { const w0 = c * 0.5, w1 = w0 + 0.5, s0 = r * 0.5, h = T.H[0], fx = Math.sin(h), fz = Math.cos(h), col = (r + c) % 2 ? white : _c('#16171a'); const P = (w, s) => [T.X[0] + nx * w + fx * s, yK + 0.002, T.Z[0] + nz * w + fz * s]; B.quad(P(w0, s0), P(w0, s0 + 0.5), P(w1, s0 + 0.5), P(w1, s0), col, RM.paint); } }
+    { const [nx, nz] = this.nrm(0); for (let r = 0; r < 2; r++) for (let c = -6; c < 6; c++) { const w0 = c * 0.5, w1 = w0 + 0.5, s0 = r * 0.5, h = T.H[0], fx = Math.sin(h), fz = Math.cos(h), col = (r + c) % 2 ? white : _c('#16171a'); const P = (w, s) => [T.X[0] + nx * w + fx * s, yK + 0.002, T.Z[0] + nz * w + fz * s]; up(P(w0, s0), P(w0, s0 + 0.5), P(w1, s0 + 0.5), P(w1, s0), col, RM.paint); } }
     this.grid = [];
-    for (let g = 0; g < KART.n; g++) { const i = (N - 8 - g * 7 + N) % N, [nx, nz] = this.nrm(i), w = g % 2 ? -1.3 : 1.3; this.grid.push({ i, x: T.X[i] + nx * w, z: T.Z[i] + nz * w, h: T.H[i] }); const h = T.H[i], fx = Math.sin(h), fz = Math.cos(h), gx = T.X[i] + nx * w, gz = T.Z[i] + nz * w; B.quad([gx + nx * 0.8 + fx * 1.2, yK, gz + nz * 0.8 + fz * 1.2], [gx - nx * 0.8 + fx * 1.2, yK, gz - nz * 0.8 + fz * 1.2], [gx - nx * 0.8 + fx * 1.05, yK, gz - nz * 0.8 + fz * 1.05], [gx + nx * 0.8 + fx * 1.05, yK, gz + nz * 0.8 + fz * 1.05], white, RM.paint); }
+    for (let g = 0; g < KART.n; g++) { const i = (N - 8 - g * 7 + N) % N, [nx, nz] = this.nrm(i), w = g % 2 ? -1.3 : 1.3; this.grid.push({ i, x: T.X[i] + nx * w, z: T.Z[i] + nz * w, h: T.H[i] }); const h = T.H[i], fx = Math.sin(h), fz = Math.cos(h), gx = T.X[i] + nx * w, gz = T.Z[i] + nz * w; up([gx + nx * 0.8 + fx * 1.2, yK, gz + nz * 0.8 + fz * 1.2], [gx - nx * 0.8 + fx * 1.2, yK, gz - nz * 0.8 + fz * 1.2], [gx - nx * 0.8 + fx * 1.05, yK, gz - nz * 0.8 + fz * 1.05], [gx + nx * 0.8 + fx * 1.05, yK, gz + nz * 0.8 + fz * 1.05], white, RM.paint); }
     // the gantry over the line: two posts, the beam, the lights box (lit in update)
     { const [nx, nz] = this.nrm(0), x = T.X[0], z = T.Z[0], w = KART.hw + 1.2; for (const s of [1, -1]) B.cyl(x + nx * w * s, z + nz * w * s, 0.12, 0.12, y0, y0 + 4.2, _c('#3a3c40'), RM.metal, 8); B.obox(x, z, 0.4, w * 2 + 0.3, y0 + 3.9, y0 + 4.4, Math.atan2(nx, nz), _c('#16171a'), RM.metal); }
     // the fence round the block, the booth at the corner on the street, light poles at the corners
@@ -88,14 +90,14 @@ const Karting = {
     this.fence = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: 0x8a8e92, transparent: true, opacity: 0.28, roughness: 0.6, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false })); scene.add(this.fence);
     // the tyre walls: stacks along both sides of the track, black with a painted one now and then
     const pos = [];
-    for (let i = 0; i < N; i += 2) for (const sd of [1, -1]) {
-      const [nx, nz] = this.nrm(i), x = T.X[i] + nx * sd * (KART.hw + 0.95), z = T.Z[i] + nz * sd * (KART.hw + 0.95);
+    for (let i = 0; i < N; i++) for (const sd of [1, -1]) {
+      const [nx, nz] = this.nrm(i), x = T.X[i] + nx * sd * (KART.hw + 0.85), z = T.Z[i] + nz * sd * (KART.hw + 0.85);
       // (not where the other side of the track's tyres already are)
-      if (pos.some(p => Math.abs(p[0] - x) < 0.7 && Math.abs(p[1] - z) < 0.7)) continue;
+      if (pos.some(p => Math.abs(p[0] - x) < 0.6 && Math.abs(p[1] - z) < 0.6)) continue;
       if (this.nearest(x, z).d < KART.hw + 0.85) continue;
       pos.push([x, z, i]);
     }
-    const tg = new THREE.CylinderGeometry(0.42, 0.42, 0.8, 12); tg.translate(0, 0.4, 0);
+    const tg = new THREE.CylinderGeometry(0.3, 0.3, 0.62, 12); tg.translate(0, 0.31, 0);
     const tm = this.tyres = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), pos.length);
     const M4 = new THREE.Matrix4(), C = new THREE.Color();
     pos.forEach(([x, z, i], k) => { M4.makeTranslation(x, y0, z); tm.setMatrixAt(k, M4); C.set(k % 9 === 0 ? (T.K[i] > 0.05 ? '#d8263a' : '#1f5fb8') : k % 9 === 4 ? '#f2efe6' : '#1c1c1e'); tm.setColorAt(k, C); });
@@ -326,10 +328,10 @@ const Karting = {
     const R = this.race;
     if (!R) return false;
     const M = R.me, fx = Math.sin(M.h), fz = Math.cos(M.h), c = camera.position;
-    const tx = M.x - fx * 3.4, ty = this.y0 + 1.55, tz = M.z - fz * 3.4;
+    const tx = M.x - fx * 3.9, ty = this.y0 + 1.8, tz = M.z - fz * 3.9;
     if (!this.camInit || R.t < -4) { c.set(tx, ty, tz); this.camInit = true; }
     const k = 1 - Math.exp(-7 * dt); c.x += (tx - c.x) * k; c.y += (ty - c.y) * k; c.z += (tz - c.z) * k;
-    camera.lookAt(M.x + fx * 4, this.y0 + 0.55, M.z + fz * 4);
+    camera.lookAt(M.x + fx * 5, this.y0 + 0.6, M.z + fz * 5);
     CameraRig.tx = Player.x; CameraRig.ty = Player.y + 1; CameraRig.tz = Player.z;
     CameraRig.yaw = M.h + Math.PI; CameraRig.pitch = 0.2;
     if (Math.abs(camera.fov - 68) > 0.05) { camera.fov = 68; camera.updateProjectionMatrix(); FX.resize && FX.resize(); }

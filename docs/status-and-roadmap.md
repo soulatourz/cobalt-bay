@@ -6,6 +6,25 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V84: Bayside Karting (November 2026)
+- **An outdoor kart track in the Ironworks**, where a yard and a warehouse were (block 1,9, near Sandline). A twisty 235 m circuit fills the block behind a chain-link fence: grey asphalt, red-and-white kerbs on the corners, walls of tyres along both sides, the start gantry with its lights over the long straight, and a booth on the street corner with the BAYSIDE KARTING sign. Open 10 in the morning till 10 at night.
+- **A race.** E at the booth ($25) gets you a helmet and a kart, and puts you at the back of a six-kart grid for four laps. The lights come on red, red, red, red, red, then green, and it's flat out: W to go, S to brake, A and D to steer. Hit the tyres and they bounce you back and cost you speed, and bumping the others costs whoever's behind. The other five drive the line, brake for the corners, keep to a lane each and go round anyone slower. Your lap, your place and your best lap are on the screen. At the end you get your place and best lap; your fastest lap ever, races and wins are kept. E pulls into the pits. While you race the clock runs slower.
+- Tested: TESTED84
+
+### V83: fireworks over the bay (November 2026)
+- **Saturday nights at half past nine.** From about a quarter to nine people come down to Sandline beach and settle on the sand in twos and threes, sitting and standing, all looking out to sea, where a barge with racks of mortars and red lights is moored 150 m out. At 9:30 the shells go up: a thump from the water, sometimes a whistle, a trail of sparks climbing and the burst, with the bang reaching you a moment after the light. Twenty minutes of peonies in every colour, two-colour peonies, gold willows that hang and drip, rings, palms, crossettes that split again, crackling glitter, hearts and white salutes, with the sky lighting up at each one. After a short pause comes the finale, three and four at once, and then the beach cheers and claps.
+- **Watch it.** E on the sand sits you down (a few views, set for watching). With a date beside you, the night's made. While the show's on and you're there, the clock runs slower so it lasts.
+- Tested: TESTED83
+
+### V82: sunrise yoga on the beach (November 2026)
+- **Every dry morning from 7 till 8** on Sandline beach: fifteen coloured mats in rows on the sand facing the sea, the instructor on hers at the front facing the class, a little speaker. The class moves together through mountain, a forward fold, warrior, tree and a side stretch and back, a pose every few seconds, with the instructor calling each one.
+- **Join in.** E on the free mat ($10) and you do the poses with everyone, the sea and the sunrise in front of you. Roll up your mat (E) when you like. It's good for you: health back, and last night's drinks wear off.
+- Tested: test/yoga.mjs, 4 of 4: the class on the sand at 7 with the instructor and people on their mats; $10 and you're in the poses with them; rolling up your mat, healthier and sober; and no class by midday.
+
+### V81: whale watching (November 2026)
+- **On the Bay Belle**, 9 till 3 ($45): the same boat as the sunset cruise, on a longer route out past the shelf. Three or four humpbacks are passing out there. They cruise at the surface with their backs showing and blow (a column of spray, with the sound carrying across the water), arch and dive with their tails up, and come up somewhere else a while later, often nearer the boat. Once a trip, if you're lucky, one breaches: up out of the water almost whole, and back down in a huge splash. The sightings are counted on the screen. E skips to the end of the trip.
+- Tested: test/whales.mjs, 4 of 4: whale watching in the morning ($45), aboard and away with whales out there; out past the shelf a whale comes up near the boat and the sighting is counted; back in, off the boat and the whales gone; and in the evening it's the sunset cruise again.
+
 ### V80: the Sandline Beach Run (November 2026)
 - **Saturday mornings at 8.** The race is 1.5 km on the wet sand at the water's edge, from a blue START / FINISH arch near the bungee tower out to an orange flag short of the pier and back. From 7, thirty runners in their bibs gather at the arch. At 8 the horn goes and they set off, the quick ones pulling away at the front.
 - **You.** Get a bib at the registration table by the arch before the start ($15) and line up. Run, and Shift goes harder but costs breath. Round the flag and come back under the arch for your time, your place and a finisher's medal, and your best time is kept. While you're racing the clock runs slower, so it takes a morning and not the whole day.
@@ -13,7 +32,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ### V79: a hot-air balloon flight (November 2026)
 - **From Mirador Park**, at sunrise (6 till 8) and before sunset (5 till 7) when it's dry. A red, yellow, blue and white balloon stands inflated and tethered on the plaza by the fountain, its burner roaring now and then, with the pilot by the basket. E costs $150: the ropes come off, the burner roars and the ground falls away. You rise to 300 m and drift on a long, slow loop out over the city and back while you look about, then come down onto the plaza. The flight takes about three minutes, and half an hour goes by on the clock. E skips to the landing.
-- Tested: TESTED79
+- Tested: test/balloon.mjs, 4 of 4: the balloon tethered on the plaza at sunrise with the pilot; $150 and up to 300 m, drifting out over the city; E skips to the landing back on the plaza with the rest of the half hour gone by; and no balloon at midday.
 
 ### V78: Cars & Coffee (November 2026)
 - **Sunday mornings**, 8 till 1, on the street in Foundry Row where the races meet at night. A dozen cars are done up and lined along both curbs (paint and finishes, liveries, wheels, body kits, some lowered or with underglow), with their owners beside them. People walk the line looking them over, coffee in hand, and a coffee truck parks at the end ($4 a coffee).
@@ -898,7 +917,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
 9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
-10. After that, more of real life: an airport with flights out, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier and a dog that comes out with you are already in.
+10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting.** Shipped.
+11. After that, more of real life: an airport with flights out, a gym class in town (there are gyms already, with workouts and yoga), an aquarium, kayaks and paddleboards. Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
