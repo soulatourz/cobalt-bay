@@ -565,6 +565,7 @@ const Missions = {
     b.push(...Tow.blips());
     b.push(...DriveThru.blips());
     b.push(...StreetRace.blips());
+    if (typeof Fest !== 'undefined') b.push(...Fest.blips());
     b.push(...Wear.blips());
     for (const M of City.markets) b.push({ x: M.doorX, z: M.vest.z1 + 2, cart: true, color: '#5fbf6a', name: 'Harbor Fresh', desc: 'Groceries, open six till eleven. Carts by the doors.' });
     if (typeof Cinema !== 'undefined' && CN.seats.length) b.push({ x: CN.places.front.x, z: CN.places.front.z, film: true, color: '#ff6a7a', name: 'The Meridian', desc: Cinema.blipText() });

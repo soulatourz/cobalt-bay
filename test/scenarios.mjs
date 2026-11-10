@@ -3001,3 +3001,4 @@ export { beach } from "./beach.mjs";
 export { concert } from './concert.mjs';
 export { skydive } from './skydive.mjs';
 export { hoops } from './hoops.mjs';
+export { fest } from './fest.mjs';

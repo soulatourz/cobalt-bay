@@ -290,6 +290,8 @@ const Seats = {
     if (typeof Marina !== 'undefined' && nearMarina(px, pz)) L = L.concat(Marina.seats());
     // (V69: a towel on the sand, wherever you are on Sandline beach)
     if (typeof Beachday !== 'undefined') L = L.concat(Beachday.towelSeat(px, pz));
+    // (V73: the picnic tables at the food festival)
+    if (typeof Fest !== 'undefined') L = L.concat(Fest.seats(px, pz));
     const ins = Interiors.inside, rec = ins && Interiors.built.get(ins.id);
     if (rec) L = L.concat(this.room(rec));
     return L;
