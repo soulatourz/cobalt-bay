@@ -122,9 +122,9 @@ const Thrill = {
     const B = new PBRBuilder(), body = _c(['#1f5fb8', '#f2c12e', '#2a9a4a'][k % 3]), dk = _c('#1c1c1e'), mt = _c('#9a9ea4');
     // (along +z, the car's middle at 0; the floor just over the rails)
     B.box(-0.7, 0.7, 0.15, 0.3, -1.15, 1.15, mt, RM.metal);
-    for (const s of [-1, 1]) B.box(s * 0.62, s * 0.74, 0.3, 0.95, -1.15, 1.15, body, RM.plastic);
+    for (const s of [-1, 1]) B.box(s * 0.62, s * 0.74, 0.3, 0.78, -1.15, 1.15, body, RM.plastic);
     B.box(-0.74, 0.74, 0.3, 0.8, -1.2, -1.1, body, RM.plastic);
-    if (front) { B.box(-0.74, 0.74, 0.3, 1.0, 1.1, 1.25, body, RM.plastic); B.box(-0.6, 0.6, 0.3, 0.75, 1.25, 1.55, body, RM.plastic); }
+    if (front) { B.box(-0.74, 0.74, 0.3, 0.72, 1.1, 1.25, body, RM.plastic); B.box(-0.6, 0.6, 0.3, 0.55, 1.25, 1.55, body, RM.plastic); }
     // the seats (two rows), their backs and headrests, the lap bars
     for (const zr of [0.35, -0.65]) {
       B.box(-0.6, 0.6, 0.3, 0.5, zr - 0.3, zr + 0.25, dk, RM.plastic);
@@ -245,6 +245,8 @@ const Thrill = {
     // gravity along the track (the train's middle), rolling resistance and air
     tr.v += (-GRAV * o.f.y - 0.12 - 0.0018 * tr.v * tr.v) * dt;
     if (climbing) tr.v = THRILL.lift;
+    // (the tyres in the station push it out to the chain)
+    else if (s < this.liftS[0] && !tr.lapped) tr.v = Math.max(tr.v, 2.5);
     else if (onLift) tr.v = Math.max(tr.v, THRILL.lift);
     // the brakes, then into the station and stop at the loading place
     if (s >= this.brakeS) tr.v = Math.max(2.4, tr.v - 9 * dt);
@@ -361,9 +363,9 @@ const Thrill = {
     const c = camera.position, v = this._v || (this._v = new THREE.Vector3()), look = this._lk || (this._lk = new THREE.Vector3());
     if (R.kind === 'coaster') {
       const o = this.at(this.train.s, this._oc2); this._oc2 = o;
-      c.copy(o.p).addScaledVector(o.u, 1.32).addScaledVector(o.r, 0.3).addScaledVector(o.f, 0.32);
+      c.copy(o.p).addScaledVector(o.u, 1.42).addScaledVector(o.r, 0.3).addScaledVector(o.f, 0.42);
       // looking ahead, turned by the mouse about the car's own up and side
-      v.copy(o.f).applyAxisAngle(o.u, R.yaw); v.applyAxisAngle(o.r, R.pitch - 0.12);
+      v.copy(o.f).applyAxisAngle(o.u, R.yaw); v.applyAxisAngle(o.r, R.pitch - 0.05);
       look.copy(c).add(v);
       camera.up.copy(o.u);
       camera.lookAt(look);

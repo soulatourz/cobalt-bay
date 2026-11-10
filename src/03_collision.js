@@ -139,6 +139,8 @@ function groundBase(x, z) {
   if (z > 999.0 && z < 1063.5 && x > 883.5 && x < 1049.5) { const my = marinaDeckY(x, z); if (my !== undefined) return my; }
   // (the pier's deck: ground over the sand and the sea)
   if (z > 990.0 && z < 1084.0 && x > 804.0 && x < 859.0) { const py = pierDeckY(x, z); if (py !== undefined) return py; }
+  // (V86: Palm Key, out at sea: its sand, its hill, its lagoon and its jetty)
+  if (z > 2500) { const pk = palmKeyHeight(x, z); if (pk !== undefined) return pk; }
   if (x < JX0 && z > BEACH_Z0) return seaFloor(z);
   if (PoolGrid.size) { const pl = poolAt(x, z); if (pl) return CURB - poolDepth(pl, x, z); }
   return CURB;

@@ -95,7 +95,7 @@ const Swim = {
     const acc = wl > 0.1 ? (fast ? 2.4 : 1.8) : 1.1;
     P.vx = damp(P.vx, tvx, acc, dt); P.vz = damp(P.vz, tvz, acc, dt);
     // out at sea, past the shelf: the current pushes you back toward the beach
-    if (W.sea && P.z > BEACH_Z1 + SWIM.seaOut) {
+    if (W.sea && P.z > BEACH_Z1 + SWIM.seaOut && !nearPalmKey(P.x, P.z, 250)) {
       P.vz -= dt * 2.2 * clamp((P.z - BEACH_Z1 - SWIM.seaOut) / 15, 0.2, 1.5);
       HUD.hint('current', 'The current is too strong out here. Head back toward the beach.');
     }

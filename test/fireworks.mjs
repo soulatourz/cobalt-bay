@@ -11,7 +11,7 @@ export async function fireworks({ ev, shot, step }) {
     cb.Police.reset(); cb.Time.hour = 21.2; cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true;
     cb.Save.d.settings.tips = false; cb.Save.d.day = 5; cb.Save.d.fireworks = 0;
     const P = cb.Player; if (P.vehicle) cb.Game.exitVehicle(true);
-    P.place(cb.FWK.x - 20, cb.FWK.z - 150 - 8, 0); cb.CameraRig.yaw = Math.PI + 0.15; cb.CameraRig.pitch = 0.05;
+    P.place(cb.FWK.x - 20, cb.FWK.z - 230 - 8, 0); cb.CameraRig.yaw = Math.PI + 0.15; cb.CameraRig.pitch = 0.05;
   });
   await step(14);
   const f0 = await ev(() => { const F = window.__cb.Fireworks; return { built: F.built, barge: F.barge.visible, crowd: F.peds.length, prompt: document.getElementById('prompt').textContent }; });

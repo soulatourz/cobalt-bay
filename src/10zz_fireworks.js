@@ -11,7 +11,7 @@
 // date beside you, it's about as good as a date gets. While the show's on and you're there, the clock goes by
 // slower, so it lasts.
 // ============================================================
-const FWK = { day: 5, gather: 20.75, start: 21.5, len: 1 / 3, x: 430, z: SHORE_Z + 150, slow: 0.12, crowd: 70, x0: 250, x1: 620 };
+const FWK = { day: 5, gather: 20.75, start: 21.5, len: 1 / 3, x: 430, z: SHORE_Z + 230, slow: 0.12, crowd: 70, x0: 250, x1: 620 };
 POSES.fwSit = mkPose({ ground: 0, hipY: 0.13, bodyPitch: -0.42, sX: 0.12, nX: -0.5, lFl0: -1.45, lAb0: 0.12, kFl0: 0.25, fFl0: 0.5, lFl1: -1.2, lAb1: 0.05, kFl1: 1.25, fFl1: 0.35,
   aFl0: 0.75, aAb0: 0.25, aYw0: -0.2, eFl0: -0.05, aFl1: 0.75, aAb1: 0.25, aYw1: -0.2, eFl1: -0.05 });
 POSES.fwLook = mkPose({ nX: -0.55, aFl0: 0.05, aFl1: 0.05 });
@@ -271,14 +271,14 @@ const Fireworks = {
     if (!this.watch) return false;
     this.shotT -= Game.rawDt || dt;
     if (this.shotT <= 0) { this.shot = (this.shot + 1) % 3; this.shotT = rand(7, 10); this.camInit = false; }
-    const P = Player, tx = FWK.x, ty = WATER_Y + 110, tz = FWK.z, c = camera.position;
+    const P = Player, tx = FWK.x, ty = WATER_Y + 118, tz = FWK.z, c = camera.position;
     const dx = tx - P.x, dz = tz - P.z, dl = Math.hypot(dx, dz), fx = dx / dl, fz = dz / dl;
     let s;
     const yS = groundHeight(P.x, SHORE_Z - 1);
     // (just in front of you, low, looking up; along the water's edge with the people in profile; out over the water)
-    if (this.shot === 0) s = [P.x + fx * 1.4 + fz * 0.5, P.y + 1.0, P.z + fz * 1.4 - fx * 0.5, tx, ty * 0.85, tz];
+    if (this.shot === 0) s = [P.x + fx * 1.4 + fz * 0.5, P.y + 1.0, P.z + fz * 1.4 - fx * 0.5, tx, ty * 0.92, tz];
     else if (this.shot === 1) s = [P.x + 14, yS + 1.5, SHORE_Z - 1.5, tx - 40, ty * 0.6, tz];
-    else s = [P.x - 60, WATER_Y + 7, SHORE_Z + 12, tx, ty * 0.6, tz];
+    else s = [P.x - 60, WATER_Y + 7, SHORE_Z + 12, tx, ty * 0.8, tz];
     if (!this.camInit) { c.set(s[0], s[1], s[2]); this.camInit = true; }
     else { const k = 1 - Math.exp(-2 * dt); c.x += (s[0] - c.x) * k; c.y += (s[1] - c.y) * k; c.z += (s[2] - c.z) * k; }
     camera.lookAt(s[3], s[4], s[5]);
