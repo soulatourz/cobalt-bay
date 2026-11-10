@@ -367,6 +367,8 @@ function genCity() {
     if (typeof BOWL_SITES !== 'undefined' && BOWL_SITES[key]) { scratch(() => old(dch)); bowlingLayout(bi, bj, x0, x1, z0, z1); continue; }
     // (the hotel, 02s_hotel.js: the same, the beach block's apartments drawn and set aside)
     if (typeof HOTEL_SITES !== 'undefined' && HOTEL_SITES[key]) { scratch(() => old(dch)); hotelLayout(bi, bj, x0, x1, z0, z1); continue; }
+    // (V84: the kart track, 10zz_karts.js: the Ironworks yard this block had drawn and set aside the same way)
+    if (typeof KART_SITES !== 'undefined' && KART_SITES[key]) { scratch(() => old(dch)); Karting.site = { bi, bj, x0, x1, z0, z1 }; continue; }
     old(dch);
   }
 

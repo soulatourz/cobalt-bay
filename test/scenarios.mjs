@@ -3012,3 +3012,4 @@ export { beachrun } from './beachrun.mjs';
 export { whales } from './whales.mjs';
 export { yoga } from './yoga.mjs';
 export { fireworks } from './fireworks.mjs';
+export { karts } from './karts.mjs';
