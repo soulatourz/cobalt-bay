@@ -46,6 +46,15 @@ const Beachday = {
     if (!this.built && dd < 220 * 220 && this.isOpen()) this.build();
     else if (this.built && (dd > 280 * 280 || (!this.isOpen() && !this.rent && dd > 70 * 70))) this.unbuild();
     if (this.rent) this.rentTick(dt);
+    // (fetched back once you're off it: at once at the hut, else when it's out of your sight)
+    if (this.back && (this.back.t -= dt) <= 0) {
+      const { v, home } = this.back;
+      if (v.removed || v.dead) this.back = null;
+      else if (!v.isPlayer && (d2(v.x, v.z, home.x, home.z) < 30 * 30 || !Traffic.visible(v.x, v.z, 0.2))) {
+        this.back = null;
+        v.x = home.x; v.z = home.z; v.h = 0; v.vx = v.vz = v.w = 0; v.locked = true; v.missionCar = true; v.parked = true;
+      }
+    }
     // lying out: the afternoon goes by
     if (Meals.seat && Meals.seat.kind === 'towel' && Acts.cur) {
       Time.addHours(dt * 0.12);
@@ -87,17 +96,23 @@ const Beachday = {
     const v = this.skis.find(s => !s.removed && !s.dead && !s.isPlayer);
     if (!v) { HUD.toast('They\'re all out: try again in a bit'); return true; }
     Money.pay(BEACHDAY.price); Audio.cash();
-    this.rent = { v, left: BEACHDAY.rentFor, over: 0, home: { x: v.x, z: v.z } };
+    this.rent = { v, left: BEACHDAY.rentFor, over: 0, home: { x: v.x, z: v.z }, boardT: 0.45, out: false };
     v.locked = false; v.missionCar = false; v.parked = false; v.asleep = false;
     HUD.say('Rentals', pick(['She\'s all yours. Stay out past the swimmers and bring her back in one piece.', 'Life jacket\'s on the seat. Keep clear of the swimmers, have fun.', 'Four minutes. Don\'t go chasing the ferries.']), 4);
-    // (a dip to black and you're on it, in the shallows)
+    // (a dip to black and you're on it, in the shallows: rentTick)
     Acts.fade(1);
-    setTimeout(() => { if (!v.removed && !v.dead) { Game.enterVehicle(v); CameraRig.yaw = v.h + Math.PI; } Acts.fade(0); }, 450);
     return true;
   },
   rentTick(dt) {
     const R = this.rent, v = R.v;
     if (v.removed || v.dead) { this.endRent(false, v.dead ? 'wrecked' : 'gone'); return; }
+    if (R.boardT > 0) {
+      R.boardT -= dt;
+      if (R.boardT <= 0) { if (!Player.vehicle) { Game.enterVehicle(v); CameraRig.yaw = v.h + Math.PI; } Acts.fade(0); }
+      return;
+    }
+    // (out past the hut's bit of water at least once: from then on, back in by the hut is bringing it back)
+    if (!R.out && d2(v.x, v.z, R.home.x, R.home.z) > 25 * 25) R.out = true;
     R.left -= dt;
     if (R.left > 0) { if (Player.vehicle === v) HUD.timer(R.left); }
     else {
@@ -109,7 +124,7 @@ const Beachday = {
     }
     // brought back: in by the hut, slow, or you've got off nearby
     const near = d2(v.x, v.z, R.home.x, R.home.z) < 14 * 14;
-    if (near && v.speed < 2 && (Player.vehicle !== v || R.left <= 0)) this.endRent(true);
+    if (near && v.speed < 2 && (R.out || R.left <= 0) && (Player.vehicle !== v || R.left <= 0)) this.endRent(true);
   },
   endRent(ok, why) {
     const R = this.rent;
@@ -119,11 +134,12 @@ const Beachday = {
     const v = R.v;
     if (ok) HUD.toast('Jet ski back. Thanks, come again!', 'money');
     else if (why === 'wrecked') { Money.take(BEACHDAY.deposit); HUD.toast(`You wrecked the jet ski: ${fmtMoney(BEACHDAY.deposit)} for the damage`); }
-    else { Money.take(BEACHDAY.deposit); HUD.toast(`Late with the jet ski: ${fmtMoney(BEACHDAY.deposit)} off your deposit, and they've fetched it`); }
+    else { Money.take(BEACHDAY.deposit); HUD.toast(`Late with the jet ski: ${fmtMoney(BEACHDAY.deposit)} off your deposit. Leave it anywhere, they'll fetch it`); }
     if (v.removed || v.dead) return;
-    if (Player.vehicle === v) Game.exitVehicle(true);
-    // back to its place in the shallows, out of your sight or not (someone from the hut swims it over)
-    setTimeout(() => { if (v.removed || v.isPlayer) return; v.x = R.home.x; v.z = R.home.z; v.h = 0; v.vx = v.vz = v.w = 0; v.locked = true; v.missionCar = true; v.parked = true; }, ok ? 1500 : 0);
+    // (handed back at the hut: you step off; late, out on the water: you keep riding it till you get off)
+    if (Player.vehicle === v && ok) Game.exitVehicle(true);
+    // back to its place in the shallows (someone from the hut swims it over)
+    this.back = { v, home: R.home, t: ok ? 1.5 : 0 };
   },
   // ---------- lying out on the sand ----------
   // on the dry sand of Sandline beach, clear of the towers and the hut: a towel where you stand, facing the water
@@ -133,15 +149,15 @@ const Beachday = {
     const H = BEACHDAY.hut;
     if (d2(px, pz, H.x, H.z) < 5 * 5 || BEACH_TOWERS.some(x => Math.abs(x - px) < 3.5 && pz < BEACH_Z0 + 9)) return [];
     if (typeof Volley !== 'undefined' && Volley.onCourt(px, pz)) return [];
-    // (head up the beach, feet to the water)
-    return [{ x: px, z: pz, h: Math.PI, y: groundHeight(px, pz) + 0.02, pose: 'tan', kind: 'towel' }];
+    // (head up the beach, feet to the water, as everyone else on the sand: 10k_beach.js)
+    return [{ x: px, z: pz, h: 0, y: groundHeight(px, pz) + 0.02, pose: 'tan', kind: 'towel' }];
   },
   // the towel under you while you lie there
   showTowel(s) {
     if (!this.towelMesh) { this.towelMesh = new THREE.Mesh(Beach.towelGeo, Beach.towelMats[0]); this.towelMesh.receiveShadow = true; scene.add(this.towelMesh); }
     const t = this.towelMesh;
     t.material = Beach.towelMats[Math.floor(Math.random() * Beach.towelMats.length)];
-    t.position.set(s.x - Math.sin(s.h) * 0.35, s.y + 0.01, s.z - Math.cos(s.h) * 0.35); t.rotation.y = s.h; t.visible = true;
+    t.position.set(s.x, s.y + 0.01, s.z); t.rotation.y = s.h; t.visible = true;
   },
   hideTowel() { if (this.towelMesh) this.towelMesh.visible = false; },
 };

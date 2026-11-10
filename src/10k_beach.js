@@ -83,6 +83,9 @@ const Beach = {
       // (not under the pier's way on, and nobody wading under its deck)
       const underAp = x > PIER.ap.x0 - 3 && x < PIER.ap.x1 + 3, byDeck = x > PIER.d.x0 - 4 && x < PIER.d.x1 + 4;
       if (underAp) continue;
+      // (V69: nobody's towel on the volleyball court, or in front of the jet ski hut)
+      if (typeof VB !== 'undefined' && Math.abs(x - VB.x) < VB.hl + 3.5) continue;
+      if (typeof BEACHDAY !== 'undefined' && Math.abs(x - BEACHDAY.hut.x) < 12) continue;
       const g = r(i, 2);
       this.spots.push({ kind: 'sun', x, z: lerp(BEACH_Z0 + 2.6, SHORE_Z - 3.8, r(i, 3)), n: g < 0.36 ? 1 : g < 0.84 ? 2 : 3, umb: r(i, 4) < 0.55, at: r(i, 5), seed: i, people: [] });
       if (r(i, 6) < 0.13 && !byDeck) this.spots.push({ kind: 'wade', x: x + r(i, 7) * 4, z: SHORE_Z + 4.5 + r(i, 8) * 6, n: r(i, 9) < 0.5 ? 2 : 1, at: r(i, 10), seed: i + 5000, people: [] });

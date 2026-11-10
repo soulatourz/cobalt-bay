@@ -533,6 +533,8 @@ class Ped {
       case 'date': Dating.ai(this, dt); if (this.removed) return; break;
       // a friend playing with you, where they are in their own game (10zx_coop.js)
       case 'remote': Coop.pedAi(this, dt); if (this.removed) return; break;
+      // (V69: playing beach volleyball: 10zz_volley.js)
+      case 'vb': Volley.pedAi(this, dt); break;
       // walking up to you to ask something (10zr_people.js)
       case 'approach': People.ai(this, dt); if (this.removed) return; break;
       case 'work': Construction.ai(this, dt); break;
