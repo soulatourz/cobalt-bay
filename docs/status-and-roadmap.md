@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V76: a zip line and a driving range (November 2026)
+- **The zip line.** From the top of the bungee tower on Sandline beach, a steel cable runs 160 m east down to a timber landing deck on the sand. E at the booth's second window costs $35: up the lift, clipped on, E and away. You hang under the trolley, getting quicker and quicker to about 70 km/h near the bottom, with the wind loud, until the brake catches you at the deck. Open 10 till 7.
+- **The Seaside Range.** On the sand west of the pier there are five hitting mats in a row facing the sea and a hut with someone in it, and out on the water are floating target greens at 50, 100, 150 and 200 m, each with a numbered flag. E at the hut buys a bucket of 20 balls ($15). On a mat, hold E and the meter fills and falls back. Let go at the top for a full drive, or earlier for a softer one, aimed where you're looking. The ball flies with a little backspin, then splashes into the sea or lands on a green ("On the 100!"). Your longest drive and the greens you've hit are kept. Open 8 till 8.
+- Tested: TESTED76
+
 ### V75: the driving test (November 2026)
 - **The test centre.** A DRIVER LICENSING booth on the sidewalk west of the Central Green, open weekdays 9 till 5, with the examiner in it and the test car parked at the curb: a white compact with STUDENT DRIVER on the roof.
 - **The written test.** E at the booth costs $45: five questions on the rules of the road (yellow lights, the limit, a police car behind you, a crossing with no lights, people crossing, changing lanes, drinking). Get four right and you go on to the road test.
@@ -872,7 +877,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 5. **V72, pickup basketball** on the neighbourhood courts. Shipped.
 6. **V73, a street food festival** in the Central Green at weekends. Shipped.
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
-8. After that, more of real life: a golf driving range, an airport with flights out, a zip line, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier and a dog that comes out with you are already in.
+8. **V76, a zip line and a driving range** at the beach. Shipped.
+9. After that, more of real life: an airport with flights out, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
