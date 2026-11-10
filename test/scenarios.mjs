@@ -3006,3 +3006,4 @@ export { karaoke } from './karaoke.mjs';
 export { dmv } from './dmv.mjs';
 export { range } from './range.mjs';
 export { surf } from './surf.mjs';
+export { carshow } from './carshow.mjs';
