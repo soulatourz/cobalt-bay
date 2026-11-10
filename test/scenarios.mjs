@@ -3009,3 +3009,4 @@ export { surf } from './surf.mjs';
 export { carshow } from './carshow.mjs';
 export { balloon } from './balloon.mjs';
 export { beachrun } from './beachrun.mjs';
+export { whales } from './whales.mjs';

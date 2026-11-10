@@ -17,6 +17,9 @@ const MARINA_BOATS = [
 ];
 const MARINA_SELL = 0.7;
 const MARINA_CRUISE = { price: 25, from: 17, to: 21 };
+// (V81: in the mornings and early afternoons she goes whale watching instead, a long way further out)
+const MARINA_WHALE = { price: 45, from: 9, to: 15 };
+const MARINA_WHALE_ROUTE = [[1037.4, 1036], [1040.6, 1061], [1030, 1100], [1005, 1240], [965, 1420], [905, 1560], [830, 1610], [765, 1560], [790, 1420], [880, 1270], [990, 1140], [1035, 1085], [1041.2, 1058], [1037.4, 1036]];
 const MARINA_CAFE = {
   title: 'Dockside Café', from: 7, to: 19, say: '"What can I get you? The lobster rolls came in this morning."', items: [
     { id: 'mc1', name: 'A coffee', price: 4, meal: { drink: 'coffee', heal: 5, text: 'A coffee on the quay, watching the boats come and go.' } },
@@ -142,7 +145,7 @@ const Marina = {
     const k = this.spot(); if (!k) return null;
     if (k === 'window') return `${key('E')} The harbormaster: boats for sale, your slips`;
     if (k === 'cafe') return this.cafeOpen() ? `${key('E')} The Dockside Café: coffee, lobster rolls` : 'The Dockside Café: open seven in the morning till seven at night';
-    if (k === 'cruise') return this.cruiseOpen() ? `${key('E')} The sunset cruise on the Bay Belle · $${MARINA_CRUISE.price}` : 'The Bay Belle: sunset cruises from five till nine in the evening';
+    if (k === 'cruise') return this.whaleOpen() ? `${key('E')} Whale watching on the Bay Belle, out past the shelf · $${MARINA_WHALE.price}` : this.cruiseOpen() ? `${key('E')} The sunset cruise on the Bay Belle · $${MARINA_CRUISE.price}` : 'The Bay Belle: whale watching nine till three, sunset cruises five till nine';
     if (k.startsWith('sale:')) { const B = MARINA_BOATS.find(b => b.type === k.slice(5)); return `${key('E')} For sale: the ${VTYPES[B.type].name} · ${fmtMoney(B.price)}`; }
     return null;
   },
@@ -150,11 +153,12 @@ const Marina = {
     const k = this.spot(); if (!k) return false;
     if (k === 'window') { this.window(); return true; }
     if (k === 'cafe') { if (this.cafeOpen()) this.cafe(); else HUD.toast('The café\'s shut. Open at seven.'); return true; }
-    if (k === 'cruise') { if (this.cruiseOpen()) this.cruise(); else this.say('deck', MARINA_TALK.shut[0]); return true; }
+    if (k === 'cruise') { if (this.whaleOpen()) this.cruise(true); else if (this.cruiseOpen()) this.cruise(); else this.say('deck', MARINA_TALK.shut[0]); return true; }
     if (k.startsWith('sale:')) { this.window(k.slice(5)); return true; }
     return false;
   },
   cruiseOpen(h = Time.hour) { return h >= MARINA_CRUISE.from && h < MARINA_CRUISE.to; },
+  whaleOpen(h = Time.hour) { return h >= MARINA_WHALE.from && h < MARINA_WHALE.to; },
   cafeOpen(h = Time.hour) { return h >= MARINA_CAFE.from && h < MARINA_CAFE.to; },
   // ---------- the harbormaster's window: boats for sale, your slips, selling one back ----------
   window(only) {
@@ -211,7 +215,8 @@ const Marina = {
     HUD.openShop('custom', { title: MARINA_CAFE.title, sub: () => MARINA_CAFE.say, items: () => items });
   },
   // ---------- the Bay Belle: the route, idling at her berth, the cruise ----------
-  route() {
+  route(whale) {
+    if (whale) { if (!this._routeW) { const c = new THREE.CatmullRomCurve3(MARINA_WHALE_ROUTE.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal', 0.5); this._routeW = { curve: c, len: c.getLength() }; } return this._routeW; }
     if (this._route) return this._route;
     const pts = MARINA_ROUTE.map(([x, z]) => new THREE.Vector3(x, 0, z));
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
@@ -287,18 +292,19 @@ const Marina = {
     p.bench.x = w.x; p.bench.z = w.z; p.bench.h = g.rotation.y; p.x = w.x; p.z = w.z; p.sitY = w.y + vy / 12;
     if (dt === 0) { p.y = w.y; p.h = p.wantH = g.rotation.y; }
   },
-  cruise() {
-    if (!payOr(MARINA_CRUISE.price)) return;
-    const R = this.route(), S = this.stats(), sp = 6.5, acc = 20;
+  cruise(whale) {
+    if (!payOr(whale ? MARINA_WHALE.price : MARINA_CRUISE.price)) return;
+    const R = this.route(whale), S = this.stats(), sp = whale ? 9 : 6.5, acc = 20;
     const T = R.len / sp + acc / sp * 2;
     const t0 = R.curve.getTangentAt(0), h0 = Math.atan2(t0.x, t0.z);
-    const ride = this.ride = { s: 0, t: 0, T, h: h0, pax: [] };
+    const ride = this.ride = { s: 0, t: 0, T, h: h0, pax: [], whale: !!whale };
+    if (whale) Whales.start(R);
     const md = VTYPES.b_yacht, L2 = md.L / 2, dY = 0.64 * md.fb;
     // (you on the bench across the stern, facing forward)
     const seat = [0.55, dY + 0.02, -L2 + 0.78];
     this.say('deck', pick(MARINA_TALK.cruise));
     Acts.start({
-      name: 'The sunset cruise', steps: [{
+      name: whale ? 'Whale watching' : 'The sunset cruise', steps: [{
         label: 'At sea', dur: T, x: MARINA.berths.cruise.x, z: MARINA.berths.cruise.z, h: h0, y: 0.6,
         view: { dist: 9.5, ty: 2.0, side: 1.2 }, cam: h0 + Math.PI + 0.4, pitch: 0.24,
         enter: () => { ride.lastH = h0; this.boardPax(ride); },
@@ -317,10 +323,10 @@ const Marina = {
           this.paxStep(ride, dt);
           return 0;
         },
-        prompt: (key, A) => `The sunset cruise · ${A.t < 25 ? 'casting off' : A.t > T - 25 ? 'coming back in' : 'round the bay'} &nbsp; ${key('E')} Skip to the end`,
+        prompt: (key, A) => `${whale ? 'Whale watching' : 'The sunset cruise'} · ${A.t < 25 ? 'casting off' : A.t > T - 25 ? 'coming back in' : whale ? (Whales.seen ? `${Whales.seen} sighting${Whales.seen > 1 ? 's' : ''}` : 'watching the water') : 'round the bay'} &nbsp; ${key('E')} Skip to the end`,
       }],
       end: { x: MARINA.places.cruiseBoard.x - 0.6, z: MARINA.places.cruiseBoard.z, h: -Math.PI / 2, y: MARINA.y },
-      done: () => { this.endCruise(); S.cruises++; HUD.toast('Round the bay on the Bay Belle, the city\'s lights coming on.'); Save.write(); Dating.cruiseOver(true); },
+      done: () => { const w = Whales.seen; this.endCruise(); S.cruises++; HUD.toast(whale ? (w ? `Back in from the whales: ${w} sighting${w > 1 ? 's' : ''}. Humpbacks, the crew says, on their way south.` : 'Back in. No whales today, the crew says sorry: a free ticket next time.') : 'Round the bay on the Bay Belle, the city\'s lights coming on.'); if (whale) { S.whales = (S.whales || 0) + w; } Save.write(); Dating.cruiseOver(true); },
       cancel: () => { this.endCruise(); Dating.cruiseOver(false); },
     });
   },
@@ -340,6 +346,7 @@ const Marina = {
   },
   endCruise() {
     const R = this.ride; this.ride = null;
+    if (R && R.whale) Whales.stop();
     if (R) for (const q of R.pax) if (!q.p.removed) q.p.remove();
     const b = MARINA.berths.cruise; this.placeBelle(b.x, b.z, b.h, this.belleT);
   },
