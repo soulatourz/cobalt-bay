@@ -89,6 +89,9 @@ const Beach = {
       // (V71: nor on the drop zone, from the tent to past the target)
       if (typeof SKY !== 'undefined' && x > SKY.hut.x - 8 && x < SKY.target.x + SKY.target.r + 16) continue;
       if (typeof BUNGEE !== 'undefined' && Math.abs(x - BUNGEE.x) < 12) continue;
+      // (V76: nor under the zip line's deck, or on the driving range)
+      if (typeof ZIP !== 'undefined' && x > ZIP.x1 - 6 && x < ZIP.x1 + 12) continue;
+      if (typeof GOLF !== 'undefined' && x > GOLF.x - 10 && x < GOLF.x + GOLF.mats * GOLF.gap + 4) continue;
       const g = r(i, 2);
       this.spots.push({ kind: 'sun', x, z: lerp(BEACH_Z0 + 2.6, SHORE_Z - 3.8, r(i, 3)), n: g < 0.36 ? 1 : g < 0.84 ? 2 : 3, umb: r(i, 4) < 0.55, at: r(i, 5), seed: i, people: [] });
       if (r(i, 6) < 0.13 && !byDeck) this.spots.push({ kind: 'wade', x: x + r(i, 7) * 4, z: SHORE_Z + 4.5 + r(i, 8) * 6, n: r(i, 9) < 0.5 ? 2 : 1, at: r(i, 10), seed: i + 5000, people: [] });

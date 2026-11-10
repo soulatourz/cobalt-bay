@@ -3004,3 +3004,4 @@ export { hoops } from './hoops.mjs';
 export { fest } from './fest.mjs';
 export { karaoke } from './karaoke.mjs';
 export { dmv } from './dmv.mjs';
+export { range } from './range.mjs';

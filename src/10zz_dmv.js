@@ -37,19 +37,21 @@ const DrivingTest = {
     // the sidewalk side: away from the middle of the street the spot's on
     const i = Math.round(best.x / P), j = Math.round(best.z / P), nx = Math.abs(best.x - i * P) < Math.abs(best.z - j * P) ? Math.sign(best.x - i * P) || 1 : 0, nz = nx ? 0 : Math.sign(best.z - j * P) || 1;
     const bx = best.x + nx * 3.2, bz = best.z + nz * 3.2, y0 = groundHeight(bx, bz);
-    this.site = { car: best, x: bx, z: bz, nx, nz, y0, ask: { x: bx - nx * 1.3, z: bz - nz * 1.3 } };
+    // (the window and where you ask: on the booth's side along the sidewalk, away from the test car at the curb)
+    const fx = nz, fz = -nx;
+    this.site = { car: best, x: bx, z: bz, nx, nz, fx, fz, y0, ask: { x: bx - fx * 1.3, z: bz - fz * 1.3 } };
     best.tag = 'dmv';   // (kept free: the parked cars leave tagged spots alone)
     const B = new PBRBuilder(), white = _c('#f2efe6'), blue = _c('#1f4aa8'), glass = _c('#6a8aa8');
     B.box(bx - 0.8, bx + 0.8, y0, y0 + 2.4, bz - 0.8, bz + 0.8, white, RM.paint);
     B.box(bx - 0.9, bx + 0.9, y0 + 2.4, y0 + 2.55, bz - 0.9, bz + 0.9, blue, RM.paint);
-    B.box(bx - nx * 0.81 - 0.5 * Math.abs(nz), bx - nx * 0.81 + 0.5 * Math.abs(nz) + (nx ? 0.02 : 0), y0 + 1.0, y0 + 1.9, bz - nz * 0.81 - 0.5 * Math.abs(nx), bz - nz * 0.81 + 0.5 * Math.abs(nx) + (nz ? 0.02 : 0), glass, RM.glass);
-    B.box(bx - nx * 0.95 - 0.55 * Math.abs(nz), bx - nx * 0.85 + 0.55 * Math.abs(nz), y0 + 0.95, y0 + 1.0, bz - nz * 0.95 - 0.55 * Math.abs(nx), bz - nz * 0.85 + 0.55 * Math.abs(nx), blue, RM.paint);
+    B.box(bx - fx * 0.81 - 0.5 * Math.abs(fz), bx - fx * 0.81 + 0.5 * Math.abs(fz) + (fx ? 0.02 : 0), y0 + 1.0, y0 + 1.9, bz - fz * 0.81 - 0.5 * Math.abs(fx), bz - fz * 0.81 + 0.5 * Math.abs(fx) + (fz ? 0.02 : 0), glass, RM.glass);
+    B.box(bx - fx * 0.95 - 0.55 * Math.abs(fz), bx - fx * 0.85 + 0.55 * Math.abs(fz), y0 + 0.95, y0 + 1.0, bz - fz * 0.95 - 0.55 * Math.abs(fx), bz - fz * 0.85 + 0.55 * Math.abs(fx), blue, RM.paint);
     const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'dmv' })); m.castShadow = true; m.receiveShadow = true; scene.add(m);
     const c = document.createElement('canvas'); c.width = 512; c.height = 96;
     const g = c.getContext('2d'); g.fillStyle = '#1f4aa8'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#f2efe6'; g.font = '800 52px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DRIVER LICENSING', 256, 50);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.33), new THREE.MeshBasicMaterial({ map: tex, color: 0xd8d8d8 }));
-    sg.position.set(bx - nx * 0.92, y0 + 2.2, bz - nz * 0.92); sg.rotation.y = Math.atan2(-nx, -nz); scene.add(sg);
+    sg.position.set(bx - fx * 0.92, y0 + 2.2, bz - fz * 0.92); sg.rotation.y = Math.atan2(-fx, -fz); scene.add(sg);
     const b = { x0: bx - 0.8, x1: bx + 0.8, z0: bz - 0.8, z1: bz + 0.8, h: y0 + 2.55, kind: 'solid', isBox: true };
     City.boxes.push(b); Grid.add(b, b.x0, b.z0, b.x1, b.z1);
   },
@@ -60,8 +62,8 @@ const DrivingTest = {
     if (!S) return;
     const near = Math.hypot(Player.x - S.x, Player.z - S.z) < 160, open = this.isOpen();
     if (near && open && !this.staff) {
-      const p = Peds.spawnAt(S.x, S.z, { state: 'stand', tag: 'dmv', noMind: true, h: Math.atan2(-S.nx, -S.nz), look: fillLook({ shirt: '#e8e6e0', pants: '#2a2c30', collar: true, jacket: false, glasses: true, hat: false, carry: null, phone: false, backpack: false, wealth: 1 }) });
-      if (p) { p.standH = Math.atan2(-S.nx, -S.nz); p.timer = 1e9; p.curious = false; this.staff = p; }
+      const p = Peds.spawnAt(S.x, S.z, { state: 'stand', tag: 'dmv', noMind: true, h: Math.atan2(-S.fx, -S.fz), look: fillLook({ shirt: '#e8e6e0', pants: '#2a2c30', collar: true, jacket: false, glasses: true, hat: false, carry: null, phone: false, backpack: false, wealth: 1 }) });
+      if (p) { p.standH = Math.atan2(-S.fx, -S.fz); p.timer = 1e9; p.curious = false; this.staff = p; }
     } else if (this.staff && (!near || this.staff.removed) && !this.run) { if (!this.staff.removed) this.staff.remove(); this.staff = null; }
     if (near && !this.car && !this.run) {
       const C = S.car, v = Vehicles.spawn('compact', C.x, C.z, C.h, { parked: true, color: '#f2f2ee' });
