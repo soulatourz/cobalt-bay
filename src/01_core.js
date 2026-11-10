@@ -44,6 +44,8 @@ function defaultSave() {
     day: 4,
     perks: { turbo: false, armor: false, engine: false },
     jumps: [], tapes: [], races: {},
+    // street race nights (V68): how well the racers know you, wins, races, money made, cars won
+    sr: { rep: 0, wins: 0, races: 0, earned: 0, slips: 0 },
     exportWanted: 'sedan', exports: 0,
     stats: { stolen: 0, fares: 0, jumps: 0, km: 0, cuffed: 0, ko: 0, earned: 0, time: 0, kills: 0 },
     // units: an American city reads in miles per hour; fov is the base lens; shake scales camera shake and speed

@@ -435,7 +435,7 @@ const Game = {
     if (code === 'KeyM') { if (this.state === 'play') this.openMap(); else if (this.state === 'map') this.closeMap(); return; }
     if (this.state !== 'play') return;
     if ((code === 'KeyR' || code === 'KeyQ') && Player.vehicle && !Player.driveBy) Audio.nextStation();
-    if (code === 'KeyT' && !Wash.run && !Wash.tryStart() && !Fuel.tryFill() && !DriveThru.tryT() && !Wear.tryT()) this.toggleTaxi();
+    if (code === 'KeyT' && !Wash.run && !StreetRace.tryT() && !Wash.tryStart() && !Fuel.tryFill() && !DriveThru.tryT() && !Wear.tryT()) this.toggleTaxi();
   },
   toggleTaxi() {
     const v = Player.vehicle;
@@ -889,6 +889,7 @@ const Game = {
     Outfitter.update(dt);
     Heist.update(dt);
     Wash.update(dt);
+    StreetRace.update(dt);
     Vehicles.update(dt);
     Tow.update(dt);
     Parking.update(dt);
@@ -988,7 +989,8 @@ const Game = {
         // (at the meter beside your car: both)
         if (pp && hp === pp) prompt = `${pp} &nbsp; ${prompt}`;
       }
-    } else if (Player.vehicle && Wash.prompt(key)) prompt = Wash.prompt(key);
+    } else if (Player.vehicle && StreetRace.prompt(key)) prompt = StreetRace.prompt(key);
+    else if (Player.vehicle && Wash.prompt(key)) prompt = Wash.prompt(key);
     else if (Player.vehicle && Garages.prompt(key)) prompt = Garages.prompt(key);
     else if (Player.vehicle && Fuel.prompt(key)) prompt = Fuel.prompt(key);
     else if (Player.vehicle && DriveThru.prompt(key)) prompt = DriveThru.prompt(key);
@@ -1152,6 +1154,7 @@ async function boot(hotData) {
     Biz.init(); await Boot.breathe();
     // (playing together: connects in the background, if the page can)
     Coop.init();
+    StreetRace.init();
     Pickups.init(); await T('missions and city life');
     // shadow casting by area for the city-wide merged meshes (04ab_light)
     await Cull.scan(); await T('Cull.scan');
@@ -1199,7 +1202,7 @@ async function boot(hotData) {
       if (Game.state === 'play') DynRes.frame(rawDt, sim); else DynRes.reset(1.5);
     };
     requestAnimationFrame(frame);
-    window.__cb = { Game, Player, Vehicles, Peds, Police, Missions, City, Save, Time, Traffic, camera, renderer, scene, Input, HUD, CameraRig, Audio, FX, Humans, Bins, Crowds, Fight, Body, Post, World, Arsenal, WEAPONS, Shots, Pickups, Grenades, Holster, CarGuns, STORY, VTYPES, buildCarModel, CarModels, THREE, fillLook, LOOK_COP, Skills, Grid, pointFree, Heli, Spikes, Events, Sky, Atmos, Signals, LampMap, Flora, Facade, World, Homes, Dog, Estate, EST, Shops, Interiors, PHQ, PoliceHQ, HQLife, BASE, FortArroyo, BaseLife, Armor, Aircraft, Chute, CityLife, Brain, Mask, Banks, Beach, Swim, Voices, Underwater, SmallTalk, Weather, Umbrellas, Emergency, Casino, Resort, ResortLife, RES, Seats, Stadium, STADIUM, STAD, districtName, districtAt, Match, MATCH, WEEKDAYS, TrafficStops, TSTOP, nearestNode, nodeNeighbors, Signals, LOOK_COP_ref: LOOK_COP, Fuel, FUEL, StationsGfx, STN, FUEL_BRANDS, FUEL_PRICE, stationDriveAt, Money, MONEY, Metro, METRO, MetroRun, MetroGfx, Garages, GarageGfx, GAR, GARAGE_SITES, Dealer, DealerGfx, DEALER, Outfitter, Heist, HEIST, IN_F, Dirt, DIRT, Wash, WASH, WASH_G, Parking, PARKING, Tow, TOW, IMPOUND, DriveThru, DRIVE_MENU, DTH, DriveGfx, DRIVE_SITES, Wear, TYRE, Market, MarketGfx, MK, MarketArt, inMarket, KITCHEN, KitchenGfx, GROC, GROCERY, RECIPES, CURB, Barber, BarberArt, BARB, CUTS_M, CUTS_F, BEARDS, DYES, FADES, HAIR_SHADE, BEARD_CODE, HEAD_C, FADE_OK, pickCut, hatHair, hairStyleOf, BWORK, HP, SURF, surfaceAt, onRoad, Jewels, METALS, JEWEL_ITEMS, pickJewels, PD_W, PD_LOOK, J_WRL, CLOTH_ITEMS, CLOTH_SHOPS, CLOTH_COLS, OUTFITS, Tattoos, TAT, PeopleData, openTattoo, TAT_SPOTS, tatGet, tatSet, pickTattoos, Mods, MOD_BODY, MOD_COLORS, MOD_FINISH, modable, carSurf, Camps, CartPushers, Bodyguards, Buskers, Tourists, PoliceMemory, Instruments, Offices, BeatCops, Garbage, Deliveries, Construction, Tools, WorkCity, lineOfSight, blockAt, doorSpot, baseZone, groundHeight, inBaseArea, Art, ART, draw: () => Post.render(1 / 60), Cascades, DynRes, Cull, GpuOnly: typeof GpuOnly !== 'undefined' ? GpuOnly : null, floorAt, neighbourHeight, CityJobs, Acts, POSES, Meals, Seats, MEALS, Laundry, LaundryArt, LAUN, HOME_LAUNDRY, HomeLaundryGfx, LAUNDRY_PRICE, LAUNDRY_LINES, Cinema, CinemaArt, CinemaScreen, CinemaFilm, CN, CN_SHOWS, CN_FILMS, CN_PH, FILM_SHOTS, inCinema, inAuditorium, Bowling, BowlArt, BowlGfx, BowlPhys, BowlScore, BowlAim, BowlHUD, BowlSound, BW, BWP, PIN_SPOTS, BW_HOOKS, inBowl, bwLaneX, BW_RELEASE, BW_DELIVER_T, bwDeliverDist, bwDeliverPose, Hotel, HotelArt, HT, htFloorY, Pier, PierArt, PIER, pierDeckY, onPier, nearPier, Marina, MarinaArt, MARINA, marinaDeckY, onMarina, inMarinaWater, MARINA_BOATS, Boat, PIER_FOOD, PIER_PRIZES, PIER_GAMES, MealProps, Seats, Meals, htFloorAt, inHotel, inHotelTower, htSouthRoom, HOTEL_MINIBAR, HOTEL_ROOMSVC, HOTEL_BAR, Dating, People, PEOPLE_LINES, PEOPLE_DIRS, GUN_ORDER, Loot, LOOT, LOOT_SAL, LootSafeGfx, Chop, CHOP, Staff, STAFF, Household, HOUSE_STAFF, Mansion, EST, DATE_ACTS, DATE_ORDER, DATE_JOBS, Perks, Markers, Biz, BIZ, BIZ_ECON, BIZ_BIG, BIZ_UPS, BIZ_IDEAS, BIZ_EVENTS, P, NX, NZ, W, H, SEA_Z, BAY_X, BAY_QX, OLD_NX, OLD_NZ, V28_NX, SUPERS, landAt, eraAt, gridRoute, nodeValid, Coop, COOP };
+    window.__cb = { Game, Player, Vehicles, Peds, Police, Missions, City, Save, Time, Traffic, StreetRace, SRACE, camera, renderer, scene, Input, HUD, CameraRig, Audio, FX, Humans, Bins, Crowds, Fight, Body, Post, World, Arsenal, WEAPONS, Shots, Pickups, Grenades, Holster, CarGuns, STORY, VTYPES, buildCarModel, CarModels, THREE, fillLook, LOOK_COP, Skills, Grid, pointFree, Heli, Spikes, Events, Sky, Atmos, Signals, LampMap, Flora, Facade, World, Homes, Dog, Estate, EST, Shops, Interiors, PHQ, PoliceHQ, HQLife, BASE, FortArroyo, BaseLife, Armor, Aircraft, Chute, CityLife, Brain, Mask, Banks, Beach, Swim, Voices, Underwater, SmallTalk, Weather, Umbrellas, Emergency, Casino, Resort, ResortLife, RES, Seats, Stadium, STADIUM, STAD, districtName, districtAt, Match, MATCH, WEEKDAYS, TrafficStops, TSTOP, nearestNode, nodeNeighbors, Signals, LOOK_COP_ref: LOOK_COP, Fuel, FUEL, StationsGfx, STN, FUEL_BRANDS, FUEL_PRICE, stationDriveAt, Money, MONEY, Metro, METRO, MetroRun, MetroGfx, Garages, GarageGfx, GAR, GARAGE_SITES, Dealer, DealerGfx, DEALER, Outfitter, Heist, HEIST, IN_F, Dirt, DIRT, Wash, WASH, WASH_G, Parking, PARKING, Tow, TOW, IMPOUND, DriveThru, DRIVE_MENU, DTH, DriveGfx, DRIVE_SITES, Wear, TYRE, Market, MarketGfx, MK, MarketArt, inMarket, KITCHEN, KitchenGfx, GROC, GROCERY, RECIPES, CURB, Barber, BarberArt, BARB, CUTS_M, CUTS_F, BEARDS, DYES, FADES, HAIR_SHADE, BEARD_CODE, HEAD_C, FADE_OK, pickCut, hatHair, hairStyleOf, BWORK, HP, SURF, surfaceAt, onRoad, Jewels, METALS, JEWEL_ITEMS, pickJewels, PD_W, PD_LOOK, J_WRL, CLOTH_ITEMS, CLOTH_SHOPS, CLOTH_COLS, OUTFITS, Tattoos, TAT, PeopleData, openTattoo, TAT_SPOTS, tatGet, tatSet, pickTattoos, Mods, MOD_BODY, MOD_COLORS, MOD_FINISH, modable, carSurf, Camps, CartPushers, Bodyguards, Buskers, Tourists, PoliceMemory, Instruments, Offices, BeatCops, Garbage, Deliveries, Construction, Tools, WorkCity, lineOfSight, blockAt, doorSpot, baseZone, groundHeight, inBaseArea, Art, ART, draw: () => Post.render(1 / 60), Cascades, DynRes, Cull, GpuOnly: typeof GpuOnly !== 'undefined' ? GpuOnly : null, floorAt, neighbourHeight, CityJobs, Acts, POSES, Meals, Seats, MEALS, Laundry, LaundryArt, LAUN, HOME_LAUNDRY, HomeLaundryGfx, LAUNDRY_PRICE, LAUNDRY_LINES, Cinema, CinemaArt, CinemaScreen, CinemaFilm, CN, CN_SHOWS, CN_FILMS, CN_PH, FILM_SHOTS, inCinema, inAuditorium, Bowling, BowlArt, BowlGfx, BowlPhys, BowlScore, BowlAim, BowlHUD, BowlSound, BW, BWP, PIN_SPOTS, BW_HOOKS, inBowl, bwLaneX, BW_RELEASE, BW_DELIVER_T, bwDeliverDist, bwDeliverPose, Hotel, HotelArt, HT, htFloorY, Pier, PierArt, PIER, pierDeckY, onPier, nearPier, Marina, MarinaArt, MARINA, marinaDeckY, onMarina, inMarinaWater, MARINA_BOATS, Boat, PIER_FOOD, PIER_PRIZES, PIER_GAMES, MealProps, Seats, Meals, htFloorAt, inHotel, inHotelTower, htSouthRoom, HOTEL_MINIBAR, HOTEL_ROOMSVC, HOTEL_BAR, Dating, People, PEOPLE_LINES, PEOPLE_DIRS, GUN_ORDER, Loot, LOOT, LOOT_SAL, LootSafeGfx, Chop, CHOP, Staff, STAFF, Household, HOUSE_STAFF, Mansion, EST, DATE_ACTS, DATE_ORDER, DATE_JOBS, Perks, Markers, Biz, BIZ, BIZ_ECON, BIZ_BIG, BIZ_UPS, BIZ_IDEAS, BIZ_EVENTS, P, NX, NZ, W, H, SEA_Z, BAY_X, BAY_QX, OLD_NX, OLD_NZ, V28_NX, SUPERS, landAt, eraAt, gridRoute, nodeValid, Coop, COOP };
   } catch (err) {
     console.error(err);
     const m = $('loadMsg'); if (m) m.textContent = 'Something went wrong while building the city: ' + (err && err.message ? err.message : err);

@@ -188,6 +188,8 @@ const Traffic = {
     else if (ai.mode === 'air') Aircraft.autopilot(v, dt);
     // (V66: on the Bay Loop, along its lanes: 08b_freeway.js)
     else if (ai.mode === 'hwy') Freeway.drive(v, ai, dt);
+    // (V68: racing at a street race meet: 10zy_srace.js)
+    else if (ai.mode === 'srace') StreetRace.drive(v, ai, dt);
   },
   driveTraffic(v, ai, dt) {
     ai.panic = Math.max(0, ai.panic - dt);

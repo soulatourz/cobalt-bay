@@ -564,6 +564,7 @@ const Missions = {
     b.push(...Heist.blips());
     b.push(...Tow.blips());
     b.push(...DriveThru.blips());
+    b.push(...StreetRace.blips());
     b.push(...Wear.blips());
     for (const M of City.markets) b.push({ x: M.doorX, z: M.vest.z1 + 2, cart: true, color: '#5fbf6a', name: 'Harbor Fresh', desc: 'Groceries, open six till eleven. Carts by the doors.' });
     if (typeof Cinema !== 'undefined' && CN.seats.length) b.push({ x: CN.places.front.x, z: CN.places.front.z, film: true, color: '#ff6a7a', name: 'The Meridian', desc: Cinema.blipText() });
@@ -1114,6 +1115,7 @@ const Missions = {
     if (kind === 'courier') { HUD.mission('Bayline Couriers', ''); this.newDrop(j); }
     if (kind === 'race') this.startRace(j);
     if (CityJobs.handles(kind)) CityJobs.start(j);
+    if (StreetRace.handles(kind)) StreetRace.start(j);
     Audio.missionStart();
   },
   endJob(silent, reason) {
@@ -1127,6 +1129,7 @@ const Missions = {
     if (!silent && reason) HUD.toast(reason);
     if (j.kind === 'race') Game.holdControls = false;
     if (CityJobs.handles(j.kind)) CityJobs.end(j);
+    if (StreetRace.handles(j.kind)) StreetRace.end(j);
     setTimeout(() => this.refreshGivers(), 800);
   },
   ringPointAround(x, z, rmin, rmax) {
@@ -1181,6 +1184,7 @@ const Missions = {
     j.t += dt;
     const v = Player.vehicle;
     if (CityJobs.handles(j.kind)) { CityJobs.update2(j, dt); return; }
+    if (StreetRace.handles(j.kind)) { StreetRace.update2(j, dt); return; }
     if (j.kind === 'taxi') {
       if (!v || !v.t.taxi) { j.away = (j.away || 0) + dt; HUD.objective('Get back in your cab.'); if (j.away > 9) { this.endJob(false, 'Fares stopped'); } return; }
       j.away = 0;
