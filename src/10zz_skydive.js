@@ -212,9 +212,12 @@ const Skydive = {
     const a = p.anim;
     if (!s.chute) {
       // holding station on you: the instructor beside, the camera flyer out in front, a little above
-      const ang = CameraRig.yaw + s.off.a, tx = P.x + Math.sin(ang) * s.off.r, tz = P.z + Math.cos(ang) * s.off.r;
-      p.x = damp(p.x, tx, 1.2, dt); p.z = damp(p.z, tz, 1.2, dt);
-      s.y = R.phase === 'free' ? damp(s.y, P.y + s.off.up + Math.sin(Game.time * 0.9 + s.drift) * 0.4, 2.5, dt) : s.y - SKY.term * dt;
+      // (held relative to you, easing into place: they fall as fast as you do)
+      const ang = CameraRig.yaw + s.off.a;
+      if (s.rx === undefined) { s.rx = p.x - P.x; s.rz = p.z - P.z; s.ry = s.y - P.y; }
+      s.rx = damp(s.rx, Math.sin(ang) * s.off.r, 1.2, dt); s.rz = damp(s.rz, Math.cos(ang) * s.off.r, 1.2, dt);
+      s.ry = damp(s.ry, s.off.up + Math.sin(Game.time * 0.9 + s.drift) * 0.4, 1.5, dt);
+      if (R.phase === 'free') { p.x = P.x + s.rx; p.z = P.z + s.rz; s.y = P.y + s.ry; } else s.y -= SKY.term * dt;
       p.wantH = s.role === 'cam' ? Math.atan2(P.x - p.x, P.z - p.z) : P.h;
       a.over = POSES.skyArch; a.overW = 1;
       // (they open a little after you, or at 900 m)
