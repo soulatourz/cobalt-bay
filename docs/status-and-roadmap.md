@@ -872,7 +872,7 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 5. **V72, pickup basketball** on the neighbourhood courts. Shipped.
 6. **V73, a street food festival** in the Central Green at weekends. Shipped.
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
-8. After that, more of real life: a golf driving range, a dog of your own to walk, an airport with flights out, a zip line, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier is already in.
+8. After that, more of real life: a golf driving range, an airport with flights out, a zip line, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
