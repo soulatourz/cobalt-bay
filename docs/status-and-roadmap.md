@@ -6,10 +6,24 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V79: a hot-air balloon flight (November 2026)
+- **From Mirador Park**, at sunrise (6 till 8) and before sunset (5 till 7) when it's dry. A red, yellow, blue and white balloon stands inflated and tethered on the plaza by the fountain, its burner roaring now and then, with the pilot by the basket. E costs $150: the ropes come off, the burner roars and the ground falls away. You rise to 300 m and drift on a long, slow loop out over the city and back while you look about, then come down onto the plaza. The flight takes about three minutes, and half an hour goes by on the clock. E skips to the landing.
+- Tested: TESTED79
+
+### V78: Cars & Coffee (November 2026)
+- **Sunday mornings**, 8 till 1, on the street in Foundry Row where the races meet at night. A dozen cars are done up and lined along both curbs (paint and finishes, liveries, wheels, body kits, some lowered or with underglow), with their owners beside them. People walk the line looking them over, coffee in hand, and a coffee truck parks at the end ($4 a coffee).
+- **Show yours.** Drive in, pull up by the entry table and press T ($20). Your car is parked in the line. At noon the judges pick Best in Show. They score what the car is (the rarer and dearer the better), what's been done to it (the paint and its finish, a livery, the wheels, the body kit, the stance, underglow, tint) and how it's kept (dirt and dents cost points). Best in Show wins $1,000. Second and third get a mention.
+- Tested: TESTED78
+
+### V77: surfing at the Point (November 2026)
+- **The swell.** Off Sandline beach between the volleyball court and the jet ski hut, waves come in every 7 to 11 seconds. They rise as they near the beach and break from the west end, the white water peeling along them. Three locals sit out the back on their boards, ride the good waves in and paddle back out.
+- **You.** The Point Surf Shack ($25) lends you a board for the session. Lying on it, the movement keys paddle you out (Shift harder). As a wave comes up behind you, face the beach and paddle with it, and Space pops you up. Riding, W runs you along the shoulder ahead of the white water, S stalls so the curl catches you up (more points), and A and D take you up and down the face. The ride ends at the end of the wave or by the beach, or the white water wipes you out. Each ride is scored and your best is kept. E hands the board back. Open 7 till 7.
+- Tested: TESTED77
+
 ### V76: a zip line and a driving range (November 2026)
 - **The zip line.** From the top of the bungee tower on Sandline beach, a steel cable runs 160 m east down to a timber landing deck on the sand. E at the booth's second window costs $35: up the lift, clipped on, E and away. You hang under the trolley, getting quicker and quicker to about 70 km/h near the bottom, with the wind loud, until the brake catches you at the deck. Open 10 till 7.
 - **The Seaside Range.** On the sand west of the pier there are five hitting mats in a row facing the sea and a hut with someone in it, and out on the water are floating target greens at 50, 100, 150 and 200 m, each with a numbered flag. E at the hut buys a bucket of 20 balls ($15). On a mat, hold E and the meter fills and falls back. Let go at the top for a full drive, or earlier for a softer one, aimed where you're looking. The ball flies with a little backspin, then splashes into the sea or lands on a green ("On the 100!"). Your longest drive and the greens you've hit are kept. Open 8 till 8.
-- Tested: a new test, test/range.mjs (the zip line ride and the brake at the deck, the bucket of balls, a full drive out over the sea, a softer one onto the 50 green): 4 of 5 on its first run (the ride ended short of the speed and the spot the test wanted; both fixed, rerun pending).
+- Tested: a new test, test/range.mjs, 5 of 5: the zip line ride (up to about 65 km/h) and the brake at the deck, the bucket of balls, a full drive out over the sea, and a softer one onto the 50 green.
 
 ### V75: the driving test (November 2026)
 - **The test centre.** A DRIVER LICENSING booth on the sidewalk west of the Central Green, open weekdays 9 till 5, with the examiner in it and the test car parked at the curb: a white compact with STUDENT DRIVER on the roof.
@@ -878,7 +892,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 6. **V73, a street food festival** in the Central Green at weekends. Shipped.
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
-9. After that, more of real life: an airport with flights out, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier and a dog that comes out with you are already in.
+9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight.** Shipped.
+10. After that, more of real life: an airport with flights out, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
