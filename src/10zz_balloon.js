@@ -114,7 +114,9 @@ const Balloon = {
     return 0;
   },
   landed(skipped) {
-    const S = this.S;
+    const S = this.S, R = this.ride;
+    // (skipped: the rest of the flight's time goes by too)
+    if (R) Time.addHours(Math.max(0, 0.5 * (1 - R.t / BALLOON.dur)));
     this.ride = null;
     this.g.position.set(S.x, this.y0, S.z);
     if (this.pilot && !this.pilot.removed) { this.pilot.x = S.x + 1.4; this.pilot.z = S.z - 1.4; this.pilot.fixY = this.pilot.y = this.y0; }
