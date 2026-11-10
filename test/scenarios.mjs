@@ -3013,3 +3013,4 @@ export { whales } from './whales.mjs';
 export { yoga } from './yoga.mjs';
 export { fireworks } from './fireworks.mjs';
 export { karts } from './karts.mjs';
+export { thrill } from './thrill.mjs';
