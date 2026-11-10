@@ -6,6 +6,18 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V75: the driving test (November 2026)
+- **The test centre.** A DRIVER LICENSING booth on the sidewalk west of the Central Green, open weekdays 9 till 5, with the examiner in it and the test car parked at the curb: a white compact with STUDENT DRIVER on the roof.
+- **The written test.** E at the booth costs $45: five questions on the rules of the road (yellow lights, the limit, a police car behind you, a crossing with no lights, people crossing, changing lanes, drinking). Get four right and you go on to the road test.
+- **The road test.** A moment's dark and you're at the wheel with the examiner beside you. They take you a few blocks out and back, saying at each crossing whether to turn left, turn right or go straight on, with the route on the map. The limit's 50 km/h. Speeding, going up on the sidewalk or bumping into anything is marked against you, and three is the most you can have and still pass. Going through a red light or a real crash ends the test there and then. Bring the car back and stop by the booth to pass. The licence is kept in your save.
+- **Without one.** Until you've passed, a traffic ticket costs $200 more ("and no licence").
+- Tested: TESTED75
+
+### V74: karaoke nights (November 2026)
+- **In the lounges**, from 8 in the evening till 2: a little stage at the back with a pink edge, the lyrics on a screen over it, and a mic on a stand. People from the room get up and sing, some of them well and some not, over a backing track: drums, bass and chords. The words light up as they go, and the room claps at the end.
+- **Your turn.** E by the stage, pick one of four songs ($5) and you're up next: Neon Avenue, Paper Hearts, Highway Lights or Sunday Morning, all written for the game. On the stage the lyrics come up at the bottom of your screen. Press Space as each word lights up and you sing it, in tune when you're right on time. Words you're late on, early on or miss go red. At the end the room lets you know how it went (from "Someone at the bar winces" to "The whole bar's on its feet"), and your best score is kept. E hands the mic back early.
+- Tested: TESTED74
+
 ### V73: Taste of Cobalt Bay, a food festival (November 2026)
 - **Weekends in the Central Green**, Saturdays and Sundays from 11 till 10. Food stalls line both sides of the path running east from the middle of the park, under a yellow and red arch: Tacos El Sol, Dumpling House, Smoke & Oak BBQ, La Crêperie, Forno Pizza, the Ramen Bar, Gelato, Lemonade, Churros, Smash Burger, a beer tent and a coffee cart. Each has its own striped awning, its name over the counter, a lit menu board and someone serving. Picnic tables run down the path to the south, a DJ plays under a gazebo at the crossing, and strings of lights between the stalls come on as it gets dark. People queue at the stalls, wander from one to the next and stand about eating, busiest at lunch and in the evening. The map shows it on festival days.
 - **Eating your way round.** Walk up to a counter and E buys what they make: carnitas tacos, soup dumplings, a brisket sandwich, a crêpe, a wood-fired margherita, tonkotsu ramen, gelato, a lemonade, churros, a double smash burger, an IPA (it goes to your head) or an iced latte, each $5 to $14 and each doing you some good. Your first buy comes with a stamp card: try five different stalls in a day and the gelato's on the house. E at a picnic table sits you down.
@@ -859,7 +871,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 4. **V71, skydiving and adventure**: skydives from a helicopter over Sandline beach and a bungee tower on the sand. Shipped (a zip line later).
 5. **V72, pickup basketball** on the neighbourhood courts. Shipped.
 6. **V73, a street food festival** in the Central Green at weekends. Shipped.
-7. After that, more of real life: a gym in town, a golf driving range, a dog of your own to walk, fishing off the pier, an airport with flights out, a driving test, karaoke.
+7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
+8. After that, more of real life: a golf driving range, a dog of your own to walk, an airport with flights out, a zip line, a gym class in town (there are gyms already, with workouts and yoga). Fishing off the pier is already in.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
