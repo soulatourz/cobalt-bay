@@ -1,7 +1,7 @@
 // ============================================================
 // V86: a weekend on Palm Key (the island's layout: 02x_palmkey.js). Palm Key Air's seaplane is tied up at the end
 // of Lighthouse Marina's long pier: E there ($180, flights 7 in the morning till 7 at night) and you're in. It
-// taxis out, turns into the wind, roars across the water and lifts off, out over the bay and the open sea at three
+// taxis out, turns into the wind, roars across the water and lifts off, out over the bay and the open sea at two
 // hundred metres, the island coming up green and white in a turquoise ring, and lands in the lagoon and taxis in
 // to the jetty. About a minute and a half (half an hour on the clock); E skips to the landing. Look about with the
 // mouse while you fly.
@@ -10,7 +10,7 @@
 // in, other guests about, and the over-water bungalows: book one ($600) and sleep out over the water till
 // morning. The seaplane back goes from the jetty, the last one at half past seven.
 // ============================================================
-const PKAIR = { price: 180, hours: [7, 19.5], bungalow: 600, alt: 300, mine: 2, marina: { x: 1023.5, z: 1050, h: Math.PI, ask: { x: 1032.5, z: 1052 } } };
+const PKAIR = { price: 180, hours: [7, 19.5], bungalow: 600, alt: 190, mine: 2, marina: { x: 1023.5, z: 1050, h: Math.PI, ask: { x: 1032.5, z: 1052 } } };
 const PK_DRINKS = [
   { name: 'Coconut rum punch', price: 14, desc: 'In a coconut, with a paper umbrella', tipsy: 0.22, hp: 4 },
   { name: 'Mango smoothie', price: 8, desc: 'Mango, lime and ice', tipsy: 0, hp: 10 },
@@ -38,8 +38,8 @@ const PalmKey = {
     g.fillStyle = '#16323a'; g.font = '800 50px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PALM KEY AIR', 256, 52, 490);
     g.font = '600 26px "Barlow Semi Condensed", Arial, sans-serif'; g.fillText('SEAPLANE TO PALM KEY · 7AM – 7PM', 256, 92, 490);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65), new THREE.MeshBasicMaterial({ map: tex, color: 0xd8d8d8, side: THREE.DoubleSide }));
-    sg.position.set(1031.2, MARINA.y + 1.9, 1050.5); sg.rotation.y = -Math.PI / 2; scene.add(sg);
+    // (both faces, readable from the pier and from the water)
+    for (const s of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65), new THREE.MeshBasicMaterial({ map: tex, color: 0xd8d8d8 })); sg.position.set(1031.2 + s * 0.01, MARINA.y + 1.9, 1050.5); sg.rotation.y = s * Math.PI / 2; scene.add(sg); }
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 6), new THREE.MeshStandardMaterial({ color: 0x8a8e92, metalness: 0.6, roughness: 0.4 })); pole.position.set(1031.2, MARINA.y + 1.1, 1049.1); scene.add(pole);
   },
   // ---------- the island ----------
@@ -115,7 +115,7 @@ const PalmKey = {
     const bar = L.bar;
     B.box(bar.x0, bar.x1, gy + 0.25, gy + 1.1, bar.z0, bar.z1, _c('#8a6a42'), RM.wood);
     B.box(bar.x0 - 0.1, bar.x1 + 0.1, gy + 1.1, gy + 1.16, bar.z0 - 0.15, bar.z1 + 0.15, _c('#d8c8a0'), RM.wood);
-    B.box(bar.x0, bar.x1, gy + 1.5, gy + 2.6, bar.z0 - 1.6, bar.z0 - 1.3, _c('#6a4a2a'), RM.wood);
+    B.box(bar.x0, bar.x1, gy + 0.25, gy + 1.0, bar.z0 - 1.9, bar.z0 - 1.4, _c('#6a4a2a'), RM.wood);
     for (let k = 0; k < 7; k++) { const bx = bar.x0 + 0.5 + k * 1.5; B.cyl(bx, bar.z1 + 0.6, 0.2, 0.2, gy + 0.72, gy + 0.78, _c('#d8c8a0'), RM.wood, 10); B.cyl(bx, bar.z1 + 0.6, 0.04, 0.04, gy + 0.25, gy + 0.72, post, RM.metal, 5); }
     this.barAsk = { x: L.x, z: bar.z1 + 1.2 };
     // tables out front
@@ -192,7 +192,7 @@ const PalmKey = {
     put(L.x, bar.z0 - 0.8, 0, this.y0L + 0.25, null, { shirt: '#f2efe6', pants: '#2a2c30' });
     for (let k = 0; k < 4; k++) if (Math.random() < 0.8) put(bar.x0 + 0.5 + k * 3, bar.z1 + 0.6, Math.PI, this.y0L + 0.25, 'stool', { carry: 'cup' });
     // on the jetty, the pilot by the plane
-    put(PK.jetty.x - 1.2, PK.float.z1 - 1.5, -Math.PI / 2, PK.deck, null, { shirt: '#f2efe6', pants: '#16323a', hat: 'cap' });
+    put(PK.jetty.x + 1.9, PK.float.z0 + 1.2, -Math.PI / 2, PK.deck, null, { shirt: '#f2efe6', pants: '#16323a', hat: 'cap' });
     // out on the bungalows' decks
     for (const b of PK.bungalows) if (b.k !== PKAIR.mine && Math.random() < 0.5) put(b.deck.x0 + 1, b.z + rand(-0.8, 0.8), Math.PI / 2, PK.deck, Math.random() < 0.5 ? 'recline' : null, { shorts: true });
   },
@@ -284,7 +284,8 @@ const PalmKey = {
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const F = this.flight = { out, pts, cum, L: cum[cum.length - 1], s: 0, v: 0, y: 0, h: from.h, pitch: 0, roll: 0, src, dst, t: 0, yaw: 0, camP: 0.15, landed: false };
     // (where it leaves the water and where it touches down)
-    F.sUp = cum[2] + 230; F.sDown = cum[3] + 120; F.sCruise = F.sUp + 900; F.sDesc = cum[3] - 750;
+    F.sUp = cum[2] + 230; F.sDown = cum[3] + 120;
+    { const av = F.sDown - F.sUp; F.sCruise = F.sUp + av * 0.42; F.sDesc = F.sDown - av * 0.5; }
     src.visible = false;
     const g = F.g = this.makePlane(); scene.add(g); g.running = true;
     g.position.set(from.x, WATER_Y, from.z); g.rotation.y = from.h;

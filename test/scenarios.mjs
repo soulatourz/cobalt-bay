@@ -3015,3 +3015,4 @@ export { fireworks } from './fireworks.mjs';
 export { karts } from './karts.mjs';
 export { thrill } from './thrill.mjs';
 export { palmkey } from './palmkey.mjs';
+export { snorkel } from './snorkel.mjs';

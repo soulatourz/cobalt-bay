@@ -6,10 +6,28 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V87: snorkelling in Palm Key's lagoon (November 2026)
+- **Under the turquoise** off Palm Key's north and west beaches, the sand is dotted with coral heads: pink and orange brain corals, purple and yellow branching corals, sea fans. Schools of fish wheel round them (yellow tangs, blue chromis, striped sergeants, silver jacks, pink and orange ones) and scatter when you swim close, then drift back. A sea turtle cruises the lagoon in a slow loop, flippers beating, and a ray glides over the sand. The water here is clear and light blue-green, like a pool, and you can see a long way.
+- **The snorkel hut** on the north beach, west of the jetty, lends you a mask and fins ($20). With them on you can stay down three times as long and swim half as fast again under water. Wade in off the beach and dive (Ctrl). The gear goes back to the hut when you leave the island.
+- Tested: TESTED87
+
+### V86: Palm Key, an island by seaplane (November 2026)
+- **Palm Key** is a small tropical island two kilometres out to sea south of Sandline, about 350 m across: white sand all round, a low green hill in the middle, palms everywhere and a turquoise lagoon. On the north beach, facing the city, are the Palm Key Lodge (an open-sided thatched pavilion with its bar and tables), the seaplane jetty out into the lagoon, and loungers and umbrellas along the sand. Off the west beach a boardwalk runs out over the water to eight over-water bungalows on stilts with thatched roofs. Hammocks hang between the palms back from the east beach. Guests lie on the loungers, stand in the lagoon, sit at the bar and laze on their bungalow decks.
+- **Getting there.** Palm Key Air's seaplane is tied up at the end of Lighthouse Marina's long pier, 7 in the morning till 7 at night ($180). It taxis out, roars across the water and lifts off, out over the bay and the open sea at 190 m, the island coming up green and white in its turquoise ring. It lands in the lagoon and taxis in to the jetty. The flight takes about a minute and a half (half an hour on the clock), the view is yours to turn with the mouse, and E skips to the landing. The plane back goes from the end of the jetty, the last one at half past seven.
+- **On the island.** The bar (a coconut rum punch, a mango smoothie, a cold beer); a lounger to lie in the sun on while the afternoon goes by; a hammock in the shade; the lagoon to swim in. Book an over-water bungalow ($600) and sleep out over the water till morning.
+- Tested: TESTED86
+
+### V85: the Ironworks Thrill Park (November 2026)
+- **A roller coaster and a drop tower** in the yard south of the kart track (block 1,10), behind a fence, the coaster's red track and white supports over everything, with an IRONWORKS THRILL PARK sign over the station.
+- **The Ironclad**, a 213 m steel coaster ($15 at the booth by the station). From the station it rolls round onto the lift hill and climbs the chain to 22 m with a clack-clack under you and the city opening out. A turn along the top, then the first drop at fifty degrees (about 66 km/h at the bottom), a loop, an airtime hill, a banked turn and the brakes. You ride in the front seat with the view from your seat, the mouse to look about; the track banks into the turns and turns you upside down in the loop, with the wind and the screams. The train runs with other riders between your rides.
+- **The Anvil**, a 55 m drop tower in the corner ($12 at its own booth on the north side). The ring of seats rises slowly to the top with the whole city and the sea in front of you, waits there a few seconds too long, and lets go: a 30 m free fall (about 75 km/h) before the magnetic brakes catch it.
+- Open 10 in the morning till 11 at night.
+- Tested: TESTED85
+
 ### V84: Bayside Karting (November 2026)
 - **An outdoor kart track in the Ironworks**, where a yard and a warehouse were (block 1,9, near Sandline). A twisty 235 m circuit fills the block behind a chain-link fence: grey asphalt, red-and-white kerbs on the corners, walls of tyres along both sides, the start gantry with its lights over the long straight, and a booth on the street corner with the BAYSIDE KARTING sign. Open 10 in the morning till 10 at night.
 - **A race.** E at the booth ($25) gets you a helmet and a kart, and puts you at the back of a six-kart grid for four laps. The lights come on red, red, red, red, red, then green, and it's flat out: W to go, S to brake, A and D to steer. Hit the tyres and they bounce you back and cost you speed, and bumping the others costs whoever's behind. The other five drive the line, brake for the corners, keep to a lane each and go round anyone slower. Your lap, your place and your best lap are on the screen. At the end you get your place and best lap; your fastest lap ever, races and wins are kept. E pulls into the pits. While you race the clock runs slower.
-- Tested: TESTED84
+- Tested: test/karts.mjs, 7 of 7: the 235 m circuit with its tyre walls and the booth on the street; a race at the booth ($25); on the grid at the back with the lights coming on; a lap driven at the keys, inside the tyres and timed (about 27 s); the other five round the line and all on the track; across the line after the last lap for your place and best lap, kept; and back out by the booth with the karts put away.
 
 ### V83: fireworks over the bay (November 2026)
 - **Saturday nights at half past nine.** From about a quarter to nine people come down to Sandline beach and settle on the sand in twos and threes, sitting and standing, all looking out to sea, where a barge with racks of mortars and red lights is moored 230 m out. At 9:30 the shells go up: a thump from the water, sometimes a whistle, a trail of sparks climbing and the burst, with the bang reaching you a moment after the light. Twenty minutes of peonies in every colour, two-colour peonies, gold willows that hang and drip, rings, palms, crossettes that split again, crackling glitter, hearts and white salutes, with the sky lighting up at each one. After a short pause comes the finale, three and four at once, and then the beach cheers and claps.
@@ -917,8 +935,8 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 7. **V74, karaoke** in the lounges, and **V75, the driving test**. Shipped.
 8. **V76, a zip line and a driving range** at the beach. Shipped.
 9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
-10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting.** Shipped.
-11. After that, more of real life: an airport with flights out, a gym class in town (there are gyms already, with workouts and yoga), an aquarium, kayaks and paddleboards. Fishing off the pier and a dog that comes out with you are already in.
+10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there.** Shipped.
+11. After that, more of real life: a gym class in town (there are gyms already, with workouts and yoga), an aquarium, kayaks and paddleboards. Fishing off the pier and a dog that comes out with you are already in.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

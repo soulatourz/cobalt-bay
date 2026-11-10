@@ -32,7 +32,7 @@ export async function palmkey({ ev, shot, step }) {
     if (!s.act) { ended = true; break; }
   }
   const p2 = await ev(() => { const cb = window.__cb, PK = cb.PK; return { d: Math.round(Math.hypot(cb.Player.x - PK.jetty.x, cb.Player.z - PK.float.z0)), y: +cb.Player.y.toFixed(2), trips: cb.Save.d.palmkey && cb.Save.d.palmkey.trips, built: cb.PalmKey.built, peds: cb.PalmKey.peds.length }; });
-  ok('up over the sea and down in the lagoon, out on the jetty; guests about', ended && maxY > 250 && p2.d < 8 && p2.trips === 1 && p2.built && p2.peds > 10, { maxY: Math.round(maxY), ...p2 });
+  ok('up over the sea and down in the lagoon, out on the jetty; guests about', ended && maxY > 150 && p2.d < 8 && p2.trips === 1 && p2.built && p2.peds > 10, { maxY: Math.round(maxY), ...p2 });
   await ev(() => { const cb = window.__cb; cb.HUD.bigT = 0; cb.HUD.el.big.hidden = true; cb.CameraRig.yaw = Math.PI - 0.1 + Math.PI; cb.CameraRig.pitch = 0.08; });
   await step(1);
   await shot('island-jetty');

@@ -90,7 +90,7 @@ const Swim = {
     // speed: a fast crawl costs stamina like sprinting does
     P.updateStamina(dt, can && inp.sprint && wl > 0.1 && !sw.under);
     const fast = P.sprinting && !sw.under;
-    const top = sw.under ? SWIM.under : fast ? SWIM.fast : SWIM.slow;
+    const top = sw.under ? SWIM.under * (Snorkel.gear ? 1.5 : 1) : fast ? SWIM.fast : SWIM.slow;
     const tvx = wx * top, tvz = wz * top;
     const acc = wl > 0.1 ? (fast ? 2.4 : 1.8) : 1.1;
     P.vx = damp(P.vx, tvx, acc, dt); P.vz = damp(P.vz, tvz, acc, dt);
@@ -129,7 +129,7 @@ const Swim = {
     sw.pelvis = Math.max(sw.pelvis, floorP);
     P.y = sw.pelvis - 0.96 * S;
     // breath: it runs down under water (longer with stamina), and comes back fast at the surface
-    const airSec = SWIM.air * (1 + (Save.d.skills.stamina || 0) / 100);
+    const airSec = SWIM.air * (1 + (Save.d.skills.stamina || 0) / 100) * (Snorkel.gear ? 3 : 1);
     if (sw.under) {
       sw.breath = Math.max(0, sw.breath - dt / airSec);
       if (sw.breath <= 0) { P.hurt(dt * 9, 'drown'); if (Game.over) return; HUD.hint('drown', 'Out of air! Space to get up to the surface.'); }
@@ -311,7 +311,8 @@ const Underwater = {
     const cp = camera.position, W = swimWater(cp.x, cp.z);
     const below = !!W && cp.y < W.ws - 0.04 && cp.y > W.floor - 0.5;
     this.sea = !!(W && W.sea);
-    this.pool = !!(W && W.pool);
+    // (Palm Key's lagoon is clear like a pool: light and blue-green, and you see a long way)
+    this.pool = !!(W && W.pool) || (this.sea && nearPalmKey(cp.x, cp.z, 120));
     this.set(below);
     if (this.on) this.ceiling.visible = this.sea;
   },
