@@ -155,7 +155,7 @@ const Hoops = {
     const mate = this.players().find(q => q !== p && this.teamOf(q) === v.team);
     if (v.drive && dist < 1.7) { this.shoot(p); v.drive = false; return; }
     const r = Math.random();
-    if ((open > 1.6 && dist < 7.5 && r < 0.45) || g.shotT > 6) { this.shoot(p); return; }
+    if ((open > 1.1 && dist < 7.5 && r < 0.4) || (dist < 3 && r < 0.6) || g.shotT > 4) { this.shoot(p); return; }
     if (r < 0.35 && !v.drive && open > 0.9) { v.drive = true; return; }
     if (mate && r < 0.75 && this.openness(mate) > 1.2) { this.pass(p, mate); return; }
     // (move somewhere new on the perimeter)
@@ -189,8 +189,8 @@ const Hoops = {
     const B = this.ball, R = this.court.rim, g = this.game;
     const dist = Math.hypot(p.x - R.x, p.z - R.z), open = this.openness(p), skill = p === Player ? 1 + (this.myTiming || 0) : p.hp.skill;
     const layup = dist < 1.8;
-    let pr = layup ? 0.7 : clamp(0.66 - 0.055 * dist, 0.12, 0.6);
-    if (open < 1.2) pr -= layup ? 0.2 : 0.18;
+    let pr = layup ? 0.72 : clamp(0.68 - 0.045 * dist, 0.2, 0.62);
+    if (open < 1.0) pr -= layup ? 0.18 : 0.12;
     pr *= skill;
     const make = Math.random() < pr, two = dist > HOOPS.arc;
     // aim: dead centre for a make, off the front or the back of the rim for a miss
