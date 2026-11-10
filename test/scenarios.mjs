@@ -3002,3 +3002,4 @@ export { concert } from './concert.mjs';
 export { skydive } from './skydive.mjs';
 export { hoops } from './hoops.mjs';
 export { fest } from './fest.mjs';
+export { karaoke } from './karaoke.mjs';

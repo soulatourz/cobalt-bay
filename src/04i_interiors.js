@@ -722,6 +722,17 @@ const INTERIOR_FITS = {
     }
     B.gl.box(W - 0.06, W - 0.03, 2.75, 2.8, -D + 0.5, -1.0, _ic(lounge ? '#ff3aa8' : '#ff7a2a').multiplyScalar(2.5), [1, 0]);
     f.pendants = [[bx1 + 0.3, -D * 0.3], [bx1 + 0.3, -D * 0.6], [W - 0.6, -D * 0.5]];
+    // (V74: a lounge has karaoke nights: a little stage at the back, a screen over it, a mic on a stand)
+    if (lounge && W >= 4.6 && D >= 6) {
+      const sx0 = 2.6, sx1 = W - 1.2, sz0 = -D + 0.12, sz1 = -D + 1.35, mx = (sx0 + sx1) / 2;
+      pb.box(sx0, sx1, IN_F, IN_F + 0.22, sz0, sz1, _ic('#1a1418'), [0.6, 0]);
+      B.gl.box(sx0, sx1, IN_F + 0.2, IN_F + 0.22, sz1 - 0.02, sz1 + 0.005, _ic('#ff3aa8').multiplyScalar(1.8), [1, 0]);
+      pb.box(mx - (sx1 - sx0) / 2 + 0.1, mx + (sx1 - sx0) / 2 - 0.1, IN_F + 1.15, IN_F + 2.35, -D + 0.02, -D + 0.07, _ic('#0a0a0c'), [0.5, 0]);
+      pb.cyl(mx, sz1 - 0.35, 0.11, 0.11, IN_F + 0.22, IN_F + 0.24, _ic('#141416'), RM.metal, 8);
+      pb.cyl(mx, sz1 - 0.35, 0.012, 0.012, IN_F + 0.22, IN_F + 1.6, _ic('#141416'), RM.metal, 5);
+      f.kara = { x0: sx0, x1: sx1, z0: sz0, z1: sz1, mic: { x: mx, z: sz1 - 0.55 }, screen: { x: mx, y: IN_F + 1.75, z: -D + 0.08, w: (sx1 - sx0) - 0.3, h: 1.1 } };
+      f.spots.push({ x: mx, z: sz1 + 0.9, r: 1.5, text: () => Karaoke.spotText(), fn: sp => Karaoke.ask(sp && sp.rec) });
+    }
     wallPic(B.ar, ATLAS_CELL.poster, W - 0.02, 1.7, -0.9, 0.8, 0.45, '-x');
   },
   club(B, W, D, R, s, f) {

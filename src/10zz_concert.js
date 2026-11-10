@@ -1121,7 +1121,7 @@ varying vec3 vFanCol; varying float vPhone;`)
     }
   },
   // a sung note: a buzz shaped into a vowel, with a little vibrato
-  voice(t, midi, dur, vol, i) {
+  voice(t, midi, dur, vol, i, out) {
     const c = Audio.ctx, R = this.au, f = this.mtof(midi);
     const V = [[730, 1090, 2440], [570, 840, 2410], [530, 1840, 2480], [300, 870, 2240], [660, 1720, 2410]][i % 5];
     const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.97, t); o.frequency.linearRampToValueAtTime(f, t + 0.05);
@@ -1132,7 +1132,7 @@ varying vec3 vFanCol; varying float vPhone;`)
       const bg = c.createGain(); bg.gain.value = [1.6, 1.0, 0.5][j];
       o.connect(bp); bp.connect(bg); bg.connect(g);
     }
-    g.connect(R.bus);
+    g.connect(out || R.bus);
     o.start(t); lfo.start(t); o.stop(t + dur + 0.12); lfo.stop(t + dur + 0.12);
   },
   // the last chord, rung out, and the drums' fill into it
