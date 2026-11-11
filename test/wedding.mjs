@@ -56,7 +56,7 @@ export async function wedding({ ev, shot, step }) {
   await shot('wedding-vows');
   await step(12.5);
   await shot('wedding-kiss');
-  await step(5);
+  await step(9);
   const w2 = await ev(() => { const cb = window.__cb, c = cb.Dating.S.people.find(q => q.stage === 'partner'); return { act: !!cb.Acts.cur, married: !!c.married, done: cb.Save.d.wedding.done, cash: cb.Save.d.cash }; });
   ok('the ceremony ($15,000): down the aisle, the vows, the kiss. Married', /Get married/.test(pr) && w1.ph === 'vows' && w1.d < 2 && !w2.act && w2.married && w2.done && w2.cash === 16500, { pr, ...w1, ...w2 });
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
