@@ -15,7 +15,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - **The driving test**: the booth has a real window with glass. You can see the examiner at a desk with a screen, and there's a counter and a queue rope.
 - **Fireworks**: a fuller show, two or three at a time across a sky nearly four times wider, then a finale barrage that builds. Each burst lights up the bay below it.
 - **Boats and jet skis**: a fine white spray and a rooster tail at speed instead of grey puffs.
-- Tested: TESTED96
+- Tested: every experience run again and its screenshots looked over. Passing: the beach 14/14, the concert 20/20, skydiving and the bungee 11/11, the driving test 5/5, the Beach Run 4/4, yoga 4/4, karting 7/7, the thrill park 7/7, Palm Key 7/7, fireworks 5/5, street races 14/14, the party and the cruise 16/16, the gas station 13/13, the car wash 19/19, the drive-thru 6/6; the pier, the marina, the cinema, bowling and the hotel run clean. Also fixed: the seaplane rebuilt (it was blocks); the house party's lights brought down, with coloured pools and glitter-ball flecks; swimwear on a jet ski.
 
 ### V95: the realism pass (November 2026)
 Asked for on November 11: "the basketball experience is not that good and realistic: I don't see the basket, they are not running correctly, they are not stealing the ball", and "not just basketball, you need to do that with everything".
