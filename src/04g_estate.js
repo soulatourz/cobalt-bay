@@ -242,7 +242,7 @@ const Estate = {
     this.intMat.customProgramCacheKey = () => 'estInt';
     add(inn, this.intMat);
     const woodTex = makeWoodTexture();
-    const wm = pbrMaterial({ key: 'estW', map: woodTex, mat: { envMapIntensity: 0.6 } });
+    const wm = this.woodMat = pbrMaterial({ key: 'estW', map: woodTex, mat: { envMapIntensity: 0.6 } });
     woodTex.repeat.set(0.5, 0.5);
     const baseW = wm.onBeforeCompile;
     wm.onBeforeCompile = sh => { baseW(sh); sh.uniforms.uIntL = ilight; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uIntL;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.8, 0.6) * uIntL;'); };
@@ -278,7 +278,7 @@ const Estate = {
     { const R = mulberry32(808), pts = [], by = CY - 0.9;
       for (let i = 0; i < 420; i++) { const a = R() * TAU, onFloor = R() < 0.6, r = onFloor ? 1.5 + R() * 11 : 10 + R() * 2; pts.push(Math.cos(a) * r, onFloor ? FY + 0.03 - by : (R() * (CY - FY - 0.6) + 0.3 + FY - by), Math.sin(a) * r); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-      const fleck = this.flecks = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const fleck = this.flecks = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.11, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g2 = c.getContext('2d'), rg = g2.createRadialGradient(16, 16, 1, 16, 16, 16); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })(), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
       fleck.position.set(248, by, -176); fleck.frustumCulled = false; this.partyGroup.add(fleck); }
     this.gymKit(GY);
     {
@@ -576,7 +576,8 @@ const Estate = {
     if (!this.partyGroup) return;
     this.partyGroup.visible = !!partyOn;
     // (a party's lit low: the room lights down, the colour and the glitter doing the work)
-    if (partyOn && this.intLight) this.intLight.value *= 0.3;
+    if (partyOn && this.intLight) this.intLight.value *= 0.12;
+    { const k = partyOn ? 0.15 : 1; if (this.intMat) this.intMat.envMapIntensity = 0.55 * k; if (this.woodMat) this.woodMat.envMapIntensity = 0.6 * k; }
     if (partyOn) {
       if (this.flecks) { this.flecks.rotation.y = -t * 0.8; this.flecks.material.opacity = 0.55 + 0.3 * Math.sin(t * 3.1); }
       const D = EST.dance;
