@@ -26,16 +26,27 @@ const Bonfire = {
     }
     this.mesh = new THREE.Mesh(B.build(), pbrMaterial({ key: 'bonfire' })); this.mesh.castShadow = true; this.mesh.visible = false; scene.add(this.mesh);
     // the glow on the sand round the fire
-    const gm = new THREE.Mesh(new THREE.CircleGeometry(7, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const gc = document.createElement('canvas'); gc.width = gc.height = 128; const g2 = gc.getContext('2d'), rg = g2.createRadialGradient(64, 64, 4, 64, 64, 64);
+    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,0.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, 128, 128);
+    const gm = new THREE.Mesh(new THREE.CircleGeometry(7, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff8a3a, map: new THREE.CanvasTexture(gc), transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
     gm.position.set(x, y0 + 0.04, z); gm.visible = false; scene.add(gm); this.glow = gm;
   },
   update(dt) {
+    this.washOn = false;
     if (!this.mesh) return;
     const near = Math.hypot(Player.x - BONFIRE.x, Player.z - BONFIRE.z) < 250, on = (near && this.isOn()) || !!this.sit;
     if (on !== this.built) { this.built = on; this.mesh.visible = this.glow.visible = on; if (on) this.spawn(); else this.clear(); }
     if (!this.built) return;
     // the flames, the sparks, the smoke
-    for (let i = 0; i < 4; i++) FX.fire(BONFIRE.x + rand(-0.3, 0.3), this.y0 + 0.3, BONFIRE.z + rand(-0.3, 0.3), 1.3);
+    // (flames licking up off the logs, not a ball of light: a few at a time, smaller near the edge)
+    for (let i = 0; i < 2; i++) { const a = rand(0, TAU), r = rand(0, 0.35); FX.fire(BONFIRE.x + Math.cos(a) * r, this.y0 + 0.25 + rand(0, 0.25), BONFIRE.z + Math.sin(a) * r, 0.75 - r * 0.8); }
+    // the firelight: the one shared spotlight, hung over the fire, flickering warm on the faces round it
+    this.washOn = false;
+    if (Math.hypot(Player.x - BONFIRE.x, Player.z - BONFIRE.z) < 60 && !Player.vehicle && (typeof Concert === 'undefined' || !Concert.washOn) && (typeof Karaoke === 'undefined' || !Karaoke.washOn)) {
+      const sp = Vehicles.spot; sp.position.set(BONFIRE.x, this.y0 + 1.1, BONFIRE.z); sp.target.position.set(BONFIRE.x, this.y0 - 3, BONFIRE.z); sp.target.updateMatrixWorld();
+      sp.angle = 1.45; sp.penumbra = 0.9; sp.distance = 14; sp.decay = 1.4; sp.color.setRGB(1, 0.55, 0.22);
+      sp.intensity = 14 + Math.sin(Game.time * 11) * 2.5 + Math.sin(Game.time * 27) * 1.5 + rand(-1, 1); this.washOn = true;
+    }
     if (Math.random() < dt * 6) FX.sparks(BONFIRE.x, this.y0 + 1.2, BONFIRE.z, 3);
     if (Math.random() < dt * 3) FX.smokeSys.emit(BONFIRE.x + rand(-0.3, 0.3), this.y0 + 1.6, BONFIRE.z + rand(-0.3, 0.3), rand(-0.2, 0.2), rand(0.8, 1.4), rand(-0.2, 0.2), rand(3, 5), 0.8, 3, 0.22, 0.2, 0.2, 0.3, 0.3, -0.1);
     this.glow.material.opacity = 0.18 + Math.sin(Game.time * 9) * 0.03 + Math.sin(Game.time * 23) * 0.02;

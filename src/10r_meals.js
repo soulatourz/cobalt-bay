@@ -337,7 +337,7 @@ const Meals = {
   prompt(key) {
     const s = this.spot();
     if (!s) return null;
-    return `${key('E')} ${s.kind === 'lounger' || s.kind === 'towel' ? 'Lie in the sun' : s.kind === 'stool' ? 'Take a stool' : s.kind === 'tub' ? 'Get in the hot tub' : 'Sit down'}`;
+    return `${key('E')} ${s.kind === 'lounger' || s.kind === 'towel' ? (Time.night > 0.5 ? 'Lie down' : Weather.rain > 0.2 || Weather.cloud > 0.7 ? 'Lie down' : 'Lie in the sun') : s.kind === 'stool' ? 'Take a stool' : s.kind === 'tub' ? 'Get in the hot tub' : 'Sit down'}`;
   },
   interact() {
     const s = this.spot();
