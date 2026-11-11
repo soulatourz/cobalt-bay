@@ -58,10 +58,10 @@ const MiniGolf = {
       if (H.mill) { const c = P(H.mill); mill = { x: c.x, z: c.z }; B.box(c.x - 0.5, c.x + 0.5, FY, FY + 1.8, c.z - 0.45, c.z - 0.05, _c('#f2efe6'), RM.stucco); B.box(c.x - 0.6, c.x + 0.6, FY + 1.8, FY + 2.1, c.z - 0.5, c.z, _c('#c8302a'), RM.paint); }
       // (the volcano for real: a rock cone beside the hole, lava down its sides, smoking)
       if (H.volcano) { const vc = P([13.6, 4.6]); volc.deco = { x: vc.x, z: vc.z, y: y0 + 3.0 }; B.cyl(vc.x, vc.z, 1.3, 0.35, y0, y0 + 3.0, _c('#4a3a32'), RM.conc, 14); B.cyl(vc.x, vc.z, 0.36, 0.3, y0 + 3.0, y0 + 3.02, _c('#ff5a1a'), RM.plastic, 10); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + 0.4; B.obox(vc.x + Math.cos(a) * 0.82, vc.z + Math.sin(a) * 0.82, 0.14, 0.06, y0 + 0.4, y0 + 2.9, -a + Math.PI / 2, _c('#ff6a1a'), RM.plastic); } B.cyl(volc.x, volc.z, volc.r * 0.7, 0.3, FY + 0.18, FY + 0.32, _c('#7a5a44'), RM.fabric, 18); }
-      // rocks at the corners of the hole, a flower bed by the tee
+      // rocks at the corners of the hole, flowers along its sides
       const RR = mulberry32(k * 97 + 11);
       for (const [cx, cz] of [[0.6, 0.6], [14.4, 0.6], [0.6, 14.4], [14.4, 14.4]]) { const q = P([cx, cz]); for (let n = 0; n < 3; n++) B.geo(new THREE.IcosahedronGeometry(0.25 + RR() * 0.3, 0), new THREE.Matrix4().makeRotationY(RR() * 3).setPosition(q.x + (RR() - 0.5) * 0.9, y0 + 0.15, q.z + (RR() - 0.5) * 0.9), _c(['#8a8478', '#6a645c', '#a09888'][n]), RM.conc); }
-      for (let n = 0; n < 7; n++) B.geo(new THREE.SphereGeometry(0.12, 6, 4), new THREE.Matrix4().makeTranslation(tee.x + 0.9 + (RR() - 0.5) * 0.4, y0 + 0.12, tee.z + (n - 3) * 0.22), _c(['#e8323a', '#f2c12e', '#f27ab8', '#ffffff'][n % 4]), RM.fabric);
+      for (let n = 0; n < 10; n++) { const q = P([[0.6, 14.4][n % 2], 4 + (n >> 1) * 1.6]); B.geo(new THREE.SphereGeometry(0.12, 6, 4), new THREE.Matrix4().makeTranslation(q.x + (RR() - 0.5) * 0.3, y0 + 0.12, q.z + (RR() - 0.5) * 0.4), _c(['#e8323a', '#f2c12e', '#f27ab8', '#ffffff'][n % 4]), RM.fabric); }
       // the hole's number on a little post by the tee
       B.box(tee.x + 0.6, tee.x + 0.66, y0, y0 + 0.9, tee.z + 0.3, tee.z + 0.36, wood, RM.wood);
       return { k, H, ox, oz, segs, bump, cup, cupY, tee, pond, volc, mill };
