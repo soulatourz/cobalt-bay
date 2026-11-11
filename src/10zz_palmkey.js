@@ -168,7 +168,7 @@ const PalmKey = {
     // the high wing: tapered, a rounded leading edge, teal tips; struts down to the fuselage
     put(new THREE.BoxGeometry(12.8, 0.13, 1.5), 0, 3.02, 0.9, 0, 0, 0, 1, 1, 1, wh, RM.paint);
     put(new THREE.CylinderGeometry(0.075, 0.075, 12.8, 10), 0, 3.02, 1.65, 0, 0, Math.PI / 2, 1, 1, 1, wh, RM.paint);
-    for (const sd of [-1, 1]) { put(new THREE.BoxGeometry(0.9, 0.15, 1.65), sd * 6.0, 3.02, 0.92, 0, 0, 0, 1, 1, 1, tl, RM.paint); put(new THREE.CylinderGeometry(0.035, 0.035, 3.1, 6), sd * 1.8, 2.25, 0.9, 0, 0, sd * 1.05, 1, 1, 1, dk, RM.metal); }
+    for (const sd of [-1, 1]) { put(new THREE.BoxGeometry(0.9, 0.15, 1.65), sd * 6.0, 3.02, 0.92, 0, 0, 0, 1, 1, 1, tl, RM.paint); put(new THREE.CylinderGeometry(0.035, 0.035, 2.85, 6), sd * 1.95, 2.3, 0.9, 0, 0, -sd * 1.05, 1, 1, 1, dk, RM.metal); }
     // the tail: the stabiliser, the fin (swept, teal)
     put(new THREE.BoxGeometry(4.0, 0.08, 0.9), 0, 2.32, -6.0, 0, 0, 0, 1, 1, 1, wh, RM.paint);
     { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(1.5, 0); sh.lineTo(0.5, 1.5); sh.lineTo(-0.1, 1.5); sh.lineTo(0, 0); put(new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(0.04, 0, 0), 0, 2.4, -6.6, 0, 0, 0, 1, 1, 1, tl, RM.paint); }
