@@ -61,11 +61,11 @@ const Whales = {
       if (w.ph === 'deep') {
         // under: up again somewhere a while later, often closer to the boat
         if (w.t <= 0) {
-          if (dBoat > 160) { const a = Math.atan2(bx - w.x, bz - w.z); w.x += Math.sin(a) * rand(30, 70); w.z += Math.cos(a) * rand(30, 70); }
+          if (dBoat > 90) { const a = Math.atan2(bx - w.x, bz - w.z), go = dBoat - rand(35, 75); w.x += Math.sin(a) * go; w.z += Math.cos(a) * go; }
           w.ph = 'surface'; w.t = rand(14, 24); w.blowT = 0.5; w.g.visible = true;
           // (now and then, once a trip, a breach, if it's close enough to see)
           if (!this.breachDone && dBoat < 170 && Math.random() < 0.45) { w.ph = 'breach'; w.t = 3.2; this.breachDone = true; }
-          if (dBoat < 220) { this.seen++; HUD.toast(w.ph === 'breach' ? 'A breach! Right out of the water' : pick(['Whale! Over there', 'A blow on the water: there she is', 'Humpback, coming up'])); }
+          if (dBoat < 220) { this.seen++; this.look = { w, t: 5 }; HUD.toast(w.ph === 'breach' ? 'A breach! Right out of the water' : pick(['Whale! Over there', 'A blow on the water: there she is', 'Humpback, coming up'])); }
         }
       } else if (w.ph === 'surface') {
         // at the surface: the back, a blow every so often
@@ -90,6 +90,13 @@ const Whales = {
       if (w.ph !== 'breach') w.g.rotation.z = 0;
       w.g.userData.tail.rotation.x = -tailUp;
     }
+    // everyone on deck turns to look: the view swings round to it (unless you're looking about yourself)
+    const L = this.look;
+    if (L && Acts.cur && (L.t -= dt) > 0 && L.w.g.visible) {
+      const want = Math.atan2(Player.x - L.w.x, Player.z - L.w.z);
+      let d = want - CameraRig.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      CameraRig.yaw += d * Math.min(1, dt * 1.6); CameraRig.pitch += (0.04 - CameraRig.pitch) * Math.min(1, dt * 1.2);
+    } else if (L && L.t <= 0) this.look = null;
   },
   // the blow: a column of spray up from the head, and a whoosh across the water
   blow(w, d) {
