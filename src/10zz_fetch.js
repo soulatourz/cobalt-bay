@@ -17,7 +17,9 @@ const Fetch = {
     return false;
   },
   can() { const P = Player; return !this.ball && Dog.mesh && Dog.state === 'follow' && !P.vehicle && P.state === 'foot' && !Acts.cur && Math.hypot(Dog.x - P.x, Dog.z - P.z) < 7 && this.roomy(P.x, P.z) && this.roomy(Dog.x, Dog.z); },
-  prompt(key) { return this.can() ? `${key('E')} Throw the ball for Rocco` : null; },
+  // (close by him, T still sends him home)
+  prompt(key) { if (!this.can()) return null; const near = Math.hypot(Dog.x - Player.x, Dog.z - Player.z) < 2; return `${key('E')} Throw the ball for Rocco${near ? `  ·  ${key('T')} Send him home` : ''}`; },
+  tryT() { if (!this.can() || Math.hypot(Dog.x - Player.x, Dog.z - Player.z) >= 2) return false; Dog.toggle(); return true; },
   interact() {
     if (!this.can()) return false;
     const P = Player, yaw = CameraRig.yaw + Math.PI, d = rand(14, 22), dir = yaw + rand(-0.08, 0.08);
