@@ -372,7 +372,7 @@ function genCity() {
     // (V85: the thrill park, 10zz_thrill.js, the same)
     if (typeof THRILL_SITES !== 'undefined' && THRILL_SITES[key]) { scratch(() => old(dch)); Thrill.site = { bi, bj, x0, x1, z0, z1 }; continue; }
     // (V92: the mini golf, 10zz_minigolf.js, the same)
-    if (typeof MINIGOLF_SITES !== 'undefined' && MINIGOLF_SITES[key]) { scratch(() => old(dch)); MiniGolf.site = { bi, bj, x0, x1, z0, z1 }; continue; }
+    if (typeof MINIGOLF_SITES !== 'undefined' && MINIGOLF_SITES[key]) { scratch(() => old(dch)); MiniGolf.site = { bi, bj, x0, x1, z0, z1 }; { const R2 = mulberry32(9071); for (const gx of [19.2, 37.7]) for (const gz of [8, 27, 45]) tree(x0 + gx + R2() * 0.6, z0 + gz + R2() * 3, 1.0 + R2() * 0.35, 1, R2); for (const gz of [19.2, 37.7]) for (const gx of [8, 45]) tree(x0 + gx + R2() * 3, z0 + gz + R2() * 0.6, 0.9 + R2() * 0.3, 1, R2); } continue; }
     old(dch);
   }
 

@@ -56,6 +56,12 @@ const MiniGolf = {
       if (H.pond) { const [a, b, c, d] = H.pond; pond = { x0: ox + a, x1: ox + b, z0: oz + c, z1: oz + d }; B.box(pond.x0, pond.x1, y0, y0 + 0.04, pond.z0, pond.z1, _c('#2a7ab8'), RM.glass); }
       if (H.volcano) { const [x, z, r] = H.volcano, c = P([x, z]); volc = { x: c.x, z: c.z, r }; B.cyl(c.x, c.z, r, 0.25, FY, FY + 0.35, _c('#6a4a3a'), RM.fabric, 18); B.cyl(c.x, c.z, 0.25, 0.25, FY + 0.35, FY + 0.351, felt, RM.fabric, 12); }
       if (H.mill) { const c = P(H.mill); mill = { x: c.x, z: c.z }; B.box(c.x - 0.5, c.x + 0.5, FY, FY + 1.8, c.z - 0.45, c.z - 0.05, _c('#f2efe6'), RM.stucco); B.box(c.x - 0.6, c.x + 0.6, FY + 1.8, FY + 2.1, c.z - 0.5, c.z, _c('#c8302a'), RM.paint); }
+      // (the volcano for real: a rock cone beside the hole, lava down its sides, smoking)
+      if (H.volcano) { const vc = P([13.6, 4.6]); volc.deco = { x: vc.x, z: vc.z, y: y0 + 3.0 }; B.cyl(vc.x, vc.z, 1.3, 0.35, y0, y0 + 3.0, _c('#4a3a32'), RM.conc, 14); B.cyl(vc.x, vc.z, 0.36, 0.3, y0 + 3.0, y0 + 3.02, _c('#ff5a1a'), RM.plastic, 10); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + 0.4; B.obox(vc.x + Math.cos(a) * 0.82, vc.z + Math.sin(a) * 0.82, 0.14, 0.06, y0 + 0.4, y0 + 2.9, -a + Math.PI / 2, _c('#ff6a1a'), RM.plastic); } B.cyl(c.x, c.z, r * 0.7, 0.3, FY + 0.18, FY + 0.32, _c('#7a5a44'), RM.fabric, 18); }
+      // rocks at the corners of the hole, a flower bed by the tee
+      const RR = mulberry32(k * 97 + 11);
+      for (const [cx, cz] of [[0.6, 0.6], [14.4, 0.6], [0.6, 14.4], [14.4, 14.4]]) { const q = P([cx, cz]); for (let n = 0; n < 3; n++) B.geo(new THREE.IcosahedronGeometry(0.25 + RR() * 0.3, 0), new THREE.Matrix4().makeRotationY(RR() * 3).setPosition(q.x + (RR() - 0.5) * 0.9, y0 + 0.15, q.z + (RR() - 0.5) * 0.9), _c(['#8a8478', '#6a645c', '#a09888'][n]), RM.conc); }
+      for (let n = 0; n < 7; n++) B.geo(new THREE.SphereGeometry(0.12, 6, 4), new THREE.Matrix4().makeTranslation(tee.x + 0.9 + (RR() - 0.5) * 0.4, y0 + 0.12, tee.z + (n - 3) * 0.22), _c(['#e8323a', '#f2c12e', '#f27ab8', '#ffffff'][n % 4]), RM.fabric);
       // the hole's number on a little post by the tee
       B.box(tee.x + 0.6, tee.x + 0.66, y0, y0 + 0.9, tee.z + 0.3, tee.z + 0.36, wood, RM.wood);
       return { k, H, ox, oz, segs, bump, cup, cupY, tee, pond, volc, mill };
@@ -68,6 +74,9 @@ const MiniGolf = {
     for (let x = S.x0; x <= S.x1 + 0.01; x += 3) for (const z of [S.z0, S.z1]) B.cyl(x, z, 0.04, 0.04, y0, y0 + 1.6, _c('#6a6e72'), RM.metal, 5, false);
     for (let z = S.z0; z <= S.z1 + 0.01; z += 3) for (const x of [S.x0, S.x1]) B.cyl(x, z, 0.04, 0.04, y0, y0 + 1.6, _c('#6a6e72'), RM.metal, 5, false);
     for (const [px, pz] of [[S.x0 + 20.5, S.z0 + 20.5], [S.x0 + 39, S.z0 + 20.5], [S.x0 + 20.5, S.z0 + 39], [S.x0 + 39, S.z0 + 39]]) { B.cyl(px, pz, 0.08, 0.06, y0, y0 + 6, _c('#3a3c40'), RM.metal, 6); B.box(px - 0.3, px + 0.3, y0 + 6, y0 + 6.2, pz - 0.2, pz + 0.2, _c('#ffe8b0'), RM.plastic); }
+    // tiki torches along the walks between the holes, lit at dusk
+    this.torches = [];
+    for (const tx of [S.x0 + 18.4, S.x0 + 36.9]) for (const tz of [S.z0 + 3, S.z0 + 15, S.z0 + 33, S.z0 + 51]) { B.cyl(tx, tz, 0.05, 0.06, y0, y0 + 1.7, _c('#7a5a32'), RM.wood, 6); B.cyl(tx, tz, 0.11, 0.07, y0 + 1.7, y0 + 1.95, _c('#5a4026'), RM.wood, 8); this.torches.push({ x: tx, z: tz, y: y0 + 2.0 }); }
     const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'minigolf' })); m.receiveShadow = true; m.castShadow = true; scene.add(m);
     const c = document.createElement('canvas'); c.width = 512; c.height = 96;
     const g = c.getContext('2d'); g.fillStyle = '#2a8a3a'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#f2c12e'; g.font = '800 46px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('COCONUT COVE MINI GOLF', 256, 50, 490);
@@ -94,7 +103,14 @@ const MiniGolf = {
   isOpen() { const h = Time.hour; return h >= MGOLF.open[0] && h < MGOLF.open[1]; },
   update(dt) {
     if (!this.blades) return;
-    if (Math.hypot(Player.x - this.blades.position.x, Player.z - this.blades.position.z) < 200) this.blades.rotation.z += dt * 1.1;
+    const d = Math.hypot(Player.x - this.blades.position.x, Player.z - this.blades.position.z);
+    if (d < 200) this.blades.rotation.z += dt * 1.1;
+    if (d < 120) {
+      // the volcano smokes; the torches burn after dark
+      const V = this.holes[8].volc && this.holes[8].volc.deco;
+      if (V && Math.random() < dt * 4) FX.smokeSys.emit(V.x + rand(-0.15, 0.15), V.y + 0.1, V.z + rand(-0.15, 0.15), rand(-0.1, 0.1), rand(0.6, 1.1), rand(-0.1, 0.1), rand(2.5, 4), 0.25, 1.6, 0.55, 0.52, 0.5, 0.3, 0.3, -0.05);
+      if (Time.night > 0.3 && this.isOpen()) for (const T of this.torches) if (Math.random() < 0.6) FX.fire(T.x + rand(-0.04, 0.04), T.y, T.z + rand(-0.04, 0.04), 0.35);
+    }
     if (this.round) this.tick(dt);
   },
   // (the windmill's blade, down across the gap or not)
