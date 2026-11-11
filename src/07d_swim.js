@@ -163,6 +163,7 @@ const Swim = {
     a.swim = damp(a.swim, 1, 6, dt);
     a.swimUnder = damp(a.swimUnder, sw.under ? 1 : 0, 3, dt);
     a.swimFast = damp(a.swimFast, fast ? 1 : 0, 4, dt);
+    a.swimFins = damp(a.swimFins || 0, typeof Snorkel !== 'undefined' && Snorkel.gear ? 1 : 0, 3, dt);
     a.swimSp = sp;
     a.swimPitch = damp(a.swimPitch || 0, sw.under ? clamp((sw.pelvisV || 0) * -0.6, -0.7, 0.7) : 0, 4, dt);
     sw.pelvisV = (sw.pelvis - (sw.lastPelvis === undefined ? sw.pelvis : sw.lastPelvis)) / Math.max(dt, 1e-4);
@@ -234,6 +235,16 @@ function swimPose(an, out) {
     T[A[0]] = -0.4 + 0.22 * Math.sin(w + ph * 0.0); T[A[1]] = 0.9; T[A[2]] = 0.25 + 0.4 * Math.sin(w + 1.2) * s * s; T[A[3]] = -0.75; T[A[5]] = 0.3 * Math.sin(w + 1.2);
     T[L[0]] = -0.9 + 0.35 * Math.sin(w * 1.05 + ph); T[L[3]] = 1.35 + 0.45 * Math.sin(w * 1.05 + ph + 1.6); T[L[1]] = 0.32; T[L[2]] = 0.35; T[L[4]] = 0.45;
   }
+  // (under water, hanging still isn't upright: you lie flat in the water, finning slowly, hands out in front sculling)
+  if (under > 0.01) {
+    const hv = t * 1.6;
+    T.bodyPitch = lerp(T.bodyPitch, 1.2 + 0.05 * Math.sin(hv * 0.5), under); T.nX = lerp(T.nX, -0.55, under); T.sX = lerp(T.sX, 0.02, under);
+    for (let i = 0; i < 2; i++) {
+      const A = AK[i], L = LK[i], fl = Math.sin(hv + (i ? Math.PI : 0));
+      T[A[0]] = lerp(T[A[0]], -2.2 + 0.15 * Math.sin(hv + i), under); T[A[1]] = lerp(T[A[1]], 0.35, under); T[A[2]] = lerp(T[A[2]], 0.1, under); T[A[3]] = lerp(T[A[3]], -0.5, under); T[A[5]] = lerp(T[A[5]], 0.25 * Math.sin(hv * 1.3 + i), under);
+      T[L[0]] = lerp(T[L[0]], 0.15 * fl, under); T[L[3]] = lerp(T[L[3]], 0.2 + 0.15 * Math.max(0, fl), under); T[L[1]] = lerp(T[L[1]], 0.06, under); T[L[2]] = lerp(T[L[2]], 0, under); T[L[4]] = lerp(T[L[4]], 0.9, under);
+    }
+  }
   // ---- moving ----
   const M = poseCopy(_swM, POSES_NEUTRAL);
   M.ground = 0; M.hipY = 0.96;
@@ -260,6 +271,13 @@ function swimPose(an, out) {
     const fl = Math.sin(q * 3 + (i ? Math.PI : 0));
     M[L[0]] = lerp(legF, 0.28 * fl, k); M[L[3]] = lerp(legK, 0.12 + 0.22 * Math.max(0, Math.sin(q * 3 + (i ? Math.PI : 0) + 0.9)), k);
     M[L[1]] = lerp(legA, 0.04, k); M[L[2]] = lerp(legY, 0, k); M[L[4]] = lerp(0.9 + 0.3 * kick, 1.15, k);
+  }
+  // (with fins on, under water: arms back along your sides, a long slow flutter kick from the hips)
+  const fin = (an.swimFins || 0) * under;
+  if (fin > 0.01) for (let i = 0; i < 2; i++) {
+    const A = AK[i], L = LK[i], fl = Math.sin(q * 1.5 + (i ? Math.PI : 0));
+    M[A[0]] = lerp(M[A[0]], 0.15, fin); M[A[1]] = lerp(M[A[1]], 0.12, fin); M[A[2]] = lerp(M[A[2]], 0, fin); M[A[3]] = lerp(M[A[3]], -0.15, fin); M[A[5]] = lerp(M[A[5]], 0, fin);
+    M[L[0]] = lerp(M[L[0]], 0.4 * fl, fin); M[L[3]] = lerp(M[L[3]], 0.15 + 0.35 * Math.max(0, Math.sin(q * 1.5 + (i ? Math.PI : 0) + 0.8)), fin); M[L[1]] = lerp(M[L[1]], 0.04, fin); M[L[2]] = lerp(M[L[2]], 0, fin); M[L[4]] = lerp(M[L[4]], 1.2, fin);
   }
   const kc = fast * (1 - under);
   M.bodyPitch = lerp(1.36 + 0.08 * Math.sin(q) + (an.swimPitch || 0), 1.45, kc) + 0.1 * under;
