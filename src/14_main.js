@@ -1064,6 +1064,8 @@ const Game = {
     if (Garages.keyLight(sp)) return;
     // (V70: at a concert, on foot, it's the wash on the band)
     if (typeof Concert !== 'undefined' && Concert.washOn) return;
+    // (V95: at karaoke, the spot on the singer)
+    if (typeof Karaoke !== 'undefined' && Karaoke.washOn) return;
     if (sp.angle !== 0.55) { sp.angle = 0.55; sp.penumbra = 0.6; sp.decay = 1.2; }
     const mode = Player.lightMode || 0;
     if (v && !v.dead && mode !== 2 && (Time.night > 0.2 || mode === 1)) {

@@ -730,6 +730,13 @@ const INTERIOR_FITS = {
       pb.box(mx - (sx1 - sx0) / 2 + 0.1, mx + (sx1 - sx0) / 2 - 0.1, IN_F + 1.15, IN_F + 2.35, -D + 0.02, -D + 0.07, _ic('#0a0a0c'), [0.5, 0]);
       pb.cyl(mx, sz1 - 0.35, 0.11, 0.11, IN_F + 0.22, IN_F + 0.24, _ic('#141416'), RM.metal, 8);
       pb.cyl(mx, sz1 - 0.35, 0.012, 0.012, IN_F + 0.22, IN_F + 1.6, _ic('#141416'), RM.metal, 5);
+      // (a pink neon frame round the screen, a pair of spot cans on a bar over the front of the stage, little uplights
+      // along its back)
+      const nx0 = mx - (sx1 - sx0) / 2 + 0.05, nx1 = mx + (sx1 - sx0) / 2 - 0.05, neon = _ic('#ff3aa8').multiplyScalar(2.2);
+      for (const [a0, a1, b0, b1] of [[nx0, nx1, IN_F + 2.37, IN_F + 2.41], [nx0, nx1, IN_F + 1.09, IN_F + 1.13], [nx0, nx0 + 0.04, IN_F + 1.09, IN_F + 2.41], [nx1 - 0.04, nx1, IN_F + 1.09, IN_F + 2.41]]) B.gl.box(a0, a1, b0, b1, -D + 0.07, -D + 0.09, neon, [1, 0]);
+      pb.box(sx0 + 0.2, sx1 - 0.2, IN_C - 0.3, IN_C - 0.26, sz1 + 0.25, sz1 + 0.29, _ic('#141416'), RM.metal);
+      for (const ox of [-0.7, 0.7]) { pb.cyl(mx + ox, sz1 + 0.27, 0.09, 0.11, IN_C - 0.55, IN_C - 0.3, _ic('#141416'), RM.metal, 10); B.gl.cyl(mx + ox, sz1 + 0.27, 0.07, 0.07, IN_C - 0.57, IN_C - 0.55, _ic('#fff0d8').multiplyScalar(2.4), [1, 0], 10); }
+      for (let x = sx0 + 0.3; x < sx1 - 0.2; x += 0.6) B.gl.box(x - 0.04, x + 0.04, IN_F + 0.22, IN_F + 0.27, sz0 + 0.06, sz0 + 0.12, _ic(['#ff3aa8', '#8a3aff', '#3ab8ff'][Math.round(x * 3) % 3]).multiplyScalar(1.6), [1, 0]);
       f.kara = { x0: sx0, x1: sx1, z0: sz0, z1: sz1, mic: { x: mx, z: sz1 - 0.55 }, screen: { x: mx, y: IN_F + 1.75, z: -D + 0.08, w: (sx1 - sx0) - 0.3, h: 1.1 } };
       f.spots.push({ x: mx, z: sz1 + 0.9, r: 1.5, text: () => Karaoke.spotText(), fn: sp => Karaoke.ask(sp && sp.rec) });
     }

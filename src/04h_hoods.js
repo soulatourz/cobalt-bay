@@ -126,16 +126,35 @@ const Hoods = {
       pb.box(c.x0, c.x1, B + 0.04, B + 0.05, c.z0, c.z1, _c('#3f6a7a'), [0.7, 0]);
       const line = (x0, x1, z0, z1) => pb.box(x0, x1, B + 0.05, B + 0.055, z0, z1, _c('#e8e6e0'), [0.6, 0]);
       line(c.x0, c.x1, c.z0, c.z0 + 0.06); line(c.x0, c.x1, c.z1 - 0.06, c.z1); line(c.x0, c.x0 + 0.06, c.z0, c.z1); line(c.x1 - 0.06, c.x1, c.z0, c.z1); line(c.x0, c.x1, cz - 0.03, cz + 0.03);
+      // each end: the painted key, the free-throw circle, the three-point arc; the hoop itself (a padded pole
+      // behind the baseline, the arm, a glass-white backboard with its black frame and the red square, a proper
+      // orange rim; the nets are hung by Hoops, 10zz_hoops.js)
+      const paint = _c('#8a2f2a'), white = _c('#ece9e2'), steel = _c('#2c3036'), pad = _c('#1f3a6a');
+      const seg = (ax, az, bx, bz, w = 0.05) => { const L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) return; pb.obox((ax + bx) / 2, (az + bz) / 2, w, L + w, B + 0.052, B + 0.057, Math.atan2(bx - ax, bz - az), white, [0.6, 0]); };
       for (const s of [-1, 1]) {
-        const bz = cz + s * ((c.z1 - c.z0) / 2 - 0.9);
-        line(cx - 2.45, cx + 2.45, bz - s * 5.8 - 0.03, bz - s * 5.8 + 0.03);   // the key's top
-        line(cx - 2.45, cx - 2.39, Math.min(bz, bz - s * 5.8), Math.max(bz, bz - s * 5.8)); line(cx + 2.39, cx + 2.45, Math.min(bz, bz - s * 5.8), Math.max(bz, bz - s * 5.8));
-        pb.cyl(cx, bz, 0.08, 0.08, B, B + 3.3, _c('#2a3a6a'), RM.metal, 8);
-        pb.box(cx - 0.05, cx + 0.05, B + 3.0, B + 3.1, Math.min(bz, bz - s * 1.0), Math.max(bz, bz - s * 1.0), _c('#2a3a6a'), RM.metal);
-        pb.box(cx - 0.9, cx + 0.9, B + 2.9, B + 3.95, bz - s * 1.0 - 0.03, bz - s * 1.0 + 0.03, _c('#f2f0ea'), [0.4, 0]);
-        pb.box(cx - 0.3, cx + 0.3, B + 3.05, B + 3.5, bz - s * 1.04 - 0.01, bz - s * 1.04 + 0.01, _c('#d84a2a'), [0.4, 0]);
-        // the rim: a ring of short boxes
-        for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, rx = cx + Math.cos(a) * 0.23, rz = bz - s * 1.28 + Math.sin(a) * 0.23; pb.box(rx - 0.025, rx + 0.025, B + 3.04, B + 3.07, rz - 0.025, rz + 0.025, _c('#e8502a'), RM.metal); }
+        const base = cz + s * (c.z1 - c.z0) / 2, rz = base - s * 1.58, ft = base - s * 5.8, pz = base + s * 0.35;
+        // the key, painted, and its lines
+        pb.box(cx - 2.45, cx + 2.45, B + 0.05, B + 0.051, Math.min(base, ft), Math.max(base, ft), paint, [0.75, 0]);
+        seg(cx - 2.45, base, cx - 2.45, ft); seg(cx + 2.45, base, cx + 2.45, ft); seg(cx - 2.45, ft, cx + 2.45, ft);
+        // the free-throw circle (the half out in the court solid)
+        for (let k = 0; k < 16; k++) { const a0 = k / 16 * Math.PI, a1 = (k + 1) / 16 * Math.PI; seg(cx + Math.cos(a0) * 1.8, ft - s * Math.sin(a0) * 1.8, cx + Math.cos(a1) * 1.8, ft - s * Math.sin(a1) * 1.8); }
+        // the arc, 6 m out from the rim, and the straight bits down to the baseline in the corners
+        const R3 = HOOPS.arc;
+        for (let k = 0; k < 28; k++) { const a0 = k / 28 * Math.PI, a1 = (k + 1) / 28 * Math.PI; seg(cx + Math.cos(a0) * R3, rz - s * Math.sin(a0) * R3, cx + Math.cos(a1) * R3, rz - s * Math.sin(a1) * R3); }
+        seg(cx - R3, base, cx - R3, rz); seg(cx + R3, base, cx + R3, rz);
+        // the pole, padded at the bottom, the arm over to the board
+        pb.cyl(cx, pz, 0.11, 0.11, B, B + 3.55, steel, RM.metal, 12);
+        pb.box(cx - 0.2, cx + 0.2, B, B + 1.8, pz - 0.2, pz + 0.2, pad, RM.fabric);
+        pb.box(cx - 0.06, cx + 0.06, B + 3.38, B + 3.5, Math.min(pz, base - s * 0.95), Math.max(pz, base - s * 0.95), steel, RM.metal);
+        pb.box(cx - 0.06, cx + 0.06, B + 2.95, B + 3.5, base - s * 0.95 - 0.04, base - s * 0.95 + 0.04, steel, RM.metal);
+        // the backboard: 1.83 by 1.07, its bottom edge 2.9 up; a black frame round it, the red shooter's square
+        const bf = base - s * 1.2;
+        pb.box(cx - 0.915, cx + 0.915, B + 2.9, B + 3.97, bf - 0.025, bf + 0.025, _c('#f4f2ec'), [0.25, 0]);
+        for (const [x0b, x1b, y0b, y1b] of [[-0.915, 0.915, 2.9, 2.95], [-0.915, 0.915, 3.92, 3.97], [-0.915, -0.865, 2.9, 3.97], [0.865, 0.915, 2.9, 3.97]]) pb.box(cx + x0b, cx + x1b, B + y0b, B + y1b, bf - s * 0.03 - 0.008, bf - s * 0.03 + 0.008, _c('#16171a'), RM.paint);
+        for (const [x0b, x1b, y0b, y1b] of [[-0.3, 0.3, 3.05, 3.09], [-0.3, 0.3, 3.46, 3.5], [-0.3, -0.26, 3.05, 3.5], [0.26, 0.3, 3.05, 3.5]]) pb.box(cx + x0b, cx + x1b, B + y0b, B + y1b, bf - s * 0.03 - 0.008, bf - s * 0.03 + 0.008, _c('#c8302a'), RM.paint);
+        // the rim: an orange ring of steel 3.05 m up, its bracket back to the board
+        pb.geo(new THREE.TorusGeometry(0.2286, 0.018, 8, 28).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(cx, B + 3.05, rz), _c('#e2541e'), RM.metal);
+        pb.box(cx - 0.08, cx + 0.08, B + 3.0, B + 3.06, Math.min(bf, rz + s * 0.2286), Math.max(bf, rz + s * 0.2286), _c('#e2541e'), RM.metal);
       }
     }
     // ---- junk ----

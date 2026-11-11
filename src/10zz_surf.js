@@ -9,10 +9,12 @@
 // white water gets you. Each ride is scored (time on your feet, how far, how close to the curl); your best is kept.
 // E hands the board back. Open 7 till 7 when it's not stormy.
 // ============================================================
-const SURFING = { shack: { x: 468, z: BEACH_Z0 + 3 }, x0: 410, x1: 560, waveL: 90, speed: 5.2, every: [7, 11], H: 1.9, price: 25, open: [7, 19] };
+const SURFING = { shack: { x: 468, z: BEACH_Z0 + 3 }, x0: 410, x1: 560, waveL: 90, speed: 5.2, every: [7, 11], H: 2.3, price: 25, open: [7, 19] };
 POSES.surfProne = mkPose({ bodyPitch: 1.45, nX: -0.9, aFl0: -0.6, aAb0: 0.35, eFl0: -0.6, aFl1: -0.6, aAb1: 0.35, eFl1: -0.6, lFl0: 0.05, lFl1: 0.05, kFl0: 0.2, kFl1: 0.25 });
 POSES.surfPaddle = mkPose({ bodyPitch: 1.45, nX: -0.9, aFl0: -2.4, aAb0: 0.2, eFl0: -0.2, aFl1: 0.1, aAb1: 0.25, eFl1: -0.4, lFl0: 0.05, lFl1: 0.05, kFl0: 0.2, kFl1: 0.25 });
-POSES.surfStand = mkPose({ hipY: -0.22, bodyPitch: 0.3, legYaw: 1.2, kFl0: 0.85, kFl1: 0.7, lFl0: -0.55, lFl1: -0.35, lAb0: 0.35, lAb1: 0.3, aFl0: -0.7, aAb0: 1.3, eFl0: -0.3, aFl1: -0.5, aAb1: 1.4, eFl1: -0.2, nX: 0.15 });
+// (the stance: the body's turned side-on to the board by the ride code, so the feet go wide along it; knees bent,
+// low, leaning into the wave, the arms out for balance, the leading one forward)
+POSES.surfStand = mkPose({ hipY: -0.3, bodyPitch: 0.28, bodyRoll: 0.08, kFl0: 1.0, kFl1: 0.85, lFl0: -0.6, lFl1: -0.45, lAb0: 0.5, lAb1: 0.45, aFl0: -0.85, aAb0: 1.15, eFl0: -0.25, aFl1: 0.35, aAb1: 0.95, eFl1: -0.35, nX: 0.1 });
 POSES.surfWipe = mkPose({ bodyPitch: -1.2, nX: 0.6, aFl0: -2.8, aAb0: 0.9, eFl0: -0.2, aFl1: -2.6, aAb1: 1.0, eFl1: -0.4, lFl0: -1.2, kFl0: 1.0, lFl1: -0.6, kFl1: 0.4 });
 
 const Surf = {
@@ -43,7 +45,7 @@ const Surf = {
     this.myBoard = new THREE.Mesh(bg, this.boardMats[1]); this.myBoard.visible = false; this.myBoard.castShadow = true; scene.add(this.myBoard);
     // the waves: a strip of water each, shaped every frame
     // (the colour has an alpha too: the strip fades into the sea round its edges)
-    this.waveMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.0, transparent: true, depthWrite: false });
+    this.waveMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.0, transparent: true, depthWrite: false });
   },
   // ---------- the swell ----------
   makeWave() {
@@ -60,8 +62,11 @@ const Surf = {
     if (x < w.x0 - 6 || x > w.x0 + w.L + 6) return 0;
     const near = clamp(1 - (w.z - SHORE_Z - 20) / 120, 0.15, 1), d = z - w.z;
     const edge = smooth01(clamp((x - w.x0) / 8, 0, 1)) * smooth01(clamp((w.x0 + w.L - x) / 8, 0, 1));
-    const prof = d < 0 ? Math.exp(-((d / 3.2) ** 2)) : Math.exp(-((d / 7.5) ** 2));
-    const broken = x < w.peel ? 0.45 : 1;
+    // (breaking: the face stands up just ahead of the white water, then softens out along the shoulder)
+    const steep = w.z < SHORE_Z + 80 && x >= w.peel ? clamp(1 - (x - w.peel) / 30, 0, 1) : 0;
+    const front = 3.2 - 1.6 * steep;
+    const prof = d < 0 ? Math.exp(-((d / front) ** 2)) : Math.exp(-((d / 8) ** 2));
+    const broken = x < w.peel ? 0.42 + 0.08 * Math.sin(x * 1.7 + w.t * 6) : 1 + 0.25 * steep;
     return w.H * near * prof * edge * broken;
   },
   updateWave(w, dt) {
@@ -77,13 +82,19 @@ const Surf = {
       const h = this.height(w, x, z);
       p.setXYZ(i, x - (w.x0 + w.L / 2), WATER_Y + 0.02 + h, z - w.z);
       // colour: sea blue-green, lighter up the face, white where it's broken or at the lip
-      const lip = x >= w.peel && Math.abs(z - w.z) < 1.2 && h > w.H * 0.55 && w.z < SHORE_Z + 80;
-      const foam = x < w.peel ? clamp(h / (w.H * 0.4), 0, 1) : lip ? 0.7 : 0;
-      C.setRGB(0.014 + h * 0.012, 0.07 + h * 0.035, 0.1 + h * 0.035).lerp(_surfW, foam);
+      const lip = x >= w.peel && x < w.peel + 10 && Math.abs(z - w.z) < 0.9 && h > w.H * 0.7 && w.z < SHORE_Z + 80;
+      const foam = x < w.peel ? clamp(h / (w.H * 0.3), 0, 1) * (0.75 + 0.25 * Math.sin(x * 3.1 + z * 2.3)) : lip ? 0.85 : 0;
+      const k = clamp(h / (w.H * 1.1), 0, 1), front = z < w.z;
+      C.setRGB(0.02 + 0.03 * k, 0.11 + 0.2 * k * (front ? 1 : 0.6), 0.13 + 0.12 * k).lerp(_surfW, foam);
       const ex = Math.min(ix, w.NX - 1 - ix) / 4, ez = Math.min(iz, w.NZ - 1 - iz) / 3;
       col.setXYZW(i, C.r, C.g, C.b, clamp(Math.min(ex, ez), 0, 1) * clamp(0.35 + h / (w.H * 0.6), 0, 1));
     }
     p.needsUpdate = true; col.needsUpdate = true; w.g.computeVertexNormals();
+    // (spray and foam thrown up where it's breaking, and tumbling along the white water behind)
+    if (w.z < SHORE_Z + 80 && w.peel > w.x0 && w.peel < w.x0 + w.L && Math.hypot(Player.x - w.peel, Player.z - w.z) < 160) {
+      for (let k = 0; k < 2; k++) FX.smokeSys.emit(w.peel + rand(-1.5, 0.5), WATER_Y + w.H * 1.1, w.z + rand(-0.6, 0.6), rand(-1, 0.5), rand(0.8, 2), rand(-1.6, -0.4), rand(0.6, 1.1), 0.5, 1.6, 0.95, 0.97, 0.98, 0.55, 1, 3);
+      if (Math.random() < 0.5) FX.smokeSys.emit(rand(w.x0 + 4, w.peel), WATER_Y + 0.6, w.z + rand(-1, 1), 0, rand(0.3, 0.8), -1, rand(0.5, 0.9), 0.6, 1.4, 0.92, 0.95, 0.96, 0.4, 1, 2);
+    }
     w.mesh.position.set(w.x0 + w.L / 2, 0, w.z);
   },
   // the sea's height where you are (the waves on top of the flat sea)
@@ -132,7 +143,7 @@ const Surf = {
         if (L.z > SHORE_Z + rand(85, 100)) { L.mode = 'wait'; L.h = Math.PI; }
       }
       const y = this.seaAt(L.x, L.z);
-      p.x = L.x; p.z = L.z; p.wantH = L.h; p.h = L.h;
+      p.x = L.x; p.z = L.z; p.wantH = p.h = L.mode === 'ride' ? L.h - Math.PI / 2 : L.h;
       const ride = L.mode === 'ride';
       p.fixY = p.y = y + (ride ? 0.12 : -0.05);
       p.anim.over = ride ? POSES.surfStand : L.mode === 'back' ? (Math.sin(L.t * 3) > 0 ? POSES.surfPaddle : POSES.surfProne) : POSES.surfProne; p.anim.overW = 1;
@@ -232,7 +243,8 @@ const Surf = {
     // keep to the surf (not up the beach, not out to sea)
     M.z = clamp(M.z, SHORE_Z + 3, SHORE_Z + 150); M.x = clamp(M.x, SURFING.x0 - 40, SURFING.x1 + 40);
     const y = this.seaAt(M.x, M.z);
-    P.x = M.x; P.z = M.z; P.h = M.h; P.y = y + (M.mode === 'ride' ? 0.14 : -0.02);
+    P.x = M.x; P.z = M.z; P.h = M.mode === 'ride' ? M.h - Math.PI / 2 : M.h; P.y = y + (M.mode === 'ride' ? 0.14 : -0.02);
+    if (M.mode === 'ride' && M.vx > 3 && Math.random() < dt * 14) FX.spray && FX.spray(M.x - Math.sin(M.h) * 0.9, y + 0.1, M.z - Math.cos(M.h) * 0.9, 0.6);
     this.myBoard.position.set(M.x, y + 0.04, M.z); this.myBoard.rotation.set(M.mode === 'wipe' ? 0.8 : 0, M.h, M.mode === 'ride' ? -clamp(M.vx * 0.04, -0.3, 0.3) : 0);
     Skydive.windLevel = M.mode === 'ride' ? 0.25 : 0;
     // the camera: behind you toward the sea while you paddle, out on the shoulder while you ride

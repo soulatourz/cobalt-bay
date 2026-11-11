@@ -568,15 +568,17 @@ class Ped {
     else if (this.state === 'sit' && this.sitY !== undefined) this.y = damp(this.y, this.sitY, 12, dt);
     // (a friend: at their own height, on a deck, up the stairs or in the water)
     else if (this.state === 'remote' && this.ry !== undefined) this.y = damp(this.y, this.ry, 20, dt);
+    // (on the basketball court: the jump is the game's, straight off the floor and back)
+    else if (this.state === 'hoop' && this.hp) this.y = groundHeight(this.x, this.z) + (this.hp.jy || 0);
     else if (this.onSlabs) this.y = damp(this.y, Math.max(groundHeight(this.x, this.z), floorAt(this.x, this.z, this.y + 0.3)), 20, dt);
     else this.y = damp(this.y, groundHeight(this.x, this.z), 20, dt);
     if (this.state !== 'bathe' && this.state !== 'camp' && !this.keepOver && this.anim.overW) { this.anim.overW = 0; this.anim.swim = 0; }
-    if (this.state !== 'getup') this.h = dampAngle(this.h, this.wantH, this.state === 'fight' || this.state === 'cop' || this.state === 'gunfight' ? 12 : 9, dt);
+    if (this.state !== 'getup') this.h = dampAngle(this.h, this.wantH, this.state === 'fight' || this.state === 'cop' || this.state === 'gunfight' || this.state === 'hoop' ? 12 : 9, dt);
     // overlays
     a.guard = damp(a.guard, !this.gunType && (this.state === 'fight' || (this.state === 'cop' && this.aggro > 0)) ? 1 : 0, 8, dt);
     a.crouch = damp(a.crouch, this.crouched ? 1 : 0, 7, dt);
     a.dance = damp(a.dance, this.state === 'party' && this.dancer ? 1 : 0, 3, dt);
-    if (this.state !== 'gunfight' && !(this.state === 'cop' && this.gunType)) { a.legYaw = damp(a.legYaw, 0, 8, dt); a.back = false; if (this.gunType) this.aimW = damp(this.aimW, 0.1, 6, dt); }
+    if (this.state !== 'gunfight' && this.state !== 'hoop' && !(this.state === 'cop' && this.gunType)) { a.legYaw = damp(a.legYaw, 0, 8, dt); a.back = false; if (this.gunType) this.aimW = damp(this.aimW, 0.1, 6, dt); }
     a.block = damp(a.block, this.blocking > 0 ? 1 : 0, 16, dt);
     if (this.handsUpT > 0) this.handsUpT -= dt;
     a.hands = damp(a.hands, (this.state === 'flee' && this.hands && Police.heatLevel > 0) || this.handsUpT > 0 ? 1 : 0, 6, dt);

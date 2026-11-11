@@ -93,7 +93,7 @@ function genLowBlock(bi, bj, x0, x1, z0, z1, key, H) {
     fenceRun(cx + w / 2 + f, cz - d / 2 - f, cx + w / 2 + f, cz + d / 2 + f, 3.2, 'chain');
     fenceRun(cx + w / 2 + f, cz + d / 2 + f, cx - w / 2 - f, cz + d / 2 + f, 3.2, 'chain', [[w / 2 - 0.4, w / 2 + 1.6]]);
     fenceRun(cx - w / 2 - f, cz + d / 2 + f, cx - w / 2 - f, cz - d / 2 - f, 3.2, 'chain');
-    for (const s of [-1, 1]) H.circle(cx, cz + s * (d / 2 - 0.9), 0.14, 3.6, 'solid');
+    for (const s of [-1, 1]) H.circle(cx, cz + s * (d / 2 + 0.35), 0.2, 3.6, 'solid');
     City.places.court = City.places.court || { x: cx, z: cz };
   };
 

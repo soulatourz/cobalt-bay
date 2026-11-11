@@ -3023,3 +3023,4 @@ export { wedding } from './wedding.mjs';
 export { minigolf } from './minigolf.mjs';
 export { bonfire } from './bonfire.mjs';
 export { dogfetch } from './fetch.mjs';
+export { hoopsview } from './hoopsview.mjs';

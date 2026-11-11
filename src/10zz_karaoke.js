@@ -113,6 +113,15 @@ const Karaoke = {
   update(dt) {
     this.clk += dt;
     const rec = this.room();
+    // the spotlight on whoever's singing (the one shared spotlight: off the street, it's free)
+    this.washOn = false;
+    if (this.cur && rec && rec.fit.kara && !Player.vehicle && (typeof Concert === 'undefined' || !Concert.washOn)) {
+      const K = rec.fit.kara, [mx, mz] = rec.toW(K.mic.x, K.mic.z), sp = Vehicles.spot, fx = Math.sin(rec.th), fz = Math.cos(rec.th);
+      sp.position.set(mx + fx * 2.2, IN_F + 2.9, mz + fz * 2.2); sp.target.position.set(mx, IN_F + 1.0, mz); sp.target.updateMatrixWorld();
+      sp.angle = 0.42; sp.penumbra = 0.55; sp.distance = 9; sp.decay = 1.2; sp.color.setRGB(1, 0.86, 0.9);
+      sp.intensity = damp(sp.intensity, 26, 4, dt);
+      this.washOn = true;
+    }
     if (!rec || !this.isOn()) {
       if (this.cur) this.stop();
       if (this.screen && this.screen.m.parent && (!rec)) { this.screen.m.parent.remove(this.screen.m); this.screen.rec = null; }
