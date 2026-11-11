@@ -195,12 +195,12 @@ const Concert = {
     B.cyl(rx + 0.15, rz - 1.25, 0.18, 0.18, ry, ry + 0.55, steel, met, 8);        // the stool's post
     B.cyl(rx + 0.15, rz - 1.25, 0.2, 0.2, ry + 0.52, ry + 0.6, black, dark, 10);
     // (each drum: a lacquered shell, chrome hoops top and bottom, lugs round it, a coated white head)
-    const chrome = _c('#d8dce0'), bronze = _c('#b8903a');
+    const chrome = _c('#a8acb0'), bronze = _c('#7a5a22');
     const drum = (x, z, r, y0, y1, c) => {
       B.cyl(x, z, r, r, y0, y1, c, RM.paint, 18);
       for (const y of [y0, y1 - 0.02]) B.cyl(x, z, r + 0.012, r + 0.012, y, y + 0.025, chrome, met, 18);
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; B.box(x + Math.cos(a) * (r + 0.01) - 0.01, x + Math.cos(a) * (r + 0.01) + 0.01, (y0 + y1) / 2 - 0.04, (y0 + y1) / 2 + 0.04, z + Math.sin(a) * (r + 0.01) - 0.01, z + Math.sin(a) * (r + 0.01) + 0.01, chrome, met); }
-      B.cyl(x, z, r * 0.98, r * 0.98, y1, y1 + 0.006, _c('#d8d4c8'), RM.fabric, 18);
+      B.cyl(x, z, r * 0.98, r * 0.98, y1, y1 + 0.006, _c('#8a8680'), RM.fabric, 18);
       // (the stand under a drum that isn't on the floor)
       if (y0 > ry + 0.05) B.cyl(x, z, 0.012, 0.012, ry, y0, chrome, met, 5);
     };
@@ -543,7 +543,7 @@ varying vec3 vFanCol; varying float vPhone;`)
     if (A) {
       const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
       for (let k = 0; k < 4; k++) {
-        const x0 = k * 256, dark = k % 2 === 0, body = dark ? '#16171a' : '#f2efe6', ink = dark ? A.col[0] : '#16171a';
+        const x0 = k * 256, dark = k % 2 === 0, body = dark ? '#3a3d44' : '#f2efe6', ink = dark ? A.col[0] : '#16171a';
         // (a T-shirt's outline: body, sleeves, the neck)
         g.fillStyle = body; g.beginPath(); g.moveTo(x0 + 70, 30); g.lineTo(x0 + 105, 18); g.quadraticCurveTo(x0 + 128, 40, x0 + 151, 18); g.lineTo(x0 + 186, 30); g.lineTo(x0 + 236, 72); g.lineTo(x0 + 206, 104); g.lineTo(x0 + 186, 90); g.lineTo(x0 + 186, 240); g.lineTo(x0 + 70, 240); g.lineTo(x0 + 70, 90); g.lineTo(x0 + 50, 104); g.lineTo(x0 + 20, 72); g.closePath(); g.fill();
         g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -712,7 +712,7 @@ varying vec3 vFanCol; varying float vPhone;`)
       W.position.set(St.x1 + 6, this.Y + St.roof - 0.5, GIG.cz); W.target.position.set(St.x0 + 8, this.top + 1.2, GIG.cz); W.target.updateMatrixWorld();
       W.angle = 0.62; W.penumbra = 0.75; W.distance = 60; W.decay = 1.0;
       W.color.copy(c1).lerp(_gigC3.setRGB(1, 1, 1), sec === 'chorus' ? 0.5 + 0.4 * pulse : 0.65);
-      W.intensity = damp(W.intensity, 165 * (0.6 + 0.4 * this.energy), 6, dt);
+      W.intensity = damp(W.intensity, 115 * (0.6 + 0.4 * this.energy), 6, dt);
     }
     // the moving heads
     const on = lit && (S || st.kind === 'finale' || (st.kind === 'intro' && st.u > 0.6));
