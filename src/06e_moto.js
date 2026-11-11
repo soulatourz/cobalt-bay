@@ -261,8 +261,13 @@ const Boat = {
     if (worst > 3) { v.damage(worst * worst * 2.2, null); FX.splash(v.x, v.y, v.z, 2); Audio.hit(Math.min(1, worst / 15), v.x, v.z); if (v.isPlayer) FX.shake = Math.max(FX.shake, Math.min(0.6, worst / 20)); }
     // the wake, and spray off the bow when it's going
     // (a light hand: the splash particles are big and the wake is drawn every frame)
-    if (afloat && Math.abs(fwd) > 2.5 && Math.random() < 6 * dt) { const [sx, sz] = v.local(rand(-0.7, 0.7), -T.L / 2 - 0.6); FX.splash(sx, ws, sz, Math.min(1, Math.abs(fwd) / 14)); }
-    if (afloat && fwd > 9 && Math.random() < 2.5 * dt) { const [bx, bz] = v.local((Math.random() < 0.5 ? -1 : 1) * T.Wd / 2, T.L * 0.2); FX.splash(bx, ws, bz, 0.5); }
+    // (a fine white spray thrown up and back off the stern, a rooster tail at speed; a little foam where it lands)
+    if (afloat && Math.abs(fwd) > 2.5) {
+      const k = Math.min(1, Math.abs(fwd) / 16), n = Math.random() < dt * 40 ? 2 + (k * 4 | 0) : 0, bx = -Math.sin(v.h), bz = -Math.cos(v.h);
+      for (let i = 0; i < n; i++) { const [sx, sz] = v.local(rand(-0.25, 0.25), -T.L / 2 - 0.2); const up = rand(1.2, 3.2) * (0.4 + k), back = rand(1.5, 4) * k; FX.smokeSys.emit(sx, ws + 0.1, sz, bx * back + rand(-0.5, 0.5), up, bz * back + rand(-0.5, 0.5), rand(0.45, 0.85), 0.07, 0.32, 0.95, 0.97, 1, 0.55, 1, 9); }
+      if (Math.random() < 3 * dt) { const [fx2, fz2] = v.local(rand(-0.6, 0.6), -T.L / 2 - rand(1, 3)); FX.smokeSys.emit(fx2, ws + 0.03, fz2, 0, 0.05, 0, rand(1.2, 2), 0.3, 0.9, 0.96, 0.98, 1, 0.35, 1, 0); }
+    }
+    if (afloat && fwd > 9 && Math.random() < 2.5 * dt) { const [bx, bz] = v.local((Math.random() < 0.5 ? -1 : 1) * T.Wd / 2, T.L * 0.2); FX.spray(bx, ws, bz, 0.6); }
     v.rpm = 900 + Math.abs(v.throttle) * 4200; v.gas = Math.abs(v.throttle); v.gear = 1;
   },
   sync(v, dt) {
