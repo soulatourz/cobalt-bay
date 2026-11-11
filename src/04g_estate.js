@@ -274,6 +274,12 @@ const Estate = {
     const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.15, flatShading: true }));
     ball.position.set(248, CY - 0.9, -176); this.partyGroup.add(ball); this.ball = ball;
     { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.9), new THREE.MeshBasicMaterial({ color: 0x111111 })); c.position.set(248, CY - 0.45, -176); this.partyGroup.add(c); }
+    // the glitter ball's flecks of light, wheeling slowly round the floor and the walls
+    { const R = mulberry32(808), pts = [], by = CY - 0.9;
+      for (let i = 0; i < 420; i++) { const a = R() * TAU, onFloor = R() < 0.6, r = onFloor ? 1.5 + R() * 11 : 10 + R() * 2; pts.push(Math.cos(a) * r, onFloor ? FY + 0.03 - by : (R() * (CY - FY - 0.6) + 0.3 + FY - by), Math.sin(a) * r); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      const fleck = this.flecks = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+      fleck.position.set(248, by, -176); fleck.frustumCulled = false; this.partyGroup.add(fleck); }
     this.gymKit(GY);
     {
       const UY = E.UY;
@@ -569,13 +575,16 @@ const Estate = {
     if (this.intLight) this.intLight.value = 0.05 + 0.45 * smooth01((n - 0.1) / 0.6);
     if (!this.partyGroup) return;
     this.partyGroup.visible = !!partyOn;
+    // (a party's lit low: the room lights down, the colour and the glitter doing the work)
+    if (partyOn && this.intLight) this.intLight.value *= 0.3;
     if (partyOn) {
+      if (this.flecks) { this.flecks.rotation.y = -t * 0.8; this.flecks.material.opacity = 0.55 + 0.3 * Math.sin(t * 3.1); }
       const D = EST.dance;
       this.spots.forEach((s, k) => {
         const a = t * (0.6 + k * 0.13) + k * 1.7;
         s.position.x = (D.x0 + D.x1) / 2 + Math.sin(a) * (D.x1 - D.x0) * 0.4;
         s.position.z = (D.z0 + D.z1) / 2 + Math.cos(a * 1.3) * (D.z1 - D.z0) * 0.4;
-        s.material.opacity = 0.35 + 0.3 * Math.max(0, Math.sin(t * 8.4 + k));
+        s.material.opacity = 0.55 + 0.35 * Math.max(0, Math.sin(t * 8.4 + k)); s.scale.setScalar(1.35);
       });
       this.ball.rotation.y = t * 0.8;
     }
