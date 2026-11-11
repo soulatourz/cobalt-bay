@@ -50,3 +50,15 @@ const Swimwear = {
   },
   off() { if (!this.saved) return; const L = this.saved; this.saved = null; this.offT = 0; this.dress(L); },
 };
+
+// a change of clothes for an activity (yoga, and the like): on when it starts, your own back when it's done
+const Kit = {
+  saved: null, name: null,
+  on(name, over) {
+    if (!Player.look) return;
+    if (!this.saved) this.saved = Player.look;
+    this.name = name;
+    Swimwear.dress(Object.assign({}, this.saved, { jacket: false, hoodie: false, skirt: null, dress: false, carry: null, backpack: false, phone: false, hat: false, pattern: 0, collar: false }, over));
+  },
+  off(name) { if (!this.saved || (name && this.name !== name)) return; const L = this.saved; this.saved = null; this.name = null; Swimwear.dress(L); },
+};

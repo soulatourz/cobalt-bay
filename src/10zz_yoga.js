@@ -71,11 +71,13 @@ const Yoga = {
     Audio.cash && Audio.cash();
     const m = this.freeMat();
     this.me = { t: 0 };
+    // (into something to stretch in: a fitted top, leggings or shorts, bare feet on the mat)
+    Kit.on('yoga', Player.look && Player.look.fem ? { shirt: '#2a3a4a', pants: '#16171a', long: true, straight: true, shorts: false, shoe: 'none', sleeve: -0.12, neck: 1.2 } : { shirt: '#5a7a8a', pants: '#2a2c30', shorts: true, pantLen: 0.3, looseShorts: true, long: false, straight: false, shoe: 'none' });
     Acts.start({ name: 'Yoga', smooth: true, steps: [{
       label: 'Sunrise yoga', dur: 1e9, x: m.x, z: m.z, h: 0, cam: Math.PI * 0.82, pitch: 0.12,
       drive: (a, dt) => { this.me.t += dt; const pose = POSES[YOGA_FLOW[this.step][0]], k = clamp((6 - this.stepT) / 1.2, 0, 1); a.over = pose; a.overW = 0.35 + 0.65 * k; Time.addHours(dt / 60 * 0.8); if (!this.isOn() && this.me.t > 4) Acts.cur.endAt = 0; return 0; },
       prompt: (key) => `Sunrise yoga · ${YOGA_FLOW[this.step][1]} &nbsp; ${key('E')} Roll up your mat`,
-    }], done: () => this.done() });
+    }], done: () => { Kit.off('yoga'); this.done(); } });
     HUD.say('Instructor', 'Welcome! Grab that mat, just follow along.', 3.5);
     return true;
   },
