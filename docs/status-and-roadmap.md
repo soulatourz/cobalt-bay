@@ -6,6 +6,20 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V95: the realism pass (November 2026)
+Asked for on November 11: "the basketball experience is not that good and realistic: I don't see the basket, they are not running correctly, they are not stealing the ball", and "not just basketball, you need to do that with everything".
+- **Basketball, rebuilt.** Each court now has real hoops: a pole with padding, a backboard with its square, an orange rim at 3.05 m, and a net that swishes. It also has the painted key, the free-throw circle and the three-point line. Players speed up and slow down instead of sliding. Their legs go the way they move, and they backpedal and slide on defence. The ball handler dribbles in time with his speed, switching hands. Offence spaces out, cuts, drives away from the defender, jabs and pulls up. Defence stays between man and basket, reaches in for steals, reads passes and picks them off, contests and blocks shots. The ball follows real physics: it rattles off the rim, banks off the glass, and rebounds get fought for. After a steal or a rebound the ball has to go back out past the arc. Shooting runs about 40–60%, depending on how open and how close the shot is.
+- **Surfing**: a real wave, with a steep green-blue face, foam where it's broken and spray off the lip. You ride side-on in a surfer's stance, with spray off the rail.
+- **The golf range**: you stand side-on to the target and set up over a teed ball. You take the club back over your shoulder (the meter is your backswing) and swing down through the ball to a full finish. The driver is in your hands, with a grip, shaft and head.
+- **Mini golf**: the putter is in your hands and swings back like a pendulum. Coconut Cove now has palms, rocks, flower beds, tiki torches lit at night, and a smoking rock volcano beside the last hole.
+- **Horses**: a new model with a deep chest, rounded quarters, a long head with eyes, nostrils and ears, a mane and a full tail. They wear a bridle, a saddle with stirrups and girth, and some have a blaze and white socks. Front knees and hind hocks bend the right way.
+- **The food festival**: twice the crowd. People queue at the counters, take their food, then stand about eating and talking. Others eat at the picnic tables. Smoke comes off the barbecue, the burger grill and the pizza oven, and steam off the ramen. There's bunting across the path, umbrellas over the tables, and sauces and napkins on the counters.
+- **Cars & Coffee**: every spot in the line is filled. Owners stand by their cars, and people walk the line car to car, looking, taking pictures and kneeling to see the wheels, some in pairs. There's a canopy with a banner over the entry table, and cones close off the street.
+- **Karaoke**: a spotlight on whoever's singing, a neon frame round the screen, spot cans and uplights on the stage.
+- **The balloon**: a woven wicker basket with a suede-padded rim and poles, gas cylinders in the corners, and a twin-coil burner whose flame (a blue core inside an orange plume) lights up the envelope. The envelope has a skirt and its load tapes show.
+- **Whales**: humpbacks with long knobbly pectoral fins, throat grooves and ragged swept flukes. They surface closer to the boat (35–75 m), and the view turns to each one the way everyone on deck does.
+- Tested: TESTED95
+
 ### V94: fetch with Rocco (November 2026)
 - **When Rocco's out with you** and there's room to run (Sandline beach, the Central Green and Mirador Park, Palm Key's sand), E throws his ball where you're looking. He's off after it flat out, grabs it, trots back with it in his mouth, tail going, and drops it at your feet. Again!
 - Tested: TESTED94
