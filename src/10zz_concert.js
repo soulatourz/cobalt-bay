@@ -194,18 +194,28 @@ const Concert = {
     const ry = top + 0.6;
     B.cyl(rx + 0.15, rz - 1.25, 0.18, 0.18, ry, ry + 0.55, steel, met, 8);        // the stool's post
     B.cyl(rx + 0.15, rz - 1.25, 0.2, 0.2, ry + 0.52, ry + 0.6, black, dark, 10);
-    const drum = (x, z, r, y0, y1, c) => { B.cyl(x, z, r, r, y0, y1, c, RM.paint, 14); B.cyl(x, z, r * 0.96, r * 0.96, y1, y1 + 0.01, _c('#e8e6e0'), RM.plastic, 14); };
+    // (each drum: a lacquered shell, chrome hoops top and bottom, lugs round it, a coated white head)
+    const chrome = _c('#d8dce0'), bronze = _c('#b8903a');
+    const drum = (x, z, r, y0, y1, c) => {
+      B.cyl(x, z, r, r, y0, y1, c, RM.paint, 18);
+      for (const y of [y0, y1 - 0.02]) B.cyl(x, z, r + 0.012, r + 0.012, y, y + 0.025, chrome, met, 18);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; B.box(x + Math.cos(a) * (r + 0.01) - 0.01, x + Math.cos(a) * (r + 0.01) + 0.01, (y0 + y1) / 2 - 0.04, (y0 + y1) / 2 + 0.04, z + Math.sin(a) * (r + 0.01) - 0.01, z + Math.sin(a) * (r + 0.01) + 0.01, chrome, met); }
+      B.cyl(x, z, r * 0.98, r * 0.98, y1, y1 + 0.006, _c('#d8d4c8'), RM.fabric, 18);
+      // (the stand under a drum that isn't on the floor)
+      if (y0 > ry + 0.05) B.cyl(x, z, 0.012, 0.012, ry, y0, chrome, met, 5);
+    };
     // (the bass drum lies on its side, its head to the audience)
     const kick = new THREE.CylinderGeometry(0.3, 0.3, 0.42, 16).rotateZ(Math.PI / 2);
     this.kickGeo = kick;
-    drum(rx + 0.9, rz - 0.75, 0.17, ry, ry + 0.7, _c('#b8323a'));          // snare
-    drum(rx + 1.05, rz - 0.05, 0.14, ry + 0.75, ry + 0.95, _c('#b8323a'));  // toms on the bass drum
-    drum(rx + 1.05, rz - 0.55, 0.14, ry + 0.75, ry + 0.95, _c('#b8323a'));
-    drum(rx + 0.6, rz + 0.55, 0.22, ry, ry + 0.6, _c('#b8323a'));           // the floor tom
-    for (const [x, z, y] of [[rx + 1.2, rz - 1.25, 1.0], [rx + 1.35, rz + 0.65, 1.45], [rx + 1.3, rz - 1.0, 1.5]]) {
-      B.cyl(x, z, 0.012, 0.012, ry, ry + y, alu, met, 5);
-      glow.cyl(x, z, 0.24, 0.24, ry + y, ry + y + 0.012, _c('#c8a040'), [0, 0], 14);
-    }
+    drum(rx + 0.9, rz - 0.75, 0.17, ry + 0.48, ry + 0.64, _c('#b8323a'));   // the snare on its stand
+    drum(rx + 1.05, rz - 0.05, 0.14, ry + 0.72, ry + 0.92, _c('#b8323a'));  // the toms over the bass drum
+    drum(rx + 1.05, rz - 0.55, 0.14, ry + 0.72, ry + 0.92, _c('#b8323a'));
+    drum(rx + 0.6, rz + 0.55, 0.22, ry + 0.06, ry + 0.56, _c('#b8323a'));   // the floor tom, on its legs
+    for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; B.cyl(rx + 0.6 + Math.cos(a) * 0.24, rz + 0.55 + Math.sin(a) * 0.24, 0.01, 0.01, ry, ry + 0.4, chrome, met, 4); }
+    // the cymbals: bronze, thin, a little domed, on their stands; the hi-hat a pair by the snare
+    const cym = (x, z, y, r) => { B.cyl(x, z, 0.012, 0.012, ry, ry + y, chrome, met, 5); B.geo(new THREE.ConeGeometry(r, 0.05, 24, 1, true), new THREE.Matrix4().makeTranslation(x, ry + y + 0.02, z), bronze, met); B.geo(new THREE.ConeGeometry(r, 0.03, 24, 1, true).rotateX(Math.PI), new THREE.Matrix4().makeTranslation(x, ry + y - 0.005, z), bronze, met); };
+    cym(rx + 1.35, rz + 0.65, 1.45, 0.25); cym(rx + 1.3, rz - 1.0, 1.5, 0.22); cym(rx + 0.6, rz + 1.05, 1.3, 0.28);
+    cym(rx + 1.2, rz - 1.25, 0.95, 0.18); cym(rx + 1.2, rz - 1.25, 0.92, 0.18);
     for (const sd of [-1, 1]) {
       const az = cz + sd * 6.2, ax = St.x0 + 2.4;
       B.box(ax - 0.3, ax + 0.3, top, top + 0.75, az - 0.55, az + 0.55, black, dark);
@@ -240,7 +250,7 @@ const Concert = {
       B.box(P.x - 2.8, P.x + 2.8, Y + 2.9, Y + 3.0, P.z - 2.6, P.z + 0.8, _c('#16171a'), RM.fabric);
     }
     // (on the merch stand's back wall: the shirts, hung up)
-    for (let k = 0; k < 5; k++) B.box(G.merch.x - 2.1 + k * 1.0, G.merch.x - 1.5 + k * 1.0, Y + 1.5, Y + 2.25, G.merch.z - 2.29, G.merch.z - 2.25, k % 2 ? _c('#16171a') : _c('#f2efe6'), RM.fabric);
+    // (the printed shirts go up on the wall below, as pictures, once the band's known)
     // (on the bar: taps and cups)
     for (let k = 0; k < 4; k++) B.cyl(G.bar.x - 1.2 + k * 0.8, G.bar.z - 0.2, 0.04, 0.04, Y + 1.12, Y + 1.5, alu, met, 6);
     const mat = Stadium.lit(pbrMaterial({ key: 'gig' }), 0.4);
@@ -527,9 +537,27 @@ varying vec3 vFanCol; varying float vPhone;`)
     crew(G.merch.x - 1, G.merch.z - 1.3, 0, '#16171a', 'merch');
     crew(G.merch.x + 1.2, G.merch.z - 1.3, 0, '#16171a', 'merch');
     crew(G.bar.x, G.bar.z - 1.3, 0, '#7a1c26', 'bar');
+    // the shirts on the merch stand's back wall: tonight's band, front and back, black and white, the tour dates
+    if (this.shirts) { scene.remove(this.shirts); this.shirts = null; }
+    const A = this.head();
+    if (A) {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
+      for (let k = 0; k < 4; k++) {
+        const x0 = k * 256, dark = k % 2 === 0, body = dark ? '#16171a' : '#f2efe6', ink = dark ? A.col[0] : '#16171a';
+        // (a T-shirt's outline: body, sleeves, the neck)
+        g.fillStyle = body; g.beginPath(); g.moveTo(x0 + 70, 30); g.lineTo(x0 + 105, 18); g.quadraticCurveTo(x0 + 128, 40, x0 + 151, 18); g.lineTo(x0 + 186, 30); g.lineTo(x0 + 236, 72); g.lineTo(x0 + 206, 104); g.lineTo(x0 + 186, 90); g.lineTo(x0 + 186, 240); g.lineTo(x0 + 70, 240); g.lineTo(x0 + 70, 90); g.lineTo(x0 + 50, 104); g.lineTo(x0 + 20, 72); g.closePath(); g.fill();
+        g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+        if (k < 2) { g.font = '900 30px "Big Shoulders Display", Impact, sans-serif'; const words = A.name.toUpperCase().split(' '); words.forEach((w, i) => g.fillText(w, x0 + 128, 100 + i * 30 - (words.length - 1) * 15, 110)); g.beginPath(); g.arc(x0 + 128, 170, 22, 0, TAU); g.strokeStyle = ink; g.lineWidth = 4; g.stroke(); }
+        else { g.font = '700 12px "Barlow Semi Condensed", Arial, sans-serif'; ['WORLD TOUR', 'COBALT BAY', 'EASTGATE STADIUM', '· · ·', 'ON THE ROAD'].forEach((t, i) => g.fillText(t, x0 + 128, 80 + i * 22)); }
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const grp = this.shirts = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, color: 0xb8b8b8 });
+      for (let k = 0; k < 5; k++) { const pg = new THREE.PlaneGeometry(0.85, 0.85), uv = pg.attributes.uv, i = k % 4; for (let n = 0; n < uv.count; n++) uv.setX(n, (i + uv.getX(n)) / 4); const m = new THREE.Mesh(pg, mat); m.position.set(G.merch.x - 2.0 + k * 1.0, Y + 1.9, G.merch.z - 2.27); m.rotation.y = 0; grp.add(m); }
+      scene.add(grp);
+    }
     void Y;
   },
-  unbuildStaff() { for (const p of this.staff || []) if (!p.removed) p.remove(); this.staff = []; },
+  unbuildStaff() { for (const p of this.staff || []) if (!p.removed) p.remove(); this.staff = []; if (this.shirts) { scene.remove(this.shirts); this.shirts = null; } },
   setShown(on) {
     this.mesh.visible = on; this.glowMesh.visible = on; this.kickMesh.visible = on; this.floorMesh.visible = on; this.crowd.visible = on; this.wall.visible = on;
     for (const s of this.screens) s.visible = on;
@@ -682,9 +710,9 @@ varying vec3 vFanCol; varying float vPhone;`)
     this.washOn = !!(lit && this.band.length && !Player.vehicle);
     if (this.washOn) {
       W.position.set(St.x1 + 6, this.Y + St.roof - 0.5, GIG.cz); W.target.position.set(St.x0 + 8, this.top + 1.2, GIG.cz); W.target.updateMatrixWorld();
-      W.angle = 0.62; W.penumbra = 0.5; W.distance = 60; W.decay = 1.0;
+      W.angle = 0.62; W.penumbra = 0.75; W.distance = 60; W.decay = 1.0;
       W.color.copy(c1).lerp(_gigC3.setRGB(1, 1, 1), sec === 'chorus' ? 0.5 + 0.4 * pulse : 0.65);
-      W.intensity = damp(W.intensity, 320 * (0.55 + 0.45 * this.energy), 6, dt);
+      W.intensity = damp(W.intensity, 165 * (0.6 + 0.4 * this.energy), 6, dt);
     }
     // the moving heads
     const on = lit && (S || st.kind === 'finale' || (st.kind === 'intro' && st.u > 0.6));
