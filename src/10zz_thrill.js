@@ -199,6 +199,14 @@ const Thrill = {
     };
     this.cBooth = { x: S.x0 + 46, z: S.z1 - 1.4 }; booth(this.cBooth.x, this.cBooth.z, 1);
     this.tBooth = { x: S.x0 + 12, z: S.z0 + 1.4 }; booth(this.tBooth.x, this.tBooth.z, -1);
+    // along the paths: lamp posts, benches, planters of flowers, bins, a snack cart under a striped umbrella
+    const red = _c('#c8202e'), dk = _c('#2a2c30'), wood = _c('#8a6a4a');
+    const RR = mulberry32(5521);
+    for (let x = S.x0 + 8; x < S.x1 - 4; x += 9) { const z = S.z1 - 0.8; B.cyl(x, z, 0.06, 0.08, y0, y0 + 3.6, dk, RM.metal, 6); B.box(x - 0.18, x + 0.18, y0 + 3.6, y0 + 3.9, z - 0.18, z + 0.18, _c('#ffe8b0'), RM.plastic);
+      if (Math.abs(x - this.cBooth.x) > 3) { B.box(x + 1.2, x + 2.8, y0 + 0.42, y0 + 0.47, z - 0.25, z + 0.15, wood, RM.wood); B.box(x + 1.2, x + 2.8, y0 + 0.47, y0 + 0.9, z + 0.1, z + 0.16, wood, RM.wood); for (const lx of [x + 1.3, x + 2.7]) B.box(lx - 0.04, lx + 0.04, y0, y0 + 0.42, z - 0.2, z + 0.1, dk, RM.metal); } }
+    for (let z = S.z0 + 6; z < S.z1 - 6; z += 10) { const x = S.x0 + 1.2; B.box(x - 0.5, x + 0.5, y0, y0 + 0.5, z - 1.2, z + 1.2, _c('#7a7468'), RM.conc); for (let k = 0; k < 9; k++) B.geo(new THREE.SphereGeometry(0.16, 6, 4), new THREE.Matrix4().makeTranslation(x + (RR() - 0.5) * 0.7, y0 + 0.58, z + (RR() - 0.5) * 2.0), _c(['#e8323a', '#f2c12e', '#f27ab8', '#ffffff', '#3a8a3a'][k % 5]), RM.fabric); B.cyl(x + 1.0, z + 2.5, 0.25, 0.22, y0, y0 + 0.9, _c('#2a5a3a'), RM.plastic, 10); }
+    { const cx = S.x0 + 16, cz = S.z1 - 1.7; B.box(cx - 0.9, cx + 0.9, y0 + 0.3, y0 + 1.1, cz - 0.5, cz + 0.5, _c('#f2efe6'), RM.paint); for (const wx of [cx - 0.6, cx + 0.6]) B.cyl(wx, cz + 0.5, 0.25, 0.25, y0, y0 + 0.5, dk, RM.rubber || RM.plastic, 10); B.cyl(cx, cz, 0.03, 0.03, y0 + 1.1, y0 + 2.6, dk, RM.metal, 5);
+      for (let k = 0; k < 8; k++) { const a0 = k / 8 * TAU; B.geo(new THREE.ConeGeometry(1.3, 0.4, 8, 1, true, a0, TAU / 8), new THREE.Matrix4().makeTranslation(cx, y0 + 2.6, cz), k % 2 ? red : _c('#f2efe6'), RM.fabric); } this.cart = { x: cx, z: cz + 1.1 }; }
     const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'thrillpark' })); m.receiveShadow = true; m.castShadow = true; scene.add(m);
     const fg = new THREE.BufferGeometry(), fp = [], H = y0 + 2.2;
     const panel = (ax, az, bx2, bz2) => fp.push(ax, y0, az, bx2, y0, bz2, bx2, H, bz2, ax, y0, az, bx2, H, bz2, ax, H, az);
@@ -219,6 +227,38 @@ const Thrill = {
     this.cAsk = { x: this.cBooth.x, z: S.z1 + 1.6 }; this.tAsk = { x: this.tBooth.x, z: S.z0 - 1.6 };
   },
   isOpen() { const h = Time.hour; return h >= THRILL.open[0] && h < THRILL.open[1]; },
+  // ---------- the people: in line at both booths, wandering the paths, stopping to watch the coaster ----------
+  crowd(dt, on) {
+    this.peds = (this.peds || []).filter(p => !p.removed && !p.dead);
+    if (!on) { if (this.peds.length) { for (const p of this.peds) p.remove(); this.peds = []; } return; }
+    if (this.peds.length >= 26 || Humans.free.length < 14 || (this.spawnT = (this.spawnT || 0) - dt) > 0) return;
+    this.spawnT = 0.12;
+    const S = this.site, k = this.peds.length;
+    // (the lines first: five at the coaster's booth, four at the tower's, out on the sidewalk)
+    let x, z, h, w;
+    if (k < 5) { x = this.cAsk.x - 0.9 * k - 0.3; z = this.cAsk.z + 0.2; h = Math.PI / 2; w = { q: 'c', i: k }; }
+    else if (k < 9) { x = this.tAsk.x + 0.9 * (k - 5) + 0.3; z = this.tAsk.z - 0.2; h = -Math.PI / 2; w = { q: 't', i: k - 5 }; }
+    else { const pt = this.pathPt(); x = pt.x; z = pt.z; h = rand(0, TAU); w = { t: rand(0, 6) }; }
+    if (Math.hypot(x - Player.x, z - Player.z) < 3) return;
+    const p = Peds.spawnAt(x, z, { state: 'thrill', tag: 'thrill', noMind: true, h, look: fillLook({ carry: Math.random() < 0.25 ? 'cup' : null, phone: Math.random() < 0.3, shorts: Math.random() < 0.5, hat: Math.random() < 0.2 ? 'cap' : false }) });
+    if (!p) return;
+    p.thr = Object.assign({ tx: x, tz: z }, w); p.speed = rand(1.0, 1.35); p.curious = true;
+    this.peds.push(p);
+  },
+  // somewhere on the brick paths: the long one along the street, the one down the west side
+  pathPt() { const S = this.site; return Math.random() < 0.6 ? { x: rand(S.x0 + 3, S.x1 - 3), z: rand(S.z1 - 2.7, S.z1 - 1.0) } : { x: rand(S.x0 + 2.5, S.x0 + 4.5), z: rand(S.z0 + 3, S.z1 - 3) }; },
+  pedAi(p, dt) {
+    const w = p.thr;
+    if (!w) { p.state = 'idle'; return; }
+    if (w.q) { p.wantH = w.q === 'c' ? Math.PI / 2 : -Math.PI / 2; if (Math.random() < dt * 0.02) { w.q = null; w.t = 0; } return; }
+    const dx = w.tx - p.x, dz = w.tz - p.z, dd = Math.hypot(dx, dz);
+    if (dd > 0.25) { const st = Math.min(dd, p.speed * dt) / dd; p.x += dx * st; p.z += dz * st; p.wantH = Math.atan2(dx, dz); p.anim.overW = 0; return; }
+    // stopped: watching the coaster go round (and pointing at it), the tower drop, or just looking about
+    const tr = this.cars && this.cars[0] && this.cars[0].matrix ? { x: this.cars[0].matrix.elements[12], z: this.cars[0].matrix.elements[14] } : null;
+    if (w.watch && tr) p.wantH = Math.atan2(tr.x - p.x, tr.z - p.z);
+    if ((w.t -= dt) > 0) return;
+    const pt = this.pathPt(); w.tx = pt.x; w.tz = pt.z; w.t = rand(3, 12); w.watch = Math.random() < 0.5;
+  },
   // ---------- every frame ----------
   update(dt) {
     if (!this.T) return;
@@ -231,6 +271,7 @@ const Thrill = {
       else this.trainRun(tr, dt, false);
     }
     this.placeTrain(tr);
+    this.crowd(dt, near && this.isOpen() && Math.hypot(Player.x - (this.site.x0 + 29), Player.z - (this.site.z0 + 29)) < 160);
     // the tower: up, wait, drop, brake, down; again
     const tw = this.tower;
     if (R && R.kind === 'tower') this.towerRun(tw, dt, true);
