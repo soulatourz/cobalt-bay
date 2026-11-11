@@ -61,11 +61,13 @@ const Whales = {
       if (w.ph === 'deep') {
         // under: up again somewhere a while later, often closer to the boat
         if (w.t <= 0) {
-          if (dBoat > 90) { const a = Math.atan2(bx - w.x, bz - w.z), go = dBoat - rand(35, 75); w.x += Math.sin(a) * go; w.z += Math.cos(a) * go; }
+          // (up somewhere you can see it: 35 to 75 m off the boat, never right under it)
+          { const want = rand(35, 75), d0 = Math.hypot(w.x - bx, w.z - bz), a = d0 > 1 ? Math.atan2(w.x - bx, w.z - bz) : rand(0, TAU); if (d0 > 90 || d0 < 30) { w.x = bx + Math.sin(a) * want; w.z = bz + Math.cos(a) * want; } }
+          const dNow = Math.hypot(w.x - bx, w.z - bz);
           w.ph = 'surface'; w.t = rand(14, 24); w.blowT = 0.5; w.g.visible = true;
           // (now and then, once a trip, a breach, if it's close enough to see)
-          if (!this.breachDone && dBoat < 170 && Math.random() < 0.45) { w.ph = 'breach'; w.t = 3.2; this.breachDone = true; }
-          if (dBoat < 220) { this.seen++; this.look = { w, t: 5 }; HUD.toast(w.ph === 'breach' ? 'A breach! Right out of the water' : pick(['Whale! Over there', 'A blow on the water: there she is', 'Humpback, coming up'])); }
+          if (!this.breachDone && dNow < 170 && Math.random() < 0.45) { w.ph = 'breach'; w.t = 3.2; this.breachDone = true; }
+          if (dNow < 220) { this.seen++; this.look = { w, t: 5 }; HUD.toast(w.ph === 'breach' ? 'A breach! Right out of the water' : pick(['Whale! Over there', 'A blow on the water: there she is', 'Humpback, coming up'])); }
         }
       } else if (w.ph === 'surface') {
         // at the surface: the back, a blow every so often
