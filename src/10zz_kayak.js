@@ -117,8 +117,8 @@ const Kayak = {
     const stroking = Math.abs(fwd) > 0.1 || Math.abs(turn) > 0.1;
     if (stroking) R.stroke += dt * (I.sprint ? 1.7 : 1.2);
     const side = Math.sin(R.stroke * Math.PI) > 0;
-    R.g.position.set(R.x, WATER_Y - (R.kind === 'kayak' ? 0.12 : 0.05) + bob, R.z); R.g.rotation.set(0, R.h, roll);
-    const y = WATER_Y + bob + (R.kind === 'kayak' ? 0.05 : 0.08);
+    R.g.position.set(R.x, WATER_Y + (R.kind === 'kayak' ? 0.02 : -0.05) + bob, R.z); R.g.rotation.set(0, R.h, roll);
+    const y = WATER_Y + bob + (R.kind === 'kayak' ? 0.19 : 0.08);
     Player.x = R.x - Math.sin(R.h) * (R.kind === 'kayak' ? 0.25 : 0); Player.z = R.z - Math.cos(R.h) * (R.kind === 'kayak' ? 0.25 : 0); Player.y = y; Player.h = R.h;
     if (R.kind === 'kayak') a.over = stroking ? (side ? POSES.kayakL : POSES.kayakR) : POSES.kayakSit;
     else a.over = stroking ? (side ? POSES.supL : POSES.supR) : null;
