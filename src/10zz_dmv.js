@@ -41,12 +41,27 @@ const DrivingTest = {
     const fx = nz, fz = -nx;
     this.site = { car: best, x: bx, z: bz, nx, nz, fx, fz, y0, ask: { x: bx - fx * 1.3, z: bz - fz * 1.3 } };
     best.tag = 'dmv';   // (kept free: the parked cars leave tagged spots alone)
-    const B = new PBRBuilder(), white = _c('#f2efe6'), blue = _c('#1f4aa8'), glass = _c('#6a8aa8');
-    B.box(bx - 0.8, bx + 0.8, y0, y0 + 2.4, bz - 0.8, bz + 0.8, white, RM.paint);
-    B.box(bx - 0.9, bx + 0.9, y0 + 2.4, y0 + 2.55, bz - 0.9, bz + 0.9, blue, RM.paint);
-    B.box(bx - fx * 0.81 - 0.5 * Math.abs(fz), bx - fx * 0.81 + 0.5 * Math.abs(fz) + (fx ? 0.02 : 0), y0 + 1.0, y0 + 1.9, bz - fz * 0.81 - 0.5 * Math.abs(fx), bz - fz * 0.81 + 0.5 * Math.abs(fx) + (fz ? 0.02 : 0), glass, RM.glass);
-    B.box(bx - fx * 0.95 - 0.55 * Math.abs(fz), bx - fx * 0.85 + 0.55 * Math.abs(fz), y0 + 0.95, y0 + 1.0, bz - fz * 0.95 - 0.55 * Math.abs(fx), bz - fz * 0.85 + 0.55 * Math.abs(fx), blue, RM.paint);
+    const B = new PBRBuilder(), white = _c('#f2efe6'), blue = _c('#1f4aa8'), grey = _c('#8a8e94'), dark = _c('#2a2c30');
+    // (in the booth's own terms: a out through the window side, b along it)
+    const sx = fz, sz = -fx;
+    const lb = (a0, a1, b0, b1, y1, y2, c, rm) => { const xs = [bx - fx * a0 + sx * b0, bx - fx * a1 + sx * b1], zs = [bz - fz * a0 + sz * b0, bz - fz * a1 + sz * b1]; B.box(Math.min(...xs), Math.max(...xs), y0 + y1, y0 + y2, Math.min(...zs), Math.max(...zs), c, rm); };
+    // the walls, the window cut out of the front one (a counter under it, the glass in it), the roof
+    lb(-0.8, 0.8, -0.8, -0.72, 0, 2.4, white, RM.paint); lb(-0.8, 0.8, 0.72, 0.8, 0, 2.4, white, RM.paint); lb(-0.8, -0.72, -0.8, 0.8, 0, 2.4, white, RM.paint);
+    lb(0.72, 0.8, -0.8, 0.8, 0, 1.0, white, RM.paint); lb(0.72, 0.8, -0.8, 0.8, 1.9, 2.4, white, RM.paint); lb(0.72, 0.8, -0.8, -0.5, 1.0, 1.9, white, RM.paint); lb(0.72, 0.8, 0.5, 0.8, 1.0, 1.9, white, RM.paint);
+    lb(-0.9, 0.9, -0.9, 0.9, 2.4, 2.55, blue, RM.paint);
+    lb(0.8, 0.98, -0.55, 0.55, 0.95, 1.0, blue, RM.paint);
+    // inside: a desk, a monitor, papers; a light in the ceiling
+    lb(0.35, 0.7, -0.6, 0.6, 0.72, 0.76, _c('#a8845a'), RM.wood); lb(0.5, 0.55, -0.15, 0.25, 0.76, 1.08, dark, RM.plastic); lb(0.45, 0.6, 0.3, 0.55, 0.76, 0.77, white, RM.paper || RM.paint);
+    lb(-0.72, 0.72, -0.72, 0.72, 0, 0.02, grey, RM.conc);
+    // a little queue rope on two posts along the sidewalk, and the hours on a board by the window
+    for (const bb of [-1.6, -0.9]) { const xs = bx - fx * 1.7 + sx * bb, zs = bz - fz * 1.7 + sz * bb; B.cyl(xs, zs, 0.03, 0.03, y0, y0 + 0.95, _c('#c8a040'), RM.metal, 6); B.cyl(xs, zs, 0.14, 0.16, y0, y0 + 0.04, dark, RM.metal, 10); }
     const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'dmv' })); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    // the glass in the window (you see the examiner at the desk through it), the screen's glow, the rope between the posts
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.9), new THREE.MeshStandardMaterial({ color: 0xc8dce8, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.3, depthWrite: false }));
+    gl.position.set(bx - fx * 0.76, y0 + 1.45, bz - fz * 0.76); gl.rotation.y = Math.atan2(-fx, -fz); scene.add(gl);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.26), new THREE.MeshBasicMaterial({ color: 0x8ab8e8 })); scr.position.set(bx - fx * 0.495, y0 + 0.93, bz - fz * 0.495 + 0); scr.position.x += sx * 0.05; scr.position.z += sz * 0.05; scr.rotation.y = Math.atan2(-fx, -fz); scene.add(scr);
+    { const p0 = [bx - fx * 1.7 + sx * -1.6, y0 + 0.88, bz - fz * 1.7 + sz * -1.6], p1 = [bx - fx * 1.7 + sx * -0.9, y0 + 0.88, bz - fz * 1.7 + sz * -0.9], d = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, d, 6), new THREE.MeshStandardMaterial({ color: 0x8a1c26, roughness: 0.7 })); rope.position.set((p0[0] + p1[0]) / 2, y0 + 0.85, (p0[2] + p1[2]) / 2); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(p1[0] - p0[0], 0, p1[2] - p0[2]).normalize()); scene.add(rope); }
     const c = document.createElement('canvas'); c.width = 512; c.height = 96;
     const g = c.getContext('2d'); g.fillStyle = '#1f4aa8'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#f2efe6'; g.font = '800 52px "Barlow Semi Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DRIVER LICENSING', 256, 50);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
