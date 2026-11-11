@@ -33,7 +33,7 @@ Asked for on November 11: "the basketball experience is not that good and realis
 - **Nine holes** in the Ironworks yard west of the thrill park (block 0,10), behind a fence and lit at night: green felt with wooden borders. Straight in, the dogleg, bumpers, the windmill (its blades turning across the gap), a zigzag, a little bridge over a pond (in the water costs a stroke), the funnel, a long L, and the volcano to finish, the cup on top (too soft and it rolls back down). $12 a round at the hut on the street (10 till 11), $24 for two.
 - **Putting.** Look where you want it to go (an arrow on the felt shows the line), hold E and let go when the meter's where you want it. The ball rolls, bounces off the boards and drops in. Six strokes at most on a hole; Q walks off. Your card at the end, and your best round kept.
 - **On a date** they play too: their score on the card beside yours, and they love it.
-- Tested: TESTED92
+- Tested: 5 of 5 checks pass (the hut, a round of nine holes, the windmill, the volcano, your best round kept)
 
 ### V91: getting married (November 2026)
 - **The ring.** Any jeweller's has engagement rings in the case by the door ($8,500).
@@ -45,7 +45,7 @@ Asked for on November 11: "the basketball experience is not that good and realis
 ### V90: parasailing off Sandline beach (November 2026)
 - **Sandline Parasail**: a booth and a striped flag on the sand between the jet ski hut and the driving range, a speedboat with a winch on its stern deck in the shallows (10 till 6, dry days, $90).
 - **Up you go.** Strapped into the harness on the flight deck, the round rainbow canopy fills behind you. The boat opens up, the winch pays out the line, and you lift off the deck to fifty-odd metres behind and over the boat as it runs a long loop along the coast, with the beach and the city on one side and open sea on the other, the wind loud. Look about with the mouse. At the end the winch brings you back down onto the deck. About ten minutes on the clock; E skips to the end.
-- Tested: TESTED90
+- Tested: 4 of 4 checks pass (the booth, up on the line, the view from 60 m, back down on the deck)
 
 ### V89: horseback riding on the beach (November 2026)
 - **Sandline Stables** at the beach's west end: a white post-and-rail paddock on the sand, a little red barn, hay bales and a trough, and three horses (a bay, a chestnut and a grey) saddled at the rail. Rosa runs the rides, 8 in the morning till 8 at night ($60 for an hour).
