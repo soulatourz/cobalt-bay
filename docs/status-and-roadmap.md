@@ -54,7 +54,7 @@ Asked for on November 11: "the basketball experience is not that good and realis
 
 ### V88: kayaks and paddleboards on the lagoon (November 2026)
 - **A rack of bright kayaks and boards** on Palm Key's north beach by the snorkel hut ($15 for the hour). In a kayak you sit low with a double paddle, the blades dipping left, right, left; on a paddleboard you stand and paddle one side and then the other. W paddles forward (Shift harder), S back-paddles, A and D turn, with the swell rocking you a little. Go out past the coral, along the over-water bungalows, or all the way round the island. Run it up on the sand and E to step off.
-- Tested: TESTED88
+- Tested: 5 of 5 checks pass (the rack, out on a kayak, paddling and turning, a paddleboard, back up on the sand)
 
 ### V87: snorkelling in Palm Key's lagoon (November 2026)
 - **Under the turquoise** off Palm Key's north and west beaches, the sand is dotted with coral heads: pink and orange brain corals, purple and yellow branching corals, sea fans. Schools of fish wheel round them (yellow tangs, blue chromis, striped sergeants, silver jacks, pink and orange ones) and scatter when you swim close, then drift back. A sea turtle cruises the lagoon in a slow loop, flippers beating, and a ray glides over the sand. The water here is clear and light blue-green, like a pool, and you can see a long way.
