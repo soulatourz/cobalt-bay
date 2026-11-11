@@ -155,28 +155,38 @@ const PalmKey = {
   },
   // ---------- the seaplane ----------
   makePlane() {
-    const B = new PBRBuilder(), wh = _c('#f2efe6'), tl = _c('#1aa8a0'), dk = _c('#2a3238'), gl = _c('#3a5a6a');
-    // (nose to +z, the floats' bottoms at 0)
-    B.box(-0.7, 0.7, 1.4, 2.8, -1.8, 2.2, wh, RM.paint);
-    B.box(-0.72, 0.72, 2.0, 2.6, 0.6, 2.0, gl, RM.glass);
-    B.box(-0.73, 0.73, 1.9, 2.05, -1.8, 2.2, tl, RM.paint);
-    B.box(-0.45, 0.45, 1.7, 2.5, -5.2, -1.8, wh, RM.paint);
-    B.box(-0.3, 0.3, 1.9, 2.4, -6.4, -5.2, wh, RM.paint);
-    B.box(-0.06, 0.06, 2.4, 4.0, -6.4, -5.1, tl, RM.paint);
-    B.box(-2.2, 2.2, 2.25, 2.35, -6.3, -5.4, wh, RM.paint);
-    B.box(-6.4, 6.4, 2.85, 3.05, 0.2, 1.9, wh, RM.paint);
-    B.box(-6.4, -5.6, 2.84, 3.06, 0.2, 1.9, tl, RM.paint); B.box(5.6, 6.4, 2.84, 3.06, 0.2, 1.9, tl, RM.paint);
-    for (const s of [-1, 1]) {
-      B.box(s * 1.05 - 0.3, s * 1.05 + 0.3, 0, 0.55, -3.0, 3.4, wh, RM.paint);
-      B.box(s * 1.05 - 0.22, s * 1.05 + 0.22, 0.05, 0.45, 3.4, 3.9, wh, RM.paint);
-      for (const z of [-1.2, 1.4]) B.box(s * 1.05 - 0.04, s * 1.05 + 0.04, 0.55, 1.45, z - 0.05, z + 0.05, dk, RM.metal);
-      B.obox(s * 1.8, 1.0, 0.07, 0.12, 1.45, 2.9, 0, dk, RM.metal);
+    const B = new PBRBuilder(), wh = _c('#f2efe6'), tl = _c('#1aa8a0'), dk = _c('#2a3238'), gl = _c('#24343c'), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(), V = new THREE.Vector3();
+    const put = (geo, x, y, z, rx, ry, rz, sx, sy, sz, c, rm) => { Q.setFromEuler(new THREE.Euler(rx, ry, rz)); M.compose(V.set(x, y, z), Q, S3.set(sx, sy, sz)); B.geo(geo, M, c, rm); };
+    // (nose to +z, the floats' bottoms at 0) the fuselage: a rounded cabin, tapering to the tail
+    put(new THREE.SphereGeometry(1, 20, 14), 0, 2.15, 0.3, 0, 0, 0, 0.76, 0.82, 2.5, wh, RM.paint);
+    put(new THREE.CylinderGeometry(0.62, 0.22, 4.6, 16), 0, 2.25, -3.9, Math.PI / 2, 0, 0, 1, 1, 0.9, wh, RM.paint);
+    // the windows down each side, the windscreen, a teal stripe the length of it
+    for (const sd of [-1, 1]) { put(new THREE.SphereGeometry(1, 16, 10, 0, TAU, 0.9, 0.55), sd * 0.03, 2.2, 0.35, 0, 0, 0, 0.775, 0.84, 2.0, gl, RM.glass); put(new THREE.BoxGeometry(0.02, 0.07, 6.8), sd * 0.7, 1.82, -1.4, 0, 0, 0, 1, 1, 1, tl, RM.paint); }
+    // the nose: a dark cowling, the spinner
+    put(new THREE.CylinderGeometry(0.5, 0.58, 0.8, 18), 0, 2.15, 2.75, Math.PI / 2, 0, 0, 1, 1, 1, dk, RM.metal);
+    put(new THREE.ConeGeometry(0.18, 0.38, 12), 0, 2.15, 3.33, Math.PI / 2, 0, 0, 1, 1, 1, tl, RM.metal);
+    // the high wing: tapered, a rounded leading edge, teal tips; struts down to the fuselage
+    put(new THREE.BoxGeometry(12.8, 0.13, 1.5), 0, 3.02, 0.9, 0, 0, 0, 1, 1, 1, wh, RM.paint);
+    put(new THREE.CylinderGeometry(0.075, 0.075, 12.8, 10), 0, 3.02, 1.65, 0, 0, Math.PI / 2, 1, 1, 1, wh, RM.paint);
+    for (const sd of [-1, 1]) { put(new THREE.BoxGeometry(0.9, 0.15, 1.65), sd * 6.0, 3.02, 0.92, 0, 0, 0, 1, 1, 1, tl, RM.paint); put(new THREE.CylinderGeometry(0.035, 0.035, 3.1, 6), sd * 1.8, 2.25, 0.9, 0, 0, sd * 1.05, 1, 1, 1, dk, RM.metal); }
+    // the tail: the stabiliser, the fin (swept, teal)
+    put(new THREE.BoxGeometry(4.0, 0.08, 0.9), 0, 2.32, -6.0, 0, 0, 0, 1, 1, 1, wh, RM.paint);
+    { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(1.5, 0); sh.lineTo(0.5, 1.5); sh.lineTo(-0.1, 1.5); sh.lineTo(0, 0); put(new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(0.04, 0, 0), 0, 2.4, -6.6, 0, 0, 0, 1, 1, 1, tl, RM.paint); }
+    // the floats: long, pointed at the front, a step underneath; the struts up to the fuselage and the spreader bars
+    for (const sd of [-1, 1]) {
+      put(new THREE.CylinderGeometry(0.32, 0.32, 5.4, 14), sd * 1.1, 0.3, 0.1, Math.PI / 2, 0, 0, 1, 1, 0.75, wh, RM.paint);
+      put(new THREE.SphereGeometry(1, 14, 10, 0, TAU, 0, Math.PI / 2), sd * 1.1, 0.3, 2.8, Math.PI / 2, 0, 0, 0.32, 1.1, 0.24, wh, RM.paint);
+      put(new THREE.ConeGeometry(0.32, 1.0, 14), sd * 1.1, 0.3, -3.1, -Math.PI / 2, 0, 0, 1, 1, 0.75, wh, RM.paint);
+      put(new THREE.BoxGeometry(0.03, 0.04, 5.2), sd * (1.1 + 0.32), 0.42, 0.1, 0, 0, 0, 1, 1, 1, tl, RM.paint);
+      for (const z of [-0.9, 1.3]) put(new THREE.CylinderGeometry(0.04, 0.04, 1.65, 6), sd * 0.75, 1.25, z, 0, 0, sd * 0.45, 1, 1, 1, dk, RM.metal);
     }
-    B.box(-0.5, 0.5, 1.6, 2.6, 2.2, 2.9, dk, RM.metal);
+    for (const z of [-0.9, 1.3]) put(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6), 0, 0.62, z, 0, 0, Math.PI / 2, 1, 1, 1, dk, RM.metal);
     const g = new THREE.Group();
     const body = new THREE.Mesh(B.build(), pbrMaterial({ key: 'seaplane' })); body.castShadow = true; g.add(body);
-    const prop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 0.04), new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.5 }));
-    prop.position.set(0, 2.1, 2.95); g.add(prop); g.prop = prop;
+    // the propeller: two blades, black with yellow tips
+    const prop = new THREE.Group(), pm = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.5 }), tip = new THREE.MeshStandardMaterial({ color: 0xf2c12e, roughness: 0.5 });
+    for (const sd of [-1, 1]) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.15, 0.03), pm); bl.position.x = sd * 0.5; bl.rotation.x = sd * 0.25; prop.add(bl); const t = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.151, 0.031), tip); t.position.x = sd * 0.92; t.rotation.x = sd * 0.25; prop.add(t); }
+    prop.position.set(0, 2.15, 3.18); g.add(prop); g.prop = prop;
     return g;
   },
   // ---------- every frame ----------
