@@ -36,6 +36,8 @@ const BeachRun = {
     const h = Time.hour, P = Player, near = Math.hypot(P.x - (RUN.x0 + RUN.x1) / 2, P.z - RUN.z) < 700;
     const on = this.isDay() && h >= RUN.open && h < 10 && near;
     if (on !== this.built) { this.built = on; this.mesh.visible = on; this.sign.visible = on; if (!on) this.clear(); }
+    // (out of the running kit once it's all over, or you've driven off)
+    if (this.kitSaved && (P.vehicle || !near || (this.race && this.race.me && this.race.me.done && this.race.t - (this.race.me.t || this.race.t) > 25) || (!on && !this.race))) this.kitOff();
     if (!this.built) return;
     const R = this.race;
     // the field gathering at the arch
@@ -125,7 +127,16 @@ const BeachRun = {
     if (!Money.pay(RUN.price)) { HUD.toast('Not enough money'); return true; }
     this.bibDay = Save.d.day || 0;
     Audio.cash && Audio.cash();
-    HUD.toast('Number 214 pinned on. Line up under the arch for the start at 8');
+    HUD.toast('Into your running kit behind the tent, number 214 pinned on. Line up under the arch for the start at 8');
+    this.kitOn();
     return true;
   },
+  // your running kit: a bright tech T-shirt, black running shorts, trainers (your own clothes back after)
+  kitOn() {
+    if (this.kitSaved || !Player.look) return;
+    this.kitSaved = Player.look;
+    const L = Object.assign({}, Player.look, { jacket: false, hoodie: false, skirt: null, dress: false, shirt: '#ff5a2a', pattern: 0, collar: false, shorts: true, pantLen: 0.3, looseShorts: true, pants: '#16171a', long: false, straight: false, shoe: 'sneaker', carry: null, backpack: false, phone: false, hat: 'cap', hatCol: '#f2efe6' });
+    if (Player.slot >= 0) Humans.release(Player.slot); Player.look = L; Player.slot = Humans.alloc(L);
+  },
+  kitOff() { if (!this.kitSaved) return; const L = this.kitSaved; this.kitSaved = null; if (Player.slot >= 0) Humans.release(Player.slot); Player.look = L; Player.slot = Humans.alloc(L); },
 };
