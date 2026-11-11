@@ -18,7 +18,7 @@ POSES.fwLook = mkPose({ nX: -0.55, aFl0: 0.05, aFl1: 0.05 });
 POSES.fwPoint = mkPose({ nX: -0.55, aFl1: -2.3, aAb1: 0.15, eFl1: -0.1 });
 POSES.fwClap = mkPose({ nX: -0.4, aFl0: -1.2, aAb0: -0.45, eFl0: -1.3, aFl1: -1.2, aAb1: -0.45, eFl1: -1.3 });
 // (the bursts: how much bigger than they're written below, in speed and in the size of the stars)
-const FW_V = 2.8, FW_SZ = 1.9;
+const FW_V = 3.5, FW_SZ = 2.3;
 const FW_COLS = [[1, 0.25, 0.25], [1, 0.75, 0.25], [0.3, 0.6, 1], [0.45, 1, 0.45], [1, 0.4, 0.85], [0.75, 0.45, 1], [1, 1, 1], [0.3, 1, 0.95]];
 const Fireworks = {
   built: false, peds: [], shells: [], later: [], flash: 0, show: null, watch: null, shot: 0, shotT: 0,
