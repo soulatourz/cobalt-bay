@@ -18,7 +18,7 @@ Asked for on November 11: "the basketball experience is not that good and realis
 - **Karaoke**: a spotlight on whoever's singing, a neon frame round the screen, spot cans and uplights on the stage.
 - **The balloon**: a woven wicker basket with a suede-padded rim and poles, gas cylinders in the corners, and a twin-coil burner whose flame (a blue core inside an orange plume) lights up the envelope. The envelope has a skirt and its load tapes show.
 - **Whales**: humpbacks with long knobbly pectoral fins, throat grooves and ragged swept flukes. They surface closer to the boat (35–75 m), and the view turns to each one the way everyone on deck does.
-- Tested: TESTED95
+- Tested: every experience run again and its screenshots looked over. Passing: basketball 12/12 (shooting about 40–60%), surfing 6/6, the golf range 5/5, mini golf 5/5, horses 5/5, the festival 6/6, the car show 5/5, karaoke 7/7, the balloon 4/4, whales 4/4, kayaks 5/5, snorkelling 4/4, parasailing 4/4, the wedding 4/4, the bonfire 4/4, fetch 3/3. Fixed along the way: the wedding had been set up on the volleyball court; the parasail tow line had a stray segment; whales could surface under the boat or be counted at the dock; Rocco's 'stay home' prompt hid the throw; the paddleboard's paddle was upside down and the kayak's hull sat under the waves.
 
 ### V94: fetch with Rocco (November 2026)
 - **When Rocco's out with you** and there's room to run (Sandline beach, the Central Green and Mirador Park, Palm Key's sand), E throws his ball where you're looking. He's off after it flat out, grabs it, trots back with it in his mouth, tail going, and drops it at your feet. Again!
