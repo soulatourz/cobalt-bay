@@ -22,12 +22,12 @@ Asked for on November 11: "the basketball experience is not that good and realis
 
 ### V94: fetch with Rocco (November 2026)
 - **When Rocco's out with you** and there's room to run (Sandline beach, the Central Green and Mirador Park, Palm Key's sand), E throws his ball where you're looking. He's off after it flat out, grabs it, trots back with it in his mouth, tail going, and drops it at your feet. Again!
-- Tested: TESTED94
+- Tested: 3 of 3 checks pass (the throw, the run out, back with the ball in his mouth)
 
 ### V93: bonfire nights on Sandline beach (November 2026)
 - **Fridays, 8 till midnight** (dry nights): a big driftwood fire on the sand toward the east end, a ring of stones round it, logs to sit on with people on them in the firelight, someone playing guitar, sparks going up into the dark, the crackle of the fire.
 - **Sit down by the fire** (E on the free log): the evening goes by with toasted marshmallows, the guitar and the sea in the dark beyond. With a date beside you, it's one of the good ones.
-- Tested: TESTED93
+- Tested: 4 of 4 checks pass (Friday night on the sand, people round the fire, sitting down, the evening going by)
 
 ### V92: Coconut Cove Mini Golf (November 2026)
 - **Nine holes** in the Ironworks yard west of the thrill park (block 0,10), behind a fence and lit at night: green felt with wooden borders. Straight in, the dogleg, bumpers, the windmill (its blades turning across the gap), a zigzag, a little bridge over a pond (in the water costs a stroke), the funnel, a long L, and the volcano to finish, the cup on top (too soft and it rolls back down). $12 a round at the hut on the street (10 till 11), $24 for two.
@@ -40,7 +40,7 @@ Asked for on November 11: "the basketball experience is not that good and realis
 - **The question.** On a date with your partner, at the door at the end of the night, "Get down on one knee". If it's right (how close you are and how the night went) they say yes, and the wedding is set for the Saturday after, at half past five on Sandline beach. If not, it's "not yet", and it stings a little.
 - **The day.** A reminder in the morning. White folding chairs in rows on the sand, a petal-strewn runner up to an arch of flowers with the sea behind it, the guests in their seats, the officiant waiting. Be there by half past five and E at the arch ($15,000 for the day). You wait at the arch, the music starts and everyone stands, and your partner comes down the aisle to you. Then the vows (theirs and yours), the officiant's pronouncement, the kiss, confetti and cheering: married. It's a Saturday, so the fireworks over the bay are at half past nine.
 - **Miss it** and they waited at the arch: they're hurt, and the wedding moves to the Saturday after.
-- Tested: TESTED91
+- Tested: 4 of 4 checks pass (the ring, the proposal, the wedding day set up on the sand, the ceremony through to "just married")
 
 ### V90: parasailing off Sandline beach (November 2026)
 - **Sandline Parasail**: a booth and a striped flag on the sand between the jet ski hut and the driving range, a speedboat with a winch on its stern deck in the shallows (10 till 6, dry days, $90).
