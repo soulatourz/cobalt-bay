@@ -26,7 +26,7 @@ const Parasail = {
     // the boat, moored off the beach; the canopy, the harness lines and the tow line (only while flying)
     this.boat = this.makeBoat(); this.boat.position.set(x, WATER_Y, SHORE_Z + 22); this.boat.rotation.y = Math.PI / 2; scene.add(this.boat);
     this.canopy = this.makeCanopy(); this.canopy.visible = false; scene.add(this.canopy);
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(3 * 2 * 24), 3));
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(3 * 24), 3));
     this.tow = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xe8e2d2 })); this.tow.frustumCulled = false; this.tow.visible = false; scene.add(this.tow);
   },
   makeBoat() {
@@ -56,6 +56,14 @@ const Parasail = {
     for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; lp.push(Math.cos(a) * rimR, rimY, Math.sin(a) * rimR, 0, 0.3, 0); }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
     g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3a3a3a, transparent: true, opacity: 0.7 })));
+    // the harness: a spreader bar over your head where the lines meet, the risers down to the seat strap you sit in
+    const web = new THREE.MeshStandardMaterial({ color: 0x1a2a4a, roughness: 0.8 }), steel = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.8, roughness: 0.3 });
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.9, 8), steel); bar.rotation.z = Math.PI / 2; bar.position.y = 2.1; g.add(bar);
+    for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.2, 0.02), web); st.position.set(s * 0.42, 1.5, 0); g.add(st); const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, rimY - 2.1, 4), new THREE.MeshBasicMaterial({ color: 0x3a3a3a })); ln.position.set(s * 0.42 * 0.5, (rimY + 2.1) / 2, 0); g.add(ln); }
+    const seatS = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.05, 0.3), web); seatS.position.y = 0.92; g.add(seatS);
+    // (the canopy's lines run down to the bar's ends, not through you)
+    { const A = lg.attributes.position.array; for (let i = 0; i < A.length; i += 6) { A[i + 3] = Math.cos(i / 6 / 12 * TAU) > 0 ? 0.45 : -0.45; A[i + 4] = 2.1; A[i + 5] = 0; } }
+    lg.attributes.position.needsUpdate = true;
     return g;
   },
   isOpen() { const h = Time.hour; return h >= PARASAIL.open[0] && h < PARASAIL.open[1] && Weather.rain < 0.2; },
