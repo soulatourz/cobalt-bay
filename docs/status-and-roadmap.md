@@ -6,6 +6,17 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V96: the realism pass, round two (November 2026)
+"keep going, don't stop": the rest of the experiences looked at up close, and fixed where they didn't look like the real thing.
+- **Dressed for it.** At the beach you change into swimwear when you lie on a towel or a lounger, go in the water, play volleyball, surf, or snorkel off Palm Key, and your own clothes come back when you leave the sand. You run the Beach Run in running kit (a bright tech T-shirt, running shorts, a cap) and do yoga in something to stretch in, barefoot on the mat.
+- **The concert**: a real drum kit (lacquered shells, chrome hoops and lugs, stands, bronze cymbals and a hi-hat). The stage light no longer washes the singer out in close-ups. The merch stand has the band's shirts printed with their name and the tour dates.
+- **The thrill park**: lines at both ride booths. People wander the brick paths, stopping to watch the coaster. There are lamp posts, benches, flower planters, bins, and a snack cart under a striped umbrella.
+- **Palm Key**: the bungalows have layered thatch with a fringe at the eaves, planked walls, framed windows with glazing bars, a lantern by the door, and a ladder off the back into the lagoon. The minimap says Palm Key out there.
+- **The driving test**: the booth has a real window with glass. You can see the examiner at a desk with a screen, and there's a counter and a queue rope.
+- **Fireworks**: a fuller show, two or three at a time across a sky nearly four times wider, then a finale barrage that builds. Each burst lights up the bay below it.
+- **Boats and jet skis**: a fine white spray and a rooster tail at speed instead of grey puffs.
+- Tested: TESTED96
+
 ### V95: the realism pass (November 2026)
 Asked for on November 11: "the basketball experience is not that good and realistic: I don't see the basket, they are not running correctly, they are not stealing the ball", and "not just basketball, you need to do that with everything".
 - **Basketball, rebuilt.** Each court now has real hoops: a pole with padding, a backboard with its square, an orange rim at 3.05 m, and a net that swishes. It also has the painted key, the free-throw circle and the three-point line. Players speed up and slow down instead of sliding. Their legs go the way they move, and they backpedal and slide on defence. The ball handler dribbles in time with his speed, switching hands. Offence spaces out, cuts, drives away from the defender, jabs and pulls up. Defence stays between man and basket, reaches in for steals, reads passes and picks them off, contests and blocks shots. The ball follows real physics: it rattles off the rim, banks off the glass, and rebounds get fought for. After a steal or a rebound the ball has to go back out past the arc. Shooting runs about 40–60%, depending on how open and how close the shot is.
