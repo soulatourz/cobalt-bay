@@ -45,6 +45,7 @@ const Fireworks = {
     // (nothing in the sky and no show tonight: nothing to move)
     if (this.built || this.shells.length || this.later.length || this.sys.alive) this.sys.update(dt);
     this.flash = Math.max(0, this.flash - dt * 5);
+    if (this.refl) { const o = this.refl.material; o.opacity = Math.max(0, o.opacity - dt * 1.4); this.refl.visible = o.opacity > 0.01; }
     const h = Time.hour, P = Player, dBeach = Math.hypot(P.x - FWK.x, P.z - (BEACH_Z0 + 8));
     const on = this.isNight() && h >= FWK.gather && h < FWK.start + FWK.len + 0.3 && dBeach < 1600;
     if (on !== this.built) { this.built = on; this.barge.visible = this.lamps.visible = on; if (!on) this.clear(); }
@@ -81,19 +82,21 @@ const Fireworks = {
     if (u > 0.86) {
       // the finale: three, four at once, quicker and quicker
       if (!S.fin) { S.fin = true; if (this.watch) HUD.toast('The finale!'); }
-      const n = 2 + Math.floor(Math.random() * 3);
-      for (let i = 0; i < n; i++) this.later.push({ t: i * rand(0.05, 0.25), fn: () => this.launch(pick(['peony', 'peony', 'willow', 'crackle', 'ring', 'palm', 'salute'])) });
-      S.next = rand(0.35, 0.7);
+      const k = clamp((u - 0.86) / 0.14, 0, 1), n = 4 + Math.floor(Math.random() * 3) + Math.round(k * 3);
+      for (let i = 0; i < n; i++) this.later.push({ t: i * rand(0.04, 0.16), fn: () => this.launch(pick(['peony', 'peony', 'peony2', 'willow', 'crackle', 'ring', 'palm', 'salute', 'crossette'])) });
+      S.next = rand(0.25, 0.45) * (1 - 0.4 * k);
       return;
     }
     const kind = pick(['peony', 'peony', 'peony', 'willow', 'ring', 'palm', 'crossette', 'crackle', 'salute', 'heart', 'peony2', 'peony2']);
     this.launch(kind);
-    if (Math.random() < 0.3) this.later.push({ t: rand(0.2, 0.6), fn: () => this.launch(pick(['peony', 'ring', 'peony2'])) });
-    S.next = big ? rand(0.8, 1.4) : rand(1.1, 2.4);
+    // (rarely just the one: a second and a third close behind, matched pairs either side now and then)
+    if (Math.random() < 0.6) this.later.push({ t: rand(0.15, 0.5), fn: () => this.launch(pick(['peony', 'ring', 'peony2', 'willow'])) });
+    if (Math.random() < 0.3) { const kk = pick(['peony', 'palm', 'ring']); this.later.push({ t: 0.6, fn: () => { this.launch(kk, -28); this.launch(kk, 28); } }); }
+    S.next = big ? rand(0.6, 1.0) : rand(0.8, 1.6);
   },
   // up from the barge: a thump, a climbing trail, and at the top the burst
-  launch(kind) {
-    const x = FWK.x + rand(-11, 11), z = FWK.z + rand(-2, 2), top = rand(115, 170) * (kind === 'salute' ? 0.85 : 1);
+  launch(kind, at) {
+    const x = FWK.x + (at !== undefined ? at : rand(-40, 40)), z = FWK.z + rand(-2, 2), top = rand(115, 170) * (kind === 'salute' ? 0.85 : 1);
     const vy = Math.sqrt(2 * 9.8 * top) * 1.05, c = pick(FW_COLS);
     this.shells.push({ x, y: WATER_Y + 1.5, z, vx: rand(-2, 2), vy, vz: rand(-2, 1), kind, c, c2: pick(FW_COLS), tb: vy / 9.8 * rand(0.9, 0.97), t: 0, whistle: Math.random() < 0.3 });
     this.boom(x, z, 'thump');
@@ -166,6 +169,10 @@ const Fireworks = {
     // the glow in the sky, the light on everything, and the smoke left hanging
     R.emit(x, y, z, 0, 0, 0, 0.3, 50, 70, c[0], c[1], c[2], 0.13, 0, 0);
     this.flash = Math.min(1.6, this.flash + flash);
+    // (the burst again, broken up in the water below it)
+    if (!this.refl) { const rc = document.createElement('canvas'); rc.width = rc.height = 128; const g = rc.getContext('2d'), rg = g.createRadialGradient(64, 64, 2, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+      this.refl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rc), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffffff })); this.refl.position.y = WATER_Y + 0.05; scene.add(this.refl); }
+    this.refl.material.color.setRGB(c[0], c[1], c[2]); this.refl.position.x = x; this.refl.position.z = z - 40; this.refl.scale.set(90, 1, 260); this.refl.material.opacity = Math.min(0.55, this.refl.material.opacity + 0.35 * flash);
     for (let i = 0; i < 4; i++) FX.smokeSys.emit(x + rand(-14, 14), y + rand(-10, 10), z + rand(-14, 14), rand(-0.5, 0.5), rand(-0.2, 0.3), rand(-0.5, 0.5), rand(6, 10), 14, 26, 0.3, 0.3, 0.32, 0.1, 0.3, 0);
     this.boom(x, z, s.kind === 'salute' ? 'salute' : 'burst', y);
     if (s.kind === 'heart' || s.kind === 'salute' || (Math.random() < 0.15)) this.later.push({ t: 1.2, fn: () => this.cheer(0.4) });
