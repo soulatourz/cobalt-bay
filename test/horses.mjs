@@ -15,6 +15,13 @@ export async function horses({ ev, shot, step }) {
   });
   await step(4);
   await shot('stables');
+  // up close: a horse side-on, and one from the front three-quarters
+  await ev(() => { const cb = window.__cb, H = cb.Horses.herd[1]; cb.Player.place(H.x + 3.2, H.z + 0.3, -Math.PI / 2); cb.CameraRig.yaw = Math.PI / 2 - 0.15; cb.CameraRig.pitch = 0.05; });
+  await step(1.5);
+  await shot('horse-close');
+  await ev(() => { const cb = window.__cb, H = cb.Horses.herd[0]; cb.Player.place(H.x - 2.2, H.z - 3.2, 0.6); cb.CameraRig.yaw = Math.PI + 0.6; cb.CameraRig.pitch = 0.05; });
+  await step(1.5);
+  await shot('horse-front');
   await ev(() => { const cb = window.__cb, G = cb.Horses.gate; cb.Player.place(G.x, G.z, -Math.PI / 2); });
   await step(1);
   const h0 = await ev(() => ({ prompt: document.getElementById('prompt').textContent, herd: window.__cb.Horses.herd.length, rosa: !!window.__cb.Horses.rosa }));

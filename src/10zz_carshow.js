@@ -10,6 +10,8 @@
 // second and third get a mention. The coffee's $4.
 // ============================================================
 const SHOW = { day: 6, hours: [8, 13], judge: 12, entry: 20, prize: 1000, coffee: 4 };
+// taking a picture: the phone up in both hands at arm's length
+POSES.showPhoto = mkPose({ nX: -0.04, aFl0: -1.32, aAb0: 0.12, aYw0: 0.62, eFl0: -1.05, tw0: 0.3, aFl1: -1.32, aAb1: 0.12, aYw1: 0.62, eFl1: -1.05, tw1: 0.3 });
 const Carshow = {
   meet: null, built: false, cars: [], peds: [], mine: null, judged: -1, truck: null,
   isOn() { const d = ((Save.d.day || 0) % 7 + 7) % 7, h = Time.hour; return d === SHOW.day && h >= SHOW.hours[0] && h < SHOW.hours[1]; },
@@ -26,7 +28,50 @@ const Carshow = {
     const day = Save.d.day || 0;
     if (Time.hour >= SHOW.judge && this.judged !== day) { this.judged = day; this.judge(); }
     // people looking the cars over: now and then a photo, a wave
-    for (const p of this.peds) if (!p.removed && Math.random() < dt * 0.05) p.waveT = 1;
+    for (const p of this.peds) if (!p.removed && !p.show && p.showOwnerOf && Math.random() < dt * 0.05) p.waveT = 1;
+  },
+  // someone walking the line: to a car, a while there (looking it over, a picture, down by a wheel), then the next
+  pedAi(p, dt) {
+    const w = p.show, m = this.meet;
+    if (!w || !m) { p.state = 'idle'; return; }
+    const dx = w.tx - p.x, dz = w.tz - p.z, dd = Math.hypot(dx, dz);
+    if (dd > 0.2) { const st = Math.min(dd, p.speed * dt) / dd; p.x += dx * st; p.z += dz * st; p.wantH = Math.atan2(dx, dz); p.anim.overW = 0; w.there = false; return; }
+    const c = w.c;
+    if (!w.there) {
+      w.there = true; w.t = w.buddy ? (w.buddy.show ? w.buddy.show.t + 0.5 : 8) : rand(6, 15);
+      const r = Math.random(); w.act = w.buddy ? 'look' : r < 0.28 ? 'photo' : r < 0.42 ? 'kneel' : 'look';
+      w.pose = w.act === 'photo' ? POSES.showPhoto : w.act === 'kneel' ? POSES.tyreKneel : pick([POSES.pockets, POSES.behind, POSES.folded, null]);
+    }
+    if (c && !c.removed) p.wantH = Math.atan2(c.x - p.x, c.z - p.z);
+    p.anim.over = w.pose; p.anim.overW = w.pose ? 1 : 0;
+    if ((w.t -= dt) > 0) return;
+    // on to the next car along (mostly), sometimes across the street
+    const i = this.cars.indexOf(c), nx = this.cars[clamp(i + (Math.random() < 0.5 ? 2 : -2), 0, this.cars.length - 1)];
+    const n = Math.random() < 0.8 && nx ? nx : pick(this.cars), sp = n.showSpot, side = Math.sign(sp.lat);
+    w.c = n; w.there = false;
+    if (w.buddy) { const b = w.buddy.show; if (b) { w.c = b.c; const q = StreetRace.at(m, b.c.showSpot.u + 1.0, Math.sign(b.c.showSpot.lat) * 7.5); w.tx = q.x; w.tz = q.z; } return; }
+    // (the kneelers down by a wheel, the rest a step back)
+    const r = Math.random(), q = r < 0.15 ? StreetRace.at(m, sp.u + pick([-1.4, 1.4]), side * 6.5) : StreetRace.at(m, sp.u + rand(-2.6, 2.6), side * rand(7.1, 7.9));
+    w.tx = q.x; w.tz = q.z;
+  },
+  makeDeco() {
+    const m = this.meet, S = StreetRace, B = new PBRBuilder(), g = this.deco = new THREE.Group();
+    const c = S.at(m, 30, 9.0), y0 = groundHeight(c.x, c.z), ca = Math.cos(m.h), sa = Math.sin(m.h);
+    // (a local frame: u along the street, l across)
+    const P = (du, dl) => { const q = S.at(m, 30 + du, 9.0 + dl); return [q.x, q.z]; };
+    for (const [du, dl] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) { const [x, z] = P(du, dl); B.cyl(x, z, 0.035, 0.035, y0, y0 + 2.5, _c('#d8d8d8'), RM.metal, 6); }
+    const roof = new THREE.ConeGeometry(2.3, 0.6, 4, 1, true).rotateY(Math.PI / 4);
+    B.geo(roof, new THREE.Matrix4().makeRotationY(m.h).setPosition(c.x, y0 + 2.8, c.z), _c('#c8282a'), RM.fabric);
+    const t = S.at(m, 30, 8.0); B.box(t.x - 0.9 * Math.abs(sa) - 0.35 * Math.abs(ca), t.x + 0.9 * Math.abs(sa) + 0.35 * Math.abs(ca), y0 + 0.72, y0 + 0.76, t.z - 0.9 * Math.abs(ca) - 0.35 * Math.abs(sa), t.z + 0.9 * Math.abs(ca) + 0.35 * Math.abs(sa), _c('#f2efe6'), RM.plastic);
+    for (const u of [2, 84]) for (let l = -4; l <= 4; l += 2) { const q = S.at(m, u, l); B.geo(new THREE.ConeGeometry(0.17, 0.6, 10), new THREE.Matrix4().makeTranslation(q.x, groundHeight(q.x, q.z) + 0.3, q.z), _c('#f26a1a'), RM.plastic); }
+    const mesh = new THREE.Mesh(B.build(), pbrMaterial({ key: 'carshow' })); mesh.castShadow = true; g.add(mesh);
+    // the banner across the front of the canopy
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const x = cv.getContext('2d');
+    x.fillStyle = '#16171a'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#f2c12e'; x.font = '800 60px "Big Shoulders Display", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CARS & COFFEE', 256, 50);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56), new THREE.MeshBasicMaterial({ map: tex, color: 0xd0d0d0, side: THREE.DoubleSide }));
+    const bq = S.at(m, 30, 7.45); ban.position.set(bq.x, y0 + 2.2, bq.z); ban.rotation.y = Math.atan2(-m.rx, -m.rz); g.add(ban);
+    g.visible = false; scene.add(g);
   },
   build() {
     const m = this.meet, S = StreetRace;
@@ -41,24 +86,32 @@ const Carshow = {
     this.spots = spots.map(([u, lat]) => ({ u, lat, p: S.at(m, u, lat), h: m.h + (lat > 0 ? 0 : Math.PI) }));
     // (one spot left for you, by the entry table)
     this.mySpot = this.spots.splice(4, 1)[0];
-    for (const sp of this.spots.slice(0, 12)) {
+    for (const sp of this.spots) {
       const type = all[Math.floor(R() * all.length)];
       const v = Vehicles.spawn(type, sp.p.x, sp.p.z, sp.h, { parked: true });
       v.missionCar = true; v.alarm = false; v.showCar = true; v.locked = true;
       Mods.apply(v, S.kit(v));
       v.showScore = this.score(v) * (0.85 + R() * 0.3);
       v.showOwner = pick(SR_NAMES);
-      this.cars.push(v);
+      this.cars.push(v); v.showSpot = sp;
       const q = S.at(m, sp.u + 1.5, sp.lat + Math.sign(sp.lat) * 2.4);
       const o = Peds.spawnAt(q.x, q.z, { state: 'stand', tag: 'show', noMind: true, h: m.h + (sp.lat > 0 ? -Math.PI / 2 : Math.PI / 2) });
-      if (o) { o.standH = o.h; o.look.carry = Math.random() < 0.5 ? 'cup' : null; this.peds.push(o); }
+      if (o) { o.standH = o.h; o.look.carry = Math.random() < 0.5 ? 'cup' : null; o.keepOver = true; o.anim.over = pick([POSES.folded, POSES.pockets, POSES.behind]); o.anim.overW = 1; o.showOwnerOf = v; this.peds.push(o); }
     }
     // people walking the line on both sidewalks, stopping to look
-    for (let k = 0; k < 16; k++) {
-      const side = k % 2 ? 1 : -1, u = rand(10, 72), q = S.at(m, u, side * rand(7.8, 9.6));
-      const g = Peds.spawnAt(q.x, q.z, { state: 'stand', tag: 'show', noMind: true, h: m.h - side * Math.PI / 2 + rand(-0.6, 0.6), look: fillLook({ carry: Math.random() < 0.4 ? 'cup' : null, phone: Math.random() < 0.4 }) });
-      if (g) { g.standH = g.h; this.peds.push(g); }
+    // (walking the line car to car: looking, taking pictures, down on a knee to see the wheels; some in twos)
+    this.walkers = [];
+    for (let k = 0; k < 38; k++) {
+      const c = this.cars[(Math.random() * this.cars.length) | 0], sp = c.showSpot, side = Math.sign(sp.lat), u = sp.u + rand(-2.4, 2.4), q = S.at(m, u, side * rand(7.2, 7.8));
+      if (Math.hypot(q.x - Player.x, q.z - Player.z) < 4) continue;
+      const g = Peds.spawnAt(q.x, q.z, { state: 'show', tag: 'show', noMind: true, h: m.h - side * Math.PI / 2, look: fillLook({ carry: Math.random() < 0.4 ? 'cup' : null, phone: Math.random() < 0.4 }) });
+      if (g) { g.show = { c, t: rand(0, 8), act: 'look', tx: q.x, tz: q.z }; g.speed = rand(0.9, 1.3); g.keepOver = true; this.peds.push(g); this.walkers.push(g); }
+      // (a friend alongside)
+      if (g && Math.random() < 0.3) { const q2 = S.at(m, u + 0.9, side * 7.5), g2 = Peds.spawnAt(q2.x, q2.z, { state: 'show', tag: 'show', noMind: true, h: g.h, look: fillLook({ carry: null }) }); if (g2) { g2.show = { c, t: g.show.t, act: 'look', tx: q2.x, tz: q2.z, buddy: g }; g2.speed = g.speed; g2.keepOver = true; this.peds.push(g2); this.walkers.push(g2); k++; } }
     }
+    // the canopy over the entry table, the banner, the table itself; cones closing off the ends of the street
+    if (!this.deco) this.makeDeco();
+    this.deco.visible = true;
     // the entry table (a host by it) and the coffee truck at the far end
     const hp = S.at(m, 30, 8.4);
     this.host = Peds.spawnAt(hp.x, hp.z, { state: 'stand', tag: 'show', noMind: true, h: m.h - Math.PI / 2, look: fillLook({ shirt: '#16171a', jacket: false, carry: null, phone: false, backpack: false, wealth: 1 }) });
@@ -75,7 +128,8 @@ const Carshow = {
     for (const v of this.cars) if (!v.removed && !v.isPlayer) v.remove();
     for (const p of this.peds) if (!p.removed) p.remove();
     if (this.truck && !this.truck.removed && !this.truck.isPlayer) this.truck.remove();
-    this.cars = []; this.peds = []; this.truck = null; this.host = null;
+    this.cars = []; this.peds = []; this.walkers = []; this.truck = null; this.host = null;
+    if (this.deco) this.deco.visible = false;
     Markers.remove('show-entry');
     if (this.mine) { const v = this.mine; v.showEntry = false; this.mine = null; }
   },

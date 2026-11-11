@@ -13,9 +13,13 @@
 const ZIP = { x0: 117.6, z0: BEACH_Z0 + 1, x1: 266, z1: BEACH_Z0 + 5, deckH: 4.2, price: 35, open: [10, 19] };
 const GOLF = { x: 760, z: BEACH_Z0 + 4, mats: 5, gap: 3.4, price: 15, balls: 20, open: [8, 20], greens: [50, 100, 150, 200] };
 POSES.zipHang = mkPose({ aFl0: -2.75, aAb0: 0.25, eFl0: -0.25, aFl1: -2.75, aAb1: 0.25, eFl1: -0.25, lFl0: -0.5, lFl1: -0.4, kFl0: 0.6, kFl1: 0.5, bodyPitch: -0.1 });
-POSES.golfAddress = mkPose({ bodyPitch: 0.5, nX: 0.35, kFl0: 0.25, kFl1: 0.25, lFl0: -0.2, lFl1: -0.2, lAb0: 0.12, lAb1: 0.12, aFl0: -0.55, aAb0: -0.3, eFl0: -0.1, aFl1: -0.55, aAb1: -0.3, eFl1: -0.15 });
-POSES.golfTop = mkPose({ bodyPitch: 0.4, nX: 0.4, kFl0: 0.3, kFl1: 0.2, lFl0: -0.2, lFl1: -0.2, lAb0: 0.12, lAb1: 0.12, aFl0: -2.4, aAb0: 0.6, eFl0: -1.2, aFl1: -2.2, aAb1: -0.2, eFl1: -1.6 });
-POSES.golfFinish = mkPose({ bodyPitch: -0.1, nX: -0.2, kFl0: 0.1, kFl1: 0.35, lFl0: -0.1, lFl1: -0.3, aFl0: -2.5, aAb0: -0.4, eFl0: -1.4, aFl1: -2.6, aAb1: 0.5, eFl1: -1.0 });
+// a right-handed golfer, side-on to the target (its left shoulder toward it): set up over the ball, the turn
+// away at the top (shoulders round, the head still on the ball, the right elbow folded), the follow-through
+// round to face the target, up on the right toe
+POSES.golfAddress = mkPose({ bodyPitch: 0.42, nX: 0.4, kFl0: 0.22, kFl1: 0.22, lFl0: -0.18, lFl1: -0.18, lAb0: 0.13, lAb1: 0.13, aFl0: -0.62, aAb0: -0.22, aYw0: 0.3, eFl0: -0.05, aFl1: -0.6, aAb1: -0.18, aYw1: 0.36, eFl1: -0.2 });
+POSES.golfTop = mkPose({ bodyPitch: 0.36, pY: -0.42, sY: -1.05, nY: 0.95, nX: 0.35, kFl0: 0.36, kFl1: 0.2, lFl0: -0.2, lFl1: -0.16, lAb0: 0.12, lAb1: 0.13, lYw0: 0.15, aFl0: -1.45, aAb0: 0.05, aYw0: 0.95, eFl0: -0.12, aFl1: -1.7, aAb1: 0.55, aYw1: 0.1, eFl1: -1.7 });
+POSES.golfFinish = mkPose({ bodyPitch: -0.04, pY: 0.95, sY: 1.15, nY: -0.5, nX: -0.05, kFl0: 0.05, kFl1: 0.55, lFl0: -0.05, lFl1: 0.15, lYw1: -0.4, fFl1: 0.9, aFl0: -2.15, aAb0: 0.7, aYw0: -0.2, eFl0: -1.5, aFl1: -2.0, aAb1: 0.1, aYw1: 0.8, eFl1: -0.9 });
+const _golfPose = mkPose({}), _gv1 = new THREE.Vector3(), _gv2 = new THREE.Vector3();
 
 const Zipline = {
   init() {
@@ -148,7 +152,12 @@ const Golf = {
       this.greens.push({ x, z, r, d, grp, y: WATER_Y + 0.33 });
     });
     this.ballGeo = new THREE.SphereGeometry(0.06, 10, 8); this.ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-    this.club = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.1, 5).translate(0, -0.55, 0), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.7, roughness: 0.3 }));
+    // the driver: a black grip, the steel shaft, a big dark head at the end (its origin at the hands, down -y)
+    this.club = new THREE.Group();
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.013, 0.26, 8).translate(0, -0.08, 0), new THREE.MeshStandardMaterial({ color: 0x16171a, roughness: 0.8 }));
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.006, 0.9, 6).translate(0, -0.6, 0), new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.85, roughness: 0.25 }));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8).scale(1.0, 0.7, 1.25).translate(0, -1.07, 0.04), new THREE.MeshStandardMaterial({ color: 0x22262c, metalness: 0.6, roughness: 0.3 }));
+    for (const m of [grip, shaft, head]) { m.castShadow = true; this.club.add(m); }
     this.club.visible = false; scene.add(this.club);
     for (const b of [{ x0: hx - 1.6, x1: hx + 1.6, z0: G.z - 0.6, z1: G.z + 0.2, h: y0 + 1.12 }, { x0: hx - 1.6, x1: hx + 1.6, z0: G.z - 2.2, z1: G.z - 2.05, h: y0 + 2.6 }]) { b.kind = 'solid'; b.isBox = true; City.boxes.push(b); Grid.add(b, b.x0, b.z0, b.x1, b.z1); }
     this.askAt = { x: hx, z: G.z + 1.4 }; this.staffAt = { x: hx, z: G.z - 1.3 };
@@ -176,7 +185,7 @@ const Golf = {
       return true;
     }
     const m = this.matAt();
-    if (m && this.balls > 0 && !this.swing) { this.swing = { m, t: 0, power: 0, phase: 'meter' }; return true; }
+    if (m && this.balls > 0 && !this.swing) { this.swing = { m, t: 0, power: 0, phase: 'meter', th: 0, top: 0, hinge: 0, yaw: CameraRig.yaw + Math.PI }; Player.x = m.x; Player.z = m.z; return true; }
     return false;
   },
   // ---------- every frame ----------
@@ -191,22 +200,37 @@ const Golf = {
     if (S) {
       S.t += dt;
       const a = P.anim;
+      // (side-on to where you're looking: the ball goes off to your left)
+      const tgt = S.yaw, TOP = 2.35, FIN = -2.55;
       if (S.phase === 'meter') {
-        // holding E: the meter rises to the top and falls back
+        // holding E: the club goes back with the meter, all the way at the top
         const held = Input.keys.has('KeyE') || Input.state.enterPressed || (Input.held && Input.held.E);
         const u = (S.t * 0.9) % 2, pw = u < 1 ? u : 2 - u;
         S.power = pw;
         if (!HUD.el.mProg || HUD.el.mProg.hidden) HUD.mission('Seaside Range', 'Let go at the top');
         HUD.progress(pw);
-        a.over = POSES.golfTop; a.overW = 0.3 + 0.7 * pw;
-        P.h = CameraRig.yaw + Math.PI;
-        this.clubTo(P, 0.3 + pw);
-        if (!held && S.t > 0.12) { S.phase = 'hit'; S.t = 0; this.hit(S.m, S.power); }
-      } else {
-        a.over = S.t < 0.12 ? POSES.golfAddress : POSES.golfFinish; a.overW = clamp(1.6 - S.t, 0, 1);
-        this.clubTo(P, S.t < 0.12 ? 0 : -1);
-        if (S.t > 1.6) { this.swing = null; a.overW = 0; this.club.visible = false; HUD.progress(null); HUD.mission(null); }
-      }
+        S.th = TOP * (0.08 + 0.92 * pw); S.top = S.th;
+        if (!held && S.t > 0.12) { S.phase = 'down'; S.t = 0; }
+      } else if (S.phase === 'down') {
+        // the downswing: slow from the top, fast through the ball, round to the finish
+        const k = Math.min(1, S.t / 0.42), e = k * k * (1.6 - 0.6 * k);
+        const was = S.th; S.th = S.top + (FIN - S.top) * e;
+        if (was > 0 && S.th <= 0) { this.hit(S.m, S.power, tgt, S.ballAt); S.hit = true; }
+        if (k >= 1) { S.phase = 'hold'; S.t = 0; }
+      } else if (S.t > 1.4) { this.swing = null; a.overW = 0; a.over = null; this.club.visible = false; HUD.progress(null); HUD.mission(null); }
+      if (this.swing) {
+        P.h = tgt - Math.PI / 2;
+        const th = S.th, wT = smooth01(clamp(th / TOP, 0, 1)), wF = smooth01(clamp(th / FIN, 0, 1));
+        poseCopy(_golfPose, POSES.golfAddress); poseMix(_golfPose, POSES.golfTop, wT); poseMix(_golfPose, POSES.golfFinish, wF);
+        a.over = _golfPose; a.overW = S.phase === 'hold' ? clamp(1.4 - S.t * 0.3, 0, 1) : 1;
+        // the wrists: cocked going back, uncocked through the ball, folding again after
+        const hTop = 1.45 * Math.pow(clamp(S.top / TOP, 0, 1), 0.6);
+        S.hinge = th > 0 ? (S.phase === 'down' ? hTop * Math.pow(clamp(th / S.top, 0, 1), 1.5) : 1.45 * Math.pow(clamp(th / TOP, 0, 1), 0.6)) : -1.1 * smooth01(clamp(th / FIN, 0, 1));
+        this.clubTo(P, tgt, S.hinge);
+        if (!S.ballAt && this.headAt && S.t > 0.05) S.ballAt = { x: this.headAt.x, z: this.headAt.z };
+        if (!this.tee) { this.tee = new THREE.Mesh(this.ballGeo, this.ballMat); this.tee.castShadow = true; scene.add(this.tee); }
+        this.tee.visible = !!S.ballAt && !S.hit; if (S.ballAt) this.tee.position.set(S.ballAt.x, S.m.y + 0.06, S.ballAt.z);
+      } else if (this.tee) this.tee.visible = false;
     }
     // the balls in the air
     for (let i = this.flying.length - 1; i >= 0; i--) {
@@ -226,18 +250,29 @@ const Golf = {
       if (b.done) { if ((b.fade -= dt) <= 0) { scene.remove(b.mesh); this.flying.splice(i, 1); } }
     }
   },
-  clubTo(P, k) {
-    const c = this.club; c.visible = true;
-    c.position.set(P.x + Math.sin(P.h) * 0.25, P.y + 0.95, P.z + Math.cos(P.h) * 0.25);
-    c.rotation.set(0, P.h, 0); c.rotateX(k > 0 ? -0.3 - k * 2.4 : k < 0 ? 2.2 : -0.35);
+  // the club from the hands: the grip between the wrists, the shaft round the swing from the line chest-to-hands
+  clubTo(P, tgt, hinge) {
+    const c = this.club, J = P.rig && P.rig.pts; c.visible = true;
+    if (!J) return;
+    const gx = (J[J_WRL * 3] + J[J_WRR * 3]) / 2, gy = (J[J_WRL * 3 + 1] + J[J_WRR * 3 + 1]) / 2, gz = (J[J_WRL * 3 + 2] + J[J_WRR * 3 + 2]) / 2;
+    const cx = (J[J_SHL * 3] + J[J_SHR * 3]) / 2, cy = (J[J_SHL * 3 + 1] + J[J_SHR * 3 + 1]) / 2, cz = (J[J_SHL * 3 + 2] + J[J_SHR * 3 + 2]) / 2;
+    // (the swing plane: "down" tilted out toward the ball, and "back", away from the target)
+    const fx = Math.sin(P.h), fz = Math.cos(P.h), bx = -Math.sin(tgt), bz = -Math.cos(tgt), tilt = 0.62;
+    const dx = fx * Math.sin(tilt), dy = -Math.cos(tilt), dz = fz * Math.sin(tilt);
+    const rx = gx - cx, ry = gy - cy, rz = gz - cz;
+    const ang = Math.atan2(rx * bx + rz * bz, rx * dx + ry * dy + rz * dz) + hinge;
+    _gv1.set(dx * Math.cos(ang) + bx * Math.sin(ang), dy * Math.cos(ang), dz * Math.cos(ang) + bz * Math.sin(ang)).normalize();
+    c.position.set(gx, gy, gz);
+    c.quaternion.setFromUnitVectors(_gv2.set(0, -1, 0), _gv1);
+    this.headAt = { x: gx + _gv1.x * 1.07, y: gy + _gv1.y * 1.07, z: gz + _gv1.z * 1.07 };
   },
-  hit(m, power) {
+  hit(m, power, tgt, at) {
     this.balls--;
     // a full swing at the top of the meter; past it or short of it, less (and a bit off line)
-    const P = Player, q = 1 - Math.abs(1 - power) * 0.0, pw = clamp(power, 0.05, 1), yaw = CameraRig.yaw + Math.PI;
+    const P = Player, q = 1 - Math.abs(1 - power) * 0.0, pw = clamp(power, 0.05, 1), yaw = tgt === undefined ? CameraRig.yaw + Math.PI : tgt;
     const off = (1 - pw) > 0.15 ? rand(-0.08, 0.08) : rand(-0.025, 0.025);
     const speed = 22 + 46 * pw, la = 0.21, dir = yaw + off;
-    const b = { x: m.x + Math.sin(P.h) * 0.4, y: m.y + 0.05, z: m.z + Math.cos(P.h) * 0.4, vx: Math.sin(dir) * Math.cos(la) * speed, vy: Math.sin(la) * speed, vz: Math.cos(dir) * Math.cos(la) * speed, spin: 50 * pw, sx: m.x, sz: m.z, done: false, fade: 3 };
+    const H = at || this.headAt, b = { x: H ? H.x : m.x + Math.sin(P.h) * 0.6, y: m.y + 0.06, z: H ? H.z : m.z + Math.cos(P.h) * 0.6, vx: Math.sin(dir) * Math.cos(la) * speed, vy: Math.sin(la) * speed, vz: Math.cos(dir) * Math.cos(la) * speed, spin: 50 * pw, sx: m.x, sz: m.z, done: false, fade: 3 };
     b.mesh = new THREE.Mesh(this.ballGeo, this.ballMat); b.mesh.castShadow = true; scene.add(b.mesh);
     this.flying.push(b);
     this.last = b;

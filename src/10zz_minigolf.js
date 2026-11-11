@@ -83,7 +83,13 @@ const MiniGolf = {
     const M = this.holes[3].mill; this.blades.position.set(M.x, FY + 1.5, M.z + 0.05); scene.add(this.blades);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })); this.ball.castShadow = true; this.ball.visible = false; scene.add(this.ball);
     this.arrow = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 })); this.arrow.visible = false; scene.add(this.arrow);
-    this.putter = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.9, 0.03).translate(0, -0.45, 0), new THREE.MeshStandardMaterial({ color: 0x9a9ea4, metalness: 0.7, roughness: 0.3 })); this.putter.visible = false; scene.add(this.putter);
+    // the putter: a grip, a thin shaft and a flat blade at the bottom (its origin at the hands, down -y)
+    this.putter = new THREE.Group();
+    this.putter.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.013, 0.25, 8).translate(0, -0.08, 0), new THREE.MeshStandardMaterial({ color: 0x16171a, roughness: 0.8 })));
+    this.putter.add(new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.62, 6).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.85, roughness: 0.25 })));
+    this.putterHead = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.03).translate(0, -0.82, 0), new THREE.MeshStandardMaterial({ color: 0x6a6e74, metalness: 0.8, roughness: 0.3 })); this.putter.add(this.putterHead);
+    this.putter.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    this.putter.visible = false; scene.add(this.putter);
   },
   isOpen() { const h = Time.hour; return h >= MGOLF.open[0] && h < MGOLF.open[1]; },
   update(dt) {
@@ -151,8 +157,16 @@ const MiniGolf = {
       } else { a.over = POSES.golfAddress; a.overW = 0.8; }
     } else { a.over = POSES.golfFinish; a.overW = 0.5; }
     // the putter in your hands, the arrow on the line
-    this.putter.position.set(P.x + Math.sin(P.h) * 0.25, this.FY + 0.95, P.z + Math.cos(P.h) * 0.25);
-    this.putter.rotation.set(0, yaw, 0); this.putter.rotateX(R.swing ? -0.15 - R.swing.pw * 0.5 : 0.08);
+    // (held in both hands, the blade behind the ball, swinging back like a pendulum as the meter rises)
+    const J = P.rig && P.rig.pts;
+    if (J) {
+      const gx = (J[J_WRL * 3] + J[J_WRR * 3]) / 2, gy = (J[J_WRL * 3 + 1] + J[J_WRR * 3 + 1]) / 2, gz = (J[J_WRL * 3 + 2] + J[J_WRR * 3 + 2]) / 2;
+      const back = R.swing ? 0.06 + R.swing.pw * 0.45 : b.moving ? -0.25 : 0.06;
+      const tx = b.x - fx * back, tz = b.z - fz * back, ty = this.FY + 0.02;
+      const d = new THREE.Vector3(tx - gx, ty - gy, tz - gz), L = d.length(); d.normalize();
+      this.putter.position.set(gx, gy, gz); this.putter.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d);
+      this.putter.scale.set(1, clamp(L / 0.84, 0.8, 1.3), 1);
+    }
     this.arrow.visible = !b.moving;
     this.arrow.position.set(b.x, this.FY + 0.01, b.z); this.arrow.rotation.set(0, yaw, 0); this.arrow.scale.set(1, 1, 0.6 + (R.swing ? R.swing.pw : 0.3) * 2.4);
     return 0;

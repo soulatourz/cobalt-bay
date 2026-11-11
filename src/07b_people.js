@@ -543,6 +543,7 @@ class Ped {
       case 'hoop': Hoops.pedAi(this, dt); break;
       // (V73: at the food festival in the park: 10zz_fest.js)
       case 'fest': Fest.pedAi(this, dt); if (this.removed) return; break;
+      case 'show': Carshow.pedAi(this, dt); break;
       // (V80: in the Beach Run: 10zz_run.js)
       case 'beachrun': BeachRun.pedAi(this, dt); break;
       // walking up to you to ask something (10zr_people.js)

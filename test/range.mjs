@@ -37,10 +37,21 @@ export async function range({ ev, shot, step }) {
   await step(0.5);
   const p0 = await ev(() => document.getElementById('prompt').textContent);
   await ev(() => { window.__cb.Golf.interact(); window.__cb.Input.keys.add('KeyE'); });
-  await step(1.05);
+  await step(0.15);
+  await shot('golf-address');
+  await step(0.9);
   await shot('golf-backswing');
+  // (from in front, face on: the same swing)
+  await ev(() => { window.__cb.CameraRig.yaw = -Math.PI / 2; window.__cb.CameraRig.pitch = 0.05; });
+  await step(0.02);
+  await shot('golf-top-faceon');
   await ev(() => { window.__cb.Input.keys.delete('KeyE'); });
-  await step(1.2);
+  await step(0.3);
+  await shot('golf-through-faceon');
+  await step(0.4);
+  await shot('golf-finish-faceon');
+  await ev(() => { window.__cb.CameraRig.yaw = Math.PI; window.__cb.CameraRig.pitch = 0.15; });
+  await step(0.5);
   await shot('golf-flight');
   await step(6);
   const g2 = await ev(() => { const G = window.__cb.Golf; return { balls: G.balls, last: G.last && { done: G.last.done, carry: Math.round(Math.hypot(G.last.x - G.last.sx, G.last.z - G.last.sz)), z: Math.round(G.last.z - G.last.sz) }, best: window.__cb.Save.d.golf.best }; });

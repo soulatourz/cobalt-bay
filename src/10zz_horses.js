@@ -38,40 +38,76 @@ const Horses = {
     this.gate = { x: px1 + 1.2, z: pz0 + 5.6 };
     this.pad = { x0: px0, x1: px1, z0: pz0, z1: pz1 };
     // the horses at the rail
-    const coats = [['#6a3a1e', '#1c1410'], ['#a8582a', '#c8884a'], ['#c8c4bc', '#8a8680']];
-    this.herd = coats.map(([coat, mane], i) => { const H = this.makeHorse(coat, mane); H.x = px0 + 8 + i * 2.6; H.z = pz1 - 1.6; H.h = Math.PI; H.v = 0; H.ph = Math.random() * 10; H.home = { x: H.x, z: H.z, h: H.h }; this.placeHorse(H, 0.016); return H; });
+    const coats = [['#5a3018', '#16100c', { blaze: true, socks: [2] }], ['#a8582a', '#e0c08a', { blaze: true, socks: [0, 3] }], ['#9a948c', '#e8e4dc', {}]];
+    this.herd = coats.map(([coat, mane, marks], i) => { const H = this.makeHorse(coat, mane, marks); H.x = px0 + 8 + i * 2.6; H.z = pz1 - 1.6; H.h = Math.PI; H.v = 0; H.ph = Math.random() * 10; H.home = { x: H.x, z: H.z, h: H.h }; this.placeHorse(H, 0.016); return H; });
     this.rosa = null;
   },
   // ---------- a horse: body, neck and head, mane and tail, four legs that move with the gait ----------
-  makeHorse(coat, mane) {
-    const g = new THREE.Group(), cm = new THREE.MeshStandardMaterial({ color: coat, roughness: 0.75 }), mm = new THREE.MeshStandardMaterial({ color: mane, roughness: 0.9 }), hoof = new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.6 }), tack = new THREE.MeshStandardMaterial({ color: 0x4a2a16, roughness: 0.55 });
+  makeHorse(coat, mane, marks = {}) {
+    const g = new THREE.Group(), cm = new THREE.MeshStandardMaterial({ color: coat, roughness: 0.55, metalness: 0.02 }), mm = new THREE.MeshStandardMaterial({ color: mane, roughness: 0.85 }), hoof = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.5 }), tack = new THREE.MeshStandardMaterial({ color: 0x4a2a16, roughness: 0.45 }), dark = new THREE.MeshStandardMaterial({ color: 0x0c0a09, roughness: 0.25 }), white = new THREE.MeshStandardMaterial({ color: 0xece8e0, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.3, metalness: 0.9 });
+    const muzzle = new THREE.MeshStandardMaterial({ color: new THREE.Color(coat).multiplyScalar(0.45), roughness: 0.6 });
     const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; parent.add(m); return m; };
-    // (facing +z; the back about 1.55 m up)
-    add(new THREE.SphereGeometry(1, 16, 10).scale(0.42, 0.45, 0.95), cm, 0, 1.3, 0);
-    add(new THREE.SphereGeometry(1, 12, 8).scale(0.4, 0.42, 0.45), cm, 0, 1.33, 0.62);
-    add(new THREE.SphereGeometry(1, 12, 8).scale(0.4, 0.44, 0.45), cm, 0, 1.34, -0.62);
-    const neck = new THREE.Group(); neck.position.set(0, 1.5, 0.82); neck.rotation.x = -0.75; g.add(neck);
-    add(new THREE.CylinderGeometry(0.17, 0.27, 0.95, 10), cm, 0, 0.42, 0, 0, 0, 0, neck);
-    add(new THREE.BoxGeometry(0.06, 0.16, 0.9), mm, 0, 0.42, -0.2, 0, 0, 0, neck).position.set(0, 0.45, -0.17);
-    const head = new THREE.Group(); head.position.set(0, 0.92, 0.05); head.rotation.x = 1.45; neck.add(head);
-    add(new THREE.BoxGeometry(0.22, 0.24, 0.62), cm, 0, 0, 0.22, 0, 0, 0, head);
-    add(new THREE.BoxGeometry(0.17, 0.18, 0.2), cm, 0, -0.03, 0.55, 0, 0, 0, head);
-    for (const s of [-1, 1]) add(new THREE.ConeGeometry(0.04, 0.14, 5), cm, s * 0.07, 0.16, -0.04, -0.2, 0, 0, head);
-    add(new THREE.BoxGeometry(0.24, 0.03, 0.03), tack, 0, -0.02, 0.45, 0, 0, 0, head);
-    // the tail
-    const tail = new THREE.Group(); tail.position.set(0, 1.45, -1.0); tail.rotation.x = 0.35; g.add(tail);
-    add(new THREE.CylinderGeometry(0.03, 0.08, 0.75, 6), mm, 0, -0.38, -0.05, 0, 0, 0, tail);
-    // the saddle and its cloth
-    add(new THREE.BoxGeometry(0.62, 0.05, 0.75), new THREE.MeshStandardMaterial({ color: 0x2a3a6a, roughness: 0.8 }), 0, 1.72, 0.05);
-    add(new THREE.BoxGeometry(0.4, 0.12, 0.55), tack, 0, 1.79, 0.05);
-    // the legs: a thigh from the body, a cannon below the knee, the hoof; front pair and hind pair
+    const blob = (sx, sy, sz, seg = 14) => new THREE.SphereGeometry(1, seg, Math.max(8, seg * 0.7 | 0)).scale(sx, sy, sz);
+    // (facing +z; withers about 1.6 m, nose to tail about 2.4 m) the body: barrel, deep chest, withers, round quarters
+    add(blob(0.35, 0.4, 0.74, 18), cm, 0, 1.24, -0.02);
+    add(blob(0.33, 0.43, 0.36), cm, 0, 1.27, 0.6);
+    add(blob(0.2, 0.2, 0.34), cm, 0, 1.5, 0.5, -0.25);
+    add(blob(0.37, 0.4, 0.42), cm, 0, 1.33, -0.6);
+    add(blob(0.27, 0.16, 0.36), cm, 0, 1.56, -0.5);
+    for (const s of [-1, 1]) { add(blob(0.15, 0.3, 0.26), cm, s * 0.2, 1.17, -0.68, 0.2); add(blob(0.13, 0.24, 0.2), cm, s * 0.18, 1.2, 0.66, -0.15); }
+    // the neck: deep at the base, slim at the throat, flat-sided; the crest and the mane falling to one side
+    const neck = new THREE.Group(); neck.position.set(0, 1.45, 0.78); neck.rotation.x = -0.72; g.add(neck);
+    add(new THREE.CylinderGeometry(0.13, 0.29, 1.0, 14).scale(0.62, 1, 1), cm, 0, 0.45, 0.02, 0, 0, 0, neck);
+    add(blob(0.08, 0.5, 0.1), cm, 0, 0.5, -0.12, 0.08, 0, 0, neck);
+    for (let k = 0; k < 11; k++) { const t = k / 10; add(new THREE.BoxGeometry(0.035, 0.07 + rand(0, 0.03), 0.17 + rand(-0.02, 0.03)), mm, 0.05 + rand(0, 0.03), 0.04 + t * 0.9, -0.19 + t * 0.08, rand(-0.15, 0.15), 0, 0.5 + rand(-0.15, 0.15), neck); }
+    // the head: long and wedge-shaped, broad jowls, a soft dark muzzle, big eyes at the sides, ears up
+    const head = new THREE.Group(); head.position.set(0, 0.95, 0.04); head.rotation.x = 1.5; neck.add(head);
+    add(new THREE.CylinderGeometry(0.075, 0.12, 0.5, 12).scale(0.8, 1, 1.1), cm, 0, 0, 0.28, Math.PI / 2, 0, 0, head);
+    add(blob(0.12, 0.15, 0.15), cm, 0, -0.02, 0.05, 0, 0, 0, head);
+    add(blob(0.1, 0.1, 0.13), cm, 0, -0.035, 0.52, 0, 0, 0, head);
+    add(blob(0.075, 0.06, 0.09), muzzle, 0, -0.06, 0.57, 0, 0, 0, head);
+    for (const s of [-1, 1]) {
+      add(new THREE.SphereGeometry(0.026, 10, 8), dark, s * 0.1, 0.06, 0.13, 0, 0, 0, head);
+      add(new THREE.SphereGeometry(0.018, 6, 5), dark, s * 0.04, -0.03, 0.645, 0, 0, 0, head);
+      add(new THREE.ConeGeometry(0.035, 0.15, 6).scale(1, 1, 0.6), cm, s * 0.06, 0.15, -0.05, -0.25, 0, s * -0.18, head);
+    }
+    // (a white blaze down the face on some)
+    if (marks.blaze) add(new THREE.BoxGeometry(0.05, 0.012, 0.42), white, 0, 0.084, 0.3, -0.12, 0, 0, head);
+    // the forelock; the bridle, the bit and the reins
+    add(new THREE.BoxGeometry(0.06, 0.02, 0.16), mm, 0, 0.12, 0.08, -0.3, 0, 0, head);
+    add(new THREE.TorusGeometry(0.105, 0.012, 6, 16).scale(0.85, 1, 1), tack, 0, -0.03, 0.44, 0, 0, 0, head);
+    add(new THREE.TorusGeometry(0.13, 0.012, 6, 16).scale(0.95, 1, 1), tack, 0, 0.0, 0.02, 0, Math.PI / 2, 0, head);
+    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.008, 0.008, 0.42, 4), tack, s * 0.1, 0.0, 0.24, Math.PI / 2, 0, 0, head);
+    add(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 6), steel, 0, -0.09, 0.5, 0, 0, Math.PI / 2, head);
+    // the tail: the dock, then the hair hanging and fanning out
+    const tail = new THREE.Group(); tail.position.set(0, 1.52, -0.98); tail.rotation.x = 0.4; g.add(tail);
+    add(new THREE.CylinderGeometry(0.045, 0.07, 0.28, 8), cm, 0, -0.1, -0.02, 0.5, 0, 0, tail);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; add(new THREE.ConeGeometry(0.05, 0.85 + rand(-0.08, 0.08), 6), mm, Math.cos(a) * 0.03, -0.62, -0.07 + Math.sin(a) * 0.03, Math.PI - 0.05 + rand(-0.05, 0.05), 0, rand(-0.06, 0.06), tail); }
+    // the tack on the back: a pad, the saddle (seat, pommel, cantle), the girth, the stirrups on their leathers
+    add(new THREE.BoxGeometry(0.66, 0.025, 0.72).translate(0, 0, 0), new THREE.MeshStandardMaterial({ color: 0x2a3a6a, roughness: 0.85 }), 0, 1.655, 0.12);
+    add(blob(0.24, 0.07, 0.3), tack, 0, 1.69, 0.1);
+    add(blob(0.12, 0.08, 0.06), tack, 0, 1.73, 0.36);
+    add(blob(0.16, 0.08, 0.06), tack, 0, 1.74, -0.17);
+    add(new THREE.TorusGeometry(0.39, 0.03, 6, 24, Math.PI).scale(1, 1.1, 1), tack, 0, 1.24, 0.3, 0, Math.PI / 2, Math.PI);
+    for (const s of [-1, 1]) {
+      add(new THREE.BoxGeometry(0.02, 0.5, 0.04), tack, s * 0.36, 1.43, 0.12);
+      add(new THREE.TorusGeometry(0.06, 0.01, 6, 12, Math.PI).scale(1, 1.3, 1), steel, s * 0.37, 1.18, 0.12, 0, Math.PI / 2, Math.PI);
+      add(new THREE.BoxGeometry(0.03, 0.012, 0.11), steel, s * 0.37, 1.105, 0.12);
+    }
+    // the legs: forearm to the knee, the cannon, the fetlock, the sloped pastern and the hoof; hocks behind
     g.legs = [];
-    for (const [x, z, front] of [[-0.2, 0.62, true], [0.2, 0.62, true], [-0.2, -0.65, false], [0.2, -0.65, false]]) {
-      const hip = new THREE.Group(); hip.position.set(x, 1.15, z); g.add(hip);
-      add(new THREE.CylinderGeometry(0.07, 0.12, 0.55, 8), cm, 0, -0.27, 0, 0, 0, 0, hip);
-      const knee = new THREE.Group(); knee.position.set(0, -0.55, 0); hip.add(knee);
-      add(new THREE.CylinderGeometry(0.045, 0.06, 0.5, 6), cm, 0, -0.25, 0, 0, 0, 0, knee);
-      add(new THREE.CylinderGeometry(0.07, 0.075, 0.08, 8), hoof, 0, -0.52, 0.01, 0, 0, 0, knee);
+    const sock = marks.socks || [];
+    for (const [i, x, z, front] of [[0, -0.19, 0.6, true], [1, 0.19, 0.6, true], [2, -0.19, -0.66, false], [3, 0.19, -0.66, false]]) {
+      const hip = new THREE.Group(); hip.position.set(x, 1.08, z); g.add(hip);
+      const lm = sock.includes(i) ? white : cm;
+      if (front) add(new THREE.CylinderGeometry(0.06, 0.11, 0.52, 10), cm, 0, -0.25, 0.01, 0, 0, 0, hip);
+      else { add(new THREE.CylinderGeometry(0.07, 0.13, 0.5, 10).scale(0.8, 1, 1.1), cm, 0, -0.22, -0.03, -0.18, 0, 0, hip); }
+      const knee = new THREE.Group(); knee.position.set(0, -0.52, front ? 0 : -0.08); hip.add(knee);
+      add(new THREE.SphereGeometry(front ? 0.06 : 0.065, 8, 6).scale(1, 1.2, 1), cm, 0, 0, front ? 0.01 : -0.02, 0, 0, 0, knee);
+      add(new THREE.CylinderGeometry(0.038, 0.045, 0.36, 8).scale(0.8, 1, 1), lm, 0, -0.2, 0, 0, 0, 0, knee);
+      add(new THREE.SphereGeometry(0.05, 8, 6), lm, 0, -0.4, -0.01, 0, 0, 0, knee);
+      add(new THREE.CylinderGeometry(0.04, 0.045, 0.1, 8), lm, 0, -0.45, 0.02, 0.35, 0, 0, knee);
+      add(new THREE.CylinderGeometry(0.06, 0.075, 0.08, 10), hoof, 0, front ? -0.52 : -0.52, 0.045, 0, 0, 0, knee);
       g.legs.push({ hip, knee, front });
     }
     g.neck = neck; g.tail = tail;
@@ -88,7 +124,7 @@ const Horses = {
     H.g.legs.forEach((L, i) => {
       const p = H.ph + off[i] * TAU, s = Math.sin(p);
       L.hip.rotation.x = s * amp * (L.front ? 1 : 0.9);
-      L.knee.rotation.x = (L.front ? -1 : 1) * Math.max(0, Math.cos(p)) * amp * 1.3;
+      L.knee.rotation.x = (L.front ? 1 : -0.8) * Math.max(0, Math.cos(p)) * amp * 1.3;
     });
     const bob = gait === 3 ? Math.sin(H.ph) * 0.07 : gait === 2 ? Math.abs(Math.sin(H.ph * 2)) * 0.05 : gait === 1 ? Math.sin(H.ph * 2) * 0.015 : 0;
     const pitch = gait === 3 ? Math.cos(H.ph) * 0.05 : 0;

@@ -17,8 +17,10 @@ export async function hoopsview({ ev, shot, step }) {
     H.scored = (t, pts, w) => { const B = H.ball; if (B.__g) window.__hs.goodIn++; else window.__hs.badIn++; return s0(t, pts, w); };
   });
   await step(3);
+  // inside the fence, on the sideline level with the top of the key
+  await ev(() => { const cb = window.__cb, H = cb.Hoops, G = H.court; if (!G) return; const C = cb.City.courts[0], cz = (C.z0 + C.z1) / 2, s = Math.sign(cz - G.rim.z) || 1; cb.Player.place(C.x1 - 0.7, G.rim.z + s * 3.5, -Math.PI / 2); window.__hv = { x: G.rim.x, z: G.rim.z + s * 2.5 }; });
   // look from the sideline at the half being played, a little above head height
-  const frame = async (name) => { await ev(() => { const cb = window.__cb, G = cb.Hoops.court; if (!G) return; const cam = cb.camera; cb.CameraRig.yaw = Math.atan2(cb.Player.x - (G.rim.x), cb.Player.z - (G.rim.z - 3)); cb.CameraRig.pitch = 0.08; }); await shot(name); };
+  const frame = async (name) => { await ev(() => { const cb = window.__cb, G = cb.Hoops.court; if (!G) return; const cam = cb.camera; const T = window.__hv || { x: G.rim.x, z: G.rim.z }; cb.CameraRig.yaw = Math.atan2(cb.Player.x - T.x, cb.Player.z - T.z); cb.CameraRig.pitch = 0.1; }); await shot(name); };
   for (let i = 0; i < 8; i++) { await step(i === 0 ? 6 : 0.35); await frame('court-' + i); }
   await step(4);
   for (let i = 0; i < 6; i++) { await step(0.3); await frame('court-b' + i); }

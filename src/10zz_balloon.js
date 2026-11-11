@@ -25,15 +25,47 @@ const Balloon = {
     const em = new THREE.Mesh(env, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }));
     em.castShadow = true; g.add(em);
     // the basket, the frame, the burner, the ropes
-    const wicker = new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 0.9 });
-    const basket = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), wicker); basket.position.y = 0.55; basket.castShadow = true; g.add(basket);
+    // (a wicker weave: strands over and under the upright canes, each a little different)
+    const wc = document.createElement('canvas'); wc.width = wc.height = 256; const w2 = wc.getContext('2d');
+    w2.fillStyle = '#5a4022'; w2.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 8) for (let x = 0; x < 256; x += 16) {
+      const over = ((x / 16) + (y / 8)) % 2 === 0, l = 52 + Math.random() * 14;
+      const gr = w2.createLinearGradient(0, y, 0, y + 8); gr.addColorStop(0, `hsl(34,48%,${l - 14}%)`); gr.addColorStop(0.5, `hsl(36,52%,${l}%)`); gr.addColorStop(1, `hsl(32,46%,${l - 18}%)`);
+      w2.fillStyle = gr; w2.fillRect(x + (over ? 0 : 2), y + 1, over ? 16 : 12, 6.5);
+    }
+    for (let x = 0; x < 256; x += 16) { w2.fillStyle = 'rgba(40,26,12,0.55)'; w2.fillRect(x + 7, 0, 2, 256); }
+    const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(3, 2.2); wt.anisotropy = maxAniso;
+    const wicker = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.92, color: 0xffffff });
+    const suede = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.85 });
+    // the basket: slightly narrower at the floor, its rim padded in suede, the frame poles padded too
+    const bg = new THREE.CylinderGeometry(0.82 * Math.SQRT2, 0.76 * Math.SQRT2, 1.12, 4, 1, true).rotateY(Math.PI / 4);
+    const basket = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: wt, roughness: 0.92, side: THREE.DoubleSide })); basket.position.y = 0.56; basket.castShadow = true; g.add(basket);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 1.5), wicker); floor.position.y = 0.03; g.add(floor);
+    for (const [sx, sz, rx, rz] of [[0, 0.82, 1.7, 0.12], [0, -0.82, 1.7, 0.12], [0.82, 0, 0.12, 1.7], [-0.82, 0, 0.12, 1.7]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(rx, 0.12, rz), suede); r.position.set(sx, 1.15, sz); r.castShadow = true; g.add(r); }
     const steel = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.7, roughness: 0.3 });
-    for (const sx of [-0.75, 0.75]) for (const sz of [-0.75, 0.75]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.6, 4), steel); r.position.set(sx, 2.4, sz); g.add(r); }
-    const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.35, 10), steel); burner.position.y = 3.6; g.add(burner);
-    const flame = this.flame = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.6, 10), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85 }));
-    flame.position.y = 4.6; flame.visible = false; g.add(flame);
+    for (const sx of [-0.72, 0.72]) for (const sz of [-0.72, 0.72]) {
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.5, 6), steel); r.position.set(sx, 2.4, sz); g.add(r);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), suede); pad.position.set(sx, 1.8, sz); g.add(pad);
+      // (a gas cylinder strapped in each corner)
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.8, 12), new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.5, roughness: 0.35 })); cyl.position.set(sx * 0.82, 0.46, sz * 0.82); g.add(cyl);
+    }
+    // the burner: a frame, twin coils, the blast valves
+    const bf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 1.5), steel); bf.position.y = 3.62; g.add(bf);
+    for (const sx of [-0.2, 0.2]) { const coil = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 18), steel); coil.rotation.x = Math.PI / 2; coil.position.set(sx, 3.72, 0); g.add(coil); for (let k = 1; k < 3; k++) { const c2 = coil.clone(); c2.position.y = 3.72 + k * 0.09; g.add(c2); } }
+    const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, metalness: 0.6, roughness: 0.4 })); burner.position.y = 3.55; g.add(burner);
+    // the flame: a blue core inside a big orange plume, and the light it throws
+    const flame = this.flame = new THREE.Group(); flame.visible = false; g.add(flame);
+    const outer = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.0, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    outer.position.y = 4.95; flame.add(outer);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.9, 10), new THREE.MeshBasicMaterial({ color: 0x6aa8ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+    inner.position.y = 4.3; flame.add(inner);
+    const fl = this.flameLight = new THREE.PointLight(0xff9a40, 0, 14, 2); fl.position.y = 4.6; g.add(fl);
+    // (the envelope's mouth: a skirt of fabric below it)
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.25, 1.1, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.8, side: THREE.DoubleSide })); skirt.position.y = 4.5; g.add(skirt);
     const lp = [];
-    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lp.push(Math.cos(a) * 0.8, 3.7, Math.sin(a) * 0.8, Math.cos(a) * 1.8, 4.6, Math.sin(a) * 1.8); }
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, c = [[-0.72, -0.72], [0.72, -0.72], [0.72, 0.72], [-0.72, 0.72]][Math.floor(k / 3)]; lp.push(c[0], 3.64, c[1], Math.cos(a) * 1.55, 5.05, Math.sin(a) * 1.55); }
+    // (the load tapes: dark seams up the gores)
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; for (let i = 0; i < 24; i++) { const P0 = pts[i], P1 = pts[i + 1]; lp.push(Math.cos(a) * P0.x * 1.003, P0.y, Math.sin(a) * P0.x * 1.003, Math.cos(a) * P1.x * 1.003, P1.y, Math.sin(a) * P1.x * 1.003); } }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
     g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3a3a3a })));
     g.position.set(S.x, this.y0, S.z); g.visible = false; scene.add(g);
@@ -60,7 +92,7 @@ const Balloon = {
     const R = this.ride;
     if (this.burnT <= 0) { this.burnT = R ? (R.climb ? rand(1.2, 2.5) : rand(4, 8)) : rand(6, 14); this.fireT = R && R.climb ? 1.4 : 0.9; this.roar(); }
     this.fireT = Math.max(0, (this.fireT || 0) - dt);
-    this.flame.visible = this.fireT > 0; this.flame.scale.set(1, 0.8 + Math.random() * 0.4, 1);
+    this.flame.visible = this.fireT > 0; this.flame.scale.set(0.9 + Math.random() * 0.2, 0.8 + Math.random() * 0.4, 0.9 + Math.random() * 0.2); this.flameLight.intensity = this.fireT > 0 ? 30 + Math.random() * 15 : 0;
     // the envelope sways a little
     this.g.rotation.z = Math.sin(Game.time * 0.4) * 0.02; this.g.rotation.x = Math.sin(Game.time * 0.33) * 0.02;
   },

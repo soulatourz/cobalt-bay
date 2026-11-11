@@ -27,6 +27,9 @@ const FEST = {
   ],
   stamps: 5,
 };
+// eating on your feet: something in the left hand, the right bringing a bite up
+POSES.festEat = mkPose({ nX: 0.14, aFl0: -0.55, aAb0: 0.1, aYw0: 0.4, eFl0: -1.45, tw0: 0.9, aFl1: -0.78, aAb1: 0.14, aYw1: 0.5, eFl1: -2.3, tw1: 0.6 });
+POSES.festHold = mkPose({ nX: 0.08, aFl0: -0.5, aAb0: 0.1, aYw0: 0.42, eFl0: -1.5, tw0: 0.9 });
 const Fest = {
   built: false, peds: [], vendors: [], spawnT: 0, day: -1,
   isDay(day = Save.d.day || 0) { return FEST.days.includes(((day % 7) + 7) % 7); },
@@ -76,6 +79,24 @@ const Fest = {
       B.box(T.x - 0.4, T.x + 0.4, y0 + 0.72, y0 + 0.77, T.z - 1.0, T.z + 1.0, wood, RM.wood);
       for (const s of [-1, 1]) B.box(T.x + s * 0.72 - 0.15, T.x + s * 0.72 + 0.15, y0 + 0.42, y0 + 0.46, T.z - 1.0, T.z + 1.0, wood, RM.wood);
       for (const s of [-1, 1]) B.box(T.x - 0.9, T.x + 0.9, y0, y0 + 0.42, T.z + s * 0.8 - 0.04, T.z + s * 0.8 + 0.04, wood, RM.wood);
+    }
+    // on the counters: napkin holders, ketchup and mustard, a tip jar; a bin at every other stall
+    for (const S of this.spots) {
+      const y0 = groundHeight(S.x, S.z), f = -S.sd, cy = y0 + 1.12;
+      for (const [a, c, w, hgt] of [[-1.3, '#c8c4bc', 0.12, 0.12], [-1.05, '#c8282a', 0.05, 0.2], [-0.95, '#e8c02a', 0.05, 0.2], [1.2, '#a8d0e0', 0.1, 0.16]]) B.box(S.x + a - w / 2, S.x + a + w / 2, cy, cy + hgt, S.z + f * 0.85 - 0.05, S.z + f * 0.85 + 0.05, _c(c), RM.plastic);
+      if (S.i % 2 === 0) B.cyl(S.x + 2.4, S.z + f * 1.8, 0.28, 0.25, y0, y0 + 0.95, _c('#2a5a3a'), RM.plastic, 10);
+    }
+    // a big umbrella over every other table
+    this.tables.forEach((T, i) => { if (i % 2) return; const y0 = groundHeight(T.x, T.z); B.cyl(T.x, T.z, 0.03, 0.03, y0 + 0.77, y0 + 2.4, steel, RM.metal, 6); B.geo(new THREE.ConeGeometry(1.5, 0.45, 8, 1, true), new THREE.Matrix4().makeTranslation(T.x, y0 + 2.45, T.z), _c(i % 4 ? '#e8e2d0' : '#c8484a'), RM.fabric); });
+    // bunting: little triangular flags in strings across the path, every other stall
+    const flagCols = ['#d84a2a', '#f2c12e', '#2a8a4a', '#1f5fb8', '#f2efe6', '#f2a0b8'];
+    for (let x = cx + 12; x < cx + 66; x += 9) {
+      const yA = Y + 3.3, n = 16;
+      for (let k = 0; k < n; k++) {
+        const t = k / (n - 1), z = cz - 5.6 + t * 11.2, y = yA - Math.sin(t * Math.PI) * 0.55;
+        const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.17, 0, 0, 0.17, 0, -0.38, 0], 3)); tri.computeVertexNormals();
+        B.geo(tri, new THREE.Matrix4().makeTranslation(x, y, z), _c(flagCols[k % flagCols.length]), RM.fabric);
+      }
     }
     // the DJ at the crossing: a table under a little gazebo
     const dj = this.dj = { x: cx + 6.5, z: cz + 6.5 };
@@ -141,14 +162,23 @@ const Fest = {
     for (const S of this.spots) {
       const p = Peds.spawnAt(S.serve.x, S.serve.z, { state: 'stand', tag: 'festvendor', noMind: true, h: S.h, look: fillLook({ shirt: S.def.bg === '#e8e6e0' ? '#b8323a' : S.def.bg, pants: '#16171a', jacket: false, hat: Math.random() < 0.4 ? 'cap' : false, hatCol: S.def.bg, carry: null, phone: false, backpack: false, wealth: 1 }) });
       if (p) { p.standH = S.h; p.timer = 1e9; p.curious = false; p.festStall = S; this.vendors.push(p); S.vendor = p; }
+      S.q = [];
     }
+    // people at the picnic tables, eating
+    this.sitters = [];
+    for (const T of this.tables) { const y0 = groundHeight(T.x, T.z); for (const sd of [-1, 1]) for (const dz of [-0.45, 0.45]) {
+      if (Math.random() < 0.45 || Math.hypot(T.x - Player.x, T.z - Player.z) < 3) continue;
+      const x = T.x + sd * 0.72, z = T.z + dz, h = sd > 0 ? -Math.PI / 2 : Math.PI / 2;
+      const p = Peds.spawnAt(x, z, { state: 'sky', tag: 'festsit', noMind: true, h, look: fillLook({ carry: null, phone: false, backpack: false }) });
+      if (p) { p.fixY = y0 + 0.02; p.wantH = h; p.keepOver = true; p.curious = false; p.festBite = rand(-3, 1); this.sitters.push(p); }
+    } }
   },
   unbuild() {
     this.built = false;
     this.mesh.visible = false; this.glowMesh.visible = false; this.signs.visible = false; this.bulbs.visible = false;
     for (const b of this.boxes) b.h = -50;
-    for (const p of this.vendors.concat(this.peds)) if (!p.removed) p.remove();
-    this.vendors = []; this.peds = [];
+    for (const p of this.vendors.concat(this.peds, this.sitters || [])) if (!p.removed) p.remove();
+    this.vendors = []; this.peds = []; this.sitters = [];
     if (this.music) { this.music = false; Audio.partyLevel = 0; Audio.partyOn = false; }
   },
   // ---------- every frame ----------
@@ -167,47 +197,86 @@ const Fest = {
     if (lvl > 0.01 && !Player.vehicle) { Audio.partyOn = true; Audio.partyLevel = lvl; this.music = true; }
     else if (this.music) { this.music = false; Audio.partyLevel = 0; Audio.partyOn = false; }
     this.crowd(dt, d);
+    // smoke off the grills and the wood oven, steam off the ramen
+    if (d < 140) for (const S of this.spots) {
+      const nm = S.def.name, smoky = nm === 'SMOKE & OAK BBQ' || nm === 'SMASH BURGER' || nm === 'FORNO PIZZA', steam = nm === 'RAMEN BAR' || nm === 'DUMPLING HOUSE' || nm === 'TACOS EL SOL';
+      if (!smoky && !steam) continue;
+      if (Math.random() > dt * (smoky ? 7 : 3)) continue;
+      const y0 = groundHeight(S.x, S.z), gx = S.x - 0.8 + rand(-0.4, 0.4), gz = S.z - S.sd * -1.15 + rand(-0.15, 0.15), c = smoky ? rand(0.55, 0.7) : 0.92;
+      FX.smokeSys.emit(gx, y0 + 1.05, gz, rand(-0.15, 0.15), rand(0.7, 1.2), rand(-0.15, 0.15), rand(2.5, 4), 0.3, smoky ? 2.2 : 1.2, c, c, c, smoky ? 0.28 : 0.16, 0.3, -0.05);
+    }
+    for (const p of this.sitters) if (!p.removed) { p.anim.over = p.festBite > 0 ? POSES.festEat : POSES.dine; p.anim.overW = 1; if ((p.festBite -= dt) < -rand(2, 6)) p.festBite = rand(0.8, 1.6); }
+    for (const p of this.peds) if (!p.removed && p.fest && p.fest.eat) { const e = p.fest; p.anim.over = (e.bite -= dt) > 0 ? POSES.festEat : POSES.festHold; p.anim.overW = 1; p.keepOver = true; if (e.bite < -rand(1.5, 4)) e.bite = rand(0.7, 1.4); }
   },
   // the people: queueing, wandering stall to stall, standing about eating
   crowd(dt, d) {
     for (let i = this.peds.length - 1; i >= 0; i--) if (this.peds[i].removed || this.peds[i].dead) this.peds.splice(i, 1);
     const h = Time.hour, busy = h < 12 ? 0.5 : h < 14 ? 1 : h < 17 ? 0.75 : h < 20 ? 1 : 0.6;
-    const want = Math.round(30 * busy);
+    const want = Math.round(52 * busy);
     if (d > 180 || this.peds.length >= want || Humans.free.length < 16 || (this.spawnT -= dt) > 0) return;
-    this.spawnT = 0.25;
+    this.spawnT = this.peds.length < 20 ? 0.05 : 0.3;
     const S = pick(this.spots), lane = rand(-2.6, 2.6);
     // (in at either end of the park's paths, or already there if you're not looking)
-    const atEnd = this.peds.length > 8;
+    const atEnd = this.peds.length > 26;
     const x = atEnd ? PARK.cx + rand(-2, 2) : S.ask.x + rand(-1.5, 1.5), z = atEnd ? PARK.cz + (Math.random() < 0.5 ? -40 : 40) : S.ask.z + rand(-0.5, 0.5);
-    if (!atEnd && Math.hypot(x - Player.x, z - Player.z) < 12) return;
+    if (!atEnd && Math.hypot(x - Player.x, z - Player.z) < 8) return;
     const p = Peds.spawnAt(x, z, { state: 'fest', tag: 'fest', noMind: true, h: rand(0, TAU), look: fillLook({ carry: Math.random() < 0.3 ? 'cup' : null, phone: Math.random() < 0.3 }) });
     if (!p) return;
-    p.fest = { S, tx: S.ask.x + lane * 0.3, tz: S.ask.z, wait: 0, n: 0, leave: rand(3, 6) | 0 };
+    p.fest = { S, tx: S.ask.x + lane * 0.3, tz: S.ask.z, n: 0, leave: rand(2, 4) | 0 };
+    if (!atEnd && Math.random() < 0.4) { p.fest.eat = { t: rand(4, 18), bite: rand(-2, 1) }; p.fest.tx = x + rand(-1, 1); p.fest.tz = PARK.cz + rand(-1.6, 1.6); p.x = p.fest.tx; p.z = p.fest.tz; }
     p.curious = true; p.speed = rand(1.0, 1.35);
     this.peds.push(p);
   },
+  // a stall's line: the first at the counter, the rest behind along the path (away from the next stall)
+  qPos(S, k) { const f = -S.sd, dir = S.i % 2 ? -1 : 1; return { x: S.ask.x + dir * k * 0.75 * (k > 0 ? 1 : 0) + (k > 0 ? dir * 0.2 : 0), z: S.ask.z + f * (0.15 + Math.min(k, 3) * 0.12) }; },
   pedAi(p, dt) {
     const f = p.fest;
     if (!f) { p.state = 'idle'; return; }
-    const dx = f.tx - p.x, dz = f.tz - p.z, dd = Math.hypot(dx, dz);
-    if (dd > 0.25) {
-      const s = Math.min(dd, (p.speed || 1.2) * dt) / dd; p.x += dx * s; p.z += dz * s; p.wantH = Math.atan2(dx, dz);
+    const S = f.S;
+    if (f.inQ) {
+      // in line: shuffle up as the line moves; at the front, order, wait, take it
+      S.q = S.q.filter(q => !q.removed && !q.dead);
+      const k = S.q.indexOf(p);
+      if (k < 0) { f.inQ = false; return; }
+      const Q = this.qPos(S, k); f.tx = Q.x; f.tz = Q.z;
+      const dx = f.tx - p.x, dz = f.tz - p.z, dd = Math.hypot(dx, dz);
+      if (dd > 0.12) { const st = Math.min(dd, (p.speed || 1.2) * 0.8 * dt) / dd; p.x += dx * st; p.z += dz * st; p.wantH = Math.atan2(dx, dz); return; }
+      p.wantH = Math.atan2(S.serve.x - p.x, S.serve.z - p.z);
+      if (k === 0) {
+        if (f.serveT === undefined) f.serveT = rand(3.5, 7);
+        if ((f.serveT -= dt) <= 0) {
+          S.q.shift(); f.inQ = false; f.serveT = undefined;
+          if (S.vendor && !S.vendor.removed) { S.vendor.anim.over = POSES.reach; S.vendor.anim.overW = 1; S.vendor.keepOver = true; Game.later(0.8, () => { if (!S.vendor.removed) { S.vendor.anim.overW = 0; S.vendor.keepOver = false; } }); }
+          p.look.carry = /BEER|LEMONADE|COFFEE/.test(S.def.name) ? 'cup' : p.look.carry;
+          // off to eat it, standing about at the side of the path or by a tree
+          const ex = S.x + rand(-3.5, 3.5), ez = PARK.cz + rand(-1.6, 1.6) + (Math.random() < 0.5 ? 0 : -S.sd * 0);
+          f.tx = ex; f.tz = ez; f.eat = { t: rand(10, 22), bite: 0 }; f.going2eat = true;
+        }
+      }
       return;
     }
-    // at a stall: in line, then eating nearby, then on to another (or home)
-    if (f.wait <= 0) {
-      f.n++;
-      if (f.n > f.leave) { f.tx = PARK.cx + rand(-2, 2); f.tz = PARK.cz + (Math.random() < 0.5 ? -55 : 55); f.wait = 1e9; f.going = true; return; }
-      f.wait = rand(5, 14);
-      p.wantH = Math.atan2(f.S.serve.x - p.x, f.S.serve.z - p.z);
-      if (Math.random() < 0.5) p.look.carry = 'cup';
+    const dx = f.tx - p.x, dz = f.tz - p.z, dd = Math.hypot(dx, dz);
+    if (dd > 0.25) {
+      const st = Math.min(dd, (p.speed || 1.2) * dt) / dd; p.x += dx * st; p.z += dz * st; p.wantH = Math.atan2(dx, dz);
+      if (f.eat && f.going2eat) p.anim.over = POSES.festHold;
+      return;
     }
     if (f.going) { p.remove(); return; }
-    f.wait -= dt;
-    if (f.wait <= 0) {
-      f.S = pick(this.spots);
-      f.tx = f.S.ask.x + rand(-1.2, 1.2); f.tz = f.S.ask.z + rand(-0.3, 0.8) * -f.S.sd;
+    // eating, chatting with whoever's next to them; then the next stall, or home
+    if (f.eat) {
+      f.going2eat = false;
+      if (!f.faced) { f.faced = true; const o = this.peds.find(q => q !== p && q.fest && q.fest.eat && Math.hypot(q.x - p.x, q.z - p.z) < 2.5); p.wantH = o ? Math.atan2(o.x - p.x, o.z - p.z) : rand(0, TAU); }
+      if ((f.eat.t -= dt) > 0) return;
+      f.eat = null; f.faced = false; p.keepOver = false; p.anim.overW = 0;
+      f.n++;
+      if (f.n > f.leave) { f.tx = PARK.cx + rand(-2, 2); f.tz = PARK.cz + (Math.random() < 0.5 ? -55 : 55); f.going = true; return; }
+      f.S = pick(this.spots); f.tx = f.S.ask.x + rand(-1, 1); f.tz = f.S.ask.z - f.S.sd * -0.8;
+      return;
     }
+    // at the stall: join the line (or, if it's long, wander on)
+    S.q = (S.q || []).filter(q => !q.removed && !q.dead);
+    if (S.q.length >= 6) { f.S = pick(this.spots); f.tx = f.S.ask.x + rand(-1, 1); f.tz = f.S.ask.z; return; }
+    S.q.push(p); f.inQ = true;
   },
   // ---------- you at a stall ----------
   atStall() {
