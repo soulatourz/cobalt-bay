@@ -27,7 +27,9 @@ const Swimwear = {
   // what puts you in them
   wants() {
     const P = Player;
-    if (P.vehicle || P.dead) return false;
+    if (P.dead) return false;
+    // (on a jet ski you're in your swimmers too; any other vehicle, not)
+    if (P.vehicle) return !!(P.vehicle.t && P.vehicle.t.jetski);
     if (P.state === 'swim') return true;
     if (typeof Meals !== 'undefined' && Meals.seat && (Meals.seat.kind === 'towel' || Meals.seat.kind === 'lounger')) return true;
     if (typeof Volley !== 'undefined' && Volley.me) return true;
@@ -45,7 +47,7 @@ const Swimwear = {
       return;
     }
     // off again when you've left the sand, got in a car, or gone indoors
-    const keep = this.wants() || (this.onBeach() && !Player.vehicle);
+    const keep = this.wants() || (this.onBeach() && (!Player.vehicle || (Player.vehicle.t && Player.vehicle.t.jetski)));
     this.offT = keep ? 0 : this.offT + dt;
     if (this.offT > 0.6) this.off();
   },
