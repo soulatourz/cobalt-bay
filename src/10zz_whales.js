@@ -46,6 +46,7 @@ const Whales = {
       this.list.push({ g, x: p.x + side * rand(40, 110), z: p.z + rand(-60, 60), h: rand(0, Math.PI * 2), ph: 'deep', t: rand(2, 25), y: -8, breached: false, near: false, sp: rand(1.2, 2.2) });
     }
     this.breachDone = false;
+    const h0 = R.curve.getPointAt(0); this.home = { x: h0.x, z: h0.z };
   },
   stop() { for (const w of this.list) scene.remove(w.g); this.list = []; },
   update(dt) {
@@ -62,12 +63,12 @@ const Whales = {
         // under: up again somewhere a while later, often closer to the boat
         if (w.t <= 0) {
           // (up somewhere you can see it: 35 to 75 m off the boat, never right under it)
-          { const want = rand(35, 75), d0 = Math.hypot(w.x - bx, w.z - bz), a = d0 > 1 ? Math.atan2(w.x - bx, w.z - bz) : rand(0, TAU); if (d0 > 90 || d0 < 30) { w.x = bx + Math.sin(a) * want; w.z = bz + Math.cos(a) * want; } }
+          { const want = rand(35, 75), d0 = Math.hypot(w.x - bx, w.z - bz), a = d0 > 1 ? Math.atan2(w.x - bx, w.z - bz) : rand(0, TAU); const out = !this.home || Math.hypot(bx - this.home.x, bz - this.home.z) > 350; if (out && (d0 > 90 || d0 < 30)) { w.x = bx + Math.sin(a) * want; w.z = bz + Math.cos(a) * want; } }
           const dNow = Math.hypot(w.x - bx, w.z - bz);
           w.ph = 'surface'; w.t = rand(14, 24); w.blowT = 0.5; w.g.visible = true;
           // (now and then, once a trip, a breach, if it's close enough to see)
           if (!this.breachDone && dNow < 170 && Math.random() < 0.45) { w.ph = 'breach'; w.t = 3.2; this.breachDone = true; }
-          if (dNow < 220) { this.seen++; this.look = { w, t: 5 }; HUD.toast(w.ph === 'breach' ? 'A breach! Right out of the water' : pick(['Whale! Over there', 'A blow on the water: there she is', 'Humpback, coming up'])); }
+          if (dNow < 220 && dNow > 20) { this.seen++; this.look = { w, t: 5 }; HUD.toast(w.ph === 'breach' ? 'A breach! Right out of the water' : pick(['Whale! Over there', 'A blow on the water: there she is', 'Humpback, coming up'])); }
         }
       } else if (w.ph === 'surface') {
         // at the surface: the back, a blow every so often
