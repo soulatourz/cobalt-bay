@@ -14,10 +14,23 @@ const Whales = {
     const belly = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), pale); belly.scale.set(1.45, 1.1, 6.0); belly.position.set(0, -0.55, 0.6); g.add(belly);
     const head = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), dark); head.scale.set(1.5, 1.1, 2.4); head.position.set(0, -0.1, 5.6); g.add(head);
     const dors = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 8), dark); dors.position.set(0, 1.5, -2.6); dors.rotation.x = -0.6; g.add(dors);
-    for (const s of [-1, 1]) { const fin = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 1.0), pale); fin.position.set(s * 3.2, -0.8, 2.6); fin.rotation.z = s * -0.35; fin.rotation.y = s * 0.5; g.add(fin); }
+    // the pectoral fins: very long, narrow, the leading edge knobbly, pale underneath
+    const finShape = new THREE.Shape(); finShape.moveTo(0, -0.55);
+    for (let k = 0; k <= 10; k++) { const t = k / 10; finShape.lineTo(t * 4.6, 0.5 - t * 0.55 + (k % 2 ? 0.06 : 0) * (1 - t)); }
+    finShape.lineTo(4.75, -0.1); finShape.quadraticCurveTo(2.4, -0.55, 0, -0.55);
+    const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 2, steps: 1 }).rotateX(Math.PI / 2).translate(0, 0.06, 0);
+    for (const s of [-1, 1]) { const fin = new THREE.Mesh(finGeo, pale); fin.scale.x = s; fin.position.set(s * 1.3, -0.8, 3.2); fin.rotation.set(0, s * 0.55, s * -0.35); g.add(fin); }
+    // (the knobs on the head, the grooves under the throat)
+    for (let k = 0; k < 18; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 4), dark); const zz = 5.0 + (k % 6) * 0.55, xx = (Math.floor(k / 6) - 1) * 0.45; b.position.set(xx, 0.82 - (zz - 5) * 0.12, zz); g.add(b); }
+    for (let k = -4; k <= 4; k++) { const gr = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, 4.4), dark); gr.position.set(k * 0.24, -1.62 + Math.abs(k) * 0.06, 4.0); gr.rotation.z = k * 0.12; g.add(gr); }
     const stock = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), dark); stock.scale.set(0.8, 0.8, 3.0); stock.position.set(0, 0.2, -8.2); g.add(stock);
     const tail = new THREE.Group(); tail.position.set(0, 0.2, -10.6); g.add(tail);
-    for (const s of [-1, 1]) { const fl = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.15, 1.3), dark); fl.position.set(s * 1.45, 0, -0.3); fl.rotation.y = s * 0.35; tail.add(fl); const under = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.02, 1.1), pale); under.position.set(s * 1.45, -0.09, -0.3); under.rotation.y = s * 0.35; tail.add(under); }
+    // the flukes: swept back to points, the trailing edge ragged, dark on top and mottled white below
+    const fs = new THREE.Shape(); fs.moveTo(0, 0.3); fs.quadraticCurveTo(1.6, 0.25, 2.9, -1.0);
+    for (let k = 0; k <= 12; k++) { const t = k / 12; fs.lineTo(2.9 - t * 2.9, -1.0 + Math.sin(t * Math.PI) * 0.45 + (k % 2 ? -0.07 : 0.04)); }
+    fs.lineTo(0, -0.35); fs.lineTo(0, 0.3);
+    const flGeo = new THREE.ExtrudeGeometry(fs, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 1 }).rotateX(Math.PI / 2).translate(0, 0.05, 0);
+    for (const s of [-1, 1]) { const fl = new THREE.Mesh(flGeo, dark); fl.scale.x = s; tail.add(fl); const under = new THREE.Mesh(flGeo, pale); under.scale.set(s * 0.92, 0.3, 0.92); under.position.y = -0.07; tail.add(under); }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     g.userData.tail = tail;
     return g;
