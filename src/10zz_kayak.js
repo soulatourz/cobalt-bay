@@ -28,28 +28,46 @@ const Kayak = {
     this.kay = this.makeKayak('#f2c12e'); this.kay.visible = false; scene.add(this.kay);
     this.board = this.makeBoard('#1aa8a0'); this.board.visible = false; scene.add(this.board);
     this.paddle = this.makePaddle(); this.paddle.visible = false; scene.add(this.paddle);
+    this.supPaddle = this.makeSupPaddle(); this.supPaddle.visible = false; scene.add(this.supPaddle);
   },
   makeKayak(col) {
-    const B = new PBRBuilder(), c = _c(col), dk = _c('#1c1c1e');
-    // (a hull of tapering boxes, bow to +z; the seat well)
-    const seg = [[-1.6, 0.12], [-1.2, 0.26], [-0.6, 0.36], [0.4, 0.37], [1.1, 0.27], [1.7, 0.08]];
-    for (let i = 0; i < seg.length - 1; i++) { const [z0, w0] = seg[i], [z1, w1] = seg[i + 1], w = (w0 + w1) / 2; B.box(-w, w, 0, 0.3, z0, z1, c, RM.plastic); }
-    B.box(-0.26, 0.26, 0.3, 0.32, -0.5, 0.3, dk, RM.plastic);
-    B.box(-0.22, 0.22, 0.3, 0.55, -0.55, -0.48, dk, RM.plastic);
-    const g = new THREE.Group(); const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'kayak' })); m.castShadow = true; g.add(m); return g;
+    // a sit-on-top: a smooth hull pointed at both ends (bow to +z), the deck a little proud, the seat well, the deck lines
+    const g = new THREE.Group(), c = new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.05 }), dk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.7 });
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12).scale(0.36, 0.2, 1.72), c); hull.position.y = 0.16; hull.castShadow = true; g.add(hull);
+    const deck = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 8, 0, TAU, 0, Math.PI / 2).scale(0.33, 0.1, 1.6), c); deck.position.y = 0.2; g.add(deck);
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.05, 20).scale(0.24, 1, 0.5), dk); well.position.set(0, 0.29, -0.15); g.add(well);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 0.05), dk); back.position.set(0, 0.42, -0.6); back.rotation.x = -0.25; g.add(back);
+    for (const z of [0.7, -1.05]) for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.42, 4), dk); l.rotation.set(Math.PI / 2, 0, s * 0.5); l.position.set(0, 0.31, z); g.add(l); }
+    for (const z of [1.68, -1.68]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), dk); h.position.set(0, 0.24, z); g.add(h); }
+    return g;
   },
   makeBoard(col) {
-    const B = new PBRBuilder(), c = _c(col);
-    const seg = [[-1.5, 0.2], [-1.1, 0.33], [0.6, 0.38], [1.2, 0.28], [1.6, 0.08]];
-    for (let i = 0; i < seg.length - 1; i++) { const [z0, w0] = seg[i], [z1, w1] = seg[i + 1], w = (w0 + w1) / 2; B.box(-w, w, 0, 0.12, z0, z1, c, RM.plastic); }
-    B.box(-0.3, 0.3, 0.12, 0.13, -0.4, 0.4, _c('#2a2c30'), RM.fabric);
-    const g = new THREE.Group(); const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'sup' })); m.castShadow = true; g.add(m); return g;
+    // a paddleboard: a long rounded outline, a pointed nose, a square-ish tail, the deck pad and the fin underneath
+    const sh = new THREE.Shape(); sh.moveTo(0, 1.6);
+    sh.bezierCurveTo(0.22, 1.5, 0.38, 1.0, 0.39, 0.3); sh.bezierCurveTo(0.4, -0.6, 0.34, -1.3, 0.22, -1.5); sh.lineTo(-0.22, -1.5);
+    sh.bezierCurveTo(-0.34, -1.3, -0.4, -0.6, -0.39, 0.3); sh.bezierCurveTo(-0.38, 1.0, -0.22, 1.5, 0, 1.6);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 16 }).rotateX(Math.PI / 2);
+    const g = new THREE.Group(), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 })); m.position.y = 0.11; m.castShadow = true; g.add(m);
+    const padShape = new THREE.Shape(); padShape.moveTo(-0.28, -0.75); padShape.lineTo(0.28, -0.75); padShape.lineTo(0.3, 0.45); padShape.lineTo(-0.3, 0.45); padShape.lineTo(-0.28, -0.75);
+    const pad = new THREE.Mesh(new THREE.ShapeGeometry(padShape).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.95 })); pad.position.y = 0.145; g.add(pad);
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.9).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.5 })); stripe.position.set(0, 0.146, 0.95); g.add(stripe);
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.18, 0.22), new THREE.MeshStandardMaterial({ color: 0x1c1c1e })); fin.position.set(0, -0.06, -1.3); g.add(fin);
+    return g;
   },
   makePaddle() {
-    const B = new PBRBuilder(), sh = _c('#2a2c30'), bl = _c('#f2c12e');
-    B.box(-0.02, 0.02, -1.1, 1.1, -0.02, 0.02, sh, RM.metal);
-    B.box(-0.09, 0.09, 1.1, 1.5, -0.01, 0.01, bl, RM.plastic); B.box(-0.09, 0.09, -1.5, -1.1, -0.01, 0.01, bl, RM.plastic);
-    const g = new THREE.Group(); const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'paddle' })); g.add(m); return g;
+    // the kayak's double paddle: a shaft, an oval blade at each end, turned a little to each other
+    const g = new THREE.Group(), sh = new THREE.MeshStandardMaterial({ color: 0x2a2c30, metalness: 0.4, roughness: 0.4 }), bl = new THREE.MeshStandardMaterial({ color: 0xf2c12e, roughness: 0.45, side: THREE.DoubleSide });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.2, 8), sh); g.add(shaft);
+    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CircleGeometry(1, 16).scale(0.09, 0.24, 1), bl); b.position.y = s * 1.3; b.rotation.y = s * 0.3; g.add(b); }
+    return g;
+  },
+  makeSupPaddle() {
+    // the board's paddle: a T-grip on top, the long shaft, the blade at the bottom (its origin at the grip)
+    const g = new THREE.Group(), sh = new THREE.MeshStandardMaterial({ color: 0x2a2c30, metalness: 0.4, roughness: 0.4 }), bl = new THREE.MeshStandardMaterial({ color: 0xf2c12e, roughness: 0.45, side: THREE.DoubleSide });
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.14, 8), sh); grip.rotation.z = Math.PI / 2; g.add(grip);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.016, 1.55, 8), sh); shaft.position.y = -0.78; g.add(shaft);
+    const b = new THREE.Mesh(new THREE.CircleGeometry(1, 16).scale(0.1, 0.24, 1), bl); b.position.y = -1.72; g.add(b);
+    return g;
   },
   atRack() { return this.rackAt && !this.ride && !Player.vehicle && Player.state === 'foot' && Math.hypot(Player.x - this.rackAt.x, Player.z - (this.rackAt.z - 1.6)) < 2.4; },
   prompt(key) { if (!this.atRack()) return null; return `${key('E')} A kayak or a paddleboard for the lagoon ($${KAYAK.price})`; },
@@ -69,7 +87,7 @@ const Kayak = {
     // (in the water at the edge of the sand in front of the rack, nose out)
     const th = -Math.PI / 2 - 0.16, p = pkAt(th, -12), q = pkAt(th, -20);
     const R = this.ride = { kind, x: p.x, z: p.z, h: Math.atan2(q.x - p.x, q.z - p.z), v: 0, w: 0, t: 0, stroke: 0 };
-    const g = kind === 'kayak' ? this.kay : this.board; g.visible = true; this.paddle.visible = true; R.g = g;
+    const g = kind === 'kayak' ? this.kay : this.board; g.visible = true; this.paddle.visible = kind === 'kayak'; this.supPaddle.visible = kind !== 'kayak'; R.g = g;
     const S = Save.d.palmkey = Save.d.palmkey || { trips: 0, nights: 0 }; S.paddle = (S.paddle || 0) + 1; Save.write();
     Acts.start({ name: kind === 'kayak' ? 'Kayaking' : 'Paddleboarding', smooth: true, cutIn: true, end: null, steps: [{
       label: 'On the lagoon', dur: 1e9, x: R.x, z: R.z, h: R.h, y: WATER_Y + 0.1, cam: R.h + Math.PI, pitch: 0.25,
@@ -107,8 +125,13 @@ const Kayak = {
     a.overW = 1;
     // the paddle: across your hands, dipping on the stroke side
     const P = this.paddle, sw = stroking ? (side ? 1 : -1) : 0;
-    if (R.kind === 'kayak') { P.position.set(Player.x + Math.sin(R.h) * 0.45, y + 0.75 - Math.abs(sw) * 0.1, Player.z + Math.cos(R.h) * 0.45); P.rotation.set(0, R.h + Math.PI / 2, 0); P.rotateX(Math.PI / 2); P.rotateZ(sw * 0.45); }
-    else { P.position.set(Player.x + Math.sin(R.h) * 0.4 + Math.cos(R.h) * 0.35 * (sw || 1), y + 1.1, Player.z + Math.cos(R.h) * 0.4 - Math.sin(R.h) * 0.35 * (sw || 1)); P.rotation.set(0, R.h, 0); P.rotateX(-0.25); }
+    if (R.kind === 'kayak') { P.position.set(Player.x + Math.sin(R.h) * 0.45, y + 0.72 - Math.abs(sw) * 0.08, Player.z + Math.cos(R.h) * 0.45); P.rotation.set(0, R.h, 0); P.rotateZ(Math.PI / 2 + sw * 0.45); }
+    else {
+      // (the grip in the top hand, the blade in the water on the stroke side, pulled from ahead of you to beside your feet)
+      const S2 = this.supPaddle, sd = sw || 1, ph = stroking ? (R.stroke % 1) : 0.5, lean = stroking ? 0.5 - ph * 0.9 : 0.15;
+      const ox = Math.cos(R.h) * -0.3 * sd, oz = -Math.sin(R.h) * -0.3 * sd;
+      S2.position.set(Player.x + Math.sin(R.h) * 0.25 + ox, y + 1.62, Player.z + Math.cos(R.h) * 0.25 + oz); S2.rotation.set(0, R.h, 0); S2.rotateX(-lean); S2.rotateZ(sd * 0.12);
+    }
     if (stroking && Math.floor(R.stroke * 2) !== R.lastSplash) { R.lastSplash = Math.floor(R.stroke * 2); if (Audio.ready && Audio.ctx) Audio.noise(Audio.ctx.currentTime, 0.25, 0.025, 'bandpass', 900, 0.8); }
     return 0;
   },
@@ -116,7 +139,7 @@ const Kayak = {
     const R = this.ride;
     this.ride = null;
     if (!R) return;
-    R.g.visible = false; this.paddle.visible = false;
+    R.g.visible = false; this.paddle.visible = false; this.supPaddle.visible = false;
     // (out onto the sand ahead)
     const fx = Math.sin(R.h), fz = Math.cos(R.h);
     let x = R.x, z = R.z;
