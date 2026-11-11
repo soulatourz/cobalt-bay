@@ -105,6 +105,19 @@ const PalmKey = {
       const A = [[cx - hx, ry, cz - hz], [cx + hx, ry, cz - hz], [cx + hx, ry, cz + hz], [cx - hx, ry, cz + hz]], T = [cx, top, cz];
       for (let k = 0; k < 4; k++) B.tri(A[(k + 1) % 4], A[k], T, thatch, RM.fabric);
       B.quad(A[3], A[2], A[1], A[0], dkw, RM.wood);
+      // (the thatch in layers: a second skin a little out and lighter, every so often a band, the fringe hanging at the eaves)
+      for (const [f, c] of [[0.35, '#c8a868'], [0.68, '#a88a50']]) { const yy = ry + (top - ry) * f, sx = hx * (1 - f) + 0.06, sz = hz * (1 - f) + 0.06; const Q = [[cx - sx, yy, cz - sz], [cx + sx, yy, cz - sz], [cx + sx, yy, cz + sz], [cx - sx, yy, cz + sz]]; for (let k = 0; k < 4; k++) { const a = Q[k], bq = Q[(k + 1) % 4]; B.quad([a[0], a[1] - 0.12, a[2]], [bq[0], bq[1] - 0.12, bq[2]], bq, a, _c(c), RM.fabric); } }
+      for (let k = 0; k < 4; k++) { const a = A[k], bq = A[(k + 1) % 4]; B.quad([a[0], a[1] - 0.35, a[2]], [bq[0], bq[1] - 0.35, bq[2]], bq, a, _c('#9a7a44'), RM.fabric); }
+      B.cyl(cx, cz, 0.12, 0.06, top - 0.1, top + 0.5, dkw, RM.wood, 6);
+      // (planks on the walls: a darker line every 30 cm)
+      for (let yy = y + 0.3; yy < y + 2.75; yy += 0.3) { B.box(b.x0 + 0.38, b.x1 - 0.38, yy, yy + 0.025, b.z0 + 0.38, b.z0 + 0.4, _c('#9a7a52'), RM.wood); B.box(b.x0 + 0.38, b.x1 - 0.38, yy, yy + 0.025, b.z1 - 0.4, b.z1 - 0.38, _c('#9a7a52'), RM.wood); B.box(b.x0 + 0.38, b.x0 + 0.4, yy, yy + 0.025, b.z0 + 0.4, b.z1 - 0.4, _c('#9a7a52'), RM.wood); }
+      // (frames round the windows, a cross of glazing bars, the door's frame and a lantern by it)
+      for (const sd of [-1, 1]) { const wz = b.z + sd * 1.6; B.box(b.x1 - 0.32, b.x1 - 0.28, y + 1.04, y + 1.1, wz - 0.66, wz + 0.66, dkw, RM.wood); B.box(b.x1 - 0.32, b.x1 - 0.28, y + 2.0, y + 2.06, wz - 0.66, wz + 0.66, dkw, RM.wood); for (const e of [-0.63, 0.63, 0]) B.box(b.x1 - 0.32, b.x1 - 0.29, y + 1.1, y + 2.0, wz + e - 0.03, wz + e + 0.03, dkw, RM.wood); B.box(b.x1 - 0.32, b.x1 - 0.29, y + 1.53, y + 1.57, wz - 0.6, wz + 0.6, dkw, RM.wood); }
+      B.box(b.x1 - 0.34, b.x1 - 0.3, y, y + 2.18, b.z - 0.56, b.z - 0.5, _c('#5a3e24'), RM.wood); B.box(b.x1 - 0.34, b.x1 - 0.3, y, y + 2.18, b.z + 0.5, b.z + 0.56, _c('#5a3e24'), RM.wood); B.box(b.x1 - 0.34, b.x1 - 0.3, y + 2.1, y + 2.18, b.z - 0.56, b.z + 0.56, _c('#5a3e24'), RM.wood);
+      B.box(b.x1 - 0.3, b.x1 - 0.18, y + 2.25, y + 2.45, b.z + 0.75, b.z + 0.87, _c('#2a2a2a'), RM.metal);
+      // (a ladder off the back, straight down into the lagoon)
+      for (const sd of [-0.25, 0.25]) B.box(b.x0 - 0.06, b.x0 - 0.02, WATER_Y - 0.6, y + 0.9, b.z + sd - 0.02, b.z + sd + 0.02, _c('#b8bcc0'), RM.metal);
+      for (let ly = WATER_Y - 0.4; ly < y; ly += 0.3) B.box(b.x0 - 0.06, b.x0 - 0.02, ly, ly + 0.03, b.z - 0.27, b.z + 0.27, _c('#b8bcc0'), RM.metal);
     }
     // the lodge: posts, a deck floor, a big thatched roof, the bar along the back with stools
     const L = PK.lodge, gy = this.y0L, hw = L.w / 2, hd = L.d / 2;
@@ -137,7 +150,7 @@ const PalmKey = {
     const m = new THREE.Mesh(B.build(), pbrMaterial({ key: 'palmkey' })); m.castShadow = true; m.receiveShadow = true; scene.add(m);
     // (the bungalows' windows glow at night)
     const wg = new PBRBuilder();
-    for (const b of PK.bungalows) for (const s of [-1, 1]) wg.box(b.x1 - 0.35, b.x1 - 0.33, y + 1.1, y + 2.0, b.z + s * 1.6 - 0.6, b.z + s * 1.6 + 0.6, _c('#ffcf80'), RM.glass);
+    for (const b of PK.bungalows) { for (const s of [-1, 1]) wg.box(b.x1 - 0.35, b.x1 - 0.33, y + 1.1, y + 2.0, b.z + s * 1.6 - 0.6, b.z + s * 1.6 + 0.6, _c('#ffcf80').multiplyScalar(0.72), RM.glass); wg.box(b.x1 - 0.28, b.x1 - 0.2, y + 2.27, y + 2.43, b.z + 0.77, b.z + 0.85, _c('#ffd890'), RM.glass); }
     this.glow = new THREE.Mesh(wg.build(), new THREE.MeshBasicMaterial({ vertexColors: true })); this.glow.visible = false; scene.add(this.glow);
   },
   // ---------- the seaplane ----------
@@ -233,7 +246,7 @@ const PalmKey = {
     const b = this.atBungalow();
     if (b) { if (Police.heatLevel > 0) { HUD.toast('Not with the police after you'); return true; } if (!Money.pay(PKAIR.bungalow)) { HUD.toast('Not enough money'); return true; } Audio.cash && Audio.cash(); this.sleep(b); return true; }
     const l = this.atLounger();
-    if (l) { this.lieDown(l.x, l.z, l.h, l.y + 0.36, POSES.recline, 'Lying in the sun', 'The sun, the sound of the sea'); return true; }
+    if (l) { this.sunning = true; this.lieDown(l.x, l.z, l.h, l.y + 0.36, POSES.recline, 'Lying in the sun', 'The sun, the sound of the sea'); return true; }
     const h = this.atHammock();
     if (h) { this.lieDown(h.x, h.z, h.h + Math.PI / 2, h.y + 0.9, POSES.benchLie, 'In the hammock', 'Swinging gently in the shade'); return true; }
     return false;
@@ -249,7 +262,7 @@ const PalmKey = {
     Acts.start({ name: label, smooth: true, steps: [{ label, dur: 1e9, x, z, h, y, cam: h + Math.PI * 0.8, pitch: 0.35,
       drive: (a, dt) => { a.over = pose; a.overW = 1; this.rest.t += dt; Time.addHours(dt / 60 * 4); Player.health = Math.min(Player.maxHealth || 100, Player.health + dt * 0.8); return 0; },
       prompt: (key) => `${label} · ${line} · ${key('E')} Get up`,
-    }], done: () => { const m = Math.round(this.rest.t * 4); this.rest = null; HUD.toast(m > 5 ? `${m} minutes gone by. Lovely` : 'You get up'); } });
+    }], done: () => { this.sunning = false; const m = Math.round(this.rest.t * 4); this.rest = null; HUD.toast(m > 5 ? `${m} minutes gone by. Lovely` : 'You get up'); } });
   },
   sleep(b) {
     Acts.start({ name: 'Sleep', steps: [{ label: 'Asleep over the water', dur: 3.4, x: b.deck.x0 + 0.9, z: b.z + 0.8, h: Math.PI / 2, y: PK.deck + 0.36, view: { dist: 4, ty: 0.6 }, cam: -Math.PI / 2 + 0.5, pitch: 0.4,

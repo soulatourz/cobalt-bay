@@ -31,6 +31,7 @@ const Swimwear = {
     if (P.state === 'swim') return true;
     if (typeof Meals !== 'undefined' && Meals.seat && (Meals.seat.kind === 'towel' || Meals.seat.kind === 'lounger')) return true;
     if (typeof Volley !== 'undefined' && Volley.me) return true;
+    if (typeof PalmKey !== 'undefined' && PalmKey.sunning) return true;
     if (typeof Surf !== 'undefined' && Surf.me) return true;
     if (typeof Snorkel !== 'undefined' && Snorkel.gear && this.onBeach()) return true;
     return false;
