@@ -12,7 +12,7 @@
 POSES.wedHands = mkPose({ nX: 0.06, aFl0: -0.55, aAb0: 0.02, aYw0: 0.25, eFl0: -0.45, tw0: 0.6, aFl1: -0.55, aAb1: 0.02, aYw1: 0.25, eFl1: -0.45, tw1: 0.6 });
 // the suit for the day (yours, and theirs if it's a suit)
 const WED_SUIT = { jacket: true, jacketCol: '#16171a', shirt: '#f7f4ee', pants: '#16171a', long: true, straight: true, shorts: false, hat: false, carry: null, phone: false, backpack: false, shoe: 'dress', shoes: '#0e0e10', sole: '#0e0e10', belt: '#0e0e10' };
-const WEDDING = { ring: 8500, cost: 15000, day: 5, start: 17.5, open: 15.5, close: 20, x: 300, z0: BEACH_Z0 + 2.5, z1: BEACH_Z0 + 14 };
+const WEDDING = { ring: 8500, cost: 15000, day: 5, start: 17.5, open: 15.5, close: 20, x: 385, z0: BEACH_Z0 + 2.5, z1: BEACH_Z0 + 14 };
 const Wedding = {
   built: false, peds: [], cer: null,
   S() { return (Save.d.wedding = Save.d.wedding || { ring: 0 }); },
