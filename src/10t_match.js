@@ -8,6 +8,14 @@
 // the plan is a real move that ends in the net.
 // A ticket from the stewards at any tunnel ($35) gets you in; then find your seat in the stands.
 // ============================================================
+// football: a standing tackle (a leg stretched across for the ball), a slide, a stumble when it's taken off you, the
+// keeper diving either way, and gathering it into his chest
+POSES.fbTackle = mkPose({ bodyPitch: 0.25, sX: 0.15, lFl0: -1.0, lAb0: 0.35, kFl0: 0.15, fFl0: 0.3, lFl1: 0.15, kFl1: 0.75, aFl0: -0.5, aAb0: 0.6, aFl1: 0.4, aAb1: 0.5, eFl0: -0.6, eFl1: -0.5 });
+POSES.fbSlide = mkPose({ ground: 0, hipY: 0.3, bodyPitch: -0.75, lFl0: -1.35, kFl0: 0.1, lFl1: -0.7, kFl1: 1.2, aFl0: 0.3, aAb0: 0.9, aFl1: 0.2, aAb1: 0.7, eFl0: -0.3, eFl1: -0.3, nX: 0.35 });
+POSES.fbStumble = mkPose({ bodyPitch: 0.45, bodyRoll: 0.25, sX: 0.2, lFl0: -0.6, kFl0: 0.7, lFl1: 0.35, kFl1: 0.3, aFl0: -0.9, aAb0: 0.9, aFl1: -0.6, aAb1: 1.0, eFl0: -0.4, eFl1: -0.4 });
+POSES.fbDiveL = mkPose({ ground: 0, hipY: 0.55, bodyRoll: 1.25, aFl0: -2.9, aAb0: 0.2, eFl0: -0.1, aFl1: -2.9, aAb1: 0.2, eFl1: -0.1, lAb0: 0.25, lAb1: 0.1, kFl1: 0.5 });
+POSES.fbDiveR = mkPose({ ground: 0, hipY: 0.55, bodyRoll: -1.25, aFl0: -2.9, aAb0: 0.2, eFl0: -0.1, aFl1: -2.9, aAb1: 0.2, eFl1: -0.1, lAb0: 0.1, lAb1: 0.25, kFl0: 0.5 });
+POSES.fbCatch = mkPose({ bodyPitch: 0.3, kFl0: 0.4, kFl1: 0.4, lFl0: -0.2, lFl1: -0.2, aFl0: -0.9, aYw0: 0.7, eFl0: -1.6, aFl1: -0.9, aYw1: 0.7, eFl1: -1.6, nX: 0.2 });
 const MATCH = {
   days: [2, 4, 5, 6],                    // Wednesday, Friday, Saturday, Sunday (0 is Monday)
   kick: 20, arrive: 18.5, leave: 22.5, ticket: 35,
@@ -450,7 +458,7 @@ varying vec3 vFanCol;`)
     }
     if (b.owner && !b.owner.removed) {
       const o = b.owner, f = o.wantH !== undefined ? o.wantH : o.h;
-      b.x = o.x + Math.sin(f) * 0.55; b.z = o.z + Math.cos(f) * 0.55; b.y = 0; b.vx = b.vz = b.vy = 0;
+      const reach = o.target && o.target.run ? 0.5 + 0.45 * Math.abs(Math.sin((Game.time + o.id) * 4.2)) : 0.5; b.x = o.x + Math.sin(f) * reach; b.z = o.z + Math.cos(f) * reach; b.y = 0; b.vx = b.vz = b.vy = 0;
       sim.holdT += dt;
     } else {
       b.owner = null;
@@ -461,7 +469,7 @@ varying vec3 vFanCol;`)
       b.x += b.vx * dt; b.z += b.vz * dt;
       // a shot the keeper gets to: in his hands
       const sv = sim.saveBy;
-      if (sv && !sv.removed && Math.hypot(b.x - sv.x, b.z - sv.z) < 1.7 && b.y < 2.3) { b.owner = sv; sim.saveBy = null; sim.holdT = 0; b.vx = b.vz = b.vy = 0; }
+      if (sv && !sv.removed && Math.hypot(b.x - sv.x, b.z - sv.z) < 1.7 && b.y < 2.3) { b.owner = sv; sim.saveBy = null; sim.holdT = 0; b.vx = b.vz = b.vy = 0; this.gesture(sv, Math.abs(b.z - sv.z) > 0.6 ? (b.z > sv.z ? POSES.fbDiveL : POSES.fbDiveR) : POSES.fbCatch, 0.9); }
       // over a goal line
       const gx = (b.x - S.cx) / PX;
       if (Math.abs(gx) > 1) {
@@ -485,6 +493,7 @@ varying vec3 vFanCol;`)
     sim.excite = 0;
     if (b.owner) { const dir = this.dirOf(b.owner.match.side, P); sim.excite = clamp(((b.x - S.cx) * dir / PX - 0.3) / 0.6, 0, 1); }
     for (const p of sim.players) {
+      if (p.fbT > 0 && (p.fbT -= dt) <= 0) { p.keepOver = false; p.anim.overW = 0; p.anim.over = null; }
       if (p.rag || p.state === 'getup' || p.state === 'fly') continue;
       const M = p.match, dir = this.dirOf(M.side, P), H = this.home(M.side, M.i, P, b);
       let tx = H.x, tz = H.z, run = false;
@@ -518,12 +527,14 @@ varying vec3 vFanCol;`)
       const bd = Math.hypot(b.x - p.x, b.z - p.z);
       if (sim.mode === 'play' && live && bd < 0.8 && b.y < 1) {
         if (!b.owner && Math.hypot(b.vx, b.vz) < 17 && !(M.gk && (sim.attack && sim.attack.side !== M.side))) { if (b.last !== p.id || Math.hypot(b.vx, b.vz) < 3) { b.owner = p; sim.holdT = 0; } }
-        else if (b.owner && b.owner.match.side !== M.side && !(sim.attack && sim.attack.side === b.owner.match.side) && Math.random() < dt * 0.9) { b.owner = p; sim.holdT = 0; }
+        else if (b.owner && b.owner.match.side !== M.side && !(sim.attack && sim.attack.side === b.owner.match.side) && Math.random() < dt * 0.9) { const lost = b.owner; b.owner = p; sim.holdT = 0; this.gesture(p, Math.random() < 0.35 ? POSES.fbSlide : POSES.fbTackle, 0.55); this.gesture(lost, POSES.fbStumble, 0.6); }
       }
     }
     // the referee keeps up with play, off to one side
     if (sim.ref && !sim.ref.removed) { const r = sim.ref; r.state = 'goto'; r.target = { x: b.x - 6, z: S.cz + clamp(b.z - S.cz, -10, 10) - 7, run: false, then: 'stand' }; r.speed = Math.hypot(r.x - b.x, r.z - b.z) > 16 ? 1.7 : 1.1; }
   },
+  // a moment of a pose over the running: the tackle, the stumble, the keeper's dive
+  gesture(p, pose, t) { if (!p || p.removed || !pose) return; p.anim.over = pose; p.anim.overW = 1; p.keepOver = true; p.fbT = t; },
   sideAttacking(endSign, P) { return this.dirOf(0, P) === endSign ? 0 : 1; },
   // a kick: on the ground to a teammate, or long (the keeper)
   pass(p, dir, P, long) {
