@@ -6,6 +6,14 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V97: the realism pass, round three (November 2026)
+- **Football at Eastgate**: the man on the ball knocks it ahead as he runs instead of carrying it stuck to his feet. Defenders win it with a standing tackle or a slide, and whoever loses it stumbles. The keeper dives left or right for the save, or gathers it into his chest.
+- **The house party**: lit like a party at night. The room's lights come down, the coloured pools on the dance floor are bigger and brighter, and the glitter ball throws soft flecks of light that wheel round the floor and the walls.
+- **Gym kit**: a workout at home or at a gym is done in a fitted tee or vest, shorts and trainers, with your own clothes back after.
+- **The house by day**: the rooms aren't dim at midday any more where the windows don't reach.
+- **A busier pier**: about twice as many people strolling the deck.
+- Tested: the football match 11/11, dating 32/32, the supermarket 20/20, home life 17/17, the resort 16/16, the casino 6/6, the party 16/16; the barber and the pier run clean.
+
 ### V96: the realism pass, round two (November 2026)
 "keep going, don't stop": the rest of the experiences looked at up close, and fixed where they didn't look like the real thing.
 - **Dressed for it.** At the beach you change into swimwear when you lie on a towel or a lounger, go in the water, play volleyball, surf, or snorkel off Palm Key, and your own clothes come back when you leave the sand. You run the Beach Run in running kit (a bright tech T-shirt, running shorts, a cap) and do yoga in something to stretch in, barefoot on the mat.
