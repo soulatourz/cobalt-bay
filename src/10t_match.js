@@ -87,7 +87,7 @@ const Match = {
     const S = STADIUM;
     this.Y = groundHeight(S.cx, S.cz);
     this.buildCrowd();
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshStandardMaterial({ map: makeBallTexture(), roughness: 0.45, metalness: 0 }));
+    const bt = makeBallTexture(), ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshStandardMaterial({ map: bt, emissiveMap: bt, emissive: 0x9a9a9a, roughness: 0.45, metalness: 0 }));   // (white under the floodlights)
     ball.castShadow = true; ball.visible = false; scene.add(ball);
     this.ballMesh = ball;
     this.drawBoard(true);
