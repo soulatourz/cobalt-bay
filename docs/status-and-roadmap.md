@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V98: car lamps that look like lamps (November 2026)
+- **Headlights, tail lights and indicators that are off** now look like real lenses: clear glass over a silver reflector at the front, red and amber glass at the back. They catch the sun and go dark in shade. Before, a parked car's lamps glowed white even in the shadow of a building, which looked like a painted-on stripe. Lamps that are on glow as before: dipped beams and running lights by day, full lights and brake lights at night.
+- Tested: the exotic cars by day, at night with their lights on, and driving (3/3); the start-up check runs clean. A new close-up review of passers-by and every car type is in test/streetfaces.mjs.
+
 ### V97: the realism pass, round three (November 2026)
 - **Football at Eastgate**: the man on the ball knocks it ahead as he runs instead of carrying it stuck to his feet. Defenders win it with a standing tackle or a slide, and whoever loses it stumbles. The keeper dives left or right for the save, or gathers it into his chest.
 - **The house party**: lit like a party at night. The room's lights come down, the coloured pools on the dance floor are bigger and brighter, and the glitter ball throws soft flecks of light that wheel round the floor and the walls.

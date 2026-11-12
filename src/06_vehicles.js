@@ -626,7 +626,13 @@ const Vehicles = {
     };
     // lamp lenses: glossy clear covers (they reflect the sky) over a glow set per vertex by the light state
     Mats.carLights = new THREE.MeshStandardMaterial({ color: 0x000000, vertexColors: true, metalness: 0, roughness: 0.1, envMap: World.envMap, envMapIntensity: 1.3 });
-    Mats.carLights.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb;'); };
+    // (V98) a lamp that's off is a lens catching the light (clear over a silver reflector, red or amber glass), not a
+    // glow: it's lit by the sun and goes dark in shadow; only a lamp that's on gives off light of its own
+    Mats.carLights.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n float cbLv = max(max(vColor.r, vColor.g), vColor.b);\n diffuseColor.rgb = vColor.rgb / max(cbLv, 1e-3) * 0.24;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * smoothstep(0.3, 0.7, cbLv);');
+    };
     Mats.carBeam = new THREE.MeshBasicMaterial({ map: Tex.beam, color: 0xfff0d0, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     Mats.burnt = new THREE.MeshStandardMaterial({ color: 0x1b1a19, roughness: 0.95 });
     Mats.carShadow = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
