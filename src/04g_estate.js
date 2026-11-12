@@ -577,6 +577,7 @@ const Estate = {
     this.partyGroup.visible = !!partyOn;
     // (a party's lit low: the room lights down, the colour and the glitter doing the work)
     if (partyOn && this.intLight) this.intLight.value *= 0.12;
+    World.partyDim = damp(World.partyDim || 0, partyOn ? Time.night : 0, 2, 1 / 60);
     { const k = partyOn ? 0.15 : 1; if (this.intMat) this.intMat.envMapIntensity = 0.55 * k; if (this.woodMat) this.woodMat.envMapIntensity = 0.6 * k; }
     if (partyOn) {
       if (this.flecks) { this.flecks.rotation.y = -t * 0.8; this.flecks.material.opacity = 0.55 + 0.3 * Math.sin(t * 3.1); }

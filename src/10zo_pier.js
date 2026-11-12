@@ -542,7 +542,7 @@ const Pier = {
     const b = this.busy(), open = this.open();
     // the crowd on the deck: walking in from the promenade, or already about (out of sight)
     // (fewer when you're only looking on from the promenade or the boulevard)
-    const on = onPier(Player.x, Player.z) ? 1 : 0.7, want = Math.round(14 * b * on);
+    const on = onPier(Player.x, Player.z) ? 1 : 0.7, want = Math.round(26 * b * on);
     if (this.crowd.length < want && Math.random() < 0.5) this.spawnStroller();
     if (this.sitters.length < Math.round(5 * b * on) && Math.random() < 0.3) this.spawnSitter();
     for (const s of this.sitters) if ((s.t -= 0.5) <= 0 && this.hidden(s.p.x, s.p.y + 1, s.p.z)) { s.p.remove(); }

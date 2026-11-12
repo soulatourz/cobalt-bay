@@ -399,6 +399,8 @@ function updateTimeOfDay(dt, focus) {
   const ind = World.indoor || 0;
   // (World.studio: the shop turns its lights up while you try things on, 10za_outfitter.js)
   World.hemi.intensity = lerp(0.08, 0.14, Time.night) + ind * (0.2 + 0.55 * Time.night) + (World.studio || 0) * 0.5;
+  // (a party at the house: the lights down low, the dance floor lit by its colours, 04g_estate.js)
+  if (World.partyDim) World.hemi.intensity *= 1 - 0.7 * World.partyDim * ind;
   // (the supermarket's lights are cool white, not a home's warm lamps)
   const cool = World.cool || 0;
   World.hemi.color.setRGB(lerp(lerp(0.8, 1.0, ind), 0.97, cool), lerp(lerp(0.88, 0.82, ind), 0.98, cool), lerp(lerp(0.97, 0.66, ind), 1.0, cool));
