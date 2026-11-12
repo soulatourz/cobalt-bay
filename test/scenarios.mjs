@@ -3025,3 +3025,4 @@ export { bonfire } from './bonfire.mjs';
 export { dogfetch } from './fetch.mjs';
 export { hoopsview } from './hoopsview.mjs';
 export { matchview } from './matchview.mjs';
+export { streetfaces } from './streetfaces.mjs';
