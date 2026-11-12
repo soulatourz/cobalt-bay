@@ -572,7 +572,7 @@ const Estate = {
     }
     if (this.tubWater) this.tubWater.material.emissiveIntensity = 0.35 + 1.4 * smooth01((n - 0.2) / 0.5) + 0.05 * Math.sin(t * 2.1);
     if (this.glowMat) this.glowMat.color.setScalar(0.25 + 2.2 * smooth01((n - 0.15) / 0.5));
-    if (this.intLight) this.intLight.value = 0.05 + 0.45 * smooth01((n - 0.1) / 0.6);
+    if (this.intLight) this.intLight.value = 0.16 + 0.34 * smooth01((n - 0.1) / 0.6);
     if (!this.partyGroup) return;
     this.partyGroup.visible = !!partyOn;
     // (a party's lit low: the room lights down, the colour and the glitter doing the work)
