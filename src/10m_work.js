@@ -525,6 +525,8 @@ const Deliveries = {
       return;
     }
     if (J.ph === 'back') {
+      // (held up somewhere between the counter and the van, for a long while: he's back in the cab, out of sight)
+      if (J.t > 14 && Math.hypot(p.x - Player.x, p.z - Player.z) > 4) { v.hideDriver = false; if (v.doorTarget === 0) { v.openDoor(true); v.closeDoorIn(0.7); } p.remove(); return; }
       if (!J.outDoor) { if (Emergency.walkTo(p, s.out.x, s.out.z, 1.6, dt)) J.outDoor = true; return; }
       const [lx, lz] = vehLocal(v, ...doorSpot(v, 1));
       if (walkRound(p, v, lx, lz, 1.9, dt)) {
