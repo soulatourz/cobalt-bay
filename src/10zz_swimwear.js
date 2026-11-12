@@ -65,3 +65,6 @@ const Kit = {
   },
   off(name) { if (!this.saved || (name && this.name !== name)) return; const L = this.saved; this.saved = null; this.name = null; Swimwear.dress(L); },
 };
+
+// gym kit: a vest or a fitted tee, shorts, trainers (for a workout at home or at a gym)
+const GYM_KIT = (L) => L && L.fem ? { shirt: '#2a2c34', pants: '#16171a', long: true, straight: true, shorts: false, shoe: 'sneaker', sleeve: -0.12, neck: 1.2 } : { shirt: '#3a4a5a', pants: '#16171a', shorts: true, pantLen: 0.3, looseShorts: true, long: false, straight: false, shoe: 'sneaker', sleeve: -0.12 };

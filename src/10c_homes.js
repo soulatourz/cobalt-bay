@@ -284,11 +284,12 @@ const Homes = {
           return 0;
         } },
     ];
+    Kit.on('gym', GYM_KIT(Player.look));
     Acts.start({
       name: 'Workout', steps,
       end: { x: EST.gym.x, z: EST.gym.z, h: -Math.PI / 2 },
-      cancel: () => { Estate.rackBar(); if (typeof Household !== 'undefined') Household.trainBoost = false; },
-      done: () => this.trained('An hour in the gym'),
+      cancel: () => { Kit.off('gym'); Estate.rackBar(); if (typeof Household !== 'undefined') Household.trainBoost = false; },
+      done: () => { Kit.off('gym'); this.trained('An hour in the gym'); },
     });
   },
   // the bench press: off the hooks, over the shoulders, the reps (down to the chest, up again), back on the hooks.

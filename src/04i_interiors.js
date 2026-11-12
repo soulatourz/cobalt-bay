@@ -1111,8 +1111,9 @@ function gymSession(price, rec, yoga) {
   if (yoga || !rec) { Game.fade(0.8); Homes.trained(yoga ? 'An hour of yoga' : 'An hour in the gym'); return; }
   const [x, z] = rec.toW(0.5, -1.55), h = rec.th;
   const P = Player, back = { x: P.x, z: P.z, h: P.h };
+  Kit.on('gym', GYM_KIT(Player.look));
   Acts.start({
-    name: 'Workout', end: back, done: () => Homes.trained('An hour in the gym'),
+    name: 'Workout', end: back, cancel: () => Kit.off('gym'), done: () => { Kit.off('gym'); Homes.trained('An hour in the gym'); },
     steps: [{ label: 'Treadmill', dur: 9, x, z, h, y: IN_F + 0.24, drive(a) { a.jog = 1; a.face = [0.05, 0.14, -0.15]; return 3.3; }, step(p) { Audio.footstep(p.x, p.z, 0.3); } }],
   });
 }
