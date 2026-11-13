@@ -49,7 +49,12 @@ writeFileSync(new URL('./dist/test.html', import.meta.url), page);
 console.log('built', out.length, 'bytes from', files.length, 'files');
 // (V99) model files the page loads from beside itself (assets/models -> dist/models)
 mkdirSync(new URL('./dist/models/', import.meta.url), { recursive: true });
-for (const f of readdirSync(new URL('./assets/models/', import.meta.url))) writeFileSync(new URL('./dist/models/' + f, import.meta.url), readFileSync(new URL('./assets/models/' + f, import.meta.url)));
+// (a .glb goes out as JSON holding it in base64: claude.ai serves .json beside a page, not .glb)
+for (const f of readdirSync(new URL('./assets/models/', import.meta.url))) {
+  const buf = readFileSync(new URL('./assets/models/' + f, import.meta.url));
+  if (f.endsWith('.glb')) writeFileSync(new URL('./dist/models/' + f.replace(/\.glb$/, '.json'), import.meta.url), JSON.stringify({ format: 'glb-base64', glb: buf.toString('base64') }));
+  else writeFileSync(new URL('./dist/models/' + f, import.meta.url), buf);
+}
 // the offline copy (node build.mjs --offline): three.js inside the page as well, so it opens from a file with no
 // connection at all. Three's own module is wrapped in a function (its short names stay its own) and what it exports
 // handed back as the THREE namespace.

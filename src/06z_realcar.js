@@ -1,12 +1,12 @@
 // ============================================================
 // V99 (a trial): a real, artist-made car among the code-built ones. The Solenne GT is a published concept-car
 // model (CarConcept: model and textures by Eric Chadwick, (c) 2024 Darmstadt Graphics Group, CC BY 4.0, after a
-// public-domain model by Unity Fan; its logos taken off), loaded from models/solenne.glb beside the page. The body,
+// public-domain model by Unity Fan; its logos taken off), loaded from models/solenne.json beside the page (the .glb in base64). The body,
 // paint, glass, cabin, lamps and wheels you see are the model's own; under it the car is a supercar fitted to the
 // model's size (its length, track, wheelbase and wheels). Within 60 m it's the model; further off, the code-built
 // stand-in, as cheap to draw as any other car. If the file can't be had (the offline copy), the car never turns up.
 // ============================================================
-VTYPES.solenne = Object.assign({}, VTYPES.super, { name: 'Solenne GT', key: 'solenne', real: 'models/solenne.glb', colors: ['#8e0f1c', '#1c2c4a', '#e9e7e1', '#15161a', '#5a5f66', '#0f4a3a', '#b08a3a'] });
+VTYPES.solenne = Object.assign({}, VTYPES.super, { name: 'Solenne GT', key: 'solenne', real: 'models/solenne.json', colors: ['#8e0f1c', '#1c2c4a', '#e9e7e1', '#15161a', '#5a5f66', '#0f4a3a', '#b08a3a'] });
 
 const RealCar = {
   ready: false, tpl: null, failed: false, near: 60,
@@ -19,8 +19,10 @@ const RealCar = {
     if (this.ready || this.failed || typeof GLTFLoader === 'undefined') return;
     try {
       const r = await fetch(VTYPES.solenne.real); if (!r.ok) throw new Error('HTTP ' + r.status);
-      const buf = await r.arrayBuffer();
-      const gltf = await new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej));
+      // (the .glb inside JSON, in base64: what can be served beside the page)
+      const j = await r.json(), bin = atob(j.glb), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      const gltf = await new Promise((res, rej) => new GLTFLoader().parse(buf.buffer, '', res, rej));
       this.prepare(gltf.scene);
       this.ready = true;
     } catch (e) { this.failed = true; console.warn('[realcar] not loaded:', e && e.message); }
