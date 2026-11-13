@@ -1,0 +1,7 @@
+solenne.glb
+  "CarConcept" glTF sample model: model and textures by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH,
+  licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Built from a public-domain (CC0) model,
+  "Free Concept Car 004" by Unity Fan. Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+  Changed for Cobalt Bay: the Khronos logo textures (licence plate, wheel caps, steering emblem, tyre sidewall
+  lettering) replaced with plain ones, the engine and steering emblem meshes dropped, the occlusion map halved
+  to 1024 px. In game it is the "Solenne GT".

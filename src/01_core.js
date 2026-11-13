@@ -8,6 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { N8AOPass } from 'n8ao';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // ---------- math & helpers ----------
 const TAU = Math.PI * 2;

@@ -118,6 +118,8 @@ class Vehicle {
     // trucks with more than four wheels take a second block of slots
     this.wheelBase2 = m.wheels.length > 4 ? Vehicles.tireSlotsK.std.alloc() : -1;
     this.rimBase2 = m.wheels.length > 4 ? Vehicles.rimSlots[m.rim].alloc() : -1;
+    // (V99: the artist-made model over the stand-in, 06z_realcar.js)
+    if (T.real && typeof RealCar !== 'undefined') RealCar.attach(this);
     scene.add(this.group);
     Vehicles.list.push(this);
     this.updateLights(true);
@@ -435,6 +437,7 @@ class Vehicle {
     }
     if (force || L.rev !== rev) { L.rev = rev; const v = rev ? 2.4 : 0.22; this.setLightGroup('rev', v, v, v); }
     if (this.t.taxi && (force || L.sign !== sign)) { L.sign = sign; const v = [0.5, 1.0, 2.2][sign]; this.setLightGroup('sign', v, v * 0.9, v * 0.6); }
+    if (this.real) RealCar.lights(this, force);
   }
   // ---------- driver's door ----------
   openDoor(open) {
@@ -449,6 +452,8 @@ class Vehicle {
     const m = this.model, d = m.door;
     const g = new THREE.Group();
     g.position.set(d.x, 0, d.za);
+    // (the artist-made car: an empty hinge whose swing its own door copies, 06z_realcar.js)
+    if (this.real) { this.body.add(g); this.doorGroup = g; return; }
     // copy the door's faces (the tail of each index buffer) into their own mesh, and stop drawing them on the body
     const part = (geo, start, mat) => {
       const idx = geo.index, end = idx.count;
@@ -518,6 +523,7 @@ class Vehicle {
     if (T.air) { Aircraft.sync(this, d); if (d > 0) this.updateDoor(d); return; }
     if (T.boat) { Boat.sync(this, d); if (d > 0) { this.updateLights(false); this.updateDoor(d); } return; }
     this.updateLod(d);
+    if (this.real) RealCar.sync(this);
     // a parked car that hasn't moved since it was last placed: nothing to redo but its lights and doors (and a
     // full pass every eighth frame, for anything else that may have changed on it)
     if (this.asleep && d > 0 && this._syX === this.x && this._syZ === this.z && this._syY === this.y && this._syH === this.h && ((Vehicles.frameN + this.id) & 7) !== 0 &&
@@ -806,6 +812,7 @@ const Vehicles = {
   _wm: new THREE.Matrix4(), _wl: new THREE.Matrix4(), _wq: new THREE.Quaternion(), _we: new THREE.Euler(0, 0, 0, 'YXZ'),
   writeWheels(v) {
     if (v.wheelBase < 0) return;
+    if (v.real && v.real.on) { RealCar.wheels(v); return; }
     const T = v.t, rims = this.rimMeshes[v.rimKind || v.model.rim], tires = this.tireMeshes[v.tireKind || 'std'], rb = v.rimBase;
     if (v.rimCol === undefined) v.rimCol = v.policeUnit ? 0x2a2d33 : T.rimCols ? pick(T.rimCols) : v.model.rim === 'steel' ? 0x9a9fa6 : pick([0xc9cdd2, 0xc9cdd2, 0xa9adb3, 0x3a3c40, 0x6a6d72]);
     const drop = v.onGround ? 0 : 0.1, tw = T.tireW || 0.24;
@@ -835,6 +842,14 @@ const Vehicles = {
       }
     });
     if (!v.rimSet) { v.rimSet = true; rims.instanceColor.needsUpdate = true; }
+    tires.instanceMatrix.needsUpdate = true; rims.instanceMatrix.needsUpdate = true;
+  },
+  // (V99) a car drawing its own wheels (06z_realcar.js): its slots in the shared tyres and rims drawn at nothing
+  hideWheels(v) {
+    if (v.wheelBase < 0) return;
+    const rims = this.rimMeshes[v.rimKind || v.model.rim], tires = this.tireMeshes[v.tireKind || 'std'];
+    this._wm.makeScale(0, 0, 0);
+    for (let i = 0; i < 4; i++) { tires.setMatrixAt(v.wheelBase + i, this._wm); if (v.rimBase >= 0) rims.setMatrixAt(v.rimBase + i, this._wm); }
     tires.instanceMatrix.needsUpdate = true; rims.instanceMatrix.needsUpdate = true;
   },
   // a police light: a roof bar (red on the driver's side, blue on the other), lights in the push bar or grille, a deck bar, a corner pod

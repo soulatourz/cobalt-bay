@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'fs'
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 const dir = new URL('./src/', import.meta.url);
 const jsm = new URL('./node_modules/three/examples/jsm/', import.meta.url);
-const ADDONS = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'shaders/OutputShader.js', 'postprocessing/Pass.js', 'postprocessing/MaskPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js', 'postprocessing/OutputPass.js'];
+const ADDONS = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'shaders/OutputShader.js', 'postprocessing/Pass.js', 'postprocessing/MaskPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js', 'postprocessing/OutputPass.js', 'utils/BufferGeometryUtils.js', 'loaders/GLTFLoader.js'];
 function inlineAddon(path) {
   let src = readFileSync(new URL(path, jsm), 'utf8');
   const head = [];
@@ -34,7 +34,7 @@ function inlineN8AO() {
   src = src.replace(/\/\/# sourceMappingURL=.*$/m, '');
   return `// ---- vendor/n8ao/N8AO.js (N8AO 2.0.1, CC0) ----\n{\n${head.join('\n')}\n${src}\nObject.assign(__pp, { ${exp} });\n}\n`;
 }
-const addons = 'const __pp = {};\n' + ADDONS.map(inlineAddon).join('\n') + inlineN8AO() + 'const { EffectComposer, RenderPass, UnrealBloomPass, ShaderPass, OutputPass, N8AOPass } = __pp;\n';
+const addons = 'const __pp = {};\n' + ADDONS.map(inlineAddon).join('\n') + inlineN8AO() + 'const { EffectComposer, RenderPass, UnrealBloomPass, ShaderPass, OutputPass, N8AOPass, GLTFLoader } = __pp;\n';
 const files = readdirSync(dir).sort();
 const head = readFileSync(new URL('00_head.html', dir), 'utf8');
 let js = files.filter(f => f.endsWith('.js')).map(f => `// ---- ${f} ----\n` + readFileSync(new URL(f, dir), 'utf8')).join('\n');
@@ -47,6 +47,9 @@ writeFileSync(new URL('./dist/cobalt-bay.html', import.meta.url), out);
 const page = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' + out + '</body></html>';
 writeFileSync(new URL('./dist/test.html', import.meta.url), page);
 console.log('built', out.length, 'bytes from', files.length, 'files');
+// (V99) model files the page loads from beside itself (assets/models -> dist/models)
+mkdirSync(new URL('./dist/models/', import.meta.url), { recursive: true });
+for (const f of readdirSync(new URL('./assets/models/', import.meta.url))) writeFileSync(new URL('./dist/models/' + f, import.meta.url), readFileSync(new URL('./assets/models/' + f, import.meta.url)));
 // the offline copy (node build.mjs --offline): three.js inside the page as well, so it opens from a file with no
 // connection at all. Three's own module is wrapped in a function (its short names stay its own) and what it exports
 // handed back as the THREE namespace.

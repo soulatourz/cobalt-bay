@@ -6,6 +6,13 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V99: a trial with an artist-made car (November 2026)
+- **The Solenne GT**: the first car in the city that isn't built from code. It's a published concept-car model, with a smooth sculpted body, deep clear-coated paint, a full cabin you can see through the glass, and its own lamps and wheels. It turns up in traffic downtown, on the Strip and up in Northridge, and you can take one and drive it like any other car (it handles like the Lucerna Vespra, sized to the model). Up close you see the model; past 60 m it swaps to a simple stand-in, so a street full of them stays fast.
+- **Why a trial**: Mikele said the look is dated. A side-by-side of the new car and the code-built supercar on the same spot shows how much real models change it. If this is the direction, the next step is more cars, then buildings.
+- **Credit**: CarConcept by Eric Chadwick, (c) 2024 Darmstadt Graphics Group, CC BY 4.0, after a CC0 model by Unity Fan; logos taken off. The credit is on the title screen and in assets/models/CREDITS.txt.
+- **How it ships**: the model is a separate 10.5 MB file (models/solenne.glb) next to the page. The offline single-file copy doesn't have it, and there the car simply never appears.
+- Tested: the trial car 5/5 (it loads and is sized from the model, wheels on the road, model near and stand-in far, drives); the start-up check runs clean.
+
 ### V98: car lamps that look like lamps (November 2026)
 - **Headlights, tail lights and indicators that are off** now look like real lenses: clear glass over a silver reflector at the front, red and amber glass at the back. They catch the sun and go dark in shade. Before, a parked car's lamps glowed white even in the shadow of a building, which looked like a painted-on stripe. Lamps that are on glow as before: dipped beams and running lights by day, full lights and brake lights at night.
 - Tested: the exotic cars by day, at night with their lights on, and driving (3/3); the start-up check runs clean. A new close-up review of passers-by and every car type is in test/streetfaces.mjs.
