@@ -49,7 +49,9 @@ uniform vec4 uCloudS;
 float cloudCov( vec2 p ) {
   vec2 q = ( p + uCloudP.yz ) * ( 1.0 / 10000.0 );
   float n = texture2D( uCloudTex, q ).r * 0.74 + texture2D( uCloudTex, q * 2.3 + vec2( 0.37, 0.71 ) ).r * 0.26;
-  float t = mix( 0.78, 0.32, uCloudP.x );
+  // (V101) clouds come in fields and gaps tens of km across, not an even sprinkle: a slow wave in how cloudy it is
+  float cl = texture2D( uCloudTex, q * 0.19 + vec2( 0.53, 0.11 ) ).r;
+  float t = mix( 0.78, 0.32, uCloudP.x ) + ( 0.5 - cl ) * 0.16;
   return clamp( ( n - t ) / 0.2, 0.0, 1.0 );
 }
 float cloudDens( vec2 p ) { return smoothstep( 0.0, 0.3, cloudCov( p ) ); }
@@ -236,44 +238,48 @@ void main(){
   // them, a silver rim across the sun, melting into the haze far off
   float sunHide = 0.0;
   if (el > 0.012 && uCloudP.x > 0.002) {
+    // (V101) marched through as a volume, not hit as a shell: soft, see-through edges thickening to solid middles,
+    // each bit lit by how much cloud lies between it and the sun (bright on the sunward side, grey-blue in its own
+    // shade and underneath). The steps start at a different depth for each pixel, so they don't stack up as slices
     float base = uCloudP.w, H = 850.0;
-    float t0 = (base - cameraPosition.y) / el, t1 = min((base + H - cameraPosition.y) / el, t0 + 9000.0);
+    float t0 = max((base - cameraPosition.y) / el, 0.0), t1 = min((base + H - cameraPosition.y) / el, t0 + 9000.0);
     float span = (t1 - t0) * sqrt(max(1.0 - el * el, 0.0));
-    int n = int(clamp(span / 220.0, 3.0, 20.0));
+    int n = int(clamp(span / 170.0, 6.0, 30.0));
     float dt = (t1 - t0) / float(n);
-    float prevT = t0, hitT = -1.0;
-    for (int i = 0; i <= 20; i++) {
-      if (i > n) break;
-      float tt = t0 + float(i) * dt;
-      vec3 pos = cameraPosition + d * tt;
-      if (sqrt(cloudCov(pos.xz)) - (pos.y - base) / H - 0.03 > 0.0) {
-        float lo = prevT, hi = tt;
-        for (int k = 0; k < 5; k++) {
-          float m = 0.5 * (lo + hi); vec3 pm = cameraPosition + d * m;
-          if (sqrt(cloudCov(pm.xz)) - (pm.y - base) / H - 0.03 > 0.0) hi = m; else lo = m;
-        }
-        hitT = hi; break;
-      }
-      prevT = tt;
-    }
-    if (hitT > 0.0) {
-      vec3 hp = cameraPosition + d * hitT;
-      float hf = clamp((hp.y - base) / H, 0.0, 1.0);
-      // how much cloud lies just behind the surface: thin wisps at the edges, solid in the middle
-      vec3 pb = cameraPosition + d * (hitT + 150.0);
-      float thick = sqrt(cloudCov(pb.xz)) - (pb.y - base) / H - 0.03;
-      float op = smoothstep(-0.06, 0.2, thick) * smoothstep(0.012, 0.06, el);
-      vec2 toSun = normalize(uSunDir.xz + 1e-5);
-      float shd = cloudDens(hp.xz + toSun * 380.0);
-      float lit = clamp(0.18 + hf * 0.95 - shd * 0.38, 0.0, 1.0);
-      vec3 under = mix(hz, uZen, 0.3) * 0.72;
-      vec3 top = uSunCol * 0.66 + uHaze * 0.4;
+    float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    vec3 sunD = normalize(vec3(uSunDir.x, max(uSunDir.y, 0.06), uSunDir.z));
+    vec3 under = mix(hz, uZen, 0.35) * 0.55;
+    vec3 top = uSunCol * 0.74 + uHaze * 0.42;
+    float T = 1.0, tFirst = -1.0; vec3 acc = vec3(0.0);
+    for (int i = 0; i < 30; i++) {
+      if (i >= n) break;
+      float tt = t0 + (float(i) + jit) * dt;
+      vec3 p = cameraPosition + d * tt;
+      float hh = (p.y - base) / H;
+      float c = sqrt(cloudCov(p.xz)) - hh - 0.03;
+      if (c + 0.09 <= 0.0) continue;
+      float ero = texture2D(uCloudTex, p.xz * (1.0 / 1700.0) + vec2(p.y * (1.0 / 2600.0), -p.y * (1.0 / 3100.0)) + uCloudP.yz * (1.0 / 1700.0)).r;
+      float den = clamp((c + (ero - 0.5) * 0.18) * 3.5, 0.0, 1.0);
+      if (den <= 0.0) continue;
+      if (tFirst < 0.0) tFirst = tt;
+      vec3 pl = p + sunD * 190.0, pl2 = p + sunD * 480.0;
+      float fl = sqrt(cloudCov(pl.xz)) - (pl.y - base) / H - 0.03, fl2 = sqrt(cloudCov(pl2.xz)) - (pl2.y - base) / H - 0.03;
+      float beer = exp(-max(fl, 0.0) * 6.0 - max(fl2, 0.0) * 4.0);
+      float powder = 1.0 - exp(-den * 3.0);
+      float lit = clamp(beer * mix(0.55, 1.0, powder) * (0.5 + 0.5 * clamp(hh * 1.4, 0.0, 1.0)) + 0.06, 0.0, 1.0);
       vec3 cc = mix(under, top, lit * mix(0.25, 1.0, uSunVis));
-      cc += uSunCol * pow(max(cs, 0.0), 14.0) * (1.0 - op * 0.7) * 1.6 * uSunVis;
-      // at night: dark, their undersides faintly orange from the city's lights
-      cc = mix(cc, uCityGlow * mix(0.6, 1.5, 1.0 - hf) + uZen * 0.7, uNight);
-      float fade = smoothstep(0.012, 0.13, el) * exp(-hitT * 0.000018);
-      col = mix(col, mix(hz, cc, fade), op);
+      cc = mix(cc, uCityGlow * mix(0.6, 1.5, 1.0 - clamp(hh, 0.0, 1.0)) + uZen * 0.7, uNight);
+      float a = 1.0 - exp(-den * dt * 0.012);
+      acc += T * a * cc; T *= 1.0 - a;
+      if (T < 0.02) break;
+    }
+    if (tFirst > 0.0) {
+      float op = (1.0 - T) * smoothstep(0.012, 0.06, el);
+      vec3 cl = acc / max(1.0 - T, 1e-4);
+      // a silver rim across the sun
+      cl += uSunCol * pow(max(cs, 0.0), 14.0) * (1.0 - op * 0.7) * 1.6 * uSunVis;
+      float fade = smoothstep(0.012, 0.13, el) * exp(-tFirst * 0.000018);
+      col = mix(col, mix(hz, cl, fade), op);
       sunHide = op * fade;
     }
   }

@@ -322,6 +322,17 @@ bool streetLine(float seg, vec4 s0, vec4 s1, float t, float a, float dt, bool ne
   bool m0 = s0.b > 0.25 && s0.b < 0.75, m1 = s1.b > 0.25 && s1.b < 0.75;
   return !(m0 && t - a * P < P - HR) && !(m1 && (a + 1.0) * P - t < P - HR);
 }
+// dry sand (V101): warm buff, a little paler and darker in patches; grains that show up close; scuffed hollows where
+// people have walked (more of them in the busy stretches)
+vec3 sandAt(vec2 p, float n1, float n2, float fine, float speck){
+  vec3 s = vec3(0.72, 0.58, 0.4) * (0.88 + 0.14 * n1 + 0.08 * n2);
+  s *= mix(vec3(1.0), vec3(1.04, 1.02, 0.97), gNz(p * 0.07));
+  float g = gNz(p * 7.0) * 0.6 + gNz(p * 23.0) * 0.4;
+  s *= 1.0 + (g - 0.5) * 0.24 * fine + (gNz(p * 61.0) - 0.5) * 0.12 * fine;
+  float fp = smoothstep(0.6, 0.8, gNz(p * 1.7 + 13.0)) * smoothstep(0.35, 0.7, gNz(p * 0.21));
+  s *= 1.0 - 0.08 * fp * speck;
+  return s;
+}
 vec3 concreteAt(vec2 p, float tone){
   vec2 q = vec2(p.x, -p.y) / 3.0;
   gNt = gNm(tConcGN, q, 0.8); gRough = 0.86;
@@ -478,13 +489,20 @@ void groundEval(vec2 p){
   if (p.y > ${(SEA_Z + HR + SW).toFixed(1)}) {
     if (p.x < ${JX0.toFixed(1)}) {
       if (p.y > ${BEACH_Z0.toFixed(1)}) {
-        // the beach: pale sand, rippled by the wind, darker and glossy where the sea wets it
-        vec3 sand = vec3(0.84, 0.76, 0.6) * (0.9 + 0.12 * n1 + 0.06 * n2);
-        float rip = sin(p.y * 2.2 + gNz(p * 0.3) * 6.0) * 0.5 + 0.5;
-        sand *= 0.96 + 0.06 * rip;
-        gNt = normalize(vec3(0.0, (rip - 0.5) * 0.25, 1.0));
+        // the beach: sand, rippled by the wind, darker and glossy where the sea wets it
+        // (V101: the colour of real dry sand, warm buff, not near-white; grains up close, scuffs and footprints where
+        // people walk, wind ripples that wander, and a line of dried weed and shells at the high-water mark)
         float wet = smoothstep(${(SHORE_Z - 12).toFixed(1)}, ${(SHORE_Z - 0.5).toFixed(1)}, p.y);
-        sand = mix(sand, vec3(0.5, 0.43, 0.32), wet * 0.8);
+        vec3 sand = sandAt(p, n1, n2, fine, speck);
+        float rip = sin(dot(p, vec2(0.55, 2.3)) + gNz(p * 0.35) * 7.0) * 0.5 + 0.5;
+        float ripK = (1.0 - wet) * (0.6 + 0.4 * gNz(p * 0.05));
+        sand *= 1.0 + 0.07 * (rip - 0.5) * ripK;
+        float gx = gNz(p * 9.0) - 0.5, gy = gNz(p * 9.0 + 7.3) - 0.5;
+        gNt = normalize(vec3(gx * 0.3 * fine, (rip - 0.5) * 0.3 * ripK + gy * 0.3 * fine, 1.0));
+        float wrk = ${(SHORE_Z - 15).toFixed(1)} + sin(p.x * 0.031) * 2.2 + sin(p.x * 0.11) * 0.7;
+        float wrack = smoothstep(1.6, 0.2, abs(p.y - wrk)) * smoothstep(0.64, 0.8, gNz(p * 2.6)) * speck;
+        sand = mix(sand, vec3(0.2, 0.18, 0.11), wrack * 0.75);
+        sand = mix(sand, vec3(0.36, 0.3, 0.22), wet * 0.8);
         gRough = mix(0.98, 0.35, wet);
         float fl = ${SHORE_Z.toFixed(1)} - 0.8 + sin(uTimeG * 0.7 + p.x * 0.045) * 0.9;
         sand = mix(sand, vec3(0.95), smoothstep(1.4, 0.0, abs(p.y - fl)) * 0.6);
@@ -507,8 +525,9 @@ void groundEval(vec2 p){
         if (abs(bz - 9.75) < 0.06 || abs(bz - 13.25) < 0.06) c = marking(c, vec3(0.82), p, 1.0);
         gAlb = c; return;
       }
-      vec3 sand = vec3(0.84, 0.76, 0.6) * (0.9 + 0.12 * n1 + 0.06 * n2);
-      sand *= 0.96 + 0.06 * (sin(p.y * 2.2 + gNz(p * 0.3) * 6.0) * 0.5 + 0.5);
+      vec3 sand = sandAt(p, n1, n2, fine, speck);
+      sand *= 0.97 + 0.06 * (sin(dot(p, vec2(0.55, 2.3)) + gNz(p * 0.35) * 7.0) * 0.5 + 0.5);
+      gNt = normalize(vec3((gNz(p * 9.0) - 0.5) * 0.3 * fine, (gNz(p * 9.0 + 7.3) - 0.5) * 0.3 * fine, 1.0));
       gRough = 0.98; gAlb = sand; return;
     }
   }

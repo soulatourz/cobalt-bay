@@ -3027,3 +3027,4 @@ export { hoopsview } from './hoopsview.mjs';
 export { matchview } from './matchview.mjs';
 export { streetfaces } from './streetfaces.mjs';
 export { realcar } from './realcar.mjs';
+export { skyview } from './skyview.mjs';

@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V101: soft clouds, real sand (November 2026)
+- **Clouds** are now marched through as soft volumes instead of being hit as hard shells. Edges are see-through and wispy, middles solid; each bit is lit by how much cloud lies between it and the sun, so the sunward side is bright and the far side and the belly fall into grey-blue shade. They also come in fields and gaps tens of kilometres across instead of an even sprinkle. Before, they looked like stacked paper cut-outs.
+- **The beach** is the colour of real dry sand (warm buff, not near-white), with grains up close, scuffs and footprints where people walk, wind ripples that wander, darker wet sand at the water, and a line of dried weed and shells at the high-water mark.
+- Tested: the sky at five times and places (before/after shots), the beach 14/14 twice; no shader errors.
+
 ### V100: the Solenne GT is yours (November 2026)
 - **One waits in your garage at home** (a gift, once per save) and **one is on a podium in the Larkspur Motor Gallery** for $720,000, so you get to drive the artist-made car right away instead of hunting for one in traffic.
 - **The game waits for the car's model before it builds any cars** (up to 20 s on the loading screen), so a Solenne is never made before its model is in. If the model can't be had (the offline single-file copy), every Solenne comes as the code-built supercar instead.
