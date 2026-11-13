@@ -8,6 +8,26 @@
 // ============================================================
 VTYPES.solenne = Object.assign({}, VTYPES.super, { name: 'Solenne GT', key: 'solenne', real: 'models/solenne.json', colors: ['#8e0f1c', '#1c2c4a', '#e9e7e1', '#15161a', '#5a5f66', '#0f4a3a', '#b08a3a'] });
 
+// a model's pictures decoded straight from its own bytes (createImageBitmap on the data): the loader's usual way goes
+// through a blob: address, which a page served with a strict content policy may not be allowed to fetch
+class GltfBitmapTextures {
+  constructor(parser) { this.parser = parser; this.name = 'cb_bitmap_textures'; }
+  loadTexture(i) {
+    const p = this.parser, json = p.json, td = json.textures[i];
+    const src = td.source !== undefined ? td.source : null; if (src === null) return null;
+    const im = json.images[src]; if (im.bufferView === undefined || typeof createImageBitmap === 'undefined') return null;
+    const WR = { 33071: THREE.ClampToEdgeWrapping, 33648: THREE.MirroredRepeatWrapping, 10497: THREE.RepeatWrapping };
+    const smp = td.sampler !== undefined ? json.samplers[td.sampler] : {};
+    return p.getDependency('bufferView', im.bufferView)
+      .then(buf => createImageBitmap(new Blob([buf], { type: im.mimeType }), { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+      .then(bmp => {
+        const t = new THREE.Texture(bmp); t.flipY = false; t.name = td.name || im.name || '';
+        t.wrapS = WR[smp.wrapS] || THREE.RepeatWrapping; t.wrapT = WR[smp.wrapT] || THREE.RepeatWrapping;
+        t.anisotropy = 4; t.needsUpdate = true; return t;
+      });
+  }
+}
+
 const RealCar = {
   ready: false, tpl: null, failed: false, near: 60,
   // the stand-in's numbers recomputed for a new size (as 05c_carphysics.js does at start)
@@ -15,16 +35,21 @@ const RealCar = {
     t.wbase = t.L - t.ohF - t.ohR; t.b = t.fw * t.wbase; t.a = t.wbase - t.b;
     t.I = t.mass * (t.L * t.L + t.Wd * t.Wd) / 12; t.mo = (t.L / 2 - t.ohR) - t.b; t.top = estimateTop(t);
   },
-  async load() {
+  // fetched once (started while the rest of the city loads); wait() is how long the start can afford to hold for it
+  load() { return this.p || (this.p = this._load()); },
+  wait(ms) { return Promise.race([this.load(), new Promise(r => setTimeout(r, ms))]); },
+  async _load() {
     if (this.ready || this.failed || typeof GLTFLoader === 'undefined') return;
     try {
       const r = await fetch(VTYPES.solenne.real); if (!r.ok) throw new Error('HTTP ' + r.status);
       // (the .glb inside JSON, in base64: what can be served beside the page)
       const j = await r.json(), bin = atob(j.glb), buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      const gltf = await new Promise((res, rej) => new GLTFLoader().parse(buf.buffer, '', res, rej));
+      const loader = new GLTFLoader(); loader.register(parser => new GltfBitmapTextures(parser));
+      const gltf = await new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej));
       this.prepare(gltf.scene);
       this.ready = true;
+      if (typeof Homes !== 'undefined' && Homes.gift99) Homes.gift99();
     } catch (e) { this.failed = true; console.warn('[realcar] not loaded:', e && e.message); }
   },
   prepare(root) {

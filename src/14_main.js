@@ -1163,6 +1163,8 @@ async function boot(hotData) {
     Vehicles.init(); await T('Vehicles.init');
     RealCar.load();  // (V99: the artist-made car's model, fetched while the rest loads)
     // every car's body, built now so a new model never stalls a frame mid-game (30-70 ms each)
+    // (V100: the artist-made car's model in before any car is made; past 20 s the start goes on without it)
+    await RealCar.wait(20000); await T('RealCar');
     for (const k of Object.keys(VTYPES)) { buildCarModel(k); if (Save.d.settings.quality === 'high') buildCarModel(k, true); await Boot.breathe(); }
     await T('car models');
     MetroRun.init(); await T('MetroRun.init');

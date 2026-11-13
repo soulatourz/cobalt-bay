@@ -64,6 +64,7 @@ const Homes = {
       }
       Save.carsNote = got;
     }
+    this.gift99();
     if (H.outfit) this.wear(H.outfit, true);
   },
   blips() {
@@ -82,6 +83,16 @@ const Homes = {
   },
   // where a vehicle's centre of mass goes so that its body sits square in the bay
   bayAt(c) { const p = this.bayPos(c.bay), T = VTYPES[c.type], mo = (T && T.mo) || 0; return { x: p.x - Math.sin(p.h) * mo, z: p.z - Math.cos(p.h) * mo, h: p.h, pad: p.pad }; },
+  // V100: the Solenne GT (the artist-made car, 06z_realcar.js) delivered to the garage, once its model is in
+  gift99() {
+    const H = Save.d.home;
+    if (!H || !H.cars || H.gift99 || typeof RealCar === 'undefined' || !RealCar.ready) return;
+    const bay = this.giftBay(); if (bay < 0) return;
+    H.gift99 = true;
+    H.cars.push({ id: H.nextId++, type: 'solenne', color: '#8e0f1c', bay });
+    Save.carsNote = (Save.carsNote || []).concat(['the Solenne GT']);
+    Save.write();
+  },
   // a free bay for a gift: the middle of the front row first (the first thing you see as you walk in)
   giftBay() {
     const used = new Set(Save.d.home.cars.map(c => c.bay));

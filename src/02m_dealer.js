@@ -15,7 +15,7 @@ const DEALER = {
     { type: 'orafo', x: 1405.2, z: 293.4, h: 0.42, col: '#0e4a4a', spin: true },
     { type: 'hyper', x: 1415.5, z: 293.8, h: 0, col: '#121315' },
     { type: 'ombra', x: 1425.8, z: 293.4, h: -0.42, col: '#e8b21e' },
-    { type: 'super', x: 1409.6, z: 286.3, h: 0.3, col: '#b0161a' },
+    { type: 'solenne', x: 1409.6, z: 286.3, h: 0.3, col: '#8e0f1c' },
     { type: 'coupe', x: 1421.4, z: 286.3, h: -0.3, col: '#0f1a2b' },
   ],
   outside: [
@@ -34,7 +34,7 @@ const DEALER = {
   // open from eight in the morning to nine at night; locked up (glass doors shut, nobody in) the rest of it
   hours: [8, 21],
   // list prices (the bank pays); what you get trading one in is a little over half of it
-  prices: { compact: 16500, sedan: 27900, taxi: 26000, van: 34000, pickup: 41000, muscle: 48000, suv: 58000, sports: 72000, ssedan: 96000, coupe: 185000, super: 280000, ombra: 460000, hyper: 890000, orafo: 1250000 },
+  prices: { solenne: 720000, compact: 16500, sedan: 27900, taxi: 26000, van: 34000, pickup: 41000, muscle: 48000, suv: 58000, sports: 72000, ssedan: 96000, coupe: 185000, super: 280000, ombra: 460000, hyper: 890000, orafo: 1250000 },
 };
 const Dealer = {
   spots: [],

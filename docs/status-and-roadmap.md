@@ -6,6 +6,12 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V100: the Solenne GT is yours (November 2026)
+- **One waits in your garage at home** (a gift, once per save) and **one is on a podium in the Larkspur Motor Gallery** for $720,000, so you get to drive the artist-made car right away instead of hunting for one in traffic.
+- **The game waits for the car's model before it builds any cars** (up to 20 s on the loading screen), so a Solenne is never made before its model is in. If the model can't be had (the offline single-file copy), every Solenne comes as the code-built supercar instead.
+- **The model's pictures are decoded straight from its own bytes**, not through a blob: address the page might not be allowed to fetch.
+- Tested: the car 6/6 (now also: in your garage, in the showroom with a price), the dealer 14/14, the garage 16/16; the start-up check runs clean.
+
 ### V99: a trial with an artist-made car (November 2026)
 - **The Solenne GT**: the first car in the city that isn't built from code. It's a published concept-car model, with a smooth sculpted body, deep clear-coated paint, a full cabin you can see through the glass, and its own lamps and wheels. It turns up in traffic downtown, on the Strip and up in Northridge, and you can take one and drive it like any other car (it handles like the Lucerna Vespra, sized to the model). Up close you see the model; past 60 m it swaps to a simple stand-in, so a street full of them stays fast.
 - **Why a trial**: Mikele said the look is dated. A side-by-side of the new car and the code-built supercar on the same spot shows how much real models change it. If this is the direction, the next step is more cars, then buildings.

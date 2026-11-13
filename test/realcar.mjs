@@ -8,6 +8,8 @@ export async function realcar({ ev, shot, step }) {
   for (let i = 0; i < 40 && !ready; i++) { await step(0.5); ready = await ev(() => window.__cb.RealCar.ready || window.__cb.RealCar.failed); }
   const st = await ev(() => { const R = window.__cb.RealCar, t = window.__cb.VTYPES.solenne; return { ready: R.ready, failed: R.failed, L: t.L, Wd: t.Wd, wr: t.wr, ohF: t.ohF, ohR: t.ohR, mo: +t.mo.toFixed(2) }; });
   ok('the model loads and the car is sized from it', st.ready && st.L > 3.5 && st.L < 6 && st.wr > 0.25 && st.wr < 0.6, st);
+  const gift = await ev(() => { const cb = window.__cb; return { garage: cb.Save.d.home.cars.filter(c => c.type === 'solenne').length, dealer: (cb.DEALER.inside || []).some(c => c.type === 'solenne'), price: cb.DEALER.prices.solenne }; });
+  ok('one in your garage at home, and one in the showroom for sale', gift.garage === 1 && gift.dealer && gift.price > 0, gift);
   const x0 = 716.8, z0 = 480;
   await ev(([x0, z0]) => {
     const cb = window.__cb, P = cb.Player;
