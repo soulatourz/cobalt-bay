@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V114: grass with blades, and garage mods on model cars (November 2026)
+- **Lawns grow real blades near the camera**: front yards, verges, parks and the estate's lawns have individual blades of grass round you (a dense patch at your feet, a thinner ring of wider blades out to about 20 m that fades away), swaying in the wind, darker down in the thatch and lighter at the tips, lit by the sun, the shadows and the street lamps at night. They follow the painted lawn exactly (mowing stripes, clover, dry and bare patches grow fewer), and none grow on paths, driveways, pools, courts or under buildings. On the low quality setting the patch is smaller and thinner.
+- **Garage mods show on the real car models**: a respray, engine, brakes or armour keep the model (in its new colour); anything that changes the look (a body kit, wheels, lights, neon, plates, tint, wraps) shows the code-built car the parts are made for. Back to stock, the model returns.
+
 ### V113: most ordinary traffic is the real car models (November 2026)
 - **The code-built saloons, hatchbacks and SUVs are thinned out in favour of the artist-made ones** in every district: in ordinary streets now about two in three cars are real models (the Toyama XR, Ace '11, Ridgeway, Gourami, Fairheaven, Kiri and Phoenix), with the old cars thickest in Calder Flats, the work van and box truck in the Ironworks and the docks, and the exotics in Northridge and along Sandline. Taxis, pickups, vans and work trucks are still code-built (there's no model for them yet).
 - **Crashes still show on the model cars**: the models can't crumple, so once one is badly smashed (below about half its health) it shows the dented code-built car instead; repaired, the model comes back.

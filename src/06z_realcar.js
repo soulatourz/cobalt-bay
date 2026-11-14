@@ -47,6 +47,8 @@ const REAL_CARS = {
   phoenix: { file: 'models/phoenix_455.json', base: 'muscle', name: "Phoenix 455 '71", lazy: true, ...ZHAB },
   shvan: { file: 'models/shvan_92.json', base: 'van', name: "Shvan '92", lazy: true, ...ZHAB },
 };
+// garage work that doesn't change how a car looks (a respray the model takes itself)
+const REAL_PLAIN = new Set(['paint', 'engine', 'brakes', 'armor', 'trans', 'susp', 'smoke', 'plateText', 'turbo', 'nitro']);
 for (const [k, M] of Object.entries(REAL_CARS)) VTYPES[k] = Object.assign({}, VTYPES[M.base], { name: M.name, key: k, real: M.file, standIn: M.base }, M.colors ? { colors: M.colors } : {});
 
 // a model's pictures decoded straight from its own bytes (createImageBitmap on the data): the loader's usual way goes
@@ -251,6 +253,17 @@ const RealCar = {
     this.top = new Set(L.slice(0, this.MAX).map(a => a[1]));
     for (const o of all) this.sync(o);
   },
+  // garage work that changes the look (kits, wheels, lights, neon, plates, tint, wraps) is built for the code-built
+  // car, so a car wearing any of it stays that car; a respray and engine, brake or armour work keep the model
+  styled(v) {
+    const m = v.mods; if (!m) return false;
+    for (const k in m) {
+      const x = m[k];
+      if (REAL_PLAIN.has(k) || x === undefined || x === null || x === false || x === 0 || x === '' || x === 'stock' || x === 'std' || x === 'none') continue;
+      return true;
+    }
+    return false;
+  },
   // near: the model; far: the stand-in (and its wheels)
   sync(v, force) {
     const R = v.real; if (!R) return;
@@ -258,7 +271,7 @@ const RealCar = {
     // cost more than the rest of the street; the ranking is redone a couple of times a second)
     // (badly smashed, it's the dented code-built car again, so a crash shows: the models don't crumple. Repaired,
     // the model comes back)
-    R.wrecked = v.health < 550 || v.dead;
+    R.wrecked = v.health < 550 || v.dead || this.styled(v);
     const d2c = (v.x - camera.position.x) ** 2 + (v.z - camera.position.z) ** 2;
     const on = !R.wrecked && (v.isPlayer || v.doorT > 0 || (this.top.has(v) && d2c < (R.on ? this.near + 6 : this.near) ** 2));
     if (on !== R.on || force) {

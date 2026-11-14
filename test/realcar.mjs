@@ -94,6 +94,19 @@ export async function realcar({ ev, shot, step }) {
   await step(0.6);
   const fx = await ev(() => window.__cb.Player.vehicle.real.on);
   ok('badly smashed it shows the dented code-built car; repaired, the model again', !wr.smashedOn && wr.paint && fx, { wr, fx });
+  // garage work: a respray and an engine keep the model (in the new colour); a body kit brings the code-built car
+  // back so the kit shows; taken back to stock, the model again
+  await ev(() => { const cb = window.__cb, v = cb.Player.vehicle; cb.Mods.apply(v, { paint: '#2a6fd0', engine: 2 }); });
+  await step(0.5);
+  const md1 = await ev(() => { const v = window.__cb.Player.vehicle; const m = v.real.paint[0][0]; return { on: v.real.on, col: '#' + m.color.getHexString() }; });
+  await ev(() => { const cb = window.__cb, v = cb.Player.vehicle; cb.Mods.apply(v, { paint: '#2a6fd0', spoiler: 'gt', rim: 'stock', neon: '#40c0ff' }); });
+  await step(0.5);
+  const md2 = await ev(() => { const v = window.__cb.Player.vehicle; return { on: v.real.on, paint: v.paintMesh.visible, kit: !!(v.modGroup && v.modGroup.visible && v.modGroup.children.length) }; });
+  await shot('solenne-modded');
+  await ev(() => { const cb = window.__cb, v = cb.Player.vehicle; cb.Mods.apply(v, {}); });
+  await step(0.5);
+  const md3 = await ev(() => window.__cb.Player.vehicle.real.on);
+  ok('a respray keeps the model in the new colour; a body kit shows on the code-built car; stock again, the model', md1.on && md1.col !== '000000' && !md2.on && md2.paint && md2.kit && md3, { md1, md2, md3 });
   await ev(() => { const h = document.getElementById('hud'); if (h) h.style.display = ''; });
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
 }

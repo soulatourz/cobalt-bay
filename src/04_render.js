@@ -302,7 +302,7 @@ uniform vec2 uMK;
 uniform vec2 uBWL;
 varying vec3 vGW;
 bool inDrive(vec2 p){ for (int i = 0; i < ${DRV_N()}; i++) { vec4 r = uDrv[i]; if (p.x > r.x && p.x < r.z && p.y > r.y && p.y < r.w) return true; } return false; }
-vec3 gAlb; float gRough; vec3 gNt; float gAOv;
+vec3 gAlb; float gRough; vec3 gNt; float gAOv; float gGr;
 float gH(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float gNz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(gH(i), gH(i+vec2(1,0)), f.x), mix(gH(i+vec2(0,1)), gH(i+vec2(1,1)), f.x), f.y); }
 vec3 gNm(sampler2D t, vec2 uv, float s){ vec3 n = texture2D(t, uv).xyz * 2.0 - 1.0; n.xy *= s; return normalize(n); }
@@ -353,6 +353,7 @@ vec3 concreteAt(vec2 p, float tone){
   return texture2D(tConcG, q).rgb * tone;
 }
 vec3 lawn(vec2 p, float dry){
+  gGr = 1.0;   // (grass grows blades here: 04e3_grass.js)
   vec2 q = vec2(p.x, -p.y) / 2.6;
   vec3 g = texture2D(tGrassG, q).rgb;
   // (V106) a real lawn, not a green carpet: the grass picture twice at different scales and angles (no visible
@@ -922,6 +923,7 @@ async function buildWorld() {
   Stadium.init(); await Boot.step('bw.Stadium.init');
   Match.init(); await Boot.step('bw.Match.init');
   Flora.init(); await Boot.step('bw.Flora.init');
+  Grass.init(); await Boot.step('bw.Grass.init');
   // night-time switches
   World.onTimeOfDay = (n, lampOn) => {
     World.lampOnU.value = lampOn;
@@ -949,4 +951,5 @@ function updateWorldFx(t) {
   World.lhBeam.material.opacity = Time.night * 0.16;
   updateSignals();
   if (Backdrop.update) Backdrop.update(t);
+  Grass.update();
 }
