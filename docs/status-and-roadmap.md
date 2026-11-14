@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V105: shop shelves stocked like real ones (November 2026)
+- **Goods come in facings**: the same product two to six times side by side, as a real shelf is stocked, instead of a random run of toy-bright blocks. Packaging is mostly pale with a coloured label band; bottles have labels; books are in muted cloth and leather colours, some with a title band near the top.
+- Tested: inside an Old Quarter shop (test/shelfview.mjs), no errors.
+
 ### V104: hillside neighbourhoods (November 2026)
 - **The houses on the hills** read as neighbourhoods tucked into the folds, not white salt sprinkled over them: fewer of them, walls muted toward the hillside's colour as they'd look from miles off in the haze, darker roofs, and a tree or two in most yards half-hiding them.
 - New review test: test/citytour.mjs walks and drives through each district (by day, some at night) for looking at.

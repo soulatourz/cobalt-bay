@@ -554,19 +554,42 @@ const FK = {
     for (let r = 0; r < rows; r++) {
       const y = F + 0.12 + r * (h - 0.15) / rows;
       pb.box(x0, x1, y, y + 0.025, z0, z1, frame, RM.metal);
-      // goods: little boxes in runs of colour
+      // goods (V104): stocked the way a real shelf is, in facings (the same product two to six times side by side),
+      // packaging mostly pale with a coloured label band rather than toy-bright blocks; books in muted cloth and
+      // leather colours, some with a title band near the top; bottles with their labels
       const L = alongZ ? z1 - z0 : x1 - x0;
+      const ins = 0.03;
+      const put = (u0, u1, ya, yb, col, rm, bulge = 0) => {
+        if (alongZ) pb.box(x0 + ins - bulge, x1 - ins + bulge, ya, yb, z0 + u0, z0 + u1, col, rm);
+        else pb.box(x0 + u0, x0 + u1, ya, yb, z0 + ins - bulge, z1 - ins + bulge, col, rm);
+      };
+      const MIX = ['#f2efe6', '#ece8de', '#e2ddd0', '#f4f2ec', '#c43a2a', '#2a5aa8', '#e8c23a', '#2a8a4a', '#1c1c1c', '#7a4a2a', '#a8c8e0', '#e87a3a'];
+      const ACC = ['#c43a2a', '#2a5aa8', '#e8a23a', '#2a8a4a', '#7a3a8a', '#1c1c1c', '#d85a7a', '#3aa8c8'];
+      const BOOK = ['#5a2424', '#24304f', '#2a4a34', '#8a6a3a', '#1e1e1e', '#d8d0bc', '#4a2e48', '#6a5a4a', '#2e4a5a', '#7a3a2a'];
       let u = 0.03;
       while (u < L - 0.05) {
-        const w = goods === 'books' ? 0.03 + R() * 0.03 : goods === 'bottles' ? 0.08 : 0.06 + R() * 0.1;
-        if (R() < 0.08) { u += w; continue; }
-        const gh = goods === 'books' ? 0.2 + R() * 0.1 : goods === 'bottles' ? 0.26 + R() * 0.08 : 0.08 + R() * 0.22;
-        const col = goods === 'books' ? _ic(['#7a2a2a', '#2a3a6a', '#2a5a3a', '#c8a050', '#1a1a1a', '#e8e2d4', '#6a3a6a'][Math.floor(R() * 7)]) : goods === 'bottles' ? _ic(['#3a5a2a', '#6a3a1a', '#c8c0a0', '#1a2a1a', '#8a2a2a'][Math.floor(R() * 5)]) : _ic(['#d83a2a', '#2a6ad8', '#f2d23a', '#2ab85a', '#f2efe6', '#e86a2a', '#7a3ad8', '#1a1a1a', '#a8d8f2'][Math.floor(R() * 9)]);
-        const rm = goods === 'bottles' ? [0.15, 0.1] : [0.5, 0];
-        const ins = 0.03;
-        if (alongZ) pb.box(x0 + ins, x1 - ins, y + 0.025, y + 0.025 + gh, z0 + u, z0 + u + w * 0.92, col, rm);
-        else pb.box(x0 + u, x0 + u + w * 0.92, y + 0.025, y + 0.025 + gh, z0 + ins, z1 - ins, col, rm);
-        u += w;
+        if (R() < 0.06) { u += 0.06 + R() * 0.08; continue; }
+        if (goods === 'books') {
+          const w = 0.025 + R() * 0.03, gh = 0.19 + R() * 0.11, dark = R() < 0.75;
+          const c = _ic(BOOK[Math.floor(R() * BOOK.length)]);
+          put(u, u + w * 0.94, y + 0.025, y + 0.025 + gh, c, [0.7, 0]);
+          if (R() < 0.45) put(u, u + w * 0.94, y + 0.025 + gh * 0.76, y + 0.025 + gh * 0.84, _ic(dark ? '#d8c890' : '#3a3a3a'), [0.5, 0.2], 0.002);
+          u += w;
+          continue;
+        }
+        const bot = goods === 'bottles';
+        const w = bot ? 0.07 + R() * 0.03 : 0.06 + R() * 0.12;
+        const gh = bot ? 0.24 + R() * 0.1 : 0.08 + R() * 0.24;
+        const n = 2 + Math.floor(R() * (bot ? 3 : 5));
+        const body = bot ? _ic(['#2a4a24', '#5a2e14', '#c8c0a0', '#162016', '#6a1e1e', '#d8d4c8'][Math.floor(R() * 6)]) : _ic(MIX[Math.floor(R() * MIX.length)]);
+        const light = body.r + body.g + body.b > 2.2;
+        const lab = bot ? _ic(['#f2ecdc', '#e8d8b0', '#1c1c1c', '#c8a050'][Math.floor(R() * 4)]) : _ic(light ? ACC[Math.floor(R() * ACC.length)] : '#f2efe6');
+        const rm = bot ? [0.12, 0.1] : [0.5, 0];
+        for (let k = 0; k < n && u < L - 0.05; k++) {
+          put(u, u + w * 0.92, y + 0.025, y + 0.025 + gh, body, rm);
+          put(u, u + w * 0.92, y + 0.025 + gh * (bot ? 0.25 : 0.32), y + 0.025 + gh * (bot ? 0.55 : 0.62), lab, [0.45, 0], 0.003);
+          u += w;
+        }
       }
     }
   },
