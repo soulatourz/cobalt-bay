@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V106: lawns (November 2026)
+- **Lawns that look like lawns, not green carpet**: the grass picture at two scales and angles so it doesn't visibly repeat, a little less saturated, lusher and thinner stretches over a few metres, darker clumps of clover and weeds, and the stripes a mower leaves (a lot's width each way, the direction changing from lot to lot). Dry lawns still go patchy and straw-coloured.
+- Tested: Northridge on foot (before/after), no errors.
+
 ### V105: shop shelves stocked like real ones (November 2026)
 - **Goods come in facings**: the same product two to six times side by side, as a real shelf is stocked, instead of a random run of toy-bright blocks. Packaging is mostly pale with a coloured label band; bottles have labels; books are in muted cloth and leather colours, some with a title band near the top.
 - Tested: inside an Old Quarter shop (test/shelfview.mjs), no errors.

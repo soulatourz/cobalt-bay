@@ -355,6 +355,21 @@ vec3 concreteAt(vec2 p, float tone){
 vec3 lawn(vec2 p, float dry){
   vec2 q = vec2(p.x, -p.y) / 2.6;
   vec3 g = texture2D(tGrassG, q).rgb;
+  // (V106) a real lawn, not a green carpet: the grass picture twice at different scales and angles (no visible
+  // repeat), a little less saturated; lusher and thinner stretches over a few metres; darker clumps of clover and
+  // weeds; the stripes a mower leaves, a lot's width each way (the direction changes from lot to lot)
+  vec3 g2 = texture2D(tGrassG, vec2(p.x * 0.8 + p.y * 0.6, p.x * 0.6 - p.y * 0.8) / 7.3 + 0.41).rgb;
+  g = mix(g, g2, 0.45);
+  float lum = dot(g, vec3(0.299, 0.587, 0.114));
+  g = mix(vec3(lum), g, 0.82);
+  float lush = gNz(p * 0.11 + 5.0) * 0.65 + gNz(p * 0.37) * 0.35;
+  g *= mix(vec3(1.06, 1.04, 0.86), vec3(0.88, 0.96, 0.9), lush);
+  float clover = smoothstep(0.66, 0.8, gNz(p * 0.9 + 11.0)) * 0.5;
+  g = mix(g, g * vec3(0.72, 0.82, 0.7), clover);
+  vec2 lot = floor(p / 18.0);
+  float ang = gH(lot + 2.1) < 0.5 ? 0.0 : 1.0;
+  float stripe = step(0.5, fract((ang < 0.5 ? p.x : p.y) / 1.8 + gH(lot) * 0.7));
+  g *= 1.0 + (stripe - 0.5) * 0.09 * (1.0 - dry);
   float patchy = smoothstep(0.45, 0.8, gNz(p * 0.06 + 3.0) * 0.7 + gNz(p * 0.31) * 0.3);
   g = mix(g, g * vec3(1.45, 1.2, 0.72), clamp(patchy * dry, 0.0, 1.0));
   gRough = 0.96; gNt = normalize(vec3((gNz(p * 9.0) - 0.5) * 0.3, (gNz(p * 9.0 + 7.0) - 0.5) * 0.3, 1.0));
