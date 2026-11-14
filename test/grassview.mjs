@@ -43,6 +43,14 @@ export async function grassview({ ev, shot, step }) {
       for (const m of [4, 5]) { await ev((m) => { window.__cb.Grass.U.uGrDbg.value = m; }, m); await step(0.2); await shot('yard-low-dbg' + m); }
       await ev(() => { const G = window.__cb.Grass; G.U.uGrDbg.value = 0; G.near.receiveShadow = G.far.receiveShadow = false; G.mat.needsUpdate = true; });
       await step(0.3); await shot('yard-low-noshadow');
+      await ev(() => { const G = window.__cb.Grass; G.near.receiveShadow = G.far.receiveShadow = true; G.mat.needsUpdate = true; G.U.uCapY.value.x += 0.3; });
+      await step(0.3); await shot('yard-low-lift30');
+      await ev(() => { const G = window.__cb.Grass; G.U.uCapY.value.x -= 0.3; window.__cb.Atmos && (window.__cb.Atmos.U.uCascDbg.value = 1); });
+      await step(0.3); await shot('yard-low-casc');
+      await ev(() => { window.__cb.Atmos && (window.__cb.Atmos.U.uCascDbg.value = 0); });
+      // what casts shadows round here, low down
+      const cast = await ev(([x, z]) => { const out = []; const b = new window.__cb.THREE.Box3(); window.__cb.scene.traverse(o => { if (!o.isMesh || !o.castShadow || o.isInstancedMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.min.y < 0.5 && b.max.y - b.min.y < 3) out.push([o.name || o.type, +b.min.y.toFixed(2), +b.max.y.toFixed(2), o.visible, o.material && o.material.type]); }); return out.slice(0, 20); }, [best.x, best.z]);
+      console.log('LOWCASTERS', JSON.stringify(cast));
       await ev(() => { const G = window.__cb.Grass; G.near.receiveShadow = G.far.receiveShadow = true; G.mat.needsUpdate = true; });
     }
     await ev(() => { window.__cb.Grass.U.uGrDbg.value = 0; });
