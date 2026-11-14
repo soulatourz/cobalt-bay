@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V107: lips (November 2026)
+- **The lips sit a few millimetres further back** on everyone: the base face's closed mouth pouted out like a doll's.
+- Tested: face close-ups (test/streetfaces.mjs), no shader errors.
+
 ### V106: lawns (November 2026)
 - **Lawns that look like lawns, not green carpet**: the grass picture at two scales and angles so it doesn't visibly repeat, a little less saturated, lusher and thinner stretches over a few metres, darker clumps of clover and weeds, and the stripes a mower leaves (a lot's width each way, the direction changing from lot to lot). Dry lawns still go patchy and straw-coloured.
 - Tested: Northridge on foot (before/after), no errors.

@@ -154,6 +154,9 @@ float cbBeardLen(float st, float amt) {
 `;
 const PEOPLE_VERT_PARS = /* glsl */`
 uniform highp sampler2D tPeople;
+#if defined(CB_BODY) && !defined(CB_FAR) && !defined(CB_DEPTH)
+uniform sampler2D tFace;
+#endif
 attribute float instPerson;
 attribute vec4 skinIndex;
 attribute vec4 skinWeight;
@@ -262,6 +265,10 @@ const PEOPLE_VERT_SKIN = /* glsl */`
   vTan = normalize((viewMatrix * vec4(mat3(cbS) * uvw, 0.0)).xyz + 1e-6);
 #endif
   vec3 cbPos = cbMorph(cbP, position);
+#if defined(CB_BODY) && !defined(CB_FAR) && !defined(CB_DEPTH)
+  // (V107) the lips sit a few millimetres further back: the base face's mouth, closed, pouted out like a doll's
+  if (position.y > 1.45 && position.z > 0.0) cbPos.z -= textureLod(tFace, fuv.xy, 0.0).g * 0.0035;
+#endif
 #ifdef CB_GARMENT
   // long hair falls in clumps: ripples across the strands, growing toward the ends
   if (uKind < 0.5 && tone.y > 0.36 && (uStyle < 3.5 || uStyle > 5.5)) cbPos += normal * 0.0045 * (0.5 + 0.5 * sin(tone.x * 150.0 + sin(tone.y * 5.0 + tone.x * 40.0) * 1.5)) * smoothstep(0.4, 1.2, tone.y);
