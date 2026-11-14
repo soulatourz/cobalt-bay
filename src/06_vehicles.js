@@ -888,8 +888,11 @@ const Vehicles = {
     if (G.red) grp.add(new THREE.Mesh(G.red, b.kind === 'pod' && b.x < 0 ? v.barB : v.barR));
     if (G.blue) grp.add(new THREE.Mesh(G.blue, v.barB));
     v.body.add(grp);
+    (v.barGroups = v.barGroups || []).push([grp, b]);
   },
   spawn(type, x, z, h, opts) {
+    // (V118: a patrol car is mostly the real-model cruiser once it's in)
+    if (type === 'police' && !(opts && opts.exactType) && typeof RealCar !== 'undefined' && RealCar.has('copcar') && Math.random() < 0.85) type = 'copcar';
     // (a car whose model couldn't be had comes as the code-built one it stands in for: 06z_realcar.js)
     if (VTYPES[type] && VTYPES[type].real && !(typeof RealCar !== 'undefined' && RealCar.has(type))) type = VTYPES[type].standIn || 'super';
     const v = new Vehicle(type, x, z, h, opts); if (v.t.wrecker) Tow.equip(v); return v; },

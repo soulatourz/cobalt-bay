@@ -42,6 +42,10 @@ const REAL_CARS = {
     head: ['light_head'], brake: ['light_brake'], glass: /^Glass$/ },
   ace: { file: 'models/ace_11.json', base: 'compact', name: "Ace '11", lazy: true, ...ZHAB },
   fairheaven: { file: 'models/fairheaven_lt80.json', base: 'sedan', name: "Fairheaven LT '80", lazy: true, ...ZHAB },
+  // (V118) the patrol cruiser: the Toyama XR in black and white (the ends black, the doors and roof white, POLICE on
+  // the doors), its light bar on the roof (a police car like the old one: the bar, the siren, the radio)
+  copcar: { file: 'models/toyama_xr.json', base: 'police', name: 'Cruiser', lazy: true, police: true, colors: ['#f3f3ef'], wheelNode: /^Wheel_(FL|FR|RL|RR)_/, steerOnly: /^Caliper_/,
+    paint: { paint: 1 }, head: ['light_head'], brake: ['light_brake'], sig: ['light_indicator_left', 'light_indicator_right'] },
   // (V117) the city's cabs: the Fairheaven in cab yellow with a lit TAXI sign on the roof (a taxi: fares and all)
   cab: { file: 'models/fairheaven_lt80.json', base: 'taxi', name: 'Cab', lazy: true, sign: true, colors: ['#f2c12e'], ...ZHAB },
   kiri: { file: 'models/kiri_86.json', base: 'sports', name: "Kiri '86", lazy: true, ...ZHAB },
@@ -211,18 +215,69 @@ const RealCar = {
       }
       m.needsUpdate = true;
     });
-    // a cab's roof sign: over the middle of the roof (the top of the model, where most of it is that high)
-    if (M.sign) {
+    // a police car: where its white middle runs (from behind the front wheel arch to ahead of the rear one), where
+    // POLICE goes on the doors, how far out its sides are; and each paint part's points in the car's own frame, for
+    // the paint to work out its two tones and the lettering from (04: crisp edges, whatever the model's triangles)
+    if (M.police && fl && rl) {
+      tpl.updateMatrixWorld(true);
+      const v3 = new THREE.Vector3(), bb = boxOf(() => true);
+      tpl.traverse(o => {
+        if (!o.isMesh || !(M.paint && M.paint[matName(o)] !== undefined)) return;
+        const p = o.geometry.attributes.position, a = new Float32Array(p.count * 3);
+        for (let i = 0; i < p.count; i++) { v3.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); a[i * 3] = v3.x; a[i * 3 + 1] = v3.y; a[i * 3 + 2] = v3.z; }
+        o.geometry.setAttribute('aPm', new THREE.BufferAttribute(a, 3));
+      });
+      const zr = rl.c.z + rl.r * 1.08, zf = fl.c.z - fl.r * 1.08, top = bb.max.y, sill = fl.c.y + 0.02, belt = sill + (top - sill) * 0.42;
+      const zc = (zr + zf) / 2, half = (zf - zr) * 0.36, yc = (sill + 0.08 + belt) / 2;
+      tpl.userData.police = { pz: new THREE.Vector2(zr, zf), pl: new THREE.Vector4(zc - half, zc + half, yc - half / 6.2, yc + half / 6.2), side: bb.max.x * 0.82 };
+    }
+    // a cab's roof sign (and a police car's light bar): over the middle of the roof (the top of the model, where most
+    // of it is that high)
+    if (M.sign || M.police) {
       tpl.updateMatrixWorld(true);
       let top = -1e9; const pts = [], v3 = new THREE.Vector3();
       tpl.traverse(o => { if (!o.isMesh || isWheel(o) || o.material === this.glass) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { v3.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (Math.abs(v3.x) < 0.5) { pts.push(v3.y, v3.z); if (v3.y > top) top = v3.y; } } });
       let zs = 0, n = 0; for (let i = 0; i < pts.length; i += 2) if (pts[i] > top - 0.04) { zs += pts[i + 1]; n++; }
-      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.21, 0.3), this.signMat());
-      sign.name = 'taxiSign'; sign.position.set(0, top + 0.1, n ? zs / n : 0); sign.castShadow = false; sign.receiveShadow = true;
-      tpl.add(sign);
+      tpl.userData.roof = [top, n ? zs / n : 0];
+      if (M.sign) {
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.21, 0.3), this.signMat());
+        sign.name = 'taxiSign'; sign.position.set(0, top + 0.1, n ? zs / n : 0); sign.castShadow = false; sign.receiveShadow = true;
+        tpl.add(sign);
+      }
     }
     this.tpls[key] = tpl;
     console.log('[realcar] ' + key + ' ready', JSON.stringify({ L: t.L, Wd: t.Wd, wr: t.wr, ohF: t.ohF, ohR: t.ohR, tireW: t.tireW, scale: +k.toFixed(3), turned: +G.rotation.y.toFixed(2), wheels: ctrs.filter(Boolean).length }));
+  },
+  // a police car's paint: black at the ends, white in the middle, POLICE in black along each side's doors (read
+  // front to back on the right side, back to front on the left, as you'd read it standing beside the car)
+  policePaint(m, P) {
+    if (!this._polTex) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 84;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = 'bold 76px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.save(); g.scale(1.25, 1); g.fillText('POLICE', 256 / 1.25, 46); g.restore();
+      this._polTex = new THREE.CanvasTexture(c); this._polTex.anisotropy = 4;
+    }
+    const U = { uPz: { value: P.pz }, uPl: { value: P.pl }, uPs: { value: P.side }, tPol: { value: this._polTex } };
+    m.onBeforeCompile = sh => {
+      Atmos.inject(sh, m);
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aPm; varying vec3 vPm;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPm = aPm;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPm; uniform vec2 uPz; uniform vec4 uPl; uniform float uPs; uniform sampler2D tPol;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float mid = step(uPz.x, vPm.z) * step(vPm.z, uPz.y);
+          vec3 tone = mix(vec3(0.018, 0.019, 0.022), vec3(0.9, 0.9, 0.88), mid);
+          if (abs(vPm.x) > uPs) {
+            float u = (vPm.z - uPl.x) / (uPl.y - uPl.x); if (vPm.x > 0.0) u = 1.0 - u;
+            float w = (vPm.y - uPl.z) / (uPl.w - uPl.z);
+            if (u > 0.0 && u < 1.0 && w > 0.0 && w < 1.0) tone = mix(tone, vec3(0.018, 0.019, 0.022), texture2D(tPol, vec2(u, w)).r * mid);
+          }
+          diffuseColor.rgb = tone;
+        }`);
+    };
+    m.customProgramCacheKey = () => 'police-paint-1';
+    m.needsUpdate = true;
   },
   // the TAXI sign: dark letters on a warm white panel that glows (brighter when the cab is free)
   signMat() {
@@ -248,6 +303,10 @@ const RealCar = {
       if (o.name === 'taxiSign') { o.material = own(m0); R.sign = o.material; }
     });
     R.paint = [...new Map(R.paint.map(p => [p[0].uuid, p])).values()];
+    if (M.police && tpl.userData.police) for (const [m] of R.paint) this.policePaint(m, tpl.userData.police);
+    // (the light bar the stand-in put on: on the model's roof while the model shows; the push-bar lamps, which the
+    // model has no bar for, only on the stand-in)
+    if (tpl.userData.roof && v.barGroups) R.bars = v.barGroups.map(([grp, b]) => ({ grp, b, home: grp.position.clone() }));
     for (const a of ['head', 'brake', 'sig']) R[a] = [...new Set(R[a])];
     R.w = {}; for (const k of ['FrontL', 'FrontR', 'RearL', 'RearR']) { const p = g.getObjectByName('wheel' + k); if (p) R.w[k] = [p, g.getObjectByName('spin' + k)]; }
     // the driver's door (where the model has one that opens): the side the stand-in's door is on (x is to the left)
@@ -299,6 +358,7 @@ const RealCar = {
     const on = !R.wrecked && (v.isPlayer || v.doorT > 0 || (this.top.has(v) && d2c < (R.on ? this.near + 6 : this.near) ** 2));
     if (on !== R.on || force) {
       R.on = on; R.g.visible = on;
+      if (R.bars) { const [top, rz] = this.tpls[v.type].userData.roof; for (const B of R.bars) { if (B.b.kind === 'roof') { if (on) B.grp.position.set(0, top + 0.012, rz); else B.grp.position.copy(B.home); } else B.grp.visible = !on; } }
       v.paintMesh.visible = v.trimMesh.visible = v.litMesh.visible = !on;
       v.glassMesh.visible = !on && !v.glassOut;
       if (v.decalMesh) v.decalMesh.visible = !on;
