@@ -330,9 +330,11 @@ const Traffic = {
     let tot = 0; for (const k in mix) tot += mix[k];
     let r = Math.random() * tot;
     // (the artist-made car only once its model is in, 06z_realcar.js)
-    for (const k in mix) { r -= mix[k]; if (r <= 0) return VTYPES[k] && VTYPES[k].real && !(typeof RealCar !== 'undefined' && RealCar.has(k)) ? VTYPES[k].standIn : k; }
+    for (const k in mix) { r -= mix[k]; if (r <= 0) { if (k === 'taxi') return this.cab(); return VTYPES[k] && VTYPES[k].real && !(typeof RealCar !== 'undefined' && RealCar.has(k)) ? VTYPES[k].standIn : k; } }
     return 'sedan';
   },
+  // (V117) a cab: mostly the real-model one once it's in, now and then the code-built one
+  cab() { return typeof RealCar !== 'undefined' && RealCar.has('cab') && Math.random() < 0.85 ? 'cab' : 'taxi'; },
   visible(x, z, margin = 0.45) {
     const dx = x - camera.position.x, dz = z - camera.position.z, dd = Math.hypot(dx, dz) || 1;
     const fw = _v3.set(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -440,7 +442,7 @@ const Traffic = {
         let blocked = false;
         for (const o of Vehicles.list) if (d2(o.x, o.z, sp.x, sp.z) < 25) { blocked = true; break; }
         if (blocked) continue;
-        const type = sp.tag === 'taxi' ? 'taxi' : this.pickType(sp.d);
+        const type = sp.tag === 'taxi' ? this.cab() : this.pickType(sp.d);
         const old = sp.d === 'L' && type !== 'taxi' && Math.random() < 0.7;
         const v = Vehicles.spawn(type, sp.x, sp.z, sp.h, old ? { parked: true, color: this.FADED[(Math.random() * this.FADED.length) | 0] } : { parked: true });
         if (old && Math.random() < 0.75) this.beater(v);

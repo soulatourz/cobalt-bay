@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V117: real-model cabs (November 2026)
+- **The city's cabs are a real model now**: the Fairheaven LT '80 saloon in cab yellow with a lit TAXI sign on the roof (dim when it has a fare, bright when it's free), about five cabs in six in traffic and at the cab ranks (the rest are still the code-built cab). It's a taxi like the old one: get in and press T for fares.
+- Tested: the car test (with the cab: loads, four wheels on the road, a taxi, yellow, the sign on), no errors.
+
 ### V116: leafy shrubs (November 2026)
 - **The garden shrubs and hedges are real foliage now**: each a small crown of leaf cards round a rounded volume, like the street trees' crowns, so they're full and leafy from every side, lit like leaves (light shows through from behind) and swaying a touch. They were six crossed flat cards with a dark texture: a lump up close.
 - Tested: the yard views (grass test 3/3), the start-up check; no errors.

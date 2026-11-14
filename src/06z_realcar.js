@@ -42,6 +42,8 @@ const REAL_CARS = {
     head: ['light_head'], brake: ['light_brake'], glass: /^Glass$/ },
   ace: { file: 'models/ace_11.json', base: 'compact', name: "Ace '11", lazy: true, ...ZHAB },
   fairheaven: { file: 'models/fairheaven_lt80.json', base: 'sedan', name: "Fairheaven LT '80", lazy: true, ...ZHAB },
+  // (V117) the city's cabs: the Fairheaven in cab yellow with a lit TAXI sign on the roof (a taxi: fares and all)
+  cab: { file: 'models/fairheaven_lt80.json', base: 'taxi', name: 'Cab', lazy: true, sign: true, colors: ['#f2c12e'], ...ZHAB },
   kiri: { file: 'models/kiri_86.json', base: 'sports', name: "Kiri '86", lazy: true, ...ZHAB },
   lct: { file: 'models/lct_3000.json', base: 'van', name: "LCT 3000 '95", lazy: true, ...ZHAB },
   phoenix: { file: 'models/phoenix_455.json', base: 'muscle', name: "Phoenix 455 '71", lazy: true, ...ZHAB },
@@ -209,8 +211,28 @@ const RealCar = {
       }
       m.needsUpdate = true;
     });
+    // a cab's roof sign: over the middle of the roof (the top of the model, where most of it is that high)
+    if (M.sign) {
+      tpl.updateMatrixWorld(true);
+      let top = -1e9; const pts = [], v3 = new THREE.Vector3();
+      tpl.traverse(o => { if (!o.isMesh || isWheel(o) || o.material === this.glass) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { v3.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (Math.abs(v3.x) < 0.5) { pts.push(v3.y, v3.z); if (v3.y > top) top = v3.y; } } });
+      let zs = 0, n = 0; for (let i = 0; i < pts.length; i += 2) if (pts[i] > top - 0.04) { zs += pts[i + 1]; n++; }
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.21, 0.3), this.signMat());
+      sign.name = 'taxiSign'; sign.position.set(0, top + 0.1, n ? zs / n : 0); sign.castShadow = false; sign.receiveShadow = true;
+      tpl.add(sign);
+    }
     this.tpls[key] = tpl;
     console.log('[realcar] ' + key + ' ready', JSON.stringify({ L: t.L, Wd: t.Wd, wr: t.wr, ohF: t.ohF, ohR: t.ohR, tireW: t.tireW, scale: +k.toFixed(3), turned: +G.rotation.y.toFixed(2), wheels: ctrs.filter(Boolean).length }));
+  },
+  // the TAXI sign: dark letters on a warm white panel that glows (brighter when the cab is free)
+  signMat() {
+    if (!this._signTex) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 72;
+      const g = c.getContext('2d'); g.fillStyle = '#fff1c4'; g.fillRect(0, 0, 256, 72);
+      g.fillStyle = '#16140f'; g.font = 'bold 54px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TAXI', 128, 39);
+      this._signTex = new THREE.CanvasTexture(c); this._signTex.colorSpace = THREE.SRGBColorSpace; this._signTex.anisotropy = 4;
+    }
+    return new THREE.MeshStandardMaterial({ map: this._signTex, emissive: 0xffe2a0, emissiveMap: this._signTex, emissiveIntensity: 0.6, roughness: 0.45, metalness: 0 });
   },
   // the car's own copy: its paint and lamps its own (so one can brake or be painted blue without the rest)
   attach(v) {
@@ -223,6 +245,7 @@ const RealCar = {
       const m0 = o.material, nm = m0.name || '';
       if (M.paint && M.paint[nm] !== undefined) { o.material = own(m0); R.paint.push([o.material, M.paint[nm]]); }
       else if (m0.userData.lamp) { o.material = own(m0); R[m0.userData.lamp].push(o.material); }
+      if (o.name === 'taxiSign') { o.material = own(m0); R.sign = o.material; }
     });
     R.paint = [...new Map(R.paint.map(p => [p[0].uuid, p])).values()];
     for (const a of ['head', 'brake', 'sig']) R[a] = [...new Set(R[a])];
@@ -300,12 +323,13 @@ const RealCar = {
   lights(v, force) {
     const R = v.real; if (!R) return;
     const L = v.lightState, blink = L.ind !== 0;
-    const key = L.head + '|' + L.drl + '|' + L.brake + '|' + (blink ? 1 : 0);
+    const key = L.head + '|' + L.drl + '|' + L.brake + '|' + (blink ? 1 : 0) + '|' + (L.sign || 0);
     if (!force && key === R.key) return; R.key = key;
     const hk = L.head === 2 ? 1 : L.head === 1 ? 0.45 : L.drl ? 0.12 : 0;
     const bk = L.brake === 2 ? 1 : L.brake === 1 ? 0.35 : 0;
     for (const m of R.head) m.emissiveIntensity = (m.userData.e0 || 1) * hk;
     for (const m of R.brake) m.emissiveIntensity = (m.userData.e0 || 1) * bk;
     for (const m of R.sig) m.emissiveIntensity = (m.userData.e0 || 1) * (blink ? 1 : 0);
+    if (R.sign) R.sign.emissiveIntensity = [0.35, 0.7, 1.5][L.sign || 0];
   },
 };
