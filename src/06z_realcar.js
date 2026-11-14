@@ -48,7 +48,7 @@ class GltfBitmapTextures {
 }
 
 const RealCar = {
-  tpls: {}, ok: {}, done: false, near: 60,
+  tpls: {}, ok: {}, done: false, near: 60, MAX: 6, top: new Set(),
   get ready() { return !!this.ok.solenne; },
   get failed() { return this.done && !this.ok.solenne; },
   has(k) { return !!this.ok[k]; },
@@ -203,6 +203,7 @@ const RealCar = {
     v.body.add(g);
     this.sync(v, true);
     this.lights(v, true);
+    this.rankAt = 0;   // (ranked again next frame, now it's one of the cars)
   },
   paint(v) {
     const R = v.real; if (!R) return;
@@ -212,8 +213,16 @@ const RealCar = {
   // near: the model; far: the stand-in (and its wheels)
   sync(v, force) {
     const R = v.real; if (!R) return;
+    // (at most the nearest six drawn as models at once: each is a hundred-odd draws, and a street full of them would
+    // cost more than the rest of the street; the ranking is redone a couple of times a second)
+    const now = performance.now();
+    if (!this.rankAt || now - this.rankAt > 400) {
+      this.rankAt = now; const cx = camera.position.x, cz = camera.position.z, lim = (this.near + 6) ** 2;
+      const L = Vehicles.list.filter(o => o.real).map(o => [(o.x - cx) ** 2 + (o.z - cz) ** 2, o]).filter(a => a[0] < lim).sort((a, b) => a[0] - b[0]);
+      this.top = new Set(L.slice(0, this.MAX).map(a => a[1]));
+    }
     const d2c = (v.x - camera.position.x) ** 2 + (v.z - camera.position.z) ** 2;
-    const on = v.isPlayer || v.doorT > 0 || d2c < (R.on ? this.near + 6 : this.near) ** 2;
+    const on = v.isPlayer || v.doorT > 0 || (this.top.has(v) && d2c < (R.on ? this.near + 6 : this.near) ** 2);
     if (on !== R.on || force) {
       R.on = on; R.g.visible = on;
       v.paintMesh.visible = v.trimMesh.visible = v.litMesh.visible = !on;
