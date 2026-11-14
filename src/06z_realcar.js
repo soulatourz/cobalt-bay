@@ -44,7 +44,7 @@ const REAL_CARS = {
   fairheaven: { file: 'models/fairheaven_lt80.json', base: 'sedan', name: "Fairheaven LT '80", lazy: true, ...ZHAB },
   // (V118) the patrol cruiser: the Toyama XR in black and white (the ends black, the doors and roof white, POLICE on
   // the doors), its light bar on the roof (a police car like the old one: the bar, the siren, the radio)
-  copcar: { file: 'models/toyama_xr.json', base: 'police', name: 'Cruiser', lazy: true, police: true, colors: ['#f3f3ef'], wheelNode: /^Wheel_(FL|FR|RL|RR)_/, steerOnly: /^Caliper_/,
+  copcar: { file: 'models/toyama_xr.json', base: 'police', name: 'Cruiser', lazy: true, police: true, colors: ['#f3f3ef'], rimCol: '#4d5054', wheelNode: /^Wheel_(FL|FR|RL|RR)_/, steerOnly: /^Caliper_/,
     paint: { paint: 1 }, head: ['light_head'], brake: ['light_brake'], sig: ['light_indicator_left', 'light_indicator_right'] },
   // (V117) the city's cabs: the Fairheaven in cab yellow with a lit TAXI sign on the roof (a taxi: fares and all)
   cab: { file: 'models/fairheaven_lt80.json', base: 'taxi', name: 'Cab', lazy: true, sign: true, colors: ['#f2c12e'], ...ZHAB },
@@ -206,6 +206,8 @@ const RealCar = {
         o.material = m = this.glass; o.renderOrder = 2;
       }
       if (seen.has(m)) return; seen.add(m);
+      // (plain steel wheels where the spec asks: the cruiser's, not the saloon's gold alloys)
+      if (M.rimCol && /^rim$/i.test(m.name || '')) { m.map = null; m.color.set(M.rimCol); m.metalness = Math.min(m.metalness, 0.5); m.roughness = Math.max(m.roughness, 0.45); }
       m.envMap = World.envMap; m.envMapIntensity = M.paint && M.paint[m.name] !== undefined ? 1.0 : 0.7;
       if (M.paintStrip && M.paint && M.paint[m.name] !== undefined && m.map) { m.map = null; m.userData.unmapped = true; }
       const lk = lamp(m.name || '');
