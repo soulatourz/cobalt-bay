@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V113: most ordinary traffic is the real car models (November 2026)
+- **The code-built saloons, hatchbacks and SUVs are thinned out in favour of the artist-made ones** in every district: in ordinary streets now about two in three cars are real models (the Toyama XR, Ace '11, Ridgeway, Gourami, Fairheaven, Kiri and Phoenix), with the old cars thickest in Calder Flats, the work van and box truck in the Ironworks and the docks, and the exotics in Northridge and along Sandline. Taxis, pickups, vans and work trucks are still code-built (there's no model for them yet).
+- **The welcome headline** names the Solenne GT in your garage instead of the old gift list.
+- Tested: the start-up check, the chop shop 16/16 (it still finds the cars it wants), no errors.
+
 ### V112: one message at a time (November 2026)
 - **Tips no longer land on top of headlines**: a tip waits while a headline (like the welcome "$1,000,000 in your account") is up or another tip is still being read, and comes up after. A tip already showing steps aside for a headline and comes back when it's gone. A tip that has waited more than 10 seconds is let go unseen (by then it's usually stale, like how to get in a car when you're already driving) and comes up the next time it applies. A new game used to open with three messages stacked over each other.
 - Tested: the start-up check (the first screens), no errors.

@@ -304,17 +304,20 @@ const Traffic = {
     if (ai.stuck > 1.5) { ai.rev = 1.1; ai.stuck = 0; }
   },
   // what drives (and parks) where: work vehicles in the Ironworks and docks, money in Northridge and along Sandline
+  // (V113: most of the ordinary cars are now the artist-made ones, up close: the code-built saloons and hatchbacks
+  // thinned out in their favour. Taxis, pickups, vans and work trucks are still code-built, having no model yet)
   MIX: {
-    I: { van: 33, pickup: 25, sedan: 20, compact: 12, suv: 10, tow: 3, ridgeway: 4, shvan: 8, fairheaven: 3, lct: 8 },
-    K: { van: 33, pickup: 25, sedan: 20, compact: 12, suv: 10, tow: 2, ridgeway: 4, shvan: 8, fairheaven: 3, lct: 9 },
-    D: { taxi: 20, sedan: 22, ssedan: 10, suv: 10, compact: 10, sports: 8, coupe: 7, van: 6, super: 4, hyper: 3, ombra: 2, orafo: 1, solenne: 3, goblin: 2, gourami: 5, coupeo: 3, wedge: 2, toyama: 7, ridgeway: 5, lct: 2, ace: 4, shvan: 2, moto: 4 },
-    N: { compact: 16, sedan: 18, suv: 16, coupe: 11, ssedan: 10, pickup: 8, muscle: 6, sports: 7, super: 4, hyper: 4, ombra: 2, orafo: 2, gourami: 8, solenne: 2, goblin: 2, coupeo: 2, toyama: 7, ridgeway: 8, ace: 4, kiri: 2 },
-    S: { sports: 17, muscle: 13, sedan: 16, taxi: 10, compact: 10, suv: 8, coupe: 7, super: 8, hyper: 5, ombra: 4, orafo: 3, solenne: 4, goblin: 4, gourami: 4, coupeo: 3, wedge: 2, buggy: 4, ssedan: 6, moto: 6, kiri: 4, phoenix: 4, toyama: 4, ace: 3 },
-    _: { taxi: 14, compact: 23, sedan: 27, suv: 10, muscle: 8, ssedan: 5, van: 6, pickup: 5, coupe: 2, moto: 3, tow: 1, gourami: 5, toyama: 9, shvan: 3, ace: 7, fairheaven: 5, ridgeway: 6, lct: 2, kiri: 2, phoenix: 2 },
+    I: { van: 30, pickup: 25, sedan: 8, compact: 5, suv: 4, tow: 3, ridgeway: 7, shvan: 10, fairheaven: 6, lct: 10, toyama: 4, ace: 4 },
+    K: { van: 30, pickup: 25, sedan: 8, compact: 5, suv: 4, tow: 2, ridgeway: 7, shvan: 10, fairheaven: 6, lct: 11, toyama: 4, ace: 4 },
+    D: { taxi: 20, sedan: 8, ssedan: 4, suv: 4, compact: 4, sports: 4, coupe: 3, van: 6, super: 3, hyper: 2, ombra: 2, orafo: 1, solenne: 4, goblin: 3, gourami: 10, coupeo: 4, wedge: 2, toyama: 14, ridgeway: 11, lct: 2, ace: 9, shvan: 2, kiri: 2, moto: 4 },
+    N: { compact: 5, sedan: 6, suv: 6, coupe: 5, ssedan: 4, pickup: 8, muscle: 3, sports: 3, super: 3, hyper: 3, ombra: 2, orafo: 2, gourami: 14, solenne: 3, goblin: 3, coupeo: 3, toyama: 13, ridgeway: 16, ace: 8, kiri: 3, phoenix: 2 },
+    S: { sports: 8, muscle: 6, sedan: 6, taxi: 10, compact: 4, suv: 4, coupe: 4, super: 6, hyper: 4, ombra: 4, orafo: 3, solenne: 5, goblin: 5, gourami: 7, coupeo: 4, wedge: 3, buggy: 5, ssedan: 3, moto: 6, kiri: 8, phoenix: 7, toyama: 8, ace: 6, ridgeway: 5 },
+    _: { taxi: 14, compact: 8, sedan: 9, suv: 4, muscle: 3, ssedan: 2, van: 6, pickup: 5, coupe: 2, moto: 3, tow: 1, gourami: 8, toyama: 16, shvan: 3, ace: 13, fairheaven: 8, ridgeway: 11, lct: 2, kiri: 4, phoenix: 4 },
     // Calder Flats: older, cheaper cars; the top of Northridge: the expensive ones
-    L: { compact: 27, sedan: 25, pickup: 14, van: 11, muscle: 10, suv: 8, taxi: 5, moto: 3, fairheaven: 9, shvan: 4, ace: 6, phoenix: 4, kiri: 4 },
-    R: { suv: 22, ssedan: 18, coupe: 14, super: 14, sports: 13, hyper: 9, ombra: 6, orafo: 6, solenne: 6, goblin: 5, gourami: 7, coupeo: 4, wedge: 3, sedan: 6, compact: 4, ridgeway: 8, toyama: 4 },
+    L: { compact: 10, sedan: 9, pickup: 14, van: 9, muscle: 4, suv: 4, taxi: 5, moto: 3, fairheaven: 18, shvan: 6, ace: 12, phoenix: 8, kiri: 8, toyama: 4 },
+    R: { suv: 8, ssedan: 6, coupe: 6, super: 12, sports: 6, hyper: 8, ombra: 6, orafo: 6, solenne: 9, goblin: 8, gourami: 14, coupeo: 6, wedge: 3, sedan: 2, compact: 2, ridgeway: 16, toyama: 5 },
   },
+
   // tired paint for the old cars on the poorer streets, and a few dents
   FADED: ['#9a8a78', '#8a8478', '#a89a88', '#6a6e6a', '#7a5a4a', '#5a6a7a', '#8a7a5a', '#b0a898', '#7a7a70', '#6a4a3a', '#8a9098', '#a8a090'],
   beater(v) {
