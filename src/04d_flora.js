@@ -262,6 +262,7 @@ const Flora = {
       feather: foliageMat(Tex.frond_pin, { sway: 0.006, flutter: 0.03 }),
       leaves: foliageMat(Tex.leaves, { sway: 0.004, flutter: 0.025 }),
       shrub: foliageMat(Tex.shrub, { sway: 0.0, flutter: 0.01 }),
+      shrubL: foliageMat(Tex.leaves, { sway: 0.0012, flutter: 0.01 }),
     };
     this.mats = mats;
     // atlas cells (u0, v0, u1, v1): ficus, sycamore (top row of the image), jacaranda, bougainvillea
@@ -283,7 +284,9 @@ const Flora = {
       cypress: columnGeo(R, [FICUS], 30, 0.8, 9, 3.5),
       treeWood: branchGeo(R, 4, 4.2),
       pineWood: trunkGeo(0.18, 0.08, 0.06, 0, 6, 4, 1, 8),
-      hedge: (() => { const b = new LeafBuilder(); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI; const ax = [Math.cos(a), 0, Math.sin(a)], n = [Math.sin(a), 0.4, -Math.cos(a)]; const P = (s, y) => vadd(vsc(ax, s), [0, y, 0]); b.quad(P(-0.9, 0), P(0.9, 0), P(0.9, 1.4), P(-0.9, 1.4), n, n, n, n, [0, 0.02], [1, 0.02], [1, 0.98], [0, 0.98]); } return b.build(); })(),
+      // (V116) shrubs and hedges as a small crown of leaf cards round a rounded volume, like the street trees' crowns:
+      // full and leafy from every side and lit like foliage (they were six crossed flat cards: a dark lump up close)
+      hedge: canopyGeo(mulberry32(4242), [FICUS, SYC, FICUS], 30, 0.84, 0.56, 0.84, 0.62, 0.6, false),
     };
     // where each tree goes
     const lists = { fan: [], date: [], queen: [], ficus: [], syc: [], jaca: [], pine: [], cypress: [], hedge: [] };
@@ -367,7 +370,7 @@ const Flora = {
     { const m = put(G.cypress, mats.leaves, lists.cypress, t => [t.x, B(t.x, t.z), t.z, t.rot, t.s, t.s, t.s]);
       if (m) { lists.cypress.forEach((t, i) => { t.can = m; t.ci = i; t.canS = t.s; t.canY = B(t.x, t.z); m.setColorAt(i, _col.setRGB(0.5, 0.62, 0.48)); }); m.instanceColor.needsUpdate = true; } }
     // --- hedges & shrubs (no collision, low)
-    put(G.hedge, mats.shrub, [...lists.hedge, ...(City.shrubs || [])], t => [t.x, t.y !== undefined ? t.y : B(t.x, t.z), t.z, t.rot, t.s, t.h || t.s, t.s], { shadow: high, kind: "thin" });
+    put(G.hedge, mats.shrubL, [...lists.hedge, ...(City.shrubs || [])], t => [t.x, t.y !== undefined ? t.y : B(t.x, t.z), t.z, t.rot, t.s, t.h || t.s, t.s], { shadow: high, kind: "thin" });
     // bougainvillea spilling over some walls
     if (City.bougs && City.bougs.length) {
       const g = canopyGeo(mulberry32(5), [BOUG, BOUG, JACA], 16, 1.6, 1.0, 1.6, 1.2, 1.4, true);
