@@ -46,6 +46,9 @@ const REAL_CARS = {
   // the doors), its light bar on the roof (a police car like the old one: the bar, the siren, the radio)
   copcar: { file: 'models/toyama_xr.json', base: 'police', name: 'Cruiser', lazy: true, police: true, colors: ['#f3f3ef'], rimCol: '#4d5054', wheelNode: /^Wheel_(FL|FR|RL|RR)_/, steerOnly: /^Caliper_/,
     paint: { paint: 1 }, head: ['light_head'], brake: ['light_brake'], sig: ['light_indicator_left', 'light_indicator_right'] },
+  // (V120) and the patrol SUV: the Ridgeway in the same black and white
+  copsuv: { file: 'models/generic_suv.json', base: 'psuv', name: 'Patrol Utility', lazy: true, police: true, colors: ['#f3f3ef'], wheelNode: /^Wheel_(FL|FR|RL|RR)_/,
+    paint: { paint_tinted: 1 }, head: ['light_head'], brake: ['light_brake'], glass: /^Glass$/ },
   // (V117) the city's cabs: the Fairheaven in cab yellow with a lit TAXI sign on the roof (a taxi: fares and all)
   cab: { file: 'models/fairheaven_lt80.json', base: 'taxi', name: 'Cab', lazy: true, sign: true, colors: ['#f2c12e'], ...ZHAB },
   kiri: { file: 'models/kiri_86.json', base: 'sports', name: "Kiri '86", lazy: true, ...ZHAB },
