@@ -6,6 +6,9 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V122: a real-model K-9 unit (November 2026)
+- **The K-9 units are a real model**: the Ridgeway in the police black and white with K-9 UNIT along the doors and the light bar on its roof (about five in six).
+
 ### V121: a real-model interceptor (November 2026)
 - **The interceptor that joins a chase at three stars is a real model**: the Gourami sports saloon in the police black and white, POLICE on the doors and the light bar on its roof (about five in six of them).
 - Tested: the car test 30/30 (with the interceptor), a police chase; no errors.
