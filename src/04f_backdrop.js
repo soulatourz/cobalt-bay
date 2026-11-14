@@ -89,6 +89,36 @@ const Backdrop = {
     g.computeVertexNormals();
     const tex = Tex.terrain_c;
     const m = new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: 0.95, metalness: 0 });
+    // (V103) the hills as dry Californian hillside, not a smeared texture: the ground picture at three scales (so it
+    // neither smears up close nor repeats far off), dark clumps of chaparral scrub over golden grass on the gentler
+    // slopes, bare rock with its layers showing where it's steep, and gullies darker where the scrub follows the water
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHW; varying vec3 vHN;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvHW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHN = normalize(mat3(modelMatrix) * objectNormal);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vHW; varying vec3 vHN;
+float hH(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float hV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hH(i), hH(i + vec2(1, 0)), f.x), mix(hH(i + vec2(0, 1)), hH(i + vec2(1, 1)), f.x), f.y); }`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+        {
+          float dc = length(vHW.xz - cameraPosition.xz);
+          vec3 tA = texture2D(map, vHW.xz * (1.0 / 19.0)).rgb, tB = texture2D(map, vHW.xz * (1.0 / 310.0) + 0.37).rgb;
+          float near = 1.0 - smoothstep(120.0, 600.0, dc);
+          diffuseColor.rgb *= mix(1.0, 0.6 + 0.9 * dot(tA, vec3(0.333)), 0.5 * near) * (0.78 + 0.5 * dot(tB, vec3(0.333)));
+          float slope = 1.0 - clamp(vHN.y, 0.0, 1.0);
+          float n1 = hV(vHW.xz / 16.0), n2 = hV(vHW.xz / 61.0 + 3.1), n3 = hV(vHW.xz / 240.0 + 7.7);
+          // gullies: the scrub thickens along the creases where water runs
+          float gully = smoothstep(0.62, 0.9, 1.0 - abs(hV(vHW.xz / 140.0 + 1.3) * 2.0 - 1.0));
+          float scrub = smoothstep(0.5, 0.72, n1 * 0.5 + n2 * 0.3 + n3 * 0.2 + gully * 0.25) * (1.0 - smoothstep(0.5, 0.75, slope));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.22, 0.24, 0.15) * (0.8 + 0.4 * n1), scrub * 0.66);
+          // bare rock where it's steep: grey-brown, banded along its layers
+          float rock = smoothstep(0.38, 0.62, slope + (n2 - 0.5) * 0.3);
+          vec3 rc = vec3(0.45, 0.4, 0.34) * (0.8 + 0.35 * hV(vec2(vHW.y * 0.6, (vHW.x + vHW.z) * 0.015))) * (0.85 + 0.3 * n1);
+          diffuseColor.rgb = mix(diffuseColor.rgb, rc, rock * 0.85);
+        }`);
+    };
+    m.customProgramCacheKey = () => 'hills-v103';
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     scene.add(mesh);
@@ -133,8 +163,11 @@ const Backdrop = {
     // (V64: none under the estate's terrace: the tops of a few stuck up through the floor, green pyramids in the back
     // garden, and now in the car gallery built on it)
     for (let i = trees.length - 1; i >= 0; i--) { const t = trees[i]; if (t[0] > EST.x0 - 16 && t[0] < EST.x1 + 16 && t[2] > EST.z0 - 16 && t[2] < EST.z1 + 42) trees.splice(i, 1); }
-    const tg = new THREE.OctahedronGeometry(1, 0).scale(1, 0.75, 1).translate(0, 0.5, 0);
-    const tm = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ color: 0x46502e, roughness: 0.95, flatShading: true }), trees.length);
+    // (V103) a rounded clump (a few lumps run together) instead of a faceted diamond
+    const tg = (() => { const a = new THREE.IcosahedronGeometry(0.62, 1).translate(0, 0.55, 0), b = new THREE.IcosahedronGeometry(0.5, 1).translate(0.38, 0.42, 0.18), c = new THREE.IcosahedronGeometry(0.46, 1).translate(-0.3, 0.4, -0.22);
+      const P = [], N = []; for (const x of [a, b, c]) { P.push(...x.attributes.position.array); N.push(...x.attributes.normal.array); }
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g2.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return g2.scale(1, 0.8, 1); })();
+    const tm = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ color: 0x3a4426, roughness: 0.95 }), trees.length);
     trees.forEach((t, i) => setInst(tm, i, t[0], t[1] - 0.6, t[2], hn(t[0], t[2]) * 6, t[3], t[3] * 0.8, t[3]));
     scene.add(tm);
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lights, 3));

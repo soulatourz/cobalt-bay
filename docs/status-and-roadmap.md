@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V103: the hills (November 2026)
+- **Dry Californian hillside instead of a smeared texture**: golden grass with dark clumps of chaparral scrub on the gentler slopes, thicker along the gullies where water runs, and bare grey-brown rock with its layers showing where it's steep. The ground picture is drawn at three scales, so it neither smears up close nor repeats far off.
+- **The scrub and trees on the hills** are rounded clumps instead of faceted diamonds.
+- Tested: the beach 14/14, the sky shots (the hills behind the beach by day and at sunset), the start-up check clean.
+
 ### V102: shallow water and surf (November 2026)
 - **Shallow water you can see the sand through**: sandy at the very edge, a clear light turquoise further out, deepening to the sea's own colour about 35 m out. Before, the edge was a dark teal band.
 - **Foam is lace, not a white smear**: bubbles and holes that drift with the ripples, a frothy line where each wave runs up the sand, and a broken crest that rolls in from ~25 m out and leaves a trail of foam behind it.
