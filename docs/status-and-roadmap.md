@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V104: hillside neighbourhoods (November 2026)
+- **The houses on the hills** read as neighbourhoods tucked into the folds, not white salt sprinkled over them: fewer of them, walls muted toward the hillside's colour as they'd look from miles off in the haze, darker roofs, and a tree or two in most yards half-hiding them.
+- New review test: test/citytour.mjs walks and drives through each district (by day, some at night) for looking at.
+- Tested: the tour through Northridge (before/after), the start-up check clean.
+
 ### V103: the hills (November 2026)
 - **Dry Californian hillside instead of a smeared texture**: golden grass with dark clumps of chaparral scrub on the gentler slopes, thicker along the gullies where water runs, and bare grey-brown rock with its layers showing where it's steep. The ground picture is drawn at three scales, so it neither smears up close nor repeats far off.
 - **The scrub and trees on the hills** are rounded clumps instead of faceted diamonds.

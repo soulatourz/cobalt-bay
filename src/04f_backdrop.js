@@ -47,6 +47,7 @@ function vnoise2(x, z) {
 }
 function fbm2(x, z) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 5; i++) { s += a * vnoise2(x * f, z * f); f *= 2.03; a *= 0.5; } return s / 0.97; }
 
+const _tmpC = new THREE.Color();
 const Backdrop = {
   init() {
     this.hills();
@@ -125,7 +126,8 @@ float hV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     // houses on the lower slopes, and their lights at night
     const R = mulberry32(4242);
     const houses = [], lights = [];
-    for (let k = 0; k < 9000 && houses.length < 1700; k++) {
+    // (V104: fewer, so they read as neighbourhoods tucked into the folds, not salt sprinkled over the hills)
+    for (let k = 0; k < 9000 && houses.length < 1050; k++) {
       const x = -3200 + R() * 6800, z = -3200 + R() * (SEA_Z + 3600);
       const y = hillHeight(x, z);
       if (y < 4 || y > 300) continue;
@@ -144,16 +146,19 @@ float hV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     houses.forEach((h, i) => {
       setInst(hm, i, h.x, h.y - 1, h.z, h.r, h.w, h.h, h.d);
       setInst(rm, i, h.x, h.y - 1 + h.h * 0.15, h.z, h.r, h.w * 1.02, h.h * 0.85, h.d * 1.02);
+      // (V104) seen from miles off, a white wall is a grey-beige speck in the haze, half in its own shade: muted toward
+      // the hillside's own colour, roofs dark
       const c = LA_PAINT.stucco[Math.floor(R() * LA_PAINT.stucco.length)];
-      hm.setColorAt(i, _col.set(c));
-      rm.setColorAt(i, _col.set(R() < 0.6 ? '#a04a32' : '#6a6460'));
+      hm.setColorAt(i, _col.set(c).multiplyScalar(0.62 + R() * 0.12).lerp(_tmpC.setRGB(0.55, 0.5, 0.4), 0.3));
+      rm.setColorAt(i, _col.set(R() < 0.6 ? '#7a3a28' : '#4a4644'));
     });
     hm.instanceColor.needsUpdate = rm.instanceColor.needsUpdate = true;
     hm.receiveShadow = rm.receiveShadow = true;
     scene.add(hm, rm);
-    // a scatter of dark scrub and trees on the hills
+    // a scatter of dark scrub and trees on the hills (and a tree or two in most yards, V104, half-hiding the houses)
     const trees = [];
-    for (let k = 0; k < 14000 && trees.length < 2600; k++) {
+    for (const h of houses) if (R() < 0.75) { const a = R() * TAU, r = 6 + R() * 6; const x = h.x + Math.cos(a) * r, z = h.z + Math.sin(a) * r; trees.push([x, hillHeight(x, z), z, 4 + R() * 4]); }
+    for (let k = 0; k < 16000 && trees.length < 3300; k++) {
       const x = -3200 + R() * 6800, z = -3200 + R() * (SEA_Z + 3600);
       const y = hillHeight(x, z);
       if (y < 3) continue;
