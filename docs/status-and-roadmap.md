@@ -8,6 +8,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ### V120: a real-model patrol SUV (November 2026)
 - **The patrol SUVs are a real model too**: the Ridgeway in the same black and white with POLICE on the doors and the light bar on its roof, about five in six of them. Interceptors, K-9 units, pickups and the rest are still the code-built ones.
+- Tested: the car test 28/28 (both police models black and white with the bar on the model's roof once it shows), no errors.
 
 ### V119: the cruiser on steel wheels (November 2026)
 - The police cruiser rolls on plain dark steel wheels instead of the saloon's gold alloys. Tested: the car test 26/26, no errors.
