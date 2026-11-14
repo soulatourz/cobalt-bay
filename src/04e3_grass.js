@@ -46,11 +46,11 @@ const Grass = {
         .replace('#include <common>', '#include <common>\n' + GRASS_FRAG_PARS)
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vGCol;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGCol * texture2D(tLampMap, (vGW2 - uLampRect.xy) * uLampRect.zw).rgb * uLampOnG * 1.5;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uGrDbg > 0.5) gl_FragColor = vec4(uGrDbg < 1.5 ? vGCol : uGrDbg < 2.5 ? vec3(vGAO) : uGrDbg < 3.5 ? normal * 0.5 + 0.5 : uGrDbg < 4.5 ? reflectedLight.directDiffuse + reflectedLight.directSpecular : uGrDbg < 5.5 ? reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular : uGrDbg < 6.5 ? vec3(saturate(dot(normal, directionalLights[0].direction))) : uGrDbg < 7.5 ? material.diffuseColor : directionalLights[0].color * 0.1, 1.0);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGCol * texture2D(tLampMap, (vGW2 - uLampRect.xy) * uLampRect.zw).rgb * uLampOnG * 1.5;\n#if NUM_DIR_LIGHTS > 0\ntotalEmissiveRadiance += vGCol * directionalLights[0].color * 0.12 * vGT * pow(max(0.0, -dot(normalize(vViewPosition), directionalLights[0].direction)), 3.0);\n#endif')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uGrDbg > 0.5) gl_FragColor = vec4(uGrDbg < 1.5 ? vGCol : uGrDbg < 2.5 ? vec3(vGAO) : uGrDbg < 3.5 ? normal * 0.5 + 0.5 : uGrDbg < 4.5 ? reflectedLight.directDiffuse + reflectedLight.directSpecular : reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular, 1.0);')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vGAO; reflectedLight.indirectSpecular *= vGAO; reflectedLight.directDiffuse *= mix(1.0, vGAO, 0.6);');
     };
-    mat.customProgramCacheKey = () => 'grass-2';
+    mat.customProgramCacheKey = () => 'grass-3';
     const mk = (n, wide, seed, max, order) => {
       const g = this.tile(n, wide, seed);
       g.setAttribute('aTile', new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage));
@@ -176,7 +176,7 @@ const _gDir = new THREE.Vector3();
 const GRASS_VERT_PARS = /* glsl */`
 attribute vec4 aB; attribute vec4 aR; attribute vec2 aTile;
 uniform sampler2D tGCap, tGDep, tAO; uniform mat4 uCapVP; uniform vec3 uCapY; uniform vec4 uGrassP, uAORect; uniform float uTimeGr;
-varying vec3 vGCol; varying float vGAO; varying vec2 vGW2;
+varying vec3 vGCol; varying float vGAO; varying vec2 vGW2; varying float vGT;
 float grH(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 `;
 const GRASS_VERT_MAIN = /* glsl */`
@@ -208,13 +208,16 @@ const GRASS_VERT_MAIN = /* glsl */`
   // colour: the lawn's own, darker down in the thatch, lighter and a touch yellower at the tips, each blade a little
   // different
   float v1 = grH(root * 97.0), v2 = grH(root * 41.0 + 7.0);
-  vec3 base = cap.rgb * (0.82 + 0.36 * v1) * mix(vec3(1.0), vec3(1.12, 1.05, 0.82), v2 * 0.5);
-  vGCol = base * mix(0.68, 1.18, t) * mix(vec3(1.0), vec3(1.06, 1.08, 0.9), t * t);
+  // (lit, a blade comes out a little darker than the flat lawn under it, so it starts brighter: about level with the
+  // lawn at its foot, a little lighter toward the tip)
+  vec3 base = cap.rgb * (1.12 + 0.4 * v1) * mix(vec3(1.0), vec3(1.12, 1.06, 0.8), v2 * 0.55);
+  vGCol = base * mix(0.92, 1.3, t) * mix(vec3(1.0), vec3(1.05, 1.08, 0.88), t * t);
   float aoT = texture2D(tAO, (root - uAORect.xy) * uAORect.zw).r;
-  vGAO = aoT * mix(0.55, 1.0, t);
+  vGAO = aoT * mix(0.8, 1.0, t);
+  vGT = t;
   vGW2 = root;
 `;
 const GRASS_FRAG_PARS = /* glsl */`
 uniform sampler2D tLampMap; uniform vec4 uLampRect; uniform float uLampOnG, uGrDbg;
-varying vec3 vGCol; varying float vGAO; varying vec2 vGW2;
+varying vec3 vGCol; varying float vGAO; varying vec2 vGW2; varying float vGT;
 `;
