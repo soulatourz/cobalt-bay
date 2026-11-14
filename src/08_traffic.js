@@ -307,13 +307,13 @@ const Traffic = {
   MIX: {
     I: { van: 33, pickup: 25, sedan: 20, compact: 12, suv: 10, tow: 3 },
     K: { van: 33, pickup: 25, sedan: 20, compact: 12, suv: 10, tow: 2 },
-    D: { taxi: 20, sedan: 22, ssedan: 10, suv: 10, compact: 10, sports: 8, coupe: 7, van: 6, super: 4, hyper: 3, ombra: 2, orafo: 1, solenne: 3, moto: 4 },
+    D: { taxi: 20, sedan: 22, ssedan: 10, suv: 10, compact: 10, sports: 8, coupe: 7, van: 6, super: 4, hyper: 3, ombra: 2, orafo: 1, solenne: 3, goblin: 2, gourami: 5, coupeo: 3, wedge: 2, moto: 4 },
     N: { compact: 16, sedan: 18, suv: 16, coupe: 11, ssedan: 10, pickup: 8, muscle: 6, sports: 7, super: 4, hyper: 4, ombra: 2, orafo: 2 },
-    S: { sports: 17, muscle: 13, sedan: 16, taxi: 10, compact: 10, suv: 8, coupe: 7, super: 8, hyper: 5, ombra: 4, orafo: 3, solenne: 4, ssedan: 6, moto: 6 },
+    S: { sports: 17, muscle: 13, sedan: 16, taxi: 10, compact: 10, suv: 8, coupe: 7, super: 8, hyper: 5, ombra: 4, orafo: 3, solenne: 4, goblin: 4, gourami: 4, coupeo: 3, wedge: 2, ssedan: 6, moto: 6 },
     _: { taxi: 14, compact: 23, sedan: 27, suv: 10, muscle: 8, ssedan: 5, van: 6, pickup: 5, coupe: 2, moto: 3, tow: 1 },
     // Calder Flats: older, cheaper cars; the top of Northridge: the expensive ones
     L: { compact: 27, sedan: 25, pickup: 14, van: 11, muscle: 10, suv: 8, taxi: 5, moto: 3 },
-    R: { suv: 22, ssedan: 18, coupe: 14, super: 14, sports: 13, hyper: 9, ombra: 6, orafo: 6, solenne: 6, sedan: 6, compact: 4 },
+    R: { suv: 22, ssedan: 18, coupe: 14, super: 14, sports: 13, hyper: 9, ombra: 6, orafo: 6, solenne: 6, goblin: 5, gourami: 7, coupeo: 4, wedge: 3, sedan: 6, compact: 4 },
   },
   // tired paint for the old cars on the poorer streets, and a few dents
   FADED: ['#9a8a78', '#8a8478', '#a89a88', '#6a6e6a', '#7a5a4a', '#5a6a7a', '#8a7a5a', '#b0a898', '#7a7a70', '#6a4a3a', '#8a9098', '#a8a090'],
@@ -327,7 +327,7 @@ const Traffic = {
     let tot = 0; for (const k in mix) tot += mix[k];
     let r = Math.random() * tot;
     // (the artist-made car only once its model is in, 06z_realcar.js)
-    for (const k in mix) { r -= mix[k]; if (r <= 0) return k === 'solenne' && !(typeof RealCar !== 'undefined' && RealCar.ready) ? 'super' : k; }
+    for (const k in mix) { r -= mix[k]; if (r <= 0) return VTYPES[k] && VTYPES[k].real && !(typeof RealCar !== 'undefined' && RealCar.has(k)) ? VTYPES[k].standIn : k; }
     return 'sedan';
   },
   visible(x, z, margin = 0.45) {

@@ -86,7 +86,7 @@ const Homes = {
   // V100: the Solenne GT (the artist-made car, 06z_realcar.js) delivered to the garage, once its model is in
   gift99() {
     const H = Save.d.home;
-    if (!H || !H.cars || H.gift99 || typeof RealCar === 'undefined' || !RealCar.ready) return;
+    if (!H || !H.cars || H.gift99 || typeof RealCar === 'undefined' || !RealCar.has('solenne')) return;
     const bay = this.giftBay(); if (bay < 0) return;
     H.gift99 = true;
     H.cars.push({ id: H.nextId++, type: 'solenne', color: '#8e0f1c', bay });

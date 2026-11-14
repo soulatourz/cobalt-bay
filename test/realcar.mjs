@@ -36,6 +36,27 @@ export async function realcar({ ev, shot, step }) {
   }
   await ev(([x0, z0]) => { const cb = window.__cb; for (const o of Object.values(window.__rc)) o.remove(); const T = cb.VTYPES.solenne; window.__rc = { solenne: cb.Vehicles.spawn('solenne', x0, z0 - T.mo, 0, { parked: true, color: '#8e0f1c' }) }; }, [x0, z0]);
   await step(0.5);
+  // (V108) all five artist-made cars, each on the same spot: loaded, four wheels of their own on the road, and a look
+  const keys = ['solenne', 'goblin', 'gourami', 'coupeo', 'wedge'];
+  for (const k of keys) {
+    const st = await ev(([k, x0, z0]) => {
+      const cb = window.__cb, THREE = cb.THREE; for (const o of Object.values(window.__rc)) o.remove();
+      if (!cb.RealCar.has(k)) return { k, loaded: false };
+      const T = cb.VTYPES[k], v = cb.Vehicles.spawn(k, x0, z0 - T.mo, 0, { parked: true }); window.__rc = { [k]: v };
+      v.group.updateMatrixWorld(true);
+      const w = Object.keys(v.real.w).length, mins = Object.values(v.real.w).map(([p]) => +new THREE.Box3().setFromObject(p).min.y.toFixed(2));
+      return { k, loaded: true, type: v.type, wheels: w, mins, L: T.L, Wd: T.Wd, wr: T.wr };
+    }, [k, x0, z0]);
+    ok(`${k}: its model loads, four wheels of its own on the road`, st.loaded && st.type === k && st.wheels === 4 && st.mins.every(m => Math.abs(m) < 0.08), st);
+    if (!st.loaded) continue;
+    await step(0.3);
+    for (const [name, yaw, y, d] of [['front34', 0.75, 1.3, 5.8], ['rear34', Math.PI - 0.7, 1.3, 5.8], ['side', Math.PI / 2, 1.0, 6.4]]) {
+      await ev(([k, yaw, y, d]) => { const cb = window.__cb, v = window.__rc[k], h = v.h + yaw; cb.camera.position.set(v.cx + Math.sin(h) * d, y, v.cz + Math.cos(h) * d); cb.camera.lookAt(v.cx, 0.6, v.cz); cb.camera.updateMatrixWorld(); }, [k, yaw, y, d]);
+      await shot(`five-${k}-${name}`);
+    }
+  }
+  await ev(([x0, z0]) => { const cb = window.__cb; for (const o of Object.values(window.__rc)) o.remove(); const T = cb.VTYPES.solenne; window.__rc = { solenne: cb.Vehicles.spawn('solenne', x0, z0 - T.mo, 0, { parked: true, color: '#8e0f1c' }) }; }, [x0, z0]);
+  await step(0.5);
   // far off: the stand-in again
   await ev(() => { const cb = window.__cb, v = window.__rc.solenne; cb.camera.position.set(v.cx + 70, 6, v.cz + 10); cb.camera.lookAt(v.cx, 0.6, v.cz); cb.camera.updateMatrixWorld(); cb.Player.place(v.cx + 70, v.cz + 10, 0); });
   await step(1);

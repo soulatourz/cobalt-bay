@@ -1,12 +1,31 @@
 // ============================================================
-// V99 (a trial): a real, artist-made car among the code-built ones. The Solenne GT is a published concept-car
-// model (CarConcept: model and textures by Eric Chadwick, (c) 2024 Darmstadt Graphics Group, CC BY 4.0, after a
-// public-domain model by Unity Fan; its logos taken off), loaded from models/solenne.json beside the page (the .glb in base64). The body,
-// paint, glass, cabin, lamps and wheels you see are the model's own; under it the car is a supercar fitted to the
-// model's size (its length, track, wheelbase and wheels). Within 60 m it's the model; further off, the code-built
-// stand-in, as cheap to draw as any other car. If the file can't be had (the offline copy), the car never turns up.
+// Artist-made cars among the code-built ones (V99 the first, V108 five). Each is a published model, loaded from
+// models/<name>.json beside the page (the .glb in base64); the body, paint, glass, cabin, lamps and wheels you see are
+// the model's own, and under it the car is one of ours (a supercar, a saloon, a coupe...) fitted to the model's size:
+// its length, track, wheelbase and wheels. Within 60 m it's the model; further off, the code-built stand-in, as cheap
+// to draw as any other car. If a file can't be had (the offline copy), that car comes as its stand-in instead.
+//   Solenne GT  "CarConcept", model and textures by Eric Chadwick, (c) 2024 Darmstadt Graphics Group, CC BY 4.0, after
+//               a CC0 model by Unity Fan
+//   Goblin V12  "Fictional supercar - V12 Goblin" by ollitei, CC BY 4.0
+//   Gourami     "Gourami - Luxury Saloon" by Fishboe, CC BY 4.0
+//   Coupeo      "Coupeox futuristic vehicle" by koleos3d, CC BY 4.0
+//   Wedge 77    "1970s wedge concept car" by Daniel Zhabotinsky, CC BY 4.0
+// (logos taken off, meshes simplified, geometry quantized and textures re-encoded by One-Shot Games; the wheels split
+// so each turns on its own, and the glass made cheaper to draw, here)
 // ============================================================
-VTYPES.solenne = Object.assign({}, VTYPES.super, { name: 'Solenne GT', key: 'solenne', real: 'models/solenne.json', colors: ['#8e0f1c', '#1c2c4a', '#e9e7e1', '#15161a', '#5a5f66', '#0f4a3a', '#b08a3a'] });
+const REAL_CARS = {
+  solenne: { file: 'models/car-concept.json', base: 'super', name: 'Solenne GT', wheelNode: /^Wheel(Front|Rear)[LR](Spin)?$/, steerOnly: /BrakePad/i,
+    paint: { 'Paint 1 Carmine': 1, 'Paint 2 Carmine': 0.5 }, head: ['Headlight'], brake: ['Brakelight'], sig: ['Signallight'], glass: /^Glass$/,
+    doors: { L: 'BodyDoorLColor1', R: 'BodyDoorRColor1' }, colors: ['#8e0f1c', '#1c2c4a', '#e9e7e1', '#15161a', '#5a5f66', '#0f4a3a', '#b08a3a'] },
+  goblin: { file: 'models/v12-goblin.json', base: 'hyper', name: 'Goblin V12', wheelNode: /^car_wheel_/, steerOnly: /^car_brake_/, glass: /car_glass/, flip: true },
+  gourami: { file: 'models/gourami-saloon.json', base: 'ssedan', name: 'Gourami', wheelMat: /^(Tire|SilverWheel|BlackWheel|BrakeDisc)$/, steerOnly: /^Caliper$/,
+    paint: { Paint: 1 }, head: ['material'], brake: ['RearLED'], sig: ['IndicatorLED'], glass: /^Glass$/, colors: ['#15161a', '#e9e9e6', '#43474d', '#1d2c4a', '#6b1a1d', '#c0c4c9', '#2f4a3a'] },
+  coupeo: { file: 'models/coupeox.json', base: 'coupe', name: 'Coupeo', wheelMat: /^(tiretread|rimstar)$/, paint: { carbody: 1 },
+    head: ['hlight', 'frlights'], brake: ['redlights'], sig: ['orangelamps'], glass: /^glass$/, colors: ['#e9e9e6', '#121315', '#2d5c7a', '#8c1c1f', '#a7abb0', '#e8b21e'] },
+  wedge: { file: 'models/wedge-concept-car.json', base: 'sports', name: 'Wedge 77', wheelMat: /^ZEROPR_(rim|tire)$/,
+    head: ['ZEROPR_headlights_ucb'], brake: ['ZEROPR_brake_lights'], glass: /ZEROPR_glass/ },
+};
+for (const [k, M] of Object.entries(REAL_CARS)) VTYPES[k] = Object.assign({}, VTYPES[M.base], { name: M.name, key: k, real: M.file, standIn: M.base }, M.colors ? { colors: M.colors } : {});
 
 // a model's pictures decoded straight from its own bytes (createImageBitmap on the data): the loader's usual way goes
 // through a blob: address, which a page served with a strict content policy may not be allowed to fetch
@@ -29,110 +48,155 @@ class GltfBitmapTextures {
 }
 
 const RealCar = {
-  ready: false, tpl: null, failed: false, near: 60,
+  tpls: {}, ok: {}, done: false, near: 60,
+  get ready() { return !!this.ok.solenne; },
+  get failed() { return this.done && !this.ok.solenne; },
+  has(k) { return !!this.ok[k]; },
   // the stand-in's numbers recomputed for a new size (as 05c_carphysics.js does at start)
   fitType(t) {
     t.wbase = t.L - t.ohF - t.ohR; t.b = t.fw * t.wbase; t.a = t.wbase - t.b;
     t.I = t.mass * (t.L * t.L + t.Wd * t.Wd) / 12; t.mo = (t.L / 2 - t.ohR) - t.b; t.top = estimateTop(t);
   },
-  // fetched once (started while the rest of the city loads); wait() is how long the start can afford to hold for it
-  load() { return this.p || (this.p = this._load()); },
+  // fetched once, all at once (started while the rest of the city loads); wait() is how long the start can hold for them
+  load() { return this.p || (this.p = Promise.all(Object.keys(REAL_CARS).map(k => this._load(k))).then(() => { this.done = true; })); },
   wait(ms) { return Promise.race([this.load(), new Promise(r => setTimeout(r, ms))]); },
-  async _load() {
-    if (this.ready || this.failed || typeof GLTFLoader === 'undefined') return;
+  async _load(k) {
+    if (typeof GLTFLoader === 'undefined') return;
     try {
-      const r = await fetch(VTYPES.solenne.real); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const r = await fetch(REAL_CARS[k].file); if (!r.ok) throw new Error('HTTP ' + r.status);
       // (the .glb inside JSON, in base64: what can be served beside the page)
       const j = await r.json(), bin = atob(j.glb), buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       const loader = new GLTFLoader(); loader.register(parser => new GltfBitmapTextures(parser));
       const gltf = await new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej));
-      this.prepare(gltf.scene);
-      this.ready = true;
-      if (typeof Homes !== 'undefined' && Homes.gift99) Homes.gift99();
-    } catch (e) { this.failed = true; console.warn('[realcar] not loaded:', e && e.message); }
+      this.prepare(k, gltf.scene);
+      this.ok[k] = true;
+      if (k === 'solenne' && typeof Homes !== 'undefined' && Homes.gift99) Homes.gift99();
+    } catch (e) { console.warn('[realcar] ' + k + ' not loaded:', e && e.message); }
   },
-  prepare(root) {
-    const tpl = new THREE.Group(); tpl.add(root); tpl.updateMatrixWorld(true);
-    const box = new THREE.Box3(), bb = new THREE.Box3(), c = new THREE.Vector3();
-    const wheelBox = (n) => { bb.makeEmpty(); n.traverse(o => { if (o.isMesh && !/BrakePad/i.test(o.name)) bb.expandByObject(o); }); return bb.clone(); };
-    const W = {};
-    for (const k of ['FrontL', 'FrontR', 'RearL', 'RearR']) W[k] = root.getObjectByName('Wheel' + k);
-    // which way it faces: the front wheels ahead of the back ones, along +z
-    const fz = wheelBox(W.FrontL).getCenter(c).z, rz = wheelBox(W.RearL).getCenter(c).z;
-    if (fz < rz) tpl.rotation.y = Math.PI;
-    tpl.updateMatrixWorld(true);
-    box.setFromObject(tpl);
-    const sz = box.getSize(new THREE.Vector3());
-    // (a model made at the wrong scale is brought to a car's length)
-    const k = sz.z > 3.4 && sz.z < 6.2 ? 1 : 4.6 / sz.z;
-    tpl.scale.setScalar(k); tpl.updateMatrixWorld(true); box.setFromObject(tpl);
-    const wFL = wheelBox(W.FrontL), wRL = wheelBox(W.RearL);
-    const wr = (wFL.max.y - wFL.min.y) / 2, ground = wFL.min.y;
-    const ctr = box.getCenter(new THREE.Vector3());
-    // centred on its length and width, wheels on the ground
-    tpl.position.set(-ctr.x, -ground, -ctr.z); tpl.updateMatrixWorld(true); box.setFromObject(tpl);
-    const L = box.max.z - box.min.z, fC = wheelBox(W.FrontL).getCenter(new THREE.Vector3()), rC = wheelBox(W.RearL).getCenter(new THREE.Vector3());
-    const tireW = wFL.max.x - wFL.min.x;
-    const t = VTYPES.solenne;
-    t.L = +L.toFixed(3); t.wr = +wr.toFixed(3); t.tireW = +Math.min(0.36, tireW).toFixed(3);
-    t.Wd = +(2 * (Math.abs(fC.x) + t.tireW / 2 + 0.035)).toFixed(3);
-    t.ohF = +(box.max.z - fC.z).toFixed(3); t.ohR = +(rC.z - box.min.z).toFixed(3);
-    this.fitType(t);
-    // (the stand-in rebuilt to the model's size)
-    delete CarModels.solenne; delete CarModels['solenne@far']; buildCarModel('solenne'); if (Save.d.settings.quality === 'high') buildCarModel('solenne', true);
-    // each wheel turns about its own middle: a steering pivot there, the rim, tyre and disc spinning inside it (the
-    // caliper only steers)
-    // (new, unrotated groups in the body's frame, the parts moved in keeping where they are: the model's own wheel
-    // nodes may carry turns and offsets of their own)
-    for (const [key, n] of Object.entries(W)) {
-      const wc = wheelBox(n).getCenter(new THREE.Vector3()), par = n.parent;
-      par.worldToLocal(wc);
-      const pivot = new THREE.Group(), spin = new THREE.Group(); pivot.name = 'wheel' + key; spin.name = 'spin' + key;
-      pivot.position.copy(wc); par.add(pivot); pivot.add(spin); pivot.updateMatrixWorld(true);
-      for (const ch of [...n.children]) (/BrakePad/i.test(ch.name) ? pivot : spin).attach(ch);
-      par.remove(n);
+  // a model's own geometry, as plain floats (its positions may be packed as small integers), in another frame
+  floatGeo(g, m) {
+    const out = new THREE.BufferGeometry(), src = g.index ? g.toNonIndexed() : g;
+    for (const [name, a] of Object.entries(src.attributes)) {
+      const n = a.count, s = a.itemSize, arr = new Float32Array(n * s);
+      for (let i = 0; i < n; i++) for (let c = 0; c < s; c++) arr[i * s + c] = a.getComponent ? a.getComponent(i, c) : [a.getX(i), a.getY(i), a.getZ(i), a.getW(i)][c];
+      out.setAttribute(name, new THREE.BufferAttribute(arr, s));
     }
-    // materials: the city's reflections on them; glass that's see-through without the costly transmission pass;
-    // shadow from the stand-in's hull (the model only receives)
-    const seen = new Set();
+    if (m) out.applyMatrix4(m);
+    return out;
+  },
+  prepare(key, root) {
+    const M = REAL_CARS[key], t = VTYPES[key];
+    const tpl = new THREE.Group(), G = new THREE.Group(); G.add(root); tpl.add(G); tpl.updateMatrixWorld(true);
+    const matName = (o) => (o.material && o.material.name) || '';
+    const under = (o, re) => { for (let q = o; q && q !== tpl; q = q.parent) if (re.test(q.name || '')) return true; return false; };
+    const isWheel = (o) => o.isMesh && ((M.wheelNode && under(o, M.wheelNode)) || (M.wheelMat && M.wheelMat.test(matName(o))));
+    const isTire = (o) => /tire|tyre|tread/i.test(matName(o) + ' ' + o.name);
+    // (precise: from the vertices themselves; a turned part's own bounding box, turned again, comes out too big)
+    const boxOf = (f) => { const b = new THREE.Box3(); tpl.updateMatrixWorld(true); tpl.traverse(o => { if (o.isMesh && f(o)) b.expandByObject(o, true); }); return b; };
+    const centZ = (names) => { const b = boxOf(o => names.includes(matName(o))); return b.isEmpty() ? null : b.getCenter(new THREE.Vector3()).z; };
+    // which way it lies and faces: its length along z, the headlamps ahead of the tail lamps
+    let box = boxOf(() => true), sz = box.getSize(new THREE.Vector3());
+    if (sz.x > sz.z * 1.15) { G.rotation.y = Math.PI / 2; box = boxOf(() => true); sz = box.getSize(new THREE.Vector3()); }
+    const hz = M.head ? centZ(M.head) : null, bz = M.brake ? centZ(M.brake) : null;
+    if ((hz !== null && bz !== null && hz < bz) || M.flip) { G.rotation.y += Math.PI; box = boxOf(() => true); sz = box.getSize(new THREE.Vector3()); }
+    // (a model made at the wrong scale is brought to a car's length)
+    const k = sz.z > 3.4 && sz.z < 6.2 ? 1 : (M.len || 4.6) / sz.z;
+    G.scale.setScalar(k);
+    box = boxOf(() => true);
+    let tb = boxOf(o => isWheel(o) && isTire(o)); if (tb.isEmpty()) tb = boxOf(isWheel);
+    const ctr = box.getCenter(new THREE.Vector3()), ground = tb.isEmpty() ? box.min.y : tb.min.y;
+    // centred on its length and width, wheels on the ground
+    G.position.set(-ctr.x, -ground, -ctr.z); tpl.updateMatrixWorld(true);
+    box = boxOf(() => true);
+    // the wheels: every wheel part (tyre, rim, disc), however the model groups them, cut by corner and hung on a
+    // steering pivot at that wheel's middle, with a spinning group inside it (a caliper only steers)
+    const parts = [];
+    tpl.traverse(o => { if (isWheel(o) || (M.steerOnly && o.isMesh && under(o, M.steerOnly)) || (M.steerOnly && o.isMesh && M.steerOnly.test(matName(o)))) parts.push(o); });
+    const Q = ['RearR', 'RearL', 'FrontR', 'FrontL'];     // index: (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0)
+    const cut = [[], [], [], []];
+    for (const o of parts) {
+      const g = this.floatGeo(o.geometry, o.matrixWorld), pos = g.attributes.position, n = pos.count;
+      const steer = !!M.steerOnly && (under(o, M.steerOnly) || M.steerOnly.test(matName(o)));
+      const keep = [[], [], [], []];
+      for (let i = 0; i < n; i += 3) {
+        const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3, cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+        keep[(cx > 0 ? 1 : 0) + (cz > 0 ? 2 : 0)].push(i);
+      }
+      keep.forEach((idx, q) => {
+        if (!idx.length) return;
+        const pg = new THREE.BufferGeometry();
+        for (const [name, a] of Object.entries(g.attributes)) {
+          const s = a.itemSize, arr = new Float32Array(idx.length * 3 * s);
+          idx.forEach((i, j) => { for (let v = 0; v < 3; v++) for (let c = 0; c < s; c++) arr[(j * 3 + v) * s + c] = a.array[(i + v) * s + c]; });
+          pg.setAttribute(name, new THREE.BufferAttribute(arr, s));
+        }
+        cut[q].push({ geo: pg, mat: o.material, steer, tire: isTire(o) });
+      });
+      o.parent.remove(o);
+    }
+    const ctrs = [];
+    cut.forEach((list, q) => {
+      if (!list.length) return;
+      const b = new THREE.Box3(); for (const c of list) if (c.tire) { c.geo.computeBoundingBox(); b.union(c.geo.boundingBox); }
+      if (b.isEmpty()) for (const c of list) { c.geo.computeBoundingBox(); b.union(c.geo.boundingBox); }
+      const wc = b.getCenter(new THREE.Vector3()), wsz = b.getSize(new THREE.Vector3());
+      ctrs[q] = { c: wc, r: wsz.y / 2, w: wsz.x };
+      const pivot = new THREE.Group(), spin = new THREE.Group(); pivot.name = 'wheel' + Q[q]; spin.name = 'spin' + Q[q];
+      pivot.position.copy(wc); pivot.add(spin); tpl.add(pivot);
+      for (const c of list) { c.geo.translate(-wc.x, -wc.y, -wc.z); c.geo.computeVertexNormals && !c.geo.attributes.normal && c.geo.computeVertexNormals(); (c.steer ? pivot : spin).add(new THREE.Mesh(c.geo, c.mat)); }
+    });
+    // the car's numbers from the model: length, track, wheelbase, wheels
+    const fl = ctrs[3] || ctrs[2], rl = ctrs[1] || ctrs[0];
+    if (fl && rl) {
+      t.L = +(box.max.z - box.min.z).toFixed(3); t.wr = +fl.r.toFixed(3); t.tireW = +clamp(fl.w, 0.18, 0.36).toFixed(3);
+      t.Wd = +(2 * (Math.abs(fl.c.x) + t.tireW / 2 + 0.035)).toFixed(3);
+      t.ohF = +(box.max.z - fl.c.z).toFixed(3); t.ohR = +(rl.c.z - box.min.z).toFixed(3);
+      this.fitType(t);
+    }
+    // (the stand-in rebuilt to the model's size)
+    delete CarModels[key]; delete CarModels[key + '@far']; buildCarModel(key); if (Save.d.settings.quality === 'high') buildCarModel(key, true);
+    // materials: the city's reflections on them; window glass that's see-through without the costly transmission
+    // pass; lamps that can be switched on; shadow from the stand-in's hull (the model only receives)
+    const seen = new Set(), lamp = (nm) => (M.head || []).includes(nm) ? 'head' : (M.brake || []).includes(nm) ? 'brake' : (M.sig || []).includes(nm) ? 'sig' : null;
+    const LAMP = { head: [1, 0.96, 0.88], brake: [1, 0.08, 0.04], sig: [1, 0.55, 0.1] };
     tpl.traverse(o => {
       if (!o.isMesh) return;
       o.castShadow = false; o.receiveShadow = true;
       let m = o.material;
-      if (m.name === 'Glass' || m.transmission > 0) {
+      if ((M.glass && M.glass.test(m.name || '')) || m.transmission > 0) {
         if (!this.glass) this.glass = new THREE.MeshPhysicalMaterial({ color: 0x0b0f14, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.38, envMap: World.envMap, envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide });
         o.material = m = this.glass; o.renderOrder = 2;
       }
       if (seen.has(m)) return; seen.add(m);
-      m.envMap = World.envMap; m.envMapIntensity = /Paint/.test(m.name) ? 1.0 : 0.7;
-      if (m.emissiveIntensity !== undefined) m.userData.e0 = m.emissiveIntensity;
+      m.envMap = World.envMap; m.envMapIntensity = M.paint && M.paint[m.name] !== undefined ? 1.0 : 0.7;
+      const lk = lamp(m.name || '');
+      if (lk && m.emissive) {
+        if (m.emissive.r + m.emissive.g + m.emissive.b < 0.05) { m.emissive.setRGB(...LAMP[lk]); m.userData.e0 = 2.5; } else m.userData.e0 = Math.max(1, m.emissiveIntensity || 1);
+        m.userData.lamp = lk;
+      }
       m.needsUpdate = true;
     });
-    this.tpl = tpl;
-    console.log('[realcar] ready', JSON.stringify({ L: t.L, Wd: t.Wd, wr: t.wr, ohF: t.ohF, ohR: t.ohR, tireW: t.tireW, scale: +k.toFixed(3) }));
+    this.tpls[key] = tpl;
+    console.log('[realcar] ' + key + ' ready', JSON.stringify({ L: t.L, Wd: t.Wd, wr: t.wr, ohF: t.ohF, ohR: t.ohR, tireW: t.tireW, scale: +k.toFixed(3), turned: +G.rotation.y.toFixed(2), wheels: ctrs.filter(Boolean).length }));
   },
   // the car's own copy: its paint and lamps its own (so one can brake or be painted blue without the rest)
   attach(v) {
-    if (!this.ready) return;
-    const g = this.tpl.clone(true), mats = {};
-    const own = (m) => { if (!mats[m.uuid]) { mats[m.uuid] = m.clone(); mats[m.uuid].userData.e0 = m.userData.e0; } return mats[m.uuid]; };
+    const M = REAL_CARS[v.type], tpl = this.tpls[v.type]; if (!M || !tpl) return;
+    const g = tpl.clone(true), mats = {};
+    const own = (m) => { if (!mats[m.uuid]) { mats[m.uuid] = m.clone(); mats[m.uuid].userData = Object.assign({}, m.userData); } return mats[m.uuid]; };
     const R = { g, paint: [], head: [], brake: [], sig: [], on: false, key: '' };
     g.traverse(o => {
       if (!o.isMesh) return;
-      const nm = o.material.name || '';
-      if (/^Paint 1/.test(nm)) { o.material = own(o.material); R.paint.push([o.material, 1]); }
-      else if (/^Paint 2/.test(nm)) { o.material = own(o.material); R.paint.push([o.material, 0.5]); }
-      else if (nm === 'Headlight') { o.material = own(o.material); R.head.push(o.material); }
-      else if (nm === 'Brakelight') { o.material = own(o.material); R.brake.push(o.material); }
-      else if (nm === 'Signallight') { o.material = own(o.material); R.sig.push(o.material); }
+      const m0 = o.material, nm = m0.name || '';
+      if (M.paint && M.paint[nm] !== undefined) { o.material = own(m0); R.paint.push([o.material, M.paint[nm]]); }
+      else if (m0.userData.lamp) { o.material = own(m0); R[m0.userData.lamp].push(o.material); }
     });
     R.paint = [...new Map(R.paint.map(p => [p[0].uuid, p])).values()];
     for (const a of ['head', 'brake', 'sig']) R[a] = [...new Set(R[a])];
-    R.w = {}; for (const k of ['FrontL', 'FrontR', 'RearL', 'RearR']) R.w[k] = [g.getObjectByName('wheel' + k), g.getObjectByName('spin' + k)];
-    // the driver's door: the side the stand-in's door is on (model x is to the car's left)
-    const left = (v.model.door ? v.model.door.x : 1) > 0;
-    R.door = g.getObjectByName(left ? 'BodyDoorLColor1' : 'BodyDoorRColor1'); R.doorSign = 1;
+    R.w = {}; for (const k of ['FrontL', 'FrontR', 'RearL', 'RearR']) { const p = g.getObjectByName('wheel' + k); if (p) R.w[k] = [p, g.getObjectByName('spin' + k)]; }
+    // the driver's door (where the model has one that opens): the side the stand-in's door is on (x is to the left)
+    if (M.doors) { const left = (v.model.door ? v.model.door.x : 1) > 0; R.door = g.getObjectByName(left ? M.doors.L : M.doors.R); }
     v.real = R;
     this.paint(v);
     g.visible = false;
@@ -166,9 +230,9 @@ const RealCar = {
   wheels(v) {
     const R = v.real, T = v.t;
     for (const k in R.w) {
-      const [pivot, spin] = R.w[k]; if (!pivot) continue;
-      // (the model's pivots are in its own frame, its up being its z: steer about that, spin about x)
-      pivot.rotation.z = k.startsWith('Front') ? v.delta : 0;
+      const [pivot, spin] = R.w[k]; if (!pivot || !spin) continue;
+      // (the pivots are in the car's own frame: steer about up, spin about the axle)
+      pivot.rotation.y = k.startsWith('Front') ? v.delta : 0;
       spin.rotation.x = v.wheelSpin;
     }
     Vehicles.hideWheels(v);

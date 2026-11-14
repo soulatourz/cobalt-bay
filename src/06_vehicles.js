@@ -891,7 +891,7 @@ const Vehicles = {
   },
   spawn(type, x, z, h, opts) {
     // (a car whose model couldn't be had comes as the code-built one it stands in for: 06z_realcar.js)
-    if (VTYPES[type] && VTYPES[type].real && !(typeof RealCar !== 'undefined' && RealCar.ready)) type = VTYPES[type].standIn || 'super';
+    if (VTYPES[type] && VTYPES[type].real && !(typeof RealCar !== 'undefined' && RealCar.has(type))) type = VTYPES[type].standIn || 'super';
     const v = new Vehicle(type, x, z, h, opts); if (v.t.wrecker) Tow.equip(v); return v; },
   update(dt) {
     // 120 Hz physics for stable tyres

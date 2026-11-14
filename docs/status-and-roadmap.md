@@ -6,6 +6,17 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V108: five artist-made cars (November 2026)
+- **Four more real car models join the Solenne GT**, all published under CC BY 4.0 and credited on the title screen and in assets/models/CREDITS.txt:
+  - **Goblin V12**: a fictional supercar by ollitei (drives like the code-built hypercar);
+  - **Gourami**: a luxury saloon by Fishboe (drives like the sports saloon);
+  - **Coupeo**: a futuristic coupe by koleos3d;
+  - **Wedge 77**: a 1970s wedge concept by Daniel Zhabotinsky (drives like the sports car).
+  They turn up in traffic downtown, on the Strip and in Northridge, and you can take any of them.
+- **The Solenne GT's file is now 1.8 MB instead of 14 MB** (a simplified, compressed version of the same model), so all five together load faster than the one did.
+- **One loader for any model**: it finds which way the car faces and how big it is, cuts every wheel part (tyre, rim, disc) out by corner so each wheel steers and spins on its own, swaps the window glass for a cheaper see-through material, wires up the lamps where the model has them, and sizes a driving model to its length, track, wheelbase and wheels. Sizes are now measured from the vertices themselves (a turned part's bounding box came out too big, which had set the Solenne's wheels too large and the car 15 cm off the road).
+- Tested: the car test (each of the five loads, has four wheels of its own on the road, and is looked at from the front, back and side), the start-up check clean.
+
 ### V107: lips (November 2026)
 - **The lips sit a few millimetres further back** on everyone: the base face's closed mouth pouted out like a doll's.
 - Tested: face close-ups (test/streetfaces.mjs), no shader errors.

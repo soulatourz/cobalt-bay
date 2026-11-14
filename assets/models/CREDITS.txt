@@ -1,7 +1,22 @@
-solenne.glb
-  "CarConcept" glTF sample model: model and textures by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH,
-  licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Built from a public-domain (CC0) model,
-  "Free Concept Car 004" by Unity Fan. Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
-  Changed for Cobalt Bay: the Khronos logo textures (licence plate, wheel caps, steering emblem, tyre sidewall
-  lettering) replaced with plain ones, the engine and steering emblem meshes dropped, the occlusion map halved
-  to 1024 px. In game it is the "Solenne GT".
+Car models used in Cobalt Bay (all CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The packed .glb files
+come from One-Shot Games' asset catalog (github.com/gbouslov/one-shot-games, assets/CREDITS.md), which simplified the
+meshes, quantized the geometry and re-encoded the textures as WebP; Cobalt Bay then splits each model's wheels so
+they turn, swaps its window glass for a cheaper see-through material, and sizes a driving model to it.
+
+car-concept.glb        "Car Concept" by Eric Chadwick / Darmstadt Graphics Group GmbH (c) 2024, after the CC0 model
+                       "Free Concept Car 004" by Unity Fan.
+                       https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+                       Changes: logos removed; paint flake normals removed; wheel spin groups added; wipers omitted.
+                       In game: the Solenne GT.
+v12-goblin.glb         "Fictional supercar - V12 Goblin" by ollitei.
+                       https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786
+                       Changes: display shadow and opaque coat shell removed; clearcoat converted. In game: Goblin V12.
+gourami-saloon.glb     "Gourami - Luxury Saloon" by Fishboe.
+                       https://sketchfab.com/3d-models/bf29aca039c447ab913608e3f6818875
+                       Changes: display floor removed. In game: the Gourami.
+coupeox.glb            "Coupeox futuristic vehicle" by koleos3d.
+                       https://sketchfab.com/3d-models/f4eeef5af2804647b933207303461e84
+                       Changes: mesh simplified. In game: the Coupeo.
+wedge-concept-car.glb  "1970s wedge concept car (invented design)" by Daniel Zhabotinsky.
+                       https://sketchfab.com/3d-models/669ba2899b9c4c09a495620a78ef852c
+                       In game: the Wedge 77.
