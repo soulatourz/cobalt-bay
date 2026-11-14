@@ -8,6 +8,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ### V116: leafy shrubs (November 2026)
 - **The garden shrubs and hedges are real foliage now**: each a small crown of leaf cards round a rounded volume, like the street trees' crowns, so they're full and leafy from every side, lit like leaves (light shows through from behind) and swaying a touch. They were six crossed flat cards with a dark texture: a lump up close.
+- Tested: the yard views (grass test 3/3), the start-up check; no errors.
 
 ### V115: air-conditioners and utility cabinets (November 2026)
 - **Photo-scanned air-conditioning units beside the houses**: about three houses in four have an outdoor unit on its wall bracket against the side wall (the narrower side yard, toward the back), fan facing out; in the poorer streets they're the rusted, weathered copy. Some 530 in the city.
