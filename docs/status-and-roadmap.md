@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V121: a real-model interceptor (November 2026)
+- **The interceptor that joins a chase at three stars is a real model**: the Gourami sports saloon in the police black and white, POLICE on the doors and the light bar on its roof (about five in six of them).
+- Tested: the car test 30/30 (with the interceptor), a police chase; no errors.
+
 ### V120: a real-model patrol SUV (November 2026)
 - **The patrol SUVs are a real model too**: the Ridgeway in the same black and white with POLICE on the doors and the light bar on its roof, about five in six of them. Interceptors, K-9 units, pickups and the rest are still the code-built ones.
 - Tested: the car test 28/28 (both police models black and white with the bar on the model's roof once it shows), no errors.
