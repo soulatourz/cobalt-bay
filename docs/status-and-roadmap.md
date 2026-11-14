@@ -6,6 +6,15 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V111: everyday traffic made of real car models (November 2026)
+- **Eight more artist-made vehicles, the everyday kind**, so ordinary traffic is real models up close, not just the exotics:
+  - **Toyama XR**, a compact sports saloon, and the **Ridgeway**, a coupe-style SUV (both by mk2design);
+  - **Ace '11**, a hatchback; **Fairheaven LT '80**, a boxy eighties saloon; **Kiri '86**, an eighties coupe; **Phoenix 455 '71**, a seventies muscle car; **Shvan '92**, a full-size van; and the **LCT 3000 '95**, a cab-over box truck (all invented cars by Daniel Zhabotinsky).
+  All CC BY 4.0, credited on the title screen and in assets/models/CREDITS.txt. Their textures are shrunk to WebP at 1024 px (each file went from 11-18 MB to about 2.5 MB), and the number plates, which named real states, are made plain.
+- **Where they drive**: saloons, hatchbacks and SUVs everywhere; the old saloons, coupe and muscle car most in Calder Flats; the van and the box truck in the Ironworks and the docks.
+- **They load after the start**, so the game opens no slower; until they're in, their places in traffic are filled by the code-built car each one stands in for.
+- Tested: the car test (all fourteen models load, each with four wheels of its own on the road), the start-up check clean.
+
 ### V110: the Dune Buggy (November 2026)
 - **A sixth artist-made vehicle**: "Buggy 2" by Rzyas (CC BY 4.0), an off-road dune buggy with a roll cage, big knobbly tyres and an exposed engine, on the roads along Sandline. You can take it like any car (it drives like the sports car).
 - **The six-nearest rule for the model cars now runs from the main loop**, so parked cars (which sleep and skip their own update) switch between model and stand-in too.

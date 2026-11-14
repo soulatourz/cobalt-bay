@@ -30,3 +30,18 @@ metal_trash_can.glb    "Metal Trash Can", Poly Haven (https://polyhaven.com/a/me
 offroad-buggy.glb      "Buggy 2" by Rzyas (CC BY 4.0). https://sketchfab.com/3d-models/983dc960e4c34a2688456b3c31821cd9
                        Changes (One-Shot Games): mesh simplified; quantized geometry and WebP textures. In game: the
                        Dune Buggy.
+
+Everyday cars (CC BY 4.0). Prepared for a game by Sebastian Daniel Frenz (github.com/SebastianDanielFrenz/racing_game,
+data/models/imported); here the textures shrunk to at most 1024 px and re-encoded as WebP, and the number plates
+(which named real states) made plain.
+toyama_xr.glb          "Generic Toyama XR Sedan" by mk2design.
+                       https://sketchfab.com/3d-models/generic-toyama-xr-sedan-a161542c38ac44fca3b1c283f6d986bb
+generic_suv.glb        "Lowpoly Generic SUV" by mk2design. In game: the Ridgeway.
+                       https://sketchfab.com/3d-models/lowpoly-generic-suv-edc994ad28ed438cb365c0e0389ac177
+ace_11.glb             "Ace '11 - Low Poly model" by Daniel Zhabotinsky.
+fairheaven_lt80.glb    "Fairheaven LT '80 - Low poly model" by Daniel Zhabotinsky.
+kiri_86.glb            "Kiri '86 - Low poly model" by Daniel Zhabotinsky.
+lct_3000.glb           "LCT 3000 '95 - Low poly model" by Daniel Zhabotinsky.
+phoenix_455.glb        "Phoenix 455 '71 - Low poly model" by Daniel Zhabotinsky.
+shvan_92.glb           "Shvan '92 - Low poly model" by Daniel Zhabotinsky.
+                       (all at https://sketchfab.com/DanielZhabotinsky)

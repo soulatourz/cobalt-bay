@@ -11,12 +11,20 @@
 //   Coupeo      "Coupeox futuristic vehicle" by koleos3d, CC BY 4.0
 //   Wedge 77    "1970s wedge concept car" by Daniel Zhabotinsky, CC BY 4.0
 //   Dune Buggy  "Buggy 2" by Rzyas, CC BY 4.0
+//   Toyama XR, Ridgeway   "Generic Toyama XR Sedan" and "Lowpoly Generic SUV" by mk2design, CC BY 4.0
+//   Ace '11, Fairheaven LT '80, Kiri '86, LCT 3000 '95, Phoenix 455 '71, Shvan '92: the "Low poly model" cars of those
+//               names by Daniel Zhabotinsky, CC BY 4.0 (prepared for a game by Sebastian Daniel Frenz's racing_game;
+//               textures shrunk to 1024 px WebP and the number plates made plain here)
 // (logos taken off, meshes simplified, geometry quantized and textures re-encoded by One-Shot Games; the wheels split
 // so each turns on its own, and the glass made cheaper to draw, here)
 // ============================================================
+// (the LCT 3000 is a box truck and the Shvan a van, both on the vans' chassis)
+// (Daniel Zhabotinsky's cars share one way of being built: whole wheels in the tyre material, calipers apart, and
+// the same lamp materials)
+const ZHAB = { wheelNode: /Wheel(Stock|Hubcaps)?_(FL|FR|RL|RR)/, steerOnly: /CaliperStock/, paint: { paint: 1 }, head: ['light_head'], brake: ['light_brake'], sig: ['light_indicator_left', 'light_indicator_right'] };
 const REAL_CARS = {
   solenne: { file: 'models/car-concept.json', base: 'super', name: 'Solenne GT', wheelNode: /^Wheel(Front|Rear)[LR](Spin)?$/, steerOnly: /BrakePad/i,
-    paint: { 'Paint 1 Carmine': 1, 'Paint 2 Carmine': 0.5 }, head: ['Headlight'], brake: ['Brakelight'], sig: ['Signallight'], glass: /^Glass$/,
+    paint: { 'Paint 1 Carmine': 1, 'Paint 2 Carmine': 0.5 }, paintStrip: true, head: ['Headlight'], brake: ['Brakelight'], sig: ['Signallight'], glass: /^Glass$/,
     doors: { L: 'BodyDoorLColor1', R: 'BodyDoorRColor1' }, colors: ['#8e0f1c', '#1c2c4a', '#e9e7e1', '#15161a', '#5a5f66', '#0f4a3a', '#b08a3a'] },
   goblin: { file: 'models/v12-goblin.json', base: 'hyper', name: 'Goblin V12', wheelNode: /^car_wheel_/, steerOnly: /^car_brake_/, glass: /car_glass/, flip: true },
   gourami: { file: 'models/gourami-saloon.json', base: 'ssedan', name: 'Gourami', wheelMat: /^(Tire|SilverWheel|BlackWheel|BrakeDisc)$/, steerOnly: /^Caliper$/,
@@ -26,6 +34,18 @@ const REAL_CARS = {
   wedge: { file: 'models/wedge-concept-car.json', base: 'sports', name: 'Wedge 77', wheelMat: /^ZEROPR_(rim|tire)$/,
     head: ['ZEROPR_headlights_ucb'], brake: ['ZEROPR_brake_lights'], glass: /ZEROPR_glass/ },
   buggy: { file: 'models/offroad-buggy.json', base: 'sports', name: 'Dune Buggy', wheelNode: /^1_BAN/, steerOnly: /^10_REM/ },
+  // (V111) everyday cars, loaded after the start (until they're in, their slots in traffic are filled by the code-built
+  // car each stands in for): Daniel Zhabotinsky's invented cars, and mk2design's generic saloon and SUV
+  toyama: { file: 'models/toyama_xr.json', base: 'sedan', name: 'Toyama XR', lazy: true, wheelNode: /^Wheel_(FL|FR|RL|RR)_/, steerOnly: /^Caliper_/,
+    paint: { paint: 1 }, head: ['light_head'], brake: ['light_brake'], sig: ['light_indicator_left', 'light_indicator_right'] },
+  ridgeway: { file: 'models/generic_suv.json', base: 'suv', name: 'Ridgeway', lazy: true, wheelNode: /^Wheel_(FL|FR|RL|RR)_/,
+    head: ['light_head'], brake: ['light_brake'], glass: /^Glass$/ },
+  ace: { file: 'models/ace_11.json', base: 'compact', name: "Ace '11", lazy: true, ...ZHAB },
+  fairheaven: { file: 'models/fairheaven_lt80.json', base: 'sedan', name: "Fairheaven LT '80", lazy: true, ...ZHAB },
+  kiri: { file: 'models/kiri_86.json', base: 'sports', name: "Kiri '86", lazy: true, ...ZHAB },
+  lct: { file: 'models/lct_3000.json', base: 'van', name: "LCT 3000 '95", lazy: true, ...ZHAB },
+  phoenix: { file: 'models/phoenix_455.json', base: 'muscle', name: "Phoenix 455 '71", lazy: true, ...ZHAB },
+  shvan: { file: 'models/shvan_92.json', base: 'van', name: "Shvan '92", lazy: true, ...ZHAB },
 };
 for (const [k, M] of Object.entries(REAL_CARS)) VTYPES[k] = Object.assign({}, VTYPES[M.base], { name: M.name, key: k, real: M.file, standIn: M.base }, M.colors ? { colors: M.colors } : {});
 
@@ -60,7 +80,14 @@ const RealCar = {
     t.I = t.mass * (t.L * t.L + t.Wd * t.Wd) / 12; t.mo = (t.L / 2 - t.ohR) - t.b; t.top = estimateTop(t);
   },
   // fetched once, all at once (started while the rest of the city loads); wait() is how long the start can hold for them
-  load() { return this.p || (this.p = Promise.all(Object.keys(REAL_CARS).map(k => this._load(k))).then(() => { this.done = true; })); },
+  load() {
+    if (this.p) return this.p;
+    const core = Object.keys(REAL_CARS).filter(k => !REAL_CARS[k].lazy), lazy = Object.keys(REAL_CARS).filter(k => REAL_CARS[k].lazy);
+    this.p = Promise.all(core.map(k => this._load(k))).then(() => { this.done = true; });
+    // (the everyday ones after: the start doesn't wait for them)
+    this.pl = this.p.then(() => Promise.all(lazy.map(k => this._load(k)))).then(() => { this.lazyDone = true; });
+    return this.p;
+  },
   wait(ms) { return Promise.race([this.load(), new Promise(r => setTimeout(r, ms))]); },
   async _load(k) {
     if (typeof GLTFLoader === 'undefined') return;
@@ -172,6 +199,7 @@ const RealCar = {
       }
       if (seen.has(m)) return; seen.add(m);
       m.envMap = World.envMap; m.envMapIntensity = M.paint && M.paint[m.name] !== undefined ? 1.0 : 0.7;
+      if (M.paintStrip && M.paint && M.paint[m.name] !== undefined && m.map) { m.map = null; m.userData.unmapped = true; }
       const lk = lamp(m.name || '');
       if (lk && m.emissive) {
         if (m.emissive.r + m.emissive.g + m.emissive.b < 0.05) { m.emissive.setRGB(...LAMP[lk]); m.userData.e0 = 2.5; } else m.userData.e0 = Math.max(1, m.emissiveIntensity || 1);
@@ -210,7 +238,7 @@ const RealCar = {
   paint(v) {
     const R = v.real; if (!R) return;
     const col = new THREE.Color(v.color);
-    for (const [m, k] of R.paint) { m.color.copy(col).multiplyScalar(k); if (m.map) m.map = null; m.needsUpdate = true; }
+    for (const [m, k] of R.paint) { if (m.map && !m.userData.unmapped) continue; m.color.copy(col).multiplyScalar(k); m.needsUpdate = true; }
   },
   // every frame (from the main loop): a couple of times a second, which of them are the nearest six, and each one
   // switched to match (a parked car asleep doesn't run its own update, so it's done for them all from here)
