@@ -204,6 +204,8 @@ function waterMaterial(col, deep, scale, shore) {
     sh.uniforms.uDeep = { value: C(deep) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvWw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw; uniform float uTimeWt; uniform vec3 uDeep;')
+      // (V101) far off, the ripples' reflections blur together (a hair rougher), so they don't flash as white scraps
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.16, smoothstep(60.0, 500.0, length(vWw.xz - cameraPosition.xz)));')
       .replace('#include <normal_fragment_maps>', `
         vec2 wq = vWw.xz * ${(1 / scale).toFixed(4)};
         vec3 n1 = texture2D(normalMap, wq + vec2(uTimeWt * 0.012, uTimeWt * 0.007)).xyz * 2.0 - 1.0;
@@ -219,14 +221,26 @@ function waterMaterial(col, deep, scale, shore) {
         float sz = ${SHORE_Z.toFixed(1)};
         if (vWw.x < ${JX0.toFixed(1)}) {
           float dz = vWw.z - sz;
-          diffuseColor.rgb = mix(vec3(0.16, 0.36, 0.34), diffuseColor.rgb, smoothstep(0.0, 34.0, dz));
+          // (V101) shallow water you can see the sand through: sandy at the very edge, then a clear light turquoise,
+          // deepening to the sea's own colour by ~35 m out
+          diffuseColor.rgb = mix(vec3(0.17, 0.46, 0.44), diffuseColor.rgb, smoothstep(4.0, 36.0, dz));
+          diffuseColor.rgb = mix(vec3(0.42, 0.42, 0.33), diffuseColor.rgb, smoothstep(0.0, 4.5, dz));
           float wave = sin(uTimeWt * 0.7 + vWw.x * 0.045) * 0.9;
-          float foam = smoothstep(2.8, 0.0, abs(dz - 0.8 - wave)) * (0.55 + 0.45 * sin(vWw.x * 0.9 + uTimeWt * 1.3));
-          foam += smoothstep(1.2, 0.0, abs(dz - 9.0 - wave * 2.0)) * 0.35 * smoothstep(0.4, 0.7, sin(vWw.x * 0.11 - uTimeWt * 0.4));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92), clamp(foam, 0.0, 1.0));
+          // foam as lace, not a white smear: bubbles and holes from the ripples' own pattern, drifting with them;
+          // a frothy line where the wave runs up, a broken crest further out as each wave breaks and rolls in
+          float lace = texture2D(normalMap, vWw.xz * 0.09 + vec2(uTimeWt * 0.021, -uTimeWt * 0.013)).x * 0.6
+                     + texture2D(normalMap, vWw.xz * 0.31 + vec2(-uTimeWt * 0.034, uTimeWt * 0.02)).y * 0.4;
+          float run = smoothstep(2.2, 0.0, abs(dz - 0.8 - wave)) * (0.6 + 0.4 * sin(vWw.x * 0.9 + uTimeWt * 1.3));
+          float ph = fract(uTimeWt * 0.085 + sin(vWw.x * 0.013) * 0.15);
+          float crestZ = mix(26.0, 2.0, ph);
+          float crest = smoothstep(2.4, 0.0, abs(dz - crestZ)) * smoothstep(0.0, 0.25, ph) * (1.0 - smoothstep(0.75, 1.0, ph)) * smoothstep(0.25, 0.7, sin(vWw.x * 0.07 + 1.3) * 0.5 + 0.5 + 0.3);
+          float trail = smoothstep(9.0, 0.0, dz - crestZ) * step(crestZ, dz) * smoothstep(0.0, 0.4, ph) * 0.45;
+          float foam = max(run, max(crest, trail * smoothstep(0.55, 0.75, lace)));
+          foam *= smoothstep(0.32, 0.6, lace + foam * 0.25);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.92, 0.92), clamp(foam, 0.0, 1.0) * 0.92);
         }` : ''}`);
   };
-  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '');
+  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '') + '2';
   return m;
 }
 function makeMaterials() {

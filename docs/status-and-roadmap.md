@@ -6,6 +6,12 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V102: shallow water and surf (November 2026)
+- **Shallow water you can see the sand through**: sandy at the very edge, a clear light turquoise further out, deepening to the sea's own colour about 35 m out. Before, the edge was a dark teal band.
+- **Foam is lace, not a white smear**: bubbles and holes that drift with the ripples, a frothy line where each wave runs up the sand, and a broken crest that rolls in from ~25 m out and leaves a trail of foam behind it.
+- **Far-off ripples** blur together a little, so they no longer flash as white scraps on the open sea; **far-off clouds** lose their fine wear (it only came out as grain at that range) and soften.
+- Tested: the beach 14/14, the sky shots; no shader errors.
+
 ### V101: soft clouds, real sand (November 2026)
 - **Clouds** are now marched through as soft volumes instead of being hit as hard shells. Edges are see-through and wispy, middles solid; each bit is lit by how much cloud lies between it and the sun, so the sunward side is bright and the far side and the belly fall into grey-blue shade. They also come in fields and gaps tens of kilometres across instead of an even sprinkle. Before, they looked like stacked paper cut-outs.
 - **The beach** is the colour of real dry sand (warm buff, not near-white), with grains up close, scuffs and footprints where people walk, wind ripples that wander, darker wet sand at the water, and a line of dried weed and shells at the high-water mark.

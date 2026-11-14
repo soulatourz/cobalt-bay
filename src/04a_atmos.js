@@ -244,14 +244,14 @@ void main(){
     float base = uCloudP.w, H = 850.0;
     float t0 = max((base - cameraPosition.y) / el, 0.0), t1 = min((base + H - cameraPosition.y) / el, t0 + 9000.0);
     float span = (t1 - t0) * sqrt(max(1.0 - el * el, 0.0));
-    int n = int(clamp(span / 170.0, 6.0, 30.0));
+    int n = int(clamp(span / 150.0, 6.0, 36.0));
     float dt = (t1 - t0) / float(n);
     float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 sunD = normalize(vec3(uSunDir.x, max(uSunDir.y, 0.06), uSunDir.z));
     vec3 under = mix(hz, uZen, 0.35) * 0.55;
     vec3 top = uSunCol * 0.74 + uHaze * 0.42;
     float T = 1.0, tFirst = -1.0; vec3 acc = vec3(0.0);
-    for (int i = 0; i < 30; i++) {
+    for (int i = 0; i < 36; i++) {
       if (i >= n) break;
       float tt = t0 + (float(i) + jit) * dt;
       vec3 p = cameraPosition + d * tt;
@@ -259,7 +259,10 @@ void main(){
       float c = sqrt(cloudCov(p.xz)) - hh - 0.03;
       if (c + 0.09 <= 0.0) continue;
       float ero = texture2D(uCloudTex, p.xz * (1.0 / 1700.0) + vec2(p.y * (1.0 / 2600.0), -p.y * (1.0 / 3100.0)) + uCloudP.yz * (1.0 / 1700.0)).r;
-      float den = clamp((c + (ero - 0.5) * 0.18) * 3.5, 0.0, 1.0);
+      // (far off, where a step is hundreds of metres, the fine wear would only come out as grain: it fades, and the
+      // edges soften)
+      float farK = smoothstep(1500.0, 6000.0, tt);
+      float den = clamp((c + (ero - 0.5) * 0.18 * (1.0 - farK)) * mix(3.5, 2.2, farK), 0.0, 1.0);
       if (den <= 0.0) continue;
       if (tFirst < 0.0) tFirst = tt;
       vec3 pl = p + sunD * 190.0, pl2 = p + sunD * 480.0;
