@@ -40,6 +40,16 @@ export async function grassview({ ev, shot, step }) {
     await look(best.x, best.z, 0.55, best.tx, best.tz, 0.05);
     await shot('yard-low');
     if (process.env.GRDBG) {
+      const key = () => ev(() => { const cb = window.__cb, p = cb.renderer.properties.get(cb.Grass.mat); return p && p.currentProgram ? p.currentProgram.cacheKey : null; });
+      const k1 = await key();
+      await ev(() => { window.__cb.Grass.mat.needsUpdate = true; });
+      await step(0.3); await shot('yard-low-recompiled');
+      const k2 = await key();
+      const a = (k1 || '').split(','), b = (k2 || '').split(',');
+      const diff = []; for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) diff.push([i, (a[i] || '').slice(0, 60), (b[i] || '').slice(0, 60)]);
+      console.log('KEYDIFF', JSON.stringify({ n1: a.length, n2: b.length, diff: diff.slice(0, 20) }));
+    }
+    if (process.env.GRDBG) {
       for (const m of [4, 5]) { await ev((m) => { window.__cb.Grass.U.uGrDbg.value = m; }, m); await step(0.2); await shot('yard-low-dbg' + m); }
       await ev(() => { const G = window.__cb.Grass; G.U.uGrDbg.value = 0; G.near.receiveShadow = G.far.receiveShadow = false; G.mat.needsUpdate = true; });
       await step(0.3); await shot('yard-low-noshadow');
