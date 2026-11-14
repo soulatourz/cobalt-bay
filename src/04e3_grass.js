@@ -28,7 +28,10 @@ const Grass = {
       tAO: World.groundUniforms.tAO, uAORect: World.groundUniforms.uAORect,
       tLampMap: World.groundUniforms.tLampMap, uLampRect: World.groundUniforms.uLampRect, uLampOnG: World.groundUniforms.uLampOnG,
     };
-    const mat = this.mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0, side: THREE.DoubleSide });
+    // (the blades leave the depth buffer alone: the screen-space occlusion would take every blade for a deep crevice
+    // and blacken it. So they're drawn after everything else, the farthest squares first, testing depth but not
+    // writing it, and each pixel of a blade gets the occlusion of the ground behind it)
+    const mat = this.mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0, side: THREE.DoubleSide, depthWrite: false });
     mat.onBeforeCompile = (sh) => {
       Atmos.inject(sh, mat);
       Object.assign(sh.uniforms, this.U);
@@ -44,34 +47,37 @@ const Grass = {
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vGAO; reflectedLight.indirectSpecular *= vGAO; reflectedLight.directDiffuse *= mix(1.0, vGAO, 0.6);');
     };
     mat.customProgramCacheKey = () => 'grass-1';
-    const mk = (n, wide, seed, max) => {
+    const mk = (n, wide, seed, max, order) => {
       const g = this.tile(n, wide, seed);
       g.setAttribute('aTile', new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage));
       g.instanceCount = 0;
       const m = new THREE.Mesh(g, mat);
       m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false;
-      m.renderOrder = -1; m.name = 'grass';
+      m.renderOrder = order; m.name = 'grass';
       scene.add(m);
       return m;
     };
     const area = r => Math.ceil(Math.PI * (r + 1.5) ** 2) + 16;
-    this.near = mk(hi ? 120 : 80, 1, 11, area(this.R0));
-    this.far = mk(hi ? 30 : 22, 2.4, 23, area(this.R));
+    this.near = mk(hi ? 320 : 200, 1, 11, area(this.R0), 41);
+    this.far = mk(hi ? 90 : 60, 2.4, 23, area(this.R), 40);
+    this.bins = []; for (let i = 0; i <= Math.ceil(this.R) + 2; i++) this.bins.push([]);
     this.on = true;
   },
   // one square metre of blades: 5 points each (two pairs up the stem, the tip); aB: where in the square, how far up
   // the blade, which edge; aR: which way it faces, how tall, how far it leans, whether it grows where the lawn is thin
   tile(n, wide, seed) {
-    const R = mulberry32(seed), B = new Float32Array(n * 20), Rn = new Float32Array(n * 20), idx = [];
-    const pts = [[0, -1], [0, 1], [0.45, -1], [0.45, 1], [1, 0]];
+    // (far off a blade is a single triangle)
+    const pts = wide > 1 ? [[0, -1], [0, 1], [1, 0]] : [[0, -1], [0, 1], [0.45, -1], [0.45, 1], [1, 0]], np = pts.length;
+    const R = mulberry32(seed), B = new Float32Array(n * np * 4), Rn = new Float32Array(n * np * 4), idx = [];
     for (let i = 0; i < n; i++) {
       const x = R(), z = R(), a = R() * Math.PI * 2, h = R(), lean = R(), keep = R();
-      pts.forEach(([t, s], k) => { B.set([x, z, t, s + (wide > 1 ? 4 : 0)], (i * 5 + k) * 4); Rn.set([a, h, lean, keep], (i * 5 + k) * 4); });
-      const o = i * 5;
-      idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4);
+      pts.forEach(([t, s], k) => { B.set([x, z, t, s + (wide > 1 ? 4 : 0)], (i * np + k) * 4); Rn.set([a, h, lean, keep], (i * np + k) * 4); });
+      const o = i * np;
+      if (np === 3) idx.push(o, o + 1, o + 2);
+      else idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4);
     }
     const g = new THREE.InstancedBufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 15), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * np * 3), 3));
     g.setAttribute('aB', new THREE.BufferAttribute(B, 4));
     g.setAttribute('aR', new THREE.BufferAttribute(Rn, 4));
     g.setIndex(idx);
@@ -138,13 +144,23 @@ void main(){
     const n = this.near.geometry.attributes.aTile, f = this.far.geometry.attributes.aTile;
     const na = n.array, fa = f.array, nmax = na.length / 2, fmax = fa.length / 2;
     let ni = 0, fi = 0;
+    const bins = this.bins, nb = bins.length;
+    for (const b of bins) b.length = 0;
     const x0 = Math.floor(p.x - R), x1 = Math.floor(p.x + R), z0 = Math.floor(p.z - R), z1 = Math.floor(p.z + R);
     for (let z = z0; z <= z1 && R > 0; z++) for (let x = x0; x <= x1; x++) {
       const dx = x + 0.5 - p.x, dz = z + 0.5 - p.z, d = Math.hypot(dx, dz);
       if (d > R + 0.8) continue;
       if (d > 2.5 && (dx * fx + dz * fz) < -0.75 - d * 0.1) continue;
-      if (d < R0 + 0.7) { if (ni < nmax) { na[ni * 2] = x; na[ni * 2 + 1] = z; ni++; } }
-      if (d > R0 - 0.7) { if (fi < fmax) { fa[fi * 2] = x; fa[fi * 2 + 1] = z; fi++; } }
+      bins[Math.min(nb - 1, Math.floor(d))].push(x, z, d);
+    }
+    // (farthest first, so nearer blades paint over farther ones)
+    for (let k = nb - 1; k >= 0; k--) {
+      const b = bins[k];
+      for (let i = 0; i < b.length; i += 3) {
+        const x = b[i], z = b[i + 1], d = b[i + 2];
+        if (d < R0 + 0.7 && ni < nmax) { na[ni * 2] = x; na[ni * 2 + 1] = z; ni++; }
+        if (d > R0 - 0.7 && fi < fmax) { fa[fi * 2] = x; fa[fi * 2 + 1] = z; fi++; }
+      }
     }
     this.near.geometry.instanceCount = ni; this.far.geometry.instanceCount = fi;
     n.clearUpdateRanges(); f.clearUpdateRanges();
@@ -176,8 +192,8 @@ const GRASS_VERT_MAIN = /* glsl */`
   float grow = step(aR.w, dens * mine);
   float fadeR = 1.0 - smoothstep(uGrassP.x * 0.7, uGrassP.x, dist);
   float t = aB.z, sd = aB.w - (wide ? 4.0 : 0.0);
-  float H = mix(0.05, 0.115, aR.y) * (0.65 + 0.35 * cap.a) * fadeR * grow;
-  float w = (wide ? 0.0085 : 0.0055) * mix(1.0, 1.9, smoothstep(uGrassP.z, uGrassP.x, dist)) * (1.0 - t * 0.92);
+  float H = mix(0.045, 0.1, aR.y * aR.y) * (0.65 + 0.35 * cap.a) * fadeR * grow;
+  float w = (wide ? 0.009 : 0.0045) * mix(1.0, 1.9, smoothstep(uGrassP.z, uGrassP.x, dist)) * (1.0 - t * (wide ? 1.0 : 0.92));
   vec2 dir = vec2(cos(aR.x), sin(aR.x));
   vec2 acr = vec2(-dir.y, dir.x);
   float wind = sin(uTimeGr * 1.6 + root.x * 0.31 + root.y * 0.23) * 0.6 + sin(uTimeGr * 3.3 + root.x * 1.7 - root.y * 1.1) * 0.4;
@@ -189,7 +205,7 @@ const GRASS_VERT_MAIN = /* glsl */`
   // different
   float v1 = grH(root * 97.0), v2 = grH(root * 41.0 + 7.0);
   vec3 base = cap.rgb * (0.82 + 0.36 * v1) * mix(vec3(1.0), vec3(1.12, 1.05, 0.82), v2 * 0.5);
-  vGCol = base * mix(0.5, 1.22, t) * mix(vec3(1.0), vec3(1.06, 1.08, 0.9), t * t);
+  vGCol = base * mix(0.68, 1.18, t) * mix(vec3(1.0), vec3(1.06, 1.08, 0.9), t * t);
   float aoT = texture2D(tAO, (root - uAORect.xy) * uAORect.zw).r;
   vGAO = aoT * mix(0.55, 1.0, t);
   vGW2 = root;
