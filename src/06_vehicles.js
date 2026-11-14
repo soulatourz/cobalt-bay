@@ -894,6 +894,7 @@ const Vehicles = {
     // (V118: a patrol car is mostly the real-model cruiser once it's in)
     if (type === 'police' && !(opts && opts.exactType) && typeof RealCar !== 'undefined' && RealCar.has('copcar') && Math.random() < 0.85) type = 'copcar';
     else if (type === 'psuv' && !(opts && opts.exactType) && typeof RealCar !== 'undefined' && RealCar.has('copsuv') && Math.random() < 0.85) type = 'copsuv';
+    else if (type === 'interceptor' && !(opts && opts.exactType) && typeof RealCar !== 'undefined' && RealCar.has('copfast') && Math.random() < 0.85) type = 'copfast';
     // (a car whose model couldn't be had comes as the code-built one it stands in for: 06z_realcar.js)
     if (VTYPES[type] && VTYPES[type].real && !(typeof RealCar !== 'undefined' && RealCar.has(type))) type = VTYPES[type].standIn || 'super';
     const v = new Vehicle(type, x, z, h, opts); if (v.t.wrecker) Tow.equip(v); return v; },

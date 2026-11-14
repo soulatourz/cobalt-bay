@@ -49,6 +49,9 @@ const REAL_CARS = {
   // (V120) and the patrol SUV: the Ridgeway in the same black and white
   copsuv: { file: 'models/generic_suv.json', base: 'psuv', name: 'Patrol Utility', lazy: true, police: true, colors: ['#f3f3ef'], wheelNode: /^Wheel_(FL|FR|RL|RR)_/,
     paint: { paint_tinted: 1 }, head: ['light_head'], brake: ['light_brake'], glass: /^Glass$/ },
+  // (V121) the interceptor (the fast one that joins a chase at three stars): the Gourami in black and white
+  copfast: { file: 'models/gourami-saloon.json', base: 'interceptor', name: 'Interceptor', lazy: true, police: true, colors: ['#f3f3ef'], wheelMat: /^(Tire|SilverWheel|BlackWheel|BrakeDisc)$/, steerOnly: /^Caliper$/,
+    paint: { Paint: 1 }, head: ['material'], brake: ['RearLED'], sig: ['IndicatorLED'], glass: /^Glass$/ },
   // (V117) the city's cabs: the Fairheaven in cab yellow with a lit TAXI sign on the roof (a taxi: fares and all)
   cab: { file: 'models/fairheaven_lt80.json', base: 'taxi', name: 'Cab', lazy: true, sign: true, colors: ['#f2c12e'], ...ZHAB },
   kiri: { file: 'models/kiri_86.json', base: 'sports', name: "Kiri '86", lazy: true, ...ZHAB },

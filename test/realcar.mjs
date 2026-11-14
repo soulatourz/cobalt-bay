@@ -37,7 +37,7 @@ export async function realcar({ ev, shot, step }) {
   await ev(([x0, z0]) => { const cb = window.__cb; for (const o of Object.values(window.__rc)) o.remove(); const T = cb.VTYPES.solenne; window.__rc = { solenne: cb.Vehicles.spawn('solenne', x0, z0 - T.mo, 0, { parked: true, color: '#8e0f1c' }) }; }, [x0, z0]);
   await step(0.5);
   // (V108) all five artist-made cars, each on the same spot: loaded, four wheels of their own on the road, and a look
-  const keys = ['solenne', 'goblin', 'gourami', 'coupeo', 'wedge', 'buggy', 'toyama', 'ridgeway', 'ace', 'fairheaven', 'kiri', 'lct', 'phoenix', 'shvan', 'cab', 'copcar', 'copsuv'];
+  const keys = ['solenne', 'goblin', 'gourami', 'coupeo', 'wedge', 'buggy', 'toyama', 'ridgeway', 'ace', 'fairheaven', 'kiri', 'lct', 'phoenix', 'shvan', 'cab', 'copcar', 'copsuv', 'copfast'];
   for (let i = 0; i < 60 && !(await ev(() => window.__cb.RealCar.pl && window.__cb.RealCar.lazyDone)); i++) await step(0.5);
   for (const k of keys) {
     const st = await ev(([k, x0, z0]) => {
@@ -52,11 +52,11 @@ export async function realcar({ ev, shot, step }) {
     if (!st.loaded) continue;
     if (k === 'cab') ok('the cab is a taxi (fares and all), in cab yellow, with its TAXI sign on the roof', st.sign && st.taxi && /^#f2c12e$/i.test(st.col), st);
     await step(0.3);
-    if (k === 'copcar' || k === 'copsuv') {
+    if (k === 'copcar' || k === 'copsuv' || k === 'copfast') {
       // (the bar goes up onto the model's roof once the model shows: read after a moment)
       const pb = await ev((k) => { const v = window.__rc[k]; return { on: v.real.on, bar: v.real.bars ? v.real.bars.filter(B => B.b.kind === 'roof').map(B => +B.grp.position.y.toFixed(2)) : null }; }, k);
       Object.assign(st, pb);
-      ok((k === 'copsuv' ? 'the patrol SUV' : 'the cruiser') + ' is a police car in black and white, its light bar on the model roof', st.police && st.tones && st.on && st.bar && st.bar.length === 1 && Math.abs(st.bar[0] - st.roof) < 0.05, st);
+      ok((k === 'copsuv' ? 'the patrol SUV' : k === 'copfast' ? 'the interceptor' : 'the cruiser') + ' is a police car in black and white, its light bar on the model roof', st.police && st.tones && st.on && st.bar && st.bar.length === 1 && Math.abs(st.bar[0] - st.roof) < 0.05, st);
     }
     for (const [name, yaw, y, d] of [['front34', 0.75, 1.3, 5.8], ['rear34', Math.PI - 0.7, 1.3, 5.8], ['side', Math.PI / 2, 1.0, 6.4]]) {
       await ev(([k, yaw, y, d]) => { const cb = window.__cb, v = window.__rc[k], h = v.h + yaw; cb.camera.position.set(v.cx + Math.sin(h) * d, y, v.cz + Math.cos(h) * d); cb.camera.lookAt(v.cx, 0.6, v.cz); cb.camera.updateMatrixWorld(); }, [k, yaw, y, d]);
