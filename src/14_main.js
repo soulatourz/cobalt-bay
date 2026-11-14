@@ -357,7 +357,7 @@ const Game = {
     Save.giftNote = false; Save.bankNote = false; Save.carsNote = null;
     setTimeout(() => {
       if (gift) {
-        HUD.big('$1,000,000 in your account', 'And at home: a helicopter on the pad, a battle tank, an armored IFV and two new exotics in the garage', 'good');
+        HUD.big('$1,000,000 in your account', 'And at home: a helicopter on the pad, and a garage full of cars, the Solenne GT among them', 'good');
         HUD.bigT = 6;
         Audio.cash && Audio.cash();
       } else if (bank) {
