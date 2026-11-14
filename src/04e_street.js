@@ -464,6 +464,8 @@ const Street = {
       m.castShadow = true; m.frustumCulled = false;
       Inst.small[kind] = m; scene.add(m); Cull.chunk(m, 'small');
     }
+    // (V109: close up, the photo-scanned hydrants and trash cans take their place, 04e2_realprop.js)
+    if (typeof RealProp !== 'undefined') RealProp.initNear();
   },
 };
 // geometry with vertex colours as one PBRBuilder chunk
@@ -529,6 +531,7 @@ function breakLamp(lamp, vx, vz) {
 }
 function breakSmall(s, vx, vz, vy = 4) {
   if (!s.alive) return;
+  if (typeof RealProp !== 'undefined') RealProp.t = 0;   // (the close-up model hands back to the flying one at once)
   s.alive = false; s.col.dead = true;
   s.vx = vx * 0.8 + rand(-1, 1); s.vz = vz * 0.8 + rand(-1, 1); s.vy = vy; s.y = 0; s.spin = rand(-8, 8); s.t = 0;
   Broken.small.push(s);

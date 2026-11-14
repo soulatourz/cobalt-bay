@@ -20,3 +20,9 @@ coupeox.glb            "Coupeox futuristic vehicle" by koleos3d.
 wedge-concept-car.glb  "1970s wedge concept car (invented design)" by Daniel Zhabotinsky.
                        https://sketchfab.com/3d-models/669ba2899b9c4c09a495620a78ef852c
                        In game: the Wedge 77.
+
+Street furniture (CC0 1.0, public domain; credited with thanks):
+fire_hydrant.glb       "Fire Hydrant" by Gonçalo Felício, Poly Haven (https://polyhaven.com/a/fire_hydrant)
+metal_trash_can.glb    "Metal Trash Can", Poly Haven (https://polyhaven.com/a/metal_trash_can)
+                       Both packed into GLB by One-Shot Games; here the clean copy only, the hydrant's chain and the
+                       can's lid left out.

@@ -3030,3 +3030,4 @@ export { realcar } from './realcar.mjs';
 export { skyview } from './skyview.mjs';
 export { citytour } from './citytour.mjs';
 export { shelfview } from './shelfview.mjs';
+export { propview } from './propview.mjs';

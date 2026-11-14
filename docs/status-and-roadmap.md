@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V109: real hydrants and trash cans (November 2026)
+- **The fire hydrants and trash cans on the sidewalks are photo-scanned models** (Poly Haven, public domain) wherever you're close enough to see them: within 45 m, up to 48 of each, the code-built one hidden under each. Past that, the code-built ones (a dozen pixels tall by then) stay, so the city's 1,500 of them cost no more than before. Knock one flying and it hands back to the code-built one at once.
+- **The Gourami saloon** now also turns up in Northridge and on ordinary streets everywhere, and the Solenne, Goblin and Coupeo in Northridge.
+- Tested: the street furniture (test/propview.mjs: the models load at a real size; close by, each is drawn as the model with the code-built one hidden) 3/3; the start-up check clean.
+
 ### V108: five artist-made cars (November 2026)
 - **Four more real car models join the Solenne GT**, all published under CC BY 4.0 and credited on the title screen and in assets/models/CREDITS.txt:
   - **Goblin V12**: a fictional supercar by ollitei (drives like the code-built hypercar);
