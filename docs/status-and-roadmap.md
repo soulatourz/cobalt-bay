@@ -6,6 +6,9 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V119: the cruiser on steel wheels (November 2026)
+- The police cruiser rolls on plain dark steel wheels instead of the saloon's gold alloys. Tested: the car test 26/26, no errors.
+
 ### V118: a real-model police cruiser (November 2026)
 - **Most patrol cars are a real model now**: the Toyama XR saloon in black and white (the front and rear ends black, the doors and roof white, POLICE in black along the doors, reading the right way on both sides), its LED light bar sitting on the model's roof, flashing and wailing as before. About five patrol cars in six; the SUVs, interceptors, K-9 units and the rest are still the code-built ones.
 - The two tones and the lettering are worked out in the paint from each point's place on the car, so the edges are crisp whatever the model's triangles.
