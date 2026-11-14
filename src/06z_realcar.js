@@ -49,6 +49,9 @@ const REAL_CARS = {
   // (V120) and the patrol SUV: the Ridgeway in the same black and white
   copsuv: { file: 'models/generic_suv.json', base: 'psuv', name: 'Patrol Utility', lazy: true, police: true, colors: ['#f3f3ef'], wheelNode: /^Wheel_(FL|FR|RL|RR)_/,
     paint: { paint_tinted: 1 }, head: ['light_head'], brake: ['light_brake'], glass: /^Glass$/ },
+  // (V122) the K-9 unit: the Ridgeway in black and white, K-9 UNIT on the doors
+  copk9: { file: 'models/generic_suv.json', base: 'k9', name: 'K-9 Unit', lazy: true, police: true, text: 'K-9 UNIT', colors: ['#f3f3ef'], wheelNode: /^Wheel_(FL|FR|RL|RR)_/,
+    paint: { paint_tinted: 1 }, head: ['light_head'], brake: ['light_brake'], glass: /^Glass$/ },
   // (V121) the interceptor (the fast one that joins a chase at three stars): the Gourami in black and white
   copfast: { file: 'models/gourami-saloon.json', base: 'interceptor', name: 'Interceptor', lazy: true, police: true, colors: ['#f3f3ef'], wheelMat: /^(Tire|SilverWheel|BlackWheel|BrakeDisc)$/, steerOnly: /^Caliper$/,
     paint: { Paint: 1 }, head: ['material'], brake: ['RearLED'], sig: ['IndicatorLED'], glass: /^Glass$/ },
@@ -258,14 +261,17 @@ const RealCar = {
   },
   // a police car's paint: black at the ends, white in the middle, POLICE in black along each side's doors (read
   // front to back on the right side, back to front on the left, as you'd read it standing beside the car)
-  policePaint(m, P) {
-    if (!this._polTex) {
+  policePaint(m, P, text = 'POLICE') {
+    const T = this._polTex || (this._polTex = {});
+    if (!T[text]) {
       const c = document.createElement('canvas'); c.width = 512; c.height = 84;
       const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = 'bold 76px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.save(); g.scale(1.25, 1); g.fillText('POLICE', 256 / 1.25, 46); g.restore();
-      this._polTex = new THREE.CanvasTexture(c); this._polTex.anisotropy = 4;
+      // (as wide as the panel allows: a longer word squeezed a little)
+      const sx = Math.min(1.25, 470 / g.measureText(text).width);
+      g.save(); g.scale(sx, 1); g.fillText(text, 256 / sx, 46); g.restore();
+      T[text] = new THREE.CanvasTexture(c); T[text].anisotropy = 4;
     }
-    const U = { uPz: { value: P.pz }, uPl: { value: P.pl }, uPs: { value: P.side }, tPol: { value: this._polTex } };
+    const U = { uPz: { value: P.pz }, uPl: { value: P.pl }, uPs: { value: P.side }, tPol: { value: T[text] } };
     m.onBeforeCompile = sh => {
       Atmos.inject(sh, m);
       Object.assign(sh.uniforms, U);
@@ -311,7 +317,7 @@ const RealCar = {
       if (o.name === 'taxiSign') { o.material = own(m0); R.sign = o.material; }
     });
     R.paint = [...new Map(R.paint.map(p => [p[0].uuid, p])).values()];
-    if (M.police && tpl.userData.police) for (const [m] of R.paint) this.policePaint(m, tpl.userData.police);
+    if (M.police && tpl.userData.police) for (const [m] of R.paint) this.policePaint(m, tpl.userData.police, M.text);
     // (the light bar the stand-in put on: on the model's roof while the model shows; the push-bar lamps, which the
     // model has no bar for, only on the stand-in)
     if (tpl.userData.roof && v.barGroups) R.bars = v.barGroups.map(([grp, b]) => ({ grp, b, home: grp.position.clone() }));
