@@ -37,7 +37,9 @@ export async function highway({ ev, shot, step }) {
   // ===== 0. the viaduct is there =====
   const lay = await ev(() => {
     const cb = window.__cb, H = window.__cbHwy, D = H.Decks;
-    return { on: H.HWY_TEST, pieces: D.pieces.length, piers: D.piers.length, slabs: cb.City.slabs.filter(s => s.deck !== undefined).length,
+    // (the test viaduct's own: since V66 the freeway's decks, piers and slabs are in the same lists)
+    const mine = new Set(D.pieces.filter(p => p.run === 'test').map(p => p.id));
+    return { on: H.HWY_TEST, pieces: mine.size, piers: D.piers.filter(q => mine.has(q.piece)).length, slabs: cb.City.slabs.filter(s => s.deck !== undefined && mine.has(s.deck)).length,
       span: H.deckAt(-401, 670, 9.1), underIsGround: !isFinite(H.deckAt(-401, 670, 0.15)), ground: cb.groundHeight(-401, 670), ramp: +H.deckAt(-401, 535, 9).toFixed(3) };
   });
   ok('the test viaduct is laid out: two ramps and a span, eight pier pairs, walkable, the road 9 m up and nothing felt at the ground under it', lay.on && lay.pieces === 3 && lay.piers === 8 && lay.slabs === 3 && lay.span === 9 && lay.underIsGround && Math.abs(lay.ramp - 4.575) < 0.01, lay);
