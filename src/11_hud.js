@@ -7,7 +7,7 @@ const MAP_X0 = -440, MAP_Z0 = -300, MAP_W = Math.ceil(W + 280 - MAP_X0), MAP_H =
 const PORTRAITS = { Dee: 'P1', Juno: 'P2', Ivo: 'P3', Hollis: 'P4', Sal: 'P5', 'Desk sergeant': 'P6', Recruiter: 'P7', Armorer: 'P8', Medic: 'P9' };
 const _hv = new THREE.Vector3();
 const HUD = {
-  cashShown: 0, toastsEl: null, subQueue: [], subT: 0, bigT: 0, hintT: 0, promptText: '', districtName: '', shopOpen: false,
+  cashShown: 0, toastsEl: null, subQueue: [], subT: 0, bigT: 0, hintT: 0, hintQ: [], promptText: '', districtName: '', shopOpen: false,
   timerVal: null, gps: null, gpsT: 0, gpsKey: '', mmZoom: 0.85,
   init() {
     // the title art behind the title (the night shot when the city wakes up after dark)
@@ -682,6 +682,8 @@ const HUD = {
   },
   big(title, sub, kind = '') {
     this.log('head', title + (sub ? ' · ' + sub : ''));
+    // (a tip still up steps aside for the headline, and comes back after it)
+    if (this.hintT > 0 && this.hintCur) { this.hintQ.unshift([this.hintCur[0], this.hintCur[1], performance.now()]); this.hintT = 0; this.el.hint.hidden = true; }
     const b = this.el.big;
     b.hidden = false;
     b.className = 'big ' + kind;
@@ -768,11 +770,17 @@ const HUD = {
   },
   hint(key, text) {
     if (Save.d.hints[key] || Save.d.settings.tips === false) return;
+    // (V112) one thing at a time in the middle of the screen: a tip waits while a headline is up or another tip is
+    // still being read, and comes up after (they used to land on top of each other, the first thing a new game showed)
+    if (this.bigT > 0 || this.hintT > 0.6) { if (!this.hintQ.some(h => h[0] === key)) this.hintQ.push([key, text, performance.now()]); return; }
+    this.showHint(key, text);
+  },
+  showHint(key, text) {
     Save.d.hints[key] = 1;
     this.log('tip', text);
     this.el.hint.hidden = false;
     this.el.hint.textContent = text;
-    this.hintT = 7;
+    this.hintT = 7; this.hintCur = [key, text];
   },
   radio(name) {
     this.el.radio.hidden = false;
@@ -848,6 +856,12 @@ const HUD = {
     if (this.bigT > 0) { this.bigT -= dt; if (this.bigT <= 0) e.big.hidden = true; }
     const quiet = this.syncQuiet();
     if (this.hintT > 0 && !quiet) { this.hintT -= dt; if (this.hintT <= 0) e.hint.hidden = true; }
+    if (this.hintQ.length && this.hintT <= 0 && this.bigT <= 0 && !quiet) {
+      // (a tip that waited more than 10 s is likely stale by now, how to get in a car when you're already driving: it's
+      // let go, unseen, and comes up again the next time it applies)
+      const [k, t, t0] = this.hintQ.shift();
+      if (Save.d.settings.tips !== false && (!t0 || performance.now() - t0 < 10000)) this.showHint(k, t);
+    }
     // once the first job is done: where the map and the menu are (only when no other tip is up)
     else if (this.hintT <= 0 && !quiet && !Save.d.hints.menus && Save.d.story >= 1 && Player.vehicle && !Missions.active) this.hint('menus', IS_TOUCH ? 'Tap Map for the city map: tap a place to set a waypoint and follow the line. Pause has the settings and a log of everything said.' : 'Press M for the city map: click a place to set a waypoint and follow the line. Esc pauses, with the settings, controls and a log of everything said.');
     e.arrest.hidden = Police.arrest <= 0.02;

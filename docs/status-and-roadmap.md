@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V112: one message at a time (November 2026)
+- **Tips no longer land on top of headlines**: a tip waits while a headline (like the welcome "$1,000,000 in your account") is up or another tip is still being read, and comes up after. A tip already showing steps aside for a headline and comes back when it's gone. A tip that has waited more than 10 seconds is let go unseen (by then it's usually stale, like how to get in a car when you're already driving) and comes up the next time it applies. A new game used to open with three messages stacked over each other.
+- Tested: the start-up check (the first screens), no errors.
+
 ### V111: everyday traffic made of real car models (November 2026)
 - **Eight more artist-made vehicles, the everyday kind**, so ordinary traffic is real models up close, not just the exotics:
   - **Toyama XR**, a compact sports saloon, and the **Ridgeway**, a coupe-style SUV (both by mk2design);
