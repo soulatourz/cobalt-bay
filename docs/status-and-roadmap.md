@@ -8,9 +8,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ### V115: air-conditioners and utility cabinets (November 2026)
 - **Photo-scanned air-conditioning units beside the houses**: about three houses in four have an outdoor unit on its wall bracket against the side wall (the narrower side yard, toward the back), fan facing out; in the poorer streets they're the rusted, weathered copy. Some 530 in the city.
+- **And on the apartment walls**: under a few of the upper floors' windows (about one window in eleven in the poorer streets, one in seventeen in most, one in forty where the money is), each on its bracket a little under the sill, fan out. Some 3,400. Apartments, Spanish-style, brick, painted, deco and mid-century walls only, never offices or towers.
 - **Utility cabinets on the sidewalks**: about one block in two has a grey-green street cabinet a few metres from a corner, on the grass strip by the curb in the residential streets and against the inside edge of the sidewalk elsewhere. Some 250.
-- Both are Poly Haven models (CC0), packed by One-Shot Games: drawn as the model within 45 m (the nearest 48 of each), a plain box further off. They're solid: you and cars stop against them (they don't get knocked flying like a hydrant). Same places every time.
-- Tested: the street furniture test 7/7 (the new ones placed, loaded and drawn close by as the model), the start-up check, a city tour; no errors.
+- Both are Poly Haven models (CC0), packed by One-Shot Games: drawn as the model within 45 m (the nearest 48 of each, 72 air-conditioners), a plain box further off. They're solid: you and cars stop against them (they don't get knocked flying like a hydrant). Same places every time.
+- Tested: the street furniture test 7/7 (the new ones placed, loaded and drawn close by as the model, and on the apartment walls), the start-up check, a city tour; no errors.
 
 ### V114: grass with blades, and garage mods on model cars (November 2026)
 - **Lawns grow real blades near the camera**: front yards, verges, parks and the estate's lawns have individual blades of grass round you (a dense patch at your feet, a thinner ring of wider blades out to about 20 m that fades away), swaying in the wind, darker down in the thatch and lighter at the tips, lit by the sun, the shadows and the street lamps at night. They follow the painted lawn exactly (mowing stripes, clover, dry and bare patches grow fewer), and none grow on paths, driveways, pools, courts or under buildings. On the low quality setting the patch is smaller and thinner.

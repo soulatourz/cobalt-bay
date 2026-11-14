@@ -20,7 +20,9 @@ export async function propview({ ev, shot, step }) {
     }
   }
   // an apartment wall with air-conditioners under its windows, from across the street
-  const wa = await ev(() => { const cb = window.__cb; const ws = cb.City.small.filter(q => q.wall && (q.kind === 'ac' || q.kind === 'acOld')).sort((a, b) => Math.hypot(a.x - 700, a.z - 700) - Math.hypot(b.x - 700, b.z - 700)); const s = ws[0]; if (!s) return null; const nx = Math.sin(s.rot), nz = Math.cos(s.rot); const cx = s.x + nx * 14 + nz * 4, cz = s.z + nz * 14 - nx * 4; cb.Player.place(cx, cz, 0); const c = cb.camera; c.position.set(cx, cb.groundHeight(cx, cz) + 1.7, cz); c.lookAt(s.x, s.base + 0.5, s.z); c.updateMatrixWorld(); return { x: +s.x.toFixed(1), z: +s.z.toFixed(1), y: +s.base.toFixed(2), n: ws.length }; });
+  const wa = await ev(() => { const cb = window.__cb; const all = cb.City.small.filter(q => q.wall && (q.kind === 'ac' || q.kind === 'acOld'));
+    // (one low on a wall that faces a street: the camera out in the road, across from it)
+    const ws = all.filter(q => q.base < 9 && cb.onRoad(q.x + Math.sin(q.rot) * 13, q.z + Math.cos(q.rot) * 13)).sort((a, b) => Math.hypot(a.x - 700, a.z - 700) - Math.hypot(b.x - 700, b.z - 700)); const s = ws[0]; if (!s) return null; const nx = Math.sin(s.rot), nz = Math.cos(s.rot); const cx = s.x + nx * 13 + nz * 5, cz = s.z + nz * 13 - nx * 5; cb.Player.place(cx, cz, 0); const c = cb.camera; c.position.set(cx, cb.groundHeight(cx, cz) + 1.7, cz); c.lookAt(s.x, s.base + 0.5, s.z); c.updateMatrixWorld(); return { x: +s.x.toFixed(1), z: +s.z.toFixed(1), y: +s.base.toFixed(2), n: all.length }; });
   if (wa) { await step(1.5); await shot('ac-on-wall'); ok('air-conditioners hang on the apartment walls', wa.y > 2 && wa.n > 300, wa); }
   await ev(() => { const h = document.getElementById('hud'); if (h) h.style.display = ''; });
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
