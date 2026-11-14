@@ -37,7 +37,7 @@ export async function realcar({ ev, shot, step }) {
   await ev(([x0, z0]) => { const cb = window.__cb; for (const o of Object.values(window.__rc)) o.remove(); const T = cb.VTYPES.solenne; window.__rc = { solenne: cb.Vehicles.spawn('solenne', x0, z0 - T.mo, 0, { parked: true, color: '#8e0f1c' }) }; }, [x0, z0]);
   await step(0.5);
   // (V108) all five artist-made cars, each on the same spot: loaded, four wheels of their own on the road, and a look
-  const keys = ['solenne', 'goblin', 'gourami', 'coupeo', 'wedge'];
+  const keys = ['solenne', 'goblin', 'gourami', 'coupeo', 'wedge', 'buggy'];
   for (const k of keys) {
     const st = await ev(([k, x0, z0]) => {
       const cb = window.__cb, THREE = cb.THREE; for (const o of Object.values(window.__rc)) o.remove();

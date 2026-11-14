@@ -10,6 +10,7 @@
 //   Gourami     "Gourami - Luxury Saloon" by Fishboe, CC BY 4.0
 //   Coupeo      "Coupeox futuristic vehicle" by koleos3d, CC BY 4.0
 //   Wedge 77    "1970s wedge concept car" by Daniel Zhabotinsky, CC BY 4.0
+//   Dune Buggy  "Buggy 2" by Rzyas, CC BY 4.0
 // (logos taken off, meshes simplified, geometry quantized and textures re-encoded by One-Shot Games; the wheels split
 // so each turns on its own, and the glass made cheaper to draw, here)
 // ============================================================
@@ -24,6 +25,7 @@ const REAL_CARS = {
     head: ['hlight', 'frlights'], brake: ['redlights'], sig: ['orangelamps'], glass: /^glass$/, colors: ['#e9e9e6', '#121315', '#2d5c7a', '#8c1c1f', '#a7abb0', '#e8b21e'] },
   wedge: { file: 'models/wedge-concept-car.json', base: 'sports', name: 'Wedge 77', wheelMat: /^ZEROPR_(rim|tire)$/,
     head: ['ZEROPR_headlights_ucb'], brake: ['ZEROPR_brake_lights'], glass: /ZEROPR_glass/ },
+  buggy: { file: 'models/offroad-buggy.json', base: 'sports', name: 'Dune Buggy', wheelNode: /^1_BAN/, steerOnly: /^10_REM/ },
 };
 for (const [k, M] of Object.entries(REAL_CARS)) VTYPES[k] = Object.assign({}, VTYPES[M.base], { name: M.name, key: k, real: M.file, standIn: M.base }, M.colors ? { colors: M.colors } : {});
 
@@ -210,17 +212,22 @@ const RealCar = {
     const col = new THREE.Color(v.color);
     for (const [m, k] of R.paint) { m.color.copy(col).multiplyScalar(k); if (m.map) m.map = null; m.needsUpdate = true; }
   },
+  // every frame (from the main loop): a couple of times a second, which of them are the nearest six, and each one
+  // switched to match (a parked car asleep doesn't run its own update, so it's done for them all from here)
+  tick() {
+    const now = performance.now();
+    if (this.rankAt && now - this.rankAt < 400) return;
+    this.rankAt = now; const cx = camera.position.x, cz = camera.position.z, lim = (this.near + 6) ** 2;
+    const all = Vehicles.list.filter(o => o.real);
+    const L = all.map(o => [(o.x - cx) ** 2 + (o.z - cz) ** 2, o]).filter(a => a[0] < lim).sort((a, b) => a[0] - b[0]);
+    this.top = new Set(L.slice(0, this.MAX).map(a => a[1]));
+    for (const o of all) this.sync(o);
+  },
   // near: the model; far: the stand-in (and its wheels)
   sync(v, force) {
     const R = v.real; if (!R) return;
     // (at most the nearest six drawn as models at once: each is a hundred-odd draws, and a street full of them would
     // cost more than the rest of the street; the ranking is redone a couple of times a second)
-    const now = performance.now();
-    if (!this.rankAt || now - this.rankAt > 400) {
-      this.rankAt = now; const cx = camera.position.x, cz = camera.position.z, lim = (this.near + 6) ** 2;
-      const L = Vehicles.list.filter(o => o.real).map(o => [(o.x - cx) ** 2 + (o.z - cz) ** 2, o]).filter(a => a[0] < lim).sort((a, b) => a[0] - b[0]);
-      this.top = new Set(L.slice(0, this.MAX).map(a => a[1]));
-    }
     const d2c = (v.x - camera.position.x) ** 2 + (v.z - camera.position.z) ** 2;
     const on = v.isPlayer || v.doorT > 0 || (this.top.has(v) && d2c < (R.on ? this.near + 6 : this.near) ** 2);
     if (on !== R.on || force) {

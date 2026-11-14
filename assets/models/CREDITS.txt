@@ -26,3 +26,7 @@ fire_hydrant.glb       "Fire Hydrant" by Gonçalo Felício, Poly Haven (https://
 metal_trash_can.glb    "Metal Trash Can", Poly Haven (https://polyhaven.com/a/metal_trash_can)
                        Both packed into GLB by One-Shot Games; here the clean copy only, the hydrant's chain and the
                        can's lid left out.
+
+offroad-buggy.glb      "Buggy 2" by Rzyas (CC BY 4.0). https://sketchfab.com/3d-models/983dc960e4c34a2688456b3c31821cd9
+                       Changes (One-Shot Games): mesh simplified; quantized geometry and WebP textures. In game: the
+                       Dune Buggy.

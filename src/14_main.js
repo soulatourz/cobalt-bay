@@ -958,6 +958,7 @@ const Game = {
     Bonfire.update(dt);
     Swimwear.update(dt);
     RealProp.update(dt);
+    RealCar.tick();
     Fetch.update(dt);
     Emergency.update(dt);
     Camps.update(dt);

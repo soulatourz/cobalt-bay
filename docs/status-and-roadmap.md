@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V110: the Dune Buggy (November 2026)
+- **A sixth artist-made vehicle**: "Buggy 2" by Rzyas (CC BY 4.0), an off-road dune buggy with a roll cage, big knobbly tyres and an exposed engine, on the roads along Sandline. You can take it like any car (it drives like the sports car).
+- **The six-nearest rule for the model cars now runs from the main loop**, so parked cars (which sleep and skip their own update) switch between model and stand-in too.
+- Tested: the car test 12/12 (all six load, four wheels of their own on the road), no errors.
+
 ### V109: real hydrants and trash cans (November 2026)
 - **The fire hydrants and trash cans on the sidewalks are photo-scanned models** (Poly Haven, public domain) wherever you're close enough to see them: within 45 m, up to 48 of each, the code-built one hidden under each. Past that, the code-built ones (a dozen pixels tall by then) stay, so the city's 1,500 of them cost no more than before. Knock one flying and it hands back to the code-built one at once.
 - **The Gourami saloon** now also turns up in Northridge and on ordinary streets everywhere, and the Solenne, Goblin and Coupeo in Northridge.
