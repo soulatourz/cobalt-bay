@@ -463,7 +463,7 @@ const Street = {
       const list = City.small.filter(s => s.kind === kind);
       const m = new THREE.InstancedMesh(smallGeo[kind], pbrLite(), Math.max(1, list.length));
       list.forEach((s, i) => {
-        s.i = i; s.mesh = m; s.base = groundBase(s.x, s.z);
+        s.i = i; s.mesh = m; s.base = s.y !== undefined ? s.y : groundBase(s.x, s.z);
         setInst(m, i, s.x, s.base, s.z, s.rot);
         if (kind === 'cart') m.setColorAt(i, cartCols[(s.tint || 0) % 3]);
       });

@@ -18,7 +18,7 @@ const REAL_PROPS = {
   ubox: { file: 'models/utility_box_02.json', keep: /^utility_box_02$/ },
 };
 const RealProp = {
-  geo: {}, mats: {}, files: {},
+  geo: {}, mats: {}, files: {}, walls: [],
   load() { return this.p || (this.p = Promise.all(Object.keys(REAL_PROPS).map(k => this._load(k)))); },
   wait(ms) { return Promise.race([this.load(), new Promise(r => setTimeout(r, ms))]); },
   async _load(k) {
@@ -119,15 +119,32 @@ const RealProp = {
       else { x = edge === 2 ? b.x0 + inset : b.x1 - inset; z = fromEnd ? b.z1 - off : b.z0 + off; rot = edge === 2 ? (resi ? -Math.PI / 2 : Math.PI / 2) : (resi ? Math.PI / 2 : -Math.PI / 2); }
       if (clear(x, z, 0.47, 0.23, rot, null)) put('ubox', x, z, rot);
     }
-    this.placedN = out.length;
+    // on the apartment walls: under a few of the upper floors' windows (more in the poorer streets, few where the
+    // money is), on its bracket a little under the sill, fan out
+    let nw = 0;
+    for (const w of this.walls) {
+      const p = w.wealth === 0 ? 0.09 : w.wealth >= 2 ? 0.025 : 0.06;
+      const len = Math.hypot(w.bx - w.ax, w.bz - w.az), dx = (w.bx - w.ax) / len, dz = (w.bz - w.az) / len, rot = Math.atan2(w.nx, w.nz);
+      for (let fi = w.gH > 0 ? 0 : 1; fi < w.nFl; fi++) for (let bi = 0; bi < w.nb; bi++) {
+        if (R() > p) continue;
+        const sillY = w.gH + (fi + w.sill) * w.fh, yb = sillY - 0.16 - this.SIZE.ac[1];
+        if (yb < w.y0 + 0.4 || sillY > w.y1 - 0.3) continue;
+        const u = (bi + 0.5 + (R() - 0.5) * 0.3) * w.bW;
+        const s = { x: w.ax + dx * u + w.nx * 0.21, z: w.az + dz * u + w.nz * 0.21, y: yb, kind: w.wealth === 0 ? 'acOld' : 'ac', rot, alive: true, t: 0, fixed: true, wall: true };
+        City.small.push(s); out.push(s); nw++;
+      }
+    }
+    this.placedN = out.length; this.wallN = nw; this.walls = [];
   },
   // close up: an instanced copy of each model, filled every quarter second with the nearest standing ones
   CAP: 48, R: 45, near: {}, shown: {}, t: 0,
+  // (the air-conditioners come many to a street once they're on the apartment walls too)
+  cap(k) { return k === 'ac' || k === 'acOld' ? 72 : this.CAP; },
   initNear() {
     for (const k of Object.keys(REAL_PROPS)) {
       if (!this.geo[k] || !Inst.small || !Inst.small[k]) continue;
       for (const m of this.mats[k]) { m.envMap = World.envMap; m.needsUpdate = true; }
-      const im = new THREE.InstancedMesh(this.geo[k], this.mats[k], this.CAP);
+      const im = new THREE.InstancedMesh(this.geo[k], this.mats[k], this.cap(k));
       im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
       scene.add(im); this.near[k] = im; this.shown[k] = new Set();
     }
@@ -141,7 +158,7 @@ const RealProp = {
         if (s.kind !== k || s.alive === false) continue;
         const d2 = (s.x - cx) ** 2 + (s.z - cz) ** 2; if (d2 < R2) want.push([d2, s]);
       }
-      want.sort((a, b) => a[0] - b[0]); if (want.length > this.CAP) want.length = this.CAP;
+      want.sort((a, b) => a[0] - b[0]); if (want.length > this.cap(k)) want.length = this.cap(k);
       const now = new Set(want.map(w => w[1])), was = this.shown[k];
       // the code-built one hidden under each model shown; back again when it isn't (unless it's been knocked flying)
       for (const s of was) if (!now.has(s) && s.alive !== false) setInst(s.mesh, s.i, s.x, s.base, s.z, s.rot);

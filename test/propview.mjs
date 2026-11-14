@@ -6,8 +6,8 @@ export async function propview({ ev, shot, step }) {
   await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.hour = 11; cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.say = () => {}; cb.HUD.toast = () => {}; const h = document.getElementById('hud'); if (h) h.style.display = 'none'; });
   const st = await ev(() => { const cb = window.__cb, R = cb.RealProp; return { hydrant: !!R.geo.hydrant, bin: !!R.geo.bin, nH: cb.City.small.filter(s => s.kind === 'hydrant').length, nB: cb.City.small.filter(s => s.kind === 'bin').length, hH: R.geo.hydrant ? +(R.geo.hydrant.boundingBox.max.y).toFixed(2) : 0, hB: R.geo.bin ? +(R.geo.bin.boundingBox.max.y).toFixed(2) : 0 }; });
   ok('the hydrant and trash can models load, at a real size', st.hydrant && st.bin && st.hH > 0.5 && st.hH < 1.2 && st.hB > 0.6 && st.hB < 1.3, st);
-  const pl = await ev(() => { const cb = window.__cb, R = cb.RealProp, n = k => cb.City.small.filter(s => s.kind === k).length; return { placed: R.placedN, ac: n('ac'), acOld: n('acOld'), ubox: n('ubox'), geo: ['ac', 'acOld', 'ubox'].map(k => !!R.geo[k]) }; });
-  ok('air-conditioners by the houses and utility cabinets on the sidewalks are placed, and their models load', pl.ac > 200 && pl.ubox > 40 && pl.geo.every(Boolean), pl);
+  const pl = await ev(() => { const cb = window.__cb, R = cb.RealProp, n = k => cb.City.small.filter(s => s.kind === k).length; return { placed: R.placedN, onWalls: R.wallN, ac: n('ac'), acOld: n('acOld'), ubox: n('ubox'), geo: ['ac', 'acOld', 'ubox'].map(k => !!R.geo[k]) }; });
+  ok('air-conditioners by the houses and utility cabinets on the sidewalks are placed, and their models load', pl.ac > 200 && pl.ubox > 40 && pl.onWalls > 300 && pl.geo.every(Boolean), pl);
   for (const kind of ['hydrant', 'bin', 'ac', 'acOld', 'ubox']) {
     const at = await ev((kind) => { const cb = window.__cb; const s = cb.City.small.filter(q => q.kind === kind && q.alive !== false).sort((a, b) => Math.hypot(a.x - 700, a.z - 450) - Math.hypot(b.x - 700, b.z - 450))[0]; if (!s) return null; cb.Player.place(s.x + 3, s.z + 3, 0); cb.camera.position.set(s.x + 3, s.base + 1.6, s.z + 3); return [s.x, s.z]; }, kind);
     if (!at) continue;
@@ -19,6 +19,9 @@ export async function propview({ ev, shot, step }) {
       await shot(`${kind}-${nm}`);
     }
   }
+  // an apartment wall with air-conditioners under its windows, from across the street
+  const wa = await ev(() => { const cb = window.__cb; const ws = cb.City.small.filter(q => q.wall && (q.kind === 'ac' || q.kind === 'acOld')).sort((a, b) => Math.hypot(a.x - 700, a.z - 700) - Math.hypot(b.x - 700, b.z - 700)); const s = ws[0]; if (!s) return null; const nx = Math.sin(s.rot), nz = Math.cos(s.rot); const cx = s.x + nx * 14 + nz * 4, cz = s.z + nz * 14 - nx * 4; cb.Player.place(cx, cz, 0); const c = cb.camera; c.position.set(cx, cb.groundHeight(cx, cz) + 1.7, cz); c.lookAt(s.x, s.base + 0.5, s.z); c.updateMatrixWorld(); return { x: +s.x.toFixed(1), z: +s.z.toFixed(1), y: +s.base.toFixed(2), n: ws.length }; });
+  if (wa) { await step(1.5); await shot('ac-on-wall'); ok('air-conditioners hang on the apartment walls', wa.y > 2 && wa.n > 300, wa); }
   await ev(() => { const h = document.getElementById('hud'); if (h) h.style.display = ''; });
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
 }
