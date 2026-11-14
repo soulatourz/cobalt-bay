@@ -88,6 +88,12 @@ export async function realcar({ ev, shot, step }) {
   const r = await ev(() => { const v = window.__cb.Player.vehicle; return { y: +v.y.toFixed(2), hp: Math.round(v.health), on: v.real.on }; });
   for (let i = 0; i < 8; i++) await step(0.5, ['KeyS']);
   ok('drives (5 s of throttle), stays on its wheels, model shown', top > 18 && r.y < 1 && r.on, { top: +top.toFixed(1), r });
+  await ev(() => { window.__cb.Player.vehicle.health = 400; });
+  await step(0.6);
+  const wr = await ev(() => { const v = window.__cb.Player.vehicle; const a = v.real.on; v.health = 1000; return { smashedOn: a, paint: v.paintMesh.visible }; });
+  await step(0.6);
+  const fx = await ev(() => window.__cb.Player.vehicle.real.on);
+  ok('badly smashed it shows the dented code-built car; repaired, the model again', !wr.smashedOn && wr.paint && fx, { wr, fx });
   await ev(() => { const h = document.getElementById('hud'); if (h) h.style.display = ''; });
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
 }

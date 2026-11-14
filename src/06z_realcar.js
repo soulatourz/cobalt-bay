@@ -256,8 +256,11 @@ const RealCar = {
     const R = v.real; if (!R) return;
     // (at most the nearest six drawn as models at once: each is a hundred-odd draws, and a street full of them would
     // cost more than the rest of the street; the ranking is redone a couple of times a second)
+    // (badly smashed, it's the dented code-built car again, so a crash shows: the models don't crumple. Repaired,
+    // the model comes back)
+    R.wrecked = v.health < 550 || v.dead;
     const d2c = (v.x - camera.position.x) ** 2 + (v.z - camera.position.z) ** 2;
-    const on = v.isPlayer || v.doorT > 0 || (this.top.has(v) && d2c < (R.on ? this.near + 6 : this.near) ** 2);
+    const on = !R.wrecked && (v.isPlayer || v.doorT > 0 || (this.top.has(v) && d2c < (R.on ? this.near + 6 : this.near) ** 2));
     if (on !== R.on || force) {
       R.on = on; R.g.visible = on;
       v.paintMesh.visible = v.trimMesh.visible = v.litMesh.visible = !on;
