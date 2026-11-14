@@ -44,7 +44,7 @@ const Grass = {
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vGCol;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGCol * texture2D(tLampMap, (vGW2 - uLampRect.xy) * uLampRect.zw).rgb * uLampOnG * 1.5;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uGrDbg > 0.5) gl_FragColor = vec4(uGrDbg < 1.5 ? vGCol : uGrDbg < 2.5 ? vec3(vGAO) : normal * 0.5 + 0.5, 1.0);')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uGrDbg > 0.5) gl_FragColor = vec4(uGrDbg < 1.5 ? vGCol : uGrDbg < 2.5 ? vec3(vGAO) : uGrDbg < 3.5 ? normal * 0.5 + 0.5 : uGrDbg < 4.5 ? reflectedLight.directDiffuse + reflectedLight.directSpecular : reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular, 1.0);')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vGAO; reflectedLight.indirectSpecular *= vGAO; reflectedLight.directDiffuse *= mix(1.0, vGAO, 0.6);');
     };
     mat.customProgramCacheKey = () => 'grass-1';
