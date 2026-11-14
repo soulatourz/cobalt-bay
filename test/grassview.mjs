@@ -39,6 +39,8 @@ export async function grassview({ ev, shot, step }) {
     await shot('yard-eye');
     await look(best.x, best.z, 0.55, best.tx, best.tz, 0.05);
     await shot('yard-low');
+    if (process.env.GRDBG) for (const m of [1, 2, 3]) { await ev((m) => { window.__cb.Grass.U.uGrDbg.value = m; }, m); await step(0.2); await shot('yard-low-dbg' + m); }
+    await ev(() => { window.__cb.Grass.U.uGrDbg.value = 0; });
     await look(best.x - 4, best.z + 2, 3.2, best.tx + 2, best.tz, 0);
     await shot('yard-high');
     // indoors: the camera in the middle of the house, looking at the floor

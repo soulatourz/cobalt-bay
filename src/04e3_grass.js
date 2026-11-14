@@ -24,7 +24,7 @@ const Grass = {
       uCapVP: { value: new THREE.Matrix4() }, uCapY: { value: new THREE.Vector3(60, 0.5, 160) },
       // (outer radius, inner radius, how far the wide blades start, density)
       uGrassP: { value: new THREE.Vector4(this.R, this.R0, 4, hi ? 1 : 0.7) },
-      uTimeGr: Atmos.U.uTime,
+      uTimeGr: Atmos.U.uTime, uGrDbg: { value: 0 },
       tAO: World.groundUniforms.tAO, uAORect: World.groundUniforms.uAORect,
       tLampMap: World.groundUniforms.tLampMap, uLampRect: World.groundUniforms.uLampRect, uLampOnG: World.groundUniforms.uLampOnG,
     };
@@ -44,6 +44,7 @@ const Grass = {
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vGCol;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGCol * texture2D(tLampMap, (vGW2 - uLampRect.xy) * uLampRect.zw).rgb * uLampOnG * 1.5;')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uGrDbg > 0.5) gl_FragColor = vec4(uGrDbg < 1.5 ? vGCol : uGrDbg < 2.5 ? vec3(vGAO) : normal * 0.5 + 0.5, 1.0);')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vGAO; reflectedLight.indirectSpecular *= vGAO; reflectedLight.directDiffuse *= mix(1.0, vGAO, 0.6);');
     };
     mat.customProgramCacheKey = () => 'grass-1';
@@ -211,6 +212,6 @@ const GRASS_VERT_MAIN = /* glsl */`
   vGW2 = root;
 `;
 const GRASS_FRAG_PARS = /* glsl */`
-uniform sampler2D tLampMap; uniform vec4 uLampRect; uniform float uLampOnG;
+uniform sampler2D tLampMap; uniform vec4 uLampRect; uniform float uLampOnG, uGrDbg;
 varying vec3 vGCol; varying float vGAO; varying vec2 vGW2;
 `;
