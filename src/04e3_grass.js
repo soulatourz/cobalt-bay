@@ -139,12 +139,13 @@ void main(){
   update() {
     if (!this.on) return;
     const p = camera.position, S = this.SNAP;
+    // (high above the ground, nothing: a blade wouldn't show from there, so no picture either)
+    const gh = typeof groundHeight === 'function' ? groundHeight(p.x, p.z) : 0;
+    if (p.y - gh > 30) { this.near.geometry.instanceCount = this.far.geometry.instanceCount = 0; return; }
     const sx = Math.round(p.x / S) * S, sz = Math.round(p.z / S) * S, sy = Math.round(p.y / 8) * 8;
     if (sx !== this.cx || sz !== this.cz || Math.abs(sy - this.cy) > 12) this.capture(sx, sz, sy);
     camera.getWorldDirection(_gDir); const fl = Math.hypot(_gDir.x, _gDir.z) || 1, fx = _gDir.x / fl, fz = _gDir.z / fl;
-    // (high above the ground, nothing: a blade wouldn't show from there)
-    const lift = p.y - (this.cy || 0);
-    const R = lift > 30 ? 0 : this.R, R0 = this.R0;
+    const R = this.R, R0 = this.R0;
     const n = this.near.geometry.attributes.aTile, f = this.far.geometry.attributes.aTile;
     const na = n.array, fa = f.array, nmax = na.length / 2, fmax = fa.length / 2;
     let ni = 0, fi = 0;
