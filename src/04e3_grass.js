@@ -38,7 +38,10 @@ const Grass = {
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\n' + GRASS_VERT_PARS)
         .replace('#include <beginnormal_vertex>', GRASS_VERT_MAIN + '\nvec3 objectNormal = gN;')
-        .replace('#include <begin_vertex>', 'vec3 transformed = gP;');
+        .replace('#include <begin_vertex>', 'vec3 transformed = gP;')
+        // (each blade takes the shadow of the ground at its root, looked up just as the lawn's own is: a lookup up the
+        // blade itself, millimetres over the ground, falls inside the shadow filter's error and comes out dark)
+        .replace('#include <shadowmap_vertex>', '#ifdef USE_SHADOWMAP\nworldPosition = vec4(root.x, gy, root.y, 1.0);\n#endif\n' + THREE.ShaderChunk.shadowmap_vertex.replace('inverseTransformDirection( transformedNormal, viewMatrix )', 'vec3( 0.0, 1.0, 0.0 )'));
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\n' + GRASS_FRAG_PARS)
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vGCol;')
@@ -47,7 +50,7 @@ const Grass = {
         .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uGrDbg > 0.5) gl_FragColor = vec4(uGrDbg < 1.5 ? vGCol : uGrDbg < 2.5 ? vec3(vGAO) : uGrDbg < 3.5 ? normal * 0.5 + 0.5 : uGrDbg < 4.5 ? reflectedLight.directDiffuse + reflectedLight.directSpecular : reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular, 1.0);')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vGAO; reflectedLight.indirectSpecular *= vGAO; reflectedLight.directDiffuse *= mix(1.0, vGAO, 0.6);');
     };
-    mat.customProgramCacheKey = () => 'grass-1';
+    mat.customProgramCacheKey = () => 'grass-2';
     const mk = (n, wide, seed, max, order) => {
       const g = this.tile(n, wide, seed);
       g.setAttribute('aTile', new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage));
