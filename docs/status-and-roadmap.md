@@ -6,6 +6,9 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V116: leafy shrubs (November 2026)
+- **The garden shrubs and hedges are real foliage now**: each a small crown of leaf cards round a rounded volume, like the street trees' crowns, so they're full and leafy from every side, lit like leaves (light shows through from behind) and swaying a touch. They were six crossed flat cards with a dark texture: a lump up close.
+
 ### V115: air-conditioners and utility cabinets (November 2026)
 - **Photo-scanned air-conditioning units beside the houses**: about three houses in four have an outdoor unit on its wall bracket against the side wall (the narrower side yard, toward the back), fan facing out; in the poorer streets they're the rusted, weathered copy. Some 530 in the city.
 - **And on the apartment walls**: under a few of the upper floors' windows (about one window in eleven in the poorer streets, one in seventeen in most, one in forty where the money is), each on its bracket a little under the sill, fan out. Some 3,400. Apartments, Spanish-style, brick, painted, deco and mid-century walls only, never offices or towers.

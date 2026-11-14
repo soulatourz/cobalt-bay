@@ -286,7 +286,7 @@ const Flora = {
       pineWood: trunkGeo(0.18, 0.08, 0.06, 0, 6, 4, 1, 8),
       // (V116) shrubs and hedges as a small crown of leaf cards round a rounded volume, like the street trees' crowns:
       // full and leafy from every side and lit like foliage (they were six crossed flat cards: a dark lump up close)
-      hedge: canopyGeo(mulberry32(4242), [FICUS, SYC, FICUS], 30, 0.84, 0.56, 0.84, 0.62, 0.6, false),
+      hedge: canopyGeo(mulberry32(4242), [FICUS, SYC, FICUS], 38, 0.8, 0.54, 0.8, 0.62, 0.5, false),
     };
     // where each tree goes
     const lists = { fan: [], date: [], queen: [], ficus: [], syc: [], jaca: [], pine: [], cypress: [], hedge: [] };
