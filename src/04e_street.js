@@ -439,6 +439,8 @@ const Street = {
     }
   },
   smallProps() {
+    // (V115: the air-conditioners and utility cabinets join the street's props first)
+    if (typeof RealProp !== 'undefined') RealProp.place();
     const yellow = _c('#c9a227'), silver = _c('#c9ccce'), green = _c('#2e4a3a'), dk = _c('#1e2220');
     const G = (geo, mat4, col) => ({ geo, mat: mat4, col });
     const smallGeo = {
@@ -448,6 +450,11 @@ const Street = {
       // a bus bench with an advert along the back
       bench: mergeGeos([G(new THREE.BoxGeometry(1.9, 0.09, 0.5), M4(0, 0.45, 0), _c('#3b6a52')), G(new THREE.BoxGeometry(1.9, 0.5, 0.06), M4(0, 0.82, -0.24), _c('#f2efe6')), G(new THREE.BoxGeometry(1.7, 0.36, 0.065), M4(0, 0.82, -0.235), _c('#d64a2a')), G(new THREE.BoxGeometry(0.08, 0.45, 0.5), M4(-0.85, 0.22, 0), _c('#2b2d30')), G(new THREE.BoxGeometry(0.08, 0.45, 0.5), M4(0.85, 0.22, 0), _c('#2b2d30'))]),
       meter: mergeGeos([G(new THREE.CylinderGeometry(0.04, 0.045, 1.15, 6), M4(0, 0.58, 0), _c('#5a5e62')), G(new THREE.BoxGeometry(0.2, 0.3, 0.16), M4(0, 1.28, 0), _c('#8a9096')), G(new THREE.BoxGeometry(0.14, 0.1, 0.02), M4(0, 1.33, 0.085), _c('#1a2a3a'))]),
+      // (V115) far off: the air-conditioner (light grey, aged: beige) and the utility cabinet, as plain boxes; close
+      // up the photo-scanned models (04e2_realprop.js)
+      ac: mergeGeos([G(new THREE.BoxGeometry(0.8, 0.72, 0.36), M4(0, 0.5, 0), _c('#c8cac6')), G(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 12), M4(-0.12, 0.5, 0.18, Math.PI / 2, 0, 0), _c('#2a2c2e'))]),
+      acOld: mergeGeos([G(new THREE.BoxGeometry(0.8, 0.72, 0.36), M4(0, 0.5, 0), _c('#a89c84')), G(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 12), M4(-0.12, 0.5, 0.18, Math.PI / 2, 0, 0), _c('#2a2826'))]),
+      ubox: mergeGeos([G(new THREE.BoxGeometry(0.92, 1.1, 0.43), M4(0, 0.55, 0), _c('#8d9289'))]),
       cart: mergeGeos([G(new THREE.BoxGeometry(0.58, 0.95, 0.68), M4(0, 0.5, 0), _c('#ffffff')), G(new THREE.BoxGeometry(0.62, 0.05, 0.74), M4(0, 1.0, 0.02), _c('#ffffff')), G(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 8), M4(0.24, 0.1, -0.34, 0, 0, Math.PI / 2), dk), G(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 8), M4(-0.24, 0.1, -0.34, 0, 0, Math.PI / 2), dk)]),
     };
     const cartCols = [_c('#26292c'), _c('#2a5aa8'), _c('#3f7a3a')];
