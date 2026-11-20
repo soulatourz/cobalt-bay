@@ -76,6 +76,8 @@ const Chop = {
       return out;
     }
     if (why) { out.push({ id: 'no', name: 'They shake their heads', desc: why, price: 0, btnText: 'Leave', custom: () => {} }); return out; }
+    // (V124: a tracker in it: they'll pull it, and you keep the car)
+    const tr = CarTheft.pullItem(v); if (tr) out.push(tr);
     const w = this.worth(v), pay = this.chopPay(v), under = w - CHOP.under > w * CHOP.floor;
     out.push({ id: 'chop', name: `Chop the ${T} for parts`, desc: `It's worth ${fmtMoney(w)}${this.cond(v) < 0.99 ? ' with the dents' : ''}: they pay ${under ? 'that less $100,000' : 'a fifth of that'}, in cash, and it's in pieces by morning`, price: 0, btnText: fmtMoney(pay), custom: () => this.chop(v, pay) });
     if (this.stolen(v)) {

@@ -35,6 +35,7 @@ export async function wanted2({ ev, shot, step, press }) {
   s = await st();
   ok('reported (masked): the clothes described, the face not; you fit in those clothes', !s.face && s.outfit && s.fit >= 0.79 && s.lvl === 1, s);
   await ev(() => { const cb = window.__cb; cb.Player.look = Object.assign({}, cb.Player.look, { shirt: '#1f8a4c', pants: '#2b2b2b' }); });
+  await step(0.2);
   s = await st();
   ok('changed clothes: you no longer fit what they are looking for', s.fit === 0 && /no longer|don't fit/i.test(s.card || ''), s);
   // the trail goes cold faster now: the evade bar runs at twice the time

@@ -6,6 +6,19 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V124: stealing cars, the modern way (November 2026)
+- **Every parked car has its own security.** Old cars (the seventies to nineties saloons, coupes and vans, the beaters) have old locks, and some aren't locked at all: a **slim jim** (hardware stores, $60) opens one in a couple of seconds without a sound; without one the window goes in. Modern cars are locked with an immobiliser: a **key cloner** (under the pawn shop's counter, $1,800) opens and starts one in three quiet seconds; without one you smash the window and hotwire it (six seconds, and its alarm always goes off). The expensive ones (from about $90,000) are locked, alarmed and tracked: only a key cloner opens them (five seconds).
+- **The scanner**: walk up to a parked car and your phone reads it: what it is, what it's worth, the lock, the alarm, a GPS tracker, and what it'll take with the tools you have. While you work on a lock it shows how far along you are (step away and you stop).
+- **GPS trackers**: the expensive cars, and some of the dearer modern ones, report where they are. Drive one off and idle along and it pings the police (a bar of heat, and they know the car): keep it moving, or have the tracker pulled at Bayside Auto Salvage ($750).
+
+### V123: what the police know (November 2026)
+- **A suspect profile.** The police keep what they know about who they're after: your face (if they've seen it bare), the clothes you had on, the car you were in and its paint, and the gun they saw. It's under the heat bars while they're after you ("IDENTIFIED" or "UNIDENTIFIED SUSPECT", what you're wearing, the car, armed with what). Witnesses who call it in describe your clothes and the car too.
+- **They only stop you if you fit it.** A known face is recognised at any distance in the clothes they're looking for, but only close up in different ones. An unknown face only in those clothes, in that car with that paint, or holding that gun. So changing clothes, a respray or another car (where nobody sees you do it) loses them; when you no longer fit the description the trail goes cold twice as fast.
+- **Outlined bars until they know who you are**: the heat bars are hollow for an unidentified (or masked) suspect, solid once they've seen your face.
+- **The search area**: when they lose sight of you, a dashed circle on the radar shows where they're searching, spreading out from where they last saw you. Out of it the trail goes cold faster; close to the last sighting, slower.
+- **A sixth bar**: keep it up at five and the army joins the hunt: their eight-wheeled APCs with the tactical units, three helicopters.
+- A respray while they can't see you: if they don't know your face, that's the end of it (as before); if they do, they're looking for another car but still for you.
+
 ### V122: a real-model K-9 unit (November 2026)
 - **The K-9 units are a real model**: the Ridgeway in the police black and white with K-9 UNIT along the doors and the light bar on its roof (about five in six).
 - Tested: the car test 32/32 (with the K-9 unit; one earlier run lost its drive check to a crash in traffic, the rerun passed), no errors.

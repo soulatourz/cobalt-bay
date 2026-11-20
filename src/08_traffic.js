@@ -447,7 +447,7 @@ const Traffic = {
         const v = Vehicles.spawn(type, sp.x, sp.z, sp.h, old ? { parked: true, color: this.FADED[(Math.random() * this.FADED.length) | 0] } : { parked: true });
         if (old && Math.random() < 0.75) this.beater(v);
         v.parkedSpot = sp; sp.car = v;
-        v.alarm = Math.random() < 0.15;
+        v.alarm = Math.random() < 0.15; v.oldCar = old;
         parked++;
       }
     }

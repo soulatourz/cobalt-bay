@@ -19,7 +19,7 @@ const HUD = {
     this.el = {
       cash: $('cash'), heat: $('heat'), evade: $('evade'), clock: $('clock'), district: $('district'), hp: $('hpBar'), hpWrap: $('hpWrap'),
       bank: $('bank'), carHud: $('carHud'), carName: $('carName'), fuelWrap: $('fuelWrap'), fuelBar: $('fuelBar'), speed: $('speed'), speedUnit: $('speedUnit'), carBar: $('carBar'), carBarWrap: $('carBarWrap'), boostWrap: $('boostWrap'), boost: $('boostBar'), gear: $('gear'), rpm: $('rpmBar'),
-      prompt: $('prompt'), hint: $('hint'), suspect: $('suspect'), sub: $('subtitle'), radio: $('radio'), arrest: $('arrest'), big: $('big'),
+      prompt: $('prompt'), hint: $('hint'), suspect: $('suspect'), scan: $('scan'), trackChip: $('trackChip'), sub: $('subtitle'), radio: $('radio'), arrest: $('arrest'), big: $('big'),
       mission: $('mission'), mTitle: $('mTitle'), mObj: $('mObj'), mTimer: $('mTimer'), mProg: $('mProg'), toasts: $('toasts'),
       wpnHud: $('wpnHud'), wpnName: $('wpnName'), wpnAmmo: $('wpnAmmo'), wpnNade: $('wpnNade'), wpnReload: $('wpnReload'), xhair: $('xhair'), lockMark: $('lockMark'), hitmark: $('hitmark'), dmg: $('dmgdir'), scope: $('scope'), wstrip: $('wstrip'),
       ar: $('arBar'), arWrap: $('arWrap'), fc: $('fcBar'), fcWrap: $('fcWrap'), st: $('stBar'), stWrap: $('stWrap'), br: $('brBar'), brWrap: $('brWrap'),
