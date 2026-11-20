@@ -65,7 +65,8 @@ export async function theft({ ev, shot, step, press }) {
 
   // the expensive one now opens; its tracker reports it while you idle
   await at('prem'); await step(0.3);
-  await press('KeyF');
+  await press('KeyF'); await step(0.3);
+  s = await state();
   for (let i = 0; i < 14 && s.st !== 'car'; i++) { await step(0.6); s = await state(); }
   s = await state();
   const tr = await ev(() => { const v = window.__tc.prem, chip = document.getElementById('trackChip'); return { stolen: !!v.stolenAt, chip: chip && !chip.hidden }; });

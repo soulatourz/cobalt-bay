@@ -45,6 +45,8 @@ const CarTheft = {
   // the word on the F prompt for a locked car
   verb(v) {
     if (!this.stealable(v)) return null;
+    // (while you're at it: what you're doing, and the bar above)
+    if (this.work && this.work.v === v) return this.work.quiet ? 'Working on the' : 'Breaking into the';
     const p = this.plan(v);
     if (p.open) return null;
     if (p.blocked) return 'Locked tight:';

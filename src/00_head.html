@@ -55,12 +55,13 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 .suspect span{display:block;color:rgba(242,239,230,.85)}
 .suspect em{display:block;font-style:normal;color:var(--muted);font-size:10px}
 /* (V124) the car scanner and the break-in progress */
-.scan{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);font-size:12px;line-height:1.4;color:var(--chalk);background:rgba(8,10,16,.72);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:6px 10px;max-width:420px;text-align:center;pointer-events:none;z-index:6}
+.scan{position:fixed;left:50%;bottom:calc(184px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:12px;line-height:1.4;color:var(--chalk);background:rgba(8,10,16,.72);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:6px 10px;max-width:420px;text-align:center;pointer-events:none;z-index:6}
 .scan b{display:block;font-size:11px;letter-spacing:1.4px;color:#7fd1ff}
 .scan span{display:block}
 .scan em{display:block;font-style:normal;color:var(--muted);font-size:11px}
 .scan .bar{height:5px;background:rgba(255,255,255,.12);border-radius:3px;margin:4px 0;overflow:hidden}
 .scan .bar i{display:block;height:100%;background:#7fd1ff}
+body.touch .scan{bottom:calc(394px + env(safe-area-inset-bottom,0px))}
 .maskchip{display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-top:4px;font-size:11px;letter-spacing:1.4px;color:#e8e6e0;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .maskchip b{background:#141518;border:1px solid rgba(255,255,255,.28);border-radius:3px;padding:2px 7px;font-weight:800}
 .maskchip span{font-size:10px;letter-spacing:.6px;color:#d9d4c8;opacity:.9}
