@@ -19,7 +19,7 @@ const HUD = {
     this.el = {
       cash: $('cash'), heat: $('heat'), evade: $('evade'), clock: $('clock'), district: $('district'), hp: $('hpBar'), hpWrap: $('hpWrap'),
       bank: $('bank'), carHud: $('carHud'), carName: $('carName'), fuelWrap: $('fuelWrap'), fuelBar: $('fuelBar'), speed: $('speed'), speedUnit: $('speedUnit'), carBar: $('carBar'), carBarWrap: $('carBarWrap'), boostWrap: $('boostWrap'), boost: $('boostBar'), gear: $('gear'), rpm: $('rpmBar'),
-      prompt: $('prompt'), hint: $('hint'), sub: $('subtitle'), radio: $('radio'), arrest: $('arrest'), big: $('big'),
+      prompt: $('prompt'), hint: $('hint'), suspect: $('suspect'), sub: $('subtitle'), radio: $('radio'), arrest: $('arrest'), big: $('big'),
       mission: $('mission'), mTitle: $('mTitle'), mObj: $('mObj'), mTimer: $('mTimer'), mProg: $('mProg'), toasts: $('toasts'),
       wpnHud: $('wpnHud'), wpnName: $('wpnName'), wpnAmmo: $('wpnAmmo'), wpnNade: $('wpnNade'), wpnReload: $('wpnReload'), xhair: $('xhair'), lockMark: $('lockMark'), hitmark: $('hitmark'), dmg: $('dmgdir'), scope: $('scope'), wstrip: $('wstrip'),
       ar: $('arBar'), arWrap: $('arWrap'), fc: $('fcBar'), fcWrap: $('fcWrap'), st: $('stBar'), stWrap: $('stWrap'), br: $('brBar'), brWrap: $('brWrap'),
@@ -253,6 +253,13 @@ const HUD = {
       g.moveTo(this.gps[0].x - px, this.gps[0].z - pz);
       for (const p of this.gps) g.lineTo(p.x - px, p.z - pz);
       g.stroke();
+    }
+    // (V123) out of sight: the area they're searching, round where they last saw you
+    if (Police.heatLevel > 0 && !Police.seen) {
+      const lk = Police.lastKnown, r = Police.searchR();
+      g.beginPath(); g.arc(lk.x - px, lk.z - pz, r, 0, TAU);
+      g.fillStyle = 'rgba(255,70,60,0.09)'; g.fill();
+      g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,90,80,0.65)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
     }
     // police sight while wanted: a cone per car and officer, the helicopter's light as a circle
     if (Police.heatLevel > 0) {
@@ -760,6 +767,22 @@ const HUD = {
     this.el.mProg.hidden = false;
     this.el.mProg.firstChild.style.width = (clamp(frac, 0, 1) * 100).toFixed(1) + '%';
   },
+  // (V123) what the police know about who they're after, under the bars while they're after you
+  updateSuspect(lvl) {
+    const el = this.el.suspect; if (!el) return;
+    if (lvl <= 0) { if (!el.hidden) { el.hidden = true; this.suspectKey = ''; } return; }
+    const F = Police.prof, masked = typeof Mask !== 'undefined' && Mask.on, fit = Police.match();
+    const key = [F.ver, Police.knowFace, masked, Police.seen, fit > 0, lvl].join('|');
+    if (key === this.suspectKey && !el.hidden) return;
+    this.suspectKey = key; el.hidden = false;
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const rows = [`<b>${Police.knowFace ? 'IDENTIFIED' : masked ? 'MASKED SUSPECT' : 'UNIDENTIFIED SUSPECT'}${lvl >= 6 ? ' · ARMY' : ''}</b>`];
+    if (F.outfitDesc) rows.push(`<span>Wearing: ${esc(F.outfitDesc)}</span>`);
+    if (F.carDesc && Police.suspectCar) rows.push(`<span>Car: ${esc(F.carDesc)}</span>`);
+    if (F.gun && WEAPONS[F.gun]) rows.push(`<span>Armed: ${esc(WEAPONS[F.gun].name.toLowerCase())}</span>`);
+    if (!Police.seen) rows.push(`<em>${fit === 0 ? 'You don\'t fit the description now' : Police.knowFace ? 'They know your face: change clothes to make them look twice' : 'Change clothes, car or paint where no one sees'}</em>`);
+    el.innerHTML = rows.join('');
+  },
   heatPulse() { this.el.heat.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 300 }); },
   prompt(html) {
     if (html === this.promptText) return;
@@ -809,8 +832,10 @@ const HUD = {
     this.heatBars.forEach((b, i) => b.classList.toggle('on', i < lvl));
     e.heat.classList.toggle('seen', lvl > 0 && Police.seen);
     e.heat.classList.toggle('hidden', lvl > 0 && !Police.seen);
+    e.heat.classList.toggle('unid', lvl > 0 && !Police.knowFace);
     e.evade.hidden = !(lvl > 0 && !Police.seen);
-    if (!e.evade.hidden) e.evade.firstChild.style.width = (clamp(Police.unseenT / Police.evadeNeeded(), 0, 1) * 100).toFixed(0) + '%';
+    if (!e.evade.hidden) e.evade.firstChild.style.width = (clamp(Police.evadeT / Police.evadeNeeded(), 0, 1) * 100).toFixed(0) + '%';
+    this.updateSuspect(lvl);
     // clock
     const hh = Math.floor(Time.hour), mm = Math.floor((Time.hour % 1) * 60);
     // (and the weather, when it isn't clear)
@@ -1142,7 +1167,11 @@ const HUD = {
     if (it.id === 'repair') Player.vehicle.repair();
     else if (it.id === 'respray') {
       Player.vehicle.respray();
-      if (Police.heatLevel > 0 && !Police.seen) { Police.reset(); HUD.toast('Fresh paint. The police are looking for a different car now.'); Audio.evaded(); }
+      // (V123) the car they're after is the old colour now; if they don't know your face that was all they had
+      if (Police.heatLevel > 0 && !Police.seen) {
+        if (!Police.knowFace) { Police.reset(); HUD.toast('Fresh paint. The police are looking for a different car now.'); Audio.evaded(); }
+        else { Police.prof.carCol = '#respray'; Police.prof.ver++; HUD.toast('Fresh paint: they\'re looking for another car. But they know your face.'); }
+      }
     }
     else if (it.tier) Save.d.ups[it.id] = (Save.d.ups[it.id] || 0) + 1;
     else if (it.id === 'tyres') Save.d.ups.tyres = true;

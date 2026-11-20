@@ -276,7 +276,7 @@ class Vehicle {
     if (now - this.lastHit > 160) Audio.hit(Math.min(1, impact / 22), px, pz);
     this.lastHit = now;
     const dmg = Math.max(0, impact - 4);
-    const ram = this.isPlayer && other && other.ai && other.ai.mode === 'pursuit' ? [0.3, 0.4, 0.55, 0.75, 0.9, 1][Police.heatLevel] : 1;
+    const ram = this.isPlayer && other && other.ai && other.ai.mode === 'pursuit' ? [0.3, 0.4, 0.55, 0.75, 0.9, 1, 1][Police.heatLevel] : 1;
     // better drivers wreck their cars a little less
     const skill = this.isPlayer ? 1.1 - 0.3 * Skills.get('driving') / 100 : 1;
     this.damage(dmg * dmg * 0.75 * ram * skill * (other ? clamp(other.mass / this.mass, 0.6, 1.5) : 1), other);

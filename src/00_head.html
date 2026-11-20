@@ -46,6 +46,14 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 .heat.seen i.on:nth-child(odd){animation:sirenA .5s steps(1) infinite}
 .heat.seen i.on:nth-child(even){animation:sirenB .5s steps(1) infinite}
 .heat.hidden i.on{background:#d9d4c8;opacity:.75;animation:none}
+/* (V123) unidentified suspect: the bars outlined until they know who you are */
+.heat.unid i.on{background:transparent!important;box-shadow:inset 0 0 0 2px var(--siren-r)}
+.heat.unid.hidden i.on{box-shadow:inset 0 0 0 2px #d9d4c8}
+.heat i:nth-child(7).on{background:#ff8a1f}
+.suspect{font-size:11px;line-height:1.35;color:var(--chalk);background:rgba(8,10,16,.55);border-radius:4px;padding:4px 7px;max-width:230px;text-align:right}
+.suspect b{display:block;font-size:10px;letter-spacing:1.4px;color:var(--siren-r)}
+.suspect span{display:block;color:rgba(242,239,230,.85)}
+.suspect em{display:block;font-style:normal;color:var(--muted);font-size:10px}
 .maskchip{display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-top:4px;font-size:11px;letter-spacing:1.4px;color:#e8e6e0;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .maskchip b{background:#141518;border:1px solid rgba(255,255,255,.28);border-radius:3px;padding:2px 7px;font-weight:800}
 .maskchip span{font-size:10px;letter-spacing:.6px;color:#d9d4c8;opacity:.9}
@@ -612,9 +620,10 @@ body.touch .phone{top:auto;bottom:12px;height:min(520px,calc(100% - 24px))}
     <div class="hud-tr">
       <div class="cash" id="cash">$0</div>
       <div class="bank" id="bank" title="Your bank account"></div>
-      <div class="heat plate" id="heat"><span class="lbl">HEAT</span><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="heat plate" id="heat"><span class="lbl">HEAT</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="maskchip" id="maskChip" hidden><b>MASKED</b><span id="maskSub"></span></div>
       <div class="evade" id="evade" hidden><b></b></div>
+      <div class="suspect" id="suspect" hidden></div>
       <div class="clock" id="clock">18:00</div>
       <div class="tdchip plate" id="tdChip" hidden><b>Test drive</b><span class="tm" id="tdTime"></span><small id="tdObj"></small></div>
       <div class="tdchip plate loot" id="lootChip" hidden><b>In the bag</b><span class="tm" id="lootVal"></span><small>Fence it at a pawn shop</small></div>

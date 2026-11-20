@@ -1,4 +1,12 @@
 // ============================================================
+// V123: what they know. The police keep a profile of who they're after: your face (if they've seen it bare), the
+// clothes you had on, the car you were in (and its paint), the gun they saw. An officer only takes you for the
+// suspect if what they see fits it: a known face at any distance in the clothes they're looking for, only close up
+// in different ones; an unknown face only in those clothes, that car in that paint, or holding that gun. So
+// changing clothes, a respray or another car (where nobody sees you do it) loses them; the bars are outlined until
+// they know who you are. Unseen, they search an area round the last sighting that spreads as time goes by; out of
+// it the trail goes cold faster. And past five bars the army comes in: a sixth bar.
+// ============================================================
 // Heat (wanted level). Officers can only report what they can see: every unit, officer and helicopter has a
 // sight cone (a searchlight circle for the helicopter). While any of them can see you the bars stay solid;
 // once none can, the bars go pale and the search starts around where you were last seen. Stay out of every
@@ -24,6 +32,24 @@ const CRIMES = {
   // a bank's silent alarm
   bankrob: [3, 3, 1],
 };
+// a colour's everyday name (for what witnesses and officers say they saw)
+function colName(hex) {
+  if (!hex || typeof hex !== 'string') return 'dark';
+  const c = _cnCol.set(hex), hsl = c.getHSL({}), { h, s: sat, l } = hsl;
+  if (l < 0.13) return 'black';
+  if (l > 0.86 && sat < 0.35) return 'white';
+  if (sat < 0.14) return l < 0.35 ? 'dark grey' : l < 0.62 ? 'grey' : 'light grey';
+  const d = h * 360;
+  if (d < 14 || d >= 340) return l < 0.3 ? 'maroon' : 'red';
+  if (d < 38) return l < 0.35 ? 'brown' : sat < 0.5 ? 'tan' : 'orange';
+  if (d < 64) return l > 0.7 ? 'cream' : sat < 0.45 ? 'khaki' : 'yellow';
+  if (d < 160) return l < 0.3 ? 'dark green' : 'green';
+  if (d < 195) return 'teal';
+  if (d < 250) return l < 0.3 ? 'navy' : 'blue';
+  if (d < 290) return 'purple';
+  return 'pink';
+}
+const _cnCol = new THREE.Color();
 const Police = {
   heat: 0, heatLevel: 0, seen: false, unseenT: 0, arrest: 0, pending: [], copPedCount: 0,
   // who they're after: your face (any crime done without the ski mask, or seen as you took it off), or just a
@@ -31,11 +57,52 @@ const Police = {
   knowFace: false, suspectCar: null,
   lastKnown: { x: 0, z: 0 }, eyes: [], eyesT: 0, saw: false, grace: 0, blocks: [], blockT: 0,
   // (going out with a lawyer: they let it go sooner)
-  evadeNeeded() { return [0, 10, 18, 28, 40, 52][this.heatLevel] * (Perks.has('heat') ? 0.6 : 1); },
-  wantUnits() { return [0, 1, 2, 4, 5, 7][this.heatLevel]; },
+  evadeNeeded() { return [0, 10, 18, 28, 40, 52, 66][this.heatLevel] * (Perks.has('heat') ? 0.6 : 1); },
+  wantUnits() { return [0, 1, 2, 4, 5, 7, 9][this.heatLevel]; },
+  MAX: 6, evadeT: 0,
+  // ---------- the suspect profile ----------
+  prof: { outfit: null, outfitDesc: '', carCol: null, carDesc: '', gun: null, ver: 0 },
+  outfitSig(l) { l = l || Player.look || {}; return [l.shirt, l.jacket ? l.jacketCol : 0, l.hoodie ? 1 : 0, l.dress ? 1 : 0, l.skirt ? l.skirtCol || 1 : 0, l.pants, l.shorts ? 1 : 0, l.hat ? l.hatCol || 1 : 0, l.glasses ? 1 : 0].join('|'); },
+  outfitDesc(l) {
+    l = l || Player.look || {};
+    const top = l.dress ? colName(l.shirt) + ' dress' : l.hoodie ? colName(l.jacketCol || l.shirt) + ' hoodie' : l.jacket ? colName(l.jacketCol) + ' jacket' : colName(l.shirt) + ' top';
+    const bot = l.dress ? '' : l.skirt ? colName(l.skirtCol || l.pants) + ' skirt' : l.shorts ? colName(l.pants) + ' shorts' : colName(l.pants) + ' trousers';
+    return [top, bot, l.hat ? colName(l.hatCol || '#333') + ' cap' : '', l.glasses ? 'glasses' : ''].filter(Boolean).join(', ');
+  },
+  // the gun they can see: one in your hands, raised or just fired (a holstered pistol isn't seen)
+  visibleGun() { const P = Player; return Arsenal.armed && !Arsenal.w.throw && (P.raised || (P.lastShot !== undefined && Game.time - P.lastShot < 3)) ? Arsenal.cur : null; },
+  // they've just seen you (an officer did, or `told`: a witness described you)
+  noteSighting(masked, told) {
+    const F = this.prof, pv = Player.vehicle;
+    if (!masked) this.knowFace = true;
+    const sig = this.outfitSig();
+    // (in a car they only see the top half: the clothes they had stay what they look for)
+    if ((!pv || !F.outfit) && F.outfit !== sig) { F.outfit = sig; F.outfitDesc = this.outfitDesc(); F.ver++; }
+    if (pv && (this.suspectCar !== pv || F.carCol !== pv.color)) { this.suspectCar = pv; F.carCol = pv.color; F.carDesc = colName(pv.color) + ' ' + pv.t.name; F.ver++; }
+    const g = !told && this.visibleGun();
+    if (g && F.gun !== g) { F.gun = g; F.ver++; }
+  },
+  clearProfile() { const F = this.prof; F.outfit = null; F.outfitDesc = ''; F.carCol = null; F.carDesc = ''; F.gun = null; F.ver++; this.knowFace = false; this.suspectCar = null; },
+  // how well what an officer sees fits the profile: how far off they'd know it's you (1: as far as they can see,
+  // 0: they wouldn't)
+  match() {
+    if (Garages.hidden()) return 0;
+    const F = this.prof, pv = Player.vehicle, masked = typeof Mask !== 'undefined' && Mask.on;
+    // (a masked stranger is always worth a look)
+    if (masked) return 1;
+    if (pv && pv === this.suspectCar && (F.carCol === null || pv.color === F.carCol)) return 1;
+    const sameClothes = !F.outfit || this.outfitSig() === F.outfit;
+    if (this.knowFace) return sameClothes ? 1 : 0.45;
+    let k = 0;
+    if (sameClothes && F.outfit && !pv) k = 0.8;
+    if (F.gun && this.visibleGun() === F.gun) k = Math.max(k, 0.7);
+    return k;
+  },
+  // where they're searching: round the last sighting, wider the longer it's been
+  searchR() { return Math.min(120, 10 + this.unseenT * 3.2); },
   reset() {
     this.heat = 0; this.heatLevel = 0; this.unseenT = 0; this.arrest = 0; this.pending.length = 0; this.seen = false; this.saw = false; this.grace = 0;
-    this.knowFace = false; this.suspectCar = null;
+    this.clearProfile(); this.evadeT = 0;
     for (const v of Vehicles.list) if (v.ai && v.ai.mode === 'pursuit') { v.ai.mode = 'leave'; v.siren = false; Traffic.reroute(v); }
     for (const p of Peds.list) if (p.cop && !p.offDuty) { p.offDuty = true; p.aggro = 0; }
     Heli.leaveAll();
@@ -65,11 +132,13 @@ const Police = {
   // `masked`: whoever did it had a ski mask on (the police don't know your face from it)
   addHeat(amount, minLevel = 0, at = null, masked = false) {
     const before = this.heatLevel;
-    if (this.heat <= 0.001) { this.knowFace = false; this.suspectCar = null; }
-    if (!masked) this.knowFace = true;
-    else if (!at && Player.vehicle) this.suspectCar = Player.vehicle;
-    this.heat = clamp(Math.max(this.heat + amount, minLevel + 0.001), 0, 5.999);
+    if (this.heat <= 0.001) this.clearProfile();
+    // seen doing it: they know what you look like (and your face, if it was bare); reported: what the caller saw
+    if (!at) this.noteSighting(masked);
+    else if (!masked) this.knowFace = true;
+    this.heat = clamp(Math.max(this.heat + amount, minLevel + 0.001), 0, this.MAX + 0.999);
     this.heatLevel = Math.floor(this.heat);
+    if (this.heatLevel >= 6 && before < 6) HUD.toast('Six bars. The army is joining the hunt.');
     if (this.heatLevel > 0) {
       if (!at) { this.seen = true; this.saw = true; this.grace = 1.5; this.unseenT = 0; this.lastKnown.x = Player.x; this.lastKnown.z = Player.z; }
       else if (before === 0) { this.seen = false; this.saw = false; this.grace = 0; this.unseenT = 0; this.lastKnown.x = at.x; this.lastKnown.z = at.z; }
@@ -110,6 +179,8 @@ const Police = {
     if (Game.over) return;
     const c = CRIMES[kind] || [0.6, 0, 0];
     this.addHeat(amt !== undefined ? amt : c[0], minL !== undefined ? minL : c[1], { x, z }, !!masked);
+    // (the caller describes you: your clothes, and the car if you drove off in it)
+    this.noteSighting(!!masked, true);
     HUD.toast('Someone called the police');
     for (const v of Vehicles.list) if (v.ai && v.ai.mode === 'patrol' && !v.dead && d2(v.x, v.z, x, z) < 120 * 120 && this.heatLevel > 0) this.makePursuit(v);
   },
@@ -124,6 +195,8 @@ const Police = {
   // which kind of car answers the call
   unitType() {
     const L = this.heatLevel, r = Math.random();
+    // (six bars: the army's eight-wheelers with them)
+    if (L >= 6) return r < 0.3 ? 'apc8' : r < 0.55 ? 'swat' : r < 0.8 ? 'tactical' : 'interceptor';
     if (L >= 5) return r < 0.3 ? 'swat' : r < 0.55 ? 'tactical' : r < 0.8 ? 'interceptor' : 'psuv';
     if (L >= 4) return r < 0.12 ? 'swat' : r < 0.42 ? 'tactical' : r < 0.7 ? 'interceptor' : 'psuv';
     if (L >= 3) return r < 0.25 ? 'interceptor' : r < PoliceMemory.k9Chance(0.32) ? 'k9' : r < 0.6 ? 'psuv' : 'police';
@@ -160,9 +233,9 @@ const Police = {
     out.x = this.lastKnown.x + Math.cos(a) * r; out.z = this.lastKnown.z + Math.sin(a) * r;
     return out;
   },
-  canSee(e, px, pz, low, py) {
+  canSee(e, px, pz, low, py, k = 1) {
     const dx = px - e.x, dz = pz - e.z, d = Math.hypot(dx, dz);
-    const range = e.range * (low ? 0.62 : 1), near = e.near * (low ? 0.5 : 1);
+    const range = e.range * (low ? 0.62 : 1) * k, near = e.near * (low ? 0.5 : 1) * Math.max(0.6, k);
     if (d > range) return false;
     if (d > near && (dx * e.fx + dz * e.fz) / (d || 1) < e.cos) return false;
     // (you a floor or more above or below them, up a building or down in the metro: a straight line from their
@@ -181,13 +254,14 @@ const Police = {
     const tracking = this.heatLevel > 0 && (this.seen || this.unseenT < 2.5);
     // (after a masked suspect: someone without a mask, in some other car, isn't who they're looking for)
     // (nobody sees into a tuning garage with its door down)
-    const known = !Garages.hidden() && (this.knowFace || (typeof Mask !== 'undefined' && Mask.on) || (pv && pv === this.suspectCar));
+    // (V123: how well you fit what they're looking for: how close they need to be to know it's you)
+    const mk = this.heatLevel > 0 ? this.match() : 1, known = mk > 0;
     let saw = false;
     const add = (x, z, fx, fz, S, kind, who, y) => {
       // officers who were just watching you keep looking toward where you were
       if (tracking) { const dx = this.lastKnown.x - x, dz = this.lastKnown.z - z, d = Math.hypot(dx, dz); if (d > 0.5 && d < 70) { fx = dx / d; fz = dz / d; } }
       const e = { x, y, z, fx, fz, range: S.range, cos: S.cos, near: S.near, kind, who, sees: false };
-      if (this.heatLevel > 0 || kind !== 'patrol') e.sees = known && this.canSee(e, px, pz, low, py);
+      if (this.heatLevel > 0 || kind !== 'patrol') e.sees = known && this.canSee(e, px, pz, low, py, mk);
       E.push(e);
       if (e.sees) saw = true;
       return e;
@@ -206,12 +280,12 @@ const Police = {
     for (const h of Heli.list) {
       if (h.dead || h.leaving) continue;
       const e = { x: h.sx, z: h.sz, r: SIGHT.heli.radius * (low ? 0.75 : 1), kind: 'heli', who: h, sees: false };
-      if (known && d2(px, pz, h.sx, h.sz) < e.r * e.r && raycastStatic(h.x, h.y, h.z, px, py, pz) >= 0.999) e.sees = true;
+      if (known && d2(px, pz, h.sx, h.sz) < e.r * e.r * mk * mk && raycastStatic(h.x, h.y, h.z, px, py, pz) >= 0.999) e.sees = true;
       E.push(e);
       if (e.sees) saw = true;
     }
     // seen: they know the car you're in now, and your face if it's bare
-    if (saw && this.heatLevel > 0) { if (pv) this.suspectCar = pv; if (typeof Mask !== 'undefined' && !Mask.on) this.knowFace = true; }
+    if (saw && this.heatLevel > 0) this.noteSighting(typeof Mask !== 'undefined' && Mask.on);
     return saw;
   },
   update(dt) {
@@ -232,11 +306,16 @@ const Police = {
       this.seen = this.saw || this.grace > 0;
       const P = Player, pv = P.vehicle;
       if (this.seen) {
-        this.unseenT = 0; this.lastKnown.x = pv ? pv.cx : P.x; this.lastKnown.z = pv ? pv.cz : P.z;
+        this.unseenT = 0; this.evadeT = 0; this.lastKnown.x = pv ? pv.cx : P.x; this.lastKnown.z = pv ? pv.cz : P.z;
         if (!was) Audio.spotted && Audio.spotted();
       } else {
         this.unseenT += dt;
-        if (this.unseenT >= this.evadeNeeded()) {
+        // (the trail goes cold faster out of the area they're searching, and faster still when you no longer fit
+        // what they're looking for; slower close to where they last saw you)
+        const dd = Math.hypot((pv ? pv.cx : P.x) - this.lastKnown.x, (pv ? pv.cz : P.z) - this.lastKnown.z), r = this.searchR();
+        const k = (dd > r ? 1.5 : dd < r * 0.5 ? 0.7 : 1) * (this.match() === 0 ? 2 : 1);
+        this.evadeT += dt * k;
+        if (this.evadeT >= this.evadeNeeded()) {
           this.reset();
           HUD.toast('You lost the cops');
           Audio.evaded();
@@ -260,6 +339,7 @@ const Police = {
           if (v.ai.dropped || v.speed > 2.5) continue;
           if (d2(v.x, v.z, Player.x, Player.z) > 28 * 28) continue;
           if (this.copPedCount >= (lvl >= 4 ? 8 : 4)) break;
+          if (v.type === 'apc8') continue;
           v.ai.dropped = true;
           const n = v.t.moto ? 1 : v.type === 'tactical' || v.type === 'swat' ? 2 : lvl >= 3 ? 2 : 1;
           for (let k = 0; k < n; k++) {
@@ -636,7 +716,7 @@ const Heli = {
     }
   },
   update(dt, lvl) {
-    const want = lvl >= 5 ? 2 : lvl >= PoliceMemory.heliLevel(3) ? 1 : 0;
+    const want = lvl >= 6 ? 3 : lvl >= 5 ? 2 : lvl >= PoliceMemory.heliLevel(3) ? 1 : 0;
     const live = this.list.filter(h => !h.dead && !h.leaving).length;
     this.spawnT -= dt;
     if (live < want && this.spawnT <= 0 && !Game.over) { this.spawnT = 30; this.spawn(); }

@@ -3032,3 +3032,4 @@ export { citytour } from './citytour.mjs';
 export { shelfview } from './shelfview.mjs';
 export { propview } from './propview.mjs';
 export { grassview } from './grassview.mjs';
+export { wanted2 } from './wanted2.mjs';
