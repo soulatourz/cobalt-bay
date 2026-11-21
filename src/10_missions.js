@@ -552,6 +552,7 @@ const Missions = {
     b.push(...Chop.blips());
     b.push(...Staff.blips());
     b.push(...Duo.blips());
+    b.push(...JobPlan.blips());
     b.push(...Biz.blips());
     b.push(...Homes.blips());
     b.push(...Banks.blips());

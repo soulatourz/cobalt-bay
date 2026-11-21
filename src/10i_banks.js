@@ -172,6 +172,8 @@ const Banks = {
       J.guardT = 1; J.alarm += 12; J.crew = true;
       Game.later(1.4, () => { if (this.job === J) HUD.toast(`${Duo.them()} has the guard covered and an eye on the manager's hands: the alarm will take longer.`); });
     }
+    // (V131: the plan, if this is the bank on the board)
+    JobPlan.onStart(J);
     HUD.big('Bank robbery', s.bankName, 'bad');
     Audio.heatUp();
     if (!Missions.active && !Missions.job) HUD.mission('Bank robbery', '');
@@ -245,6 +247,8 @@ const Banks = {
         }
       }
     }
+    // (V131: the vault code)
+    JobPlan.codeTick(J);
     // the manager: a gun on him and he opens the vault
     const M = J.manager;
     if (J.vault === 'shut' && M && !M.dead && !M.removed && !M.rag) {
@@ -303,6 +307,7 @@ const Banks = {
   },
   finish(J) {
     this.job = null;
+    JobPlan.onFinish(J);
     const s = J.s;
     if (!J.alarmed) { Police.report('bankrob', s.door.x, s.door.z, 3, 3, J.masked); HUD.toast('The alarm is ringing: the police are coming'); Audio.alarm(s.door.x, s.door.z); }
     Save.d.banks[s.id] = { robbedAt: +Brain.now().toFixed(2), emptied: !!J.emptied };

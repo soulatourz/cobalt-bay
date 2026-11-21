@@ -335,7 +335,7 @@ const Police = {
         // what they're looking for; slower close to where they last saw you)
         const dd = Math.hypot((pv ? pv.cx : P.x) - this.lastKnown.x, (pv ? pv.cz : P.z) - this.lastKnown.z), r = this.searchR();
         const k = (dd > r ? 1.5 : dd < r * 0.5 ? 0.7 : 1) * (this.match() === 0 ? 2 : 1);
-        this.evadeT += dt * k;
+        this.evadeT += dt * k * JobPlan.evadeK();
         if (this.evadeT >= this.evadeNeeded()) {
           this.reset();
           HUD.toast('You lost the cops');

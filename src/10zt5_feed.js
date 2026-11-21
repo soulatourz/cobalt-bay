@@ -209,6 +209,8 @@ const Photo = {
     let img = null; try { img = c.toDataURL('image/jpeg', 0.72); } catch (e) { img = null; }
     const sc = this.score();
     this.shot = { img, caption: sc.caption, target: sc.target };
+    // (V131: a picture of the bank on the board is the scouting)
+    JobPlan.onPhoto();
     Audio.click && Audio.click();
     this.flashT = 0.15;
     this.ui();
