@@ -82,15 +82,19 @@ const Casino = {
     if (!L.length) return;
     const cashier = ResortLife.cashier();
     if (Acts.cur) Acts.abort();
-    this.job = { t: 0, cashier, paid: false };
+    // (V130: your partner in on it covers the guards: hands up, no gunfight; both windows emptied)
+    const crew = Duo.withYou();
+    this.job = { t: 0, cashier, paid: false, crew };
     for (const p of L) {
       if (p.dead || p.removed) continue;
       p.bench = null; p.anim.benchW = 0; p.piano = false;
+      if (p.staff === 'guard' && crew) { p.state = 'handsup'; p.timer = 1e9; p.handsUpT = 2; p.tag = null; continue; }
       if (p.staff === 'guard') { p.arm('pistol', { acc: 1.1, dmg: 0.45, cover: 0.5 }); p.hostile = true; p.aggro = 30; p.state = 'gunfight'; p.tag = null; continue; }
       if (p === cashier) { p.state = 'handsup'; p.timer = 1e9; continue; }
       p.state = 'flee'; p.timer = rand(6, 10); p.flee.x = Player.x; p.flee.z = Player.z; p.panic = true; p.tag = null;
     }
     Police.crime('holdup', Player.x, Player.z);
+    if (crew) Game.later(1.2, () => HUD.toast(`${Duo.them()} has the guards on the floor: nobody's drawing on you.`));
     this.close();
   },
   tickRob(J, dt) {
@@ -98,10 +102,11 @@ const Casino = {
     const c = J.cashier;
     if (!J.paid && c && !c.dead && J.t > 3.5 && d2(c.x, c.z, Player.x, Player.z) < 7 * 7) {
       J.paid = true;
-      const take = Math.round(rand(14000, 26000) / 50) * 50;
+      const take = Math.round(rand(14000, 26000) * (J.crew ? 1.35 : 1) / 50) * 50;
       const mk = StoreRob.pay(take, 0.4).marked;
       HUD.toast(`The cashier pushes a bag through the bars: $${take.toLocaleString()}${mk ? ` (${fmtMoney(mk)} of it marked)` : ''}`);
-      Police.addHeat(2, 4, null, typeof Mask !== 'undefined' && Mask.on);
+      Police.addHeat(2, J.crew ? 3 : 4, null, typeof Mask !== 'undefined' && Mask.on);
+      if (J.crew) HUD.toast(`${Duo.them()} cleaned out the second window too.`);
       Save.d.casinoBar = Brain.now() + 72;
     }
     if (J.t > 40 || !this.inside()) this.job = null;

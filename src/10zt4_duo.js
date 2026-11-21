@@ -102,6 +102,17 @@ const Duo = {
     // a hold-up on: the room's theirs
     const J = typeof StoreRob !== 'undefined' && StoreRob.job;
     if (J && Interiors.inside === J.s && !J.safeDone) { this.holdRoom(g, J, dt); return; }
+    // (the casino: gun on the guards)
+    const CJ = typeof Casino !== 'undefined' && Casino.job;
+    if (CJ && CJ.crew && Casino.inside && Casino.inside()) {
+      let gd = null, bd = 30 * 30;
+      for (const q of (ResortLife.people || [])) if (q.staff === 'guard' && !q.dead && !q.removed) { const dd = d2(q.x, q.z, g.x, g.z); if (dd < bd) { bd = dd; gd = q; } }
+      if (!g.gunType) g.arm('pistol', { acc: 1.1, dmg: 0.6 });
+      if (gd) { g.wantH = Math.atan2(gd.x - g.x, gd.z - g.z); g.aimW = 1; g.aimX = gd.x; g.aimY = gd.y + 1.2; g.aimZ = gd.z; gd.handsUpT = 2; }
+      const s = this.spot(); Staff.gMove(g, s.x, s.z, dt, g.wantH);
+      this.say(DUO_SAY.room, 'angry', 7);
+      return;
+    }
     // (a bank: the lobby)
     const BJ = typeof Banks !== 'undefined' && Banks.job;
     if (BJ && Interiors.inside === BJ.s && BJ.rec) { this.holdRoom(g, { s: BJ.s, rec: BJ.rec, x: P.x, z: P.z }, dt); return; }

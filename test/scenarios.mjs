@@ -3040,3 +3040,4 @@ export { feed } from './feed.mjs';
 export { body } from './body.mjs';
 export { guncarry } from './carry.mjs';
 export { dbgtyre } from './dbgtyre.mjs';
+export { casinocrew } from './casinocrew.mjs';
