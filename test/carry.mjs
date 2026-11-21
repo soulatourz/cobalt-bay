@@ -1,6 +1,6 @@
 // ---------- V129: one long gun on your back (the rest in the trunk or at home, or your partner's), and the police taser ----------
-// node test/play.mjs carry
-export async function carry({ ev, shot, step, press, tp }) {
+// node test/play.mjs guncarry
+export async function guncarry({ ev, shot, step, press, tp }) {
   const checks = [];
   const ok = (name, cond, info) => { checks.push([name, !!cond]); console.log((cond ? 'PASS ' : 'FAIL ') + name, info !== undefined ? JSON.stringify(info) : ''); };
   await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.hour = 13; cb.Time.speed = 0; cb.Weather.force('clear'); delete cb.Save.d.duo; cb.Duo.reset(); });
