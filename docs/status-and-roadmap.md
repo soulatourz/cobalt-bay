@@ -6,6 +6,15 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V131: planning a bank job (November 2026)
+- **The board, in your phone** ("Plan a job"): pick one of the three banks nearest you, then work through it before you go in:
+  - **Scout it**: take a picture of its front with the camera (L). You learn when the cash comes in: the vault holds a quarter more on the day.
+  - **The vault code** ($12,000, from a teller who owes the wrong people): step up to the vault door and it opens, no manager needed.
+  - **Cut the alarm line**: the grey box on the bank's front wall by the door, E (a few quiet seconds). The silent alarm takes 25 seconds longer to get through.
+  - **A clean car** ($2,500): fresh plates, parked a block or two away, unlocked, on your map. The police lose a car they have nothing on faster.
+- Then go in as ever (a gun up in the lobby); the plan's in force for that bank, and the board clears once the job's done. The bank, the box and the car are on the map.
+- Tested: the planning test 7/7 (the board, scouting with the camera, the code, the alarm line, the clean car, the job with the slow alarm, the vault opening to the code); the bank test 17/17; no errors.
+
 ### V130: the casino job with your partner (November 2026)
 - **Cass in on the casino robbery**: with Cass beside you when you pull a gun at the cage, the guards put their hands up instead of drawing (Cass has a gun on them), Cass cleans out the second window too (about a third more in the bag), and the police come at three bars, not four.
 - Tested: the casino-with-partner test 2/2, the casino robbery 2/2; no errors.
@@ -1198,7 +1207,8 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 - Two characters: Ash and Cass, switching, the partner on jobs and in chases (V126).
 - Combat, fitness and the phone: the feed and the camera (V127), the body (V128), carry limits and the taser (V129).
 - The partner in the casino job (V130); in the bank job the partner covers the guard and slows the alarm (V126).
-- Still to do in this vein: a heist planning board, live-streaming from the camera, and hunting out past the city.
+- A planning board for bank jobs (V131).
+- Still to do in this vein: live-streaming from the camera, and hunting out past the city.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
