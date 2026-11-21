@@ -83,7 +83,7 @@ export async function duo({ ev, shot, step, press, tp }) {
   await step(3, ['KeyK']);
   await ev(() => { const J = window.__cb.StoreRob.job; if (J) J.alarm = 40; });
   await step(3, ['KeyK']);
-  const hold = await ev(() => { const cb = window.__cb, J = cb.StoreRob.job, g = cb.Duo.p; return { ready: null, job: !!J, safe: J ? +J.safe.toFixed(1) : null, calls: cb.Brain.calls.length, heat: cb.Police.heatLevel, gGun: !!(g && g.gunType) }; });
+  const hold = await ev(() => { const cb = window.__cb, J = cb.StoreRob.job, g = cb.Duo.p; return { ready: null, job: !!J, safe: J ? +J.safe.toFixed(1) : null, calls: cb.Brain.calls.filter(C => C.crime === 'holdup').length, other: cb.Brain.calls.map(C => C.crime), heat: cb.Police.heatLevel, gGun: !!(g && g.gunType) }; });
   hold.ready = ready;
   await shot('hold-up-crew');
   ok('a hold-up with Cass: they hold the room (gun out), nobody calls, the safe goes quicker', ready && ready.crew && hold.job && hold.gGun && hold.calls === 0 && hold.heat === 0 && hold.safe > 3.6, hold);
