@@ -7,7 +7,7 @@ export async function guncarry({ ev, shot, step, press, tp }) {
   const P0 = [3 * 80 + 40, 4 * 80 + 9.2];
   await tp(P0[0], P0[1], Math.PI / 2); await step(0.5);
   await ev(([x, z]) => { const cb = window.__cb; for (const v of cb.Vehicles.list.slice()) if (!v.isPlayer && Math.hypot(v.x - x, v.z - z) < 40) v.remove(); const A = cb.Arsenal; for (const k of ['shotgun', 'rifle', 'marksman']) { cb.Save.d.arms[k].own = false; } delete cb.Save.d.carry; delete cb.Save.d.carry2; A.give('pistol', 60); A.give('shotgun', 30); A.give('rifle', 60); A.give('marksman', 20); A.select('pistol'); }, P0);
-  const st = () => ev(() => { const cb = window.__cb, A = cb.Arsenal; return { cur: A.cur, carry: cb.Save.d.carry, carry2: cb.Save.d.carry2, use: ['pistol', 'smg', 'shotgun', 'rifle', 'marksman'].filter(k => A.usable(k)), stash: A.stash(), toast: [...document.querySelectorAll('#toasts > *')].slice(-1).map(e => e.textContent)[0] || '' }; });
+  const st = () => ev(() => { const cb = window.__cb, A = cb.Arsenal; return { cur: A.cur, carry: cb.Save.d.carry, carry2: cb.Save.d.carry2, use: ['pistol', 'smg', 'shotgun', 'rifle', 'marksman'].filter(k => A.usable(k)), stash: A.stash(), toast: [...document.querySelectorAll('#toasts > *')].map(e => e.textContent)[0] || '' }; });
   let s = await st();
   ok('three long guns bought: the last one\'s on your back, the others in the trunk', s.carry === 'marksman' && s.use.includes('marksman') && !s.use.includes('rifle') && !s.use.includes('shotgun') && s.use.includes('pistol'), s);
   await ev(() => window.__cb.Arsenal.select('rifle')); await step(0.2);
