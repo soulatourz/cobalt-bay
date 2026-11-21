@@ -104,7 +104,9 @@ export async function robbery({ ev, shot, step, press, tp }) {
   // 7. cuffed with cash on you: they keep it (and the marked notes); the bank's untouched
   await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Save.d.cash = 800; cb.Save.d.bank = 5000; cb.Save.d.marked = 300; cb.Game.busted(); });
   const bigTxt = await ev(() => { const b = document.getElementById('big'); return b ? b.textContent : ''; });
-  await step(3.4);
+  // (the fade and what follows it run on the page's clock, not the stepped one)
+  await ev(() => new Promise(r => setTimeout(r, 3200)));
+  await step(0.5);
   const after = await ev(() => { const cb = window.__cb; return { cash: cb.Save.d.cash, bank: cb.Save.d.bank, marked: cb.Save.d.marked || 0 }; });
   ok('cuffed: the fine, then the cash on you and the marked notes are gone; the bank keeps the rest', after.cash === 0 && after.marked === 0 && after.bank === 5000 && /kept the \$\d/.test(bigTxt), { after, bigTxt });
   await step(1.5);
