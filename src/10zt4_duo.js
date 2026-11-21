@@ -204,7 +204,7 @@ const Duo = {
     // (at a front wheel: its tyre)
     const wi = t.model && t.model.wheels && t.model.wheels.length ? (G.wi !== undefined && G.wt === t ? G.wi : (G.wi = Math.random() < 0.5 ? 0 : 1, G.wt = t, G.wi)) : -1;
     const w = wi >= 0 ? Wear.wheelXZ(t, wi) : [t.cx, t.cz];
-    G.tx = w[0]; G.ty = t.y + 0.38; G.tz = w[1];
+    G.tx = w[0]; G.ty = t.y + 0.3; G.tz = w[1];
     G.aimW = damp(G.aimW, 1, 5, dt);
     this.fireT -= dt;
     if (G.aimW > 0.8 && this.fireT <= 0) {

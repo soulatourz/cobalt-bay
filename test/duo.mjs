@@ -39,7 +39,7 @@ export async function duo({ ev, shot, step, press, tp }) {
   await press('KeyO'); await step(0.3);
 
   // 4. a chase: Cass leans out and goes for the pursuers' tyres
-  await ev(() => { const cb = window.__cb, v = cb.Player.vehicle; const u = cb.Vehicles.spawn('police', v.x - Math.sin(v.h) * 14, v.z - Math.cos(v.h) * 14, v.h, { exactType: true }); cb.Police.makePursuit(u); u.throttle = 0; window.__pu = u; cb.Police.addHeat(2, 2); });
+  await ev(() => { const cb = window.__cb, v = cb.Player.vehicle; const u = cb.Vehicles.spawn('police', v.x - Math.sin(v.h) * 14, v.z - Math.cos(v.h) * 14, v.h, { exactType: true }); cb.Police.makePursuit(u); u.ai.hold = 60; u.throttle = 0; window.__pu = u; cb.Police.addHeat(2, 2); });
   let best = null;
   for (let i = 0; i < 8; i++) { await step(0.5); const g = (await st()).gunner; if (g && (!best || g.aim > best.aim)) best = g; }
   await shot('tyres');
