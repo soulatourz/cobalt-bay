@@ -232,7 +232,7 @@ const Banks = {
       if (aim === p) {
         T.t += dt; p.handsUpT = 1; p.faceT = 1;
         if (T.t > 2.2) {
-          T.done = true; J.take += T.cash; Game.addCash(T.cash); Audio.cash();
+          T.done = true; J.take += T.cash; StoreRob.pay(T.cash, 0.3);
           HUD.toast(`The teller fills a bag from the drawer: ${fmtMoney(T.cash)}`);
           Brain.note(p, 'robbed');
           Brain.bark(p, pick(['Here, take it!', 'That\'s all of it, I swear!', 'Please, don\'t hurt anyone.']), 2.4, 'alarm');
@@ -268,7 +268,7 @@ const Banks = {
         J.grabT += dt;
         HUD.progress(J.grabT / 5);
         if (J.grabT >= 5) {
-          J.emptied = true; J.take += J.vaultCash; Game.addCash(J.vaultCash); Audio.cash();
+          J.emptied = true; J.take += J.vaultCash; StoreRob.pay(J.vaultCash, 0.6); Feed.news(`BREAKING: armed robbery at the ${s.bankName || 'bank'}. Police say the vault was emptied.`);
           if (rec.vault) rec.vault.cash.visible = false;
           HUD.progress(null);
           HUD.big(`+${fmtMoney(J.vaultCash)}`, 'The vault is empty. Get out!', 'good');

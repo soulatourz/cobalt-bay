@@ -6,6 +6,34 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V129: one long gun, and the taser (November 2026)
+- **What you can carry.** A pistol and an SMG fit under a jacket or in a bag, grenades in a pocket; of the long guns (shotgun, rifle, marksman) you carry **one**, slung. The rest wait in the **trunk of your car** (in it or beside it, any of them comes out, and the one you had goes in) or the gun safe at home. Away from them, the weapon wheel shows them "in the trunk". A new long gun goes on your back and the old one into the trunk.
+- **Your partner carries one too**, and hands it over when you pick it (taking yours). Switching who you play (V126), each has their own on their back.
+- **The police taser.** Run from officers on foot, unarmed and not yet shot at: one with a clear line on you, close enough, fires a taser (two wires, a crackle). It can miss further off; when it lands you're down for a few seconds, long enough to be cuffed. A reckless criminal (V125) doesn't get the taser: they shoot.
+
+### V128: your body shows how you live (November 2026)
+- **What you eat goes on**: a drive-thru combo more than a burger at a table, more than a bowl of noodles or a coffee. **Running, swimming and the gym take it off**, and a little goes every hour anyway.
+- **It shows**: the body morphs from lean to heavy, and the gym's strength builds visible muscle. Each of the two of you has their own body.
+- **Weight costs breath**: carrying a lot of it, sprinting runs you out of stamina sooner. The pause menu's stats say where you're at ("Fit, toned", "Soft round the middle"...).
+
+### V127: Flash, the city's feed, and your camera (November 2026)
+- **Flash**, in your phone: what the city's posting (the weather, the traffic, the night out, a helicopter over the district for twenty minutes) and **you**: anyone who gets their phone out at something you did posts the clip ("the shop on the corner's getting held up RIGHT NOW"). Masked, it's a stranger in a mask; bare-faced with the police after you, the clip gives them your face. A bank vault emptied makes the news.
+- **L: the camera.** The city holds still; the mouse (or A/D, W/S) moves round you, F turns it round for a selfie, 1 to 5 change the filter (natural, warm, cool, mono, neon), Space takes it, Enter posts it. Likes come in over the next hour or so (a good light, a good car, your partner in it, the middle of a chase), followers with them, and **brands notice**: a few hundred dollars a shout-out into your bank, more as you grow. A bare-faced selfie mid-chase gives the police your face.
+
+### V126: two of you (November 2026)
+- **Ash and Cass.** Ash is the one you've been playing; **Cass** is your partner, in your phone: come and meet me, wait here, go home.
+- With you, Cass walks at your side, gets in beside you and deals with trouble (a gun for a gun, fists for fists; at three bars, when the police are shooting, Cass shoots back).
+- **O switches who you play.** Side by side it's instant; in a car the other one takes the wheel; apart, the city cuts across to wherever they are (not with the police after you, and not in the middle of a story job). Each keeps their own clothes, hair, ink, body, the cash on them and how hurt they are; the bank, the cars, the guns and the heat are shared.
+- **In on the job**: in a hold-up Cass keeps the customers on the floor (nobody calls it in) and leans on the clerk (the safe opens faster); in a chase Cass leans out of the window and shoots out the pursuers' tyres.
+- **Down**: the ambulance takes Cass to the hospital, out of it for six hours.
+
+### V125: robbing a shop, marked money, and your criminal profile (November 2026)
+- **A hold-up, start to finish.** Gun on whoever's behind the counter: they empty the till into a bag. They don't call with a gun on them: the **silent alarm** goes off when they can (ten to twenty seconds later), unless an officer saw it or a customer calls. Keep the gun on them and they open **the safe** under the counter (three or four times the till, eleven seconds with the alarm running), or throw a grenade at the counter: open at once, half of it burnt.
+- **Marked money**: some of it's dye-stained or recorded, more so a bank vault's. It's kept apart from your cash (MARKED under the bank line), and no till, card machine or ATM takes it: **the laundromat's back door** washes it (you keep 65%), or the pawn shop takes it at half.
+- **Cash on you is lost** when you're cuffed (they keep it) or knocked out (someone goes through your pockets): bank it at an ATM.
+- **Your criminal profile**: careful work (jobs where nobody gets hurt, masked, shooting out a police car's tyres rather than its driver) against reckless (killing, blowing things up, running people down). **Professional**: fewer witnesses dare call it in, fences pay 10% more. **Reckless**: more of them call, and the police shoot from the first bar. Far enough the wrong way it's **shattered**, for good.
+- Your first car is unlocked, the key in it (V124 had locked it like any other).
+
 ### V124: stealing cars, the modern way (November 2026)
 - **Every parked car has its own security.** Old cars (the seventies to nineties saloons, coupes and vans, the beaters) have old locks, and some aren't locked at all: a **slim jim** (hardware stores, $60) opens one in a couple of seconds without a sound; without one the window goes in. Modern cars are locked with an immobiliser: a **key cloner** (under the pawn shop's counter, $1,800) opens and starts one in three quiet seconds; without one you smash the window and hotwire it (six seconds, and its alarm always goes off). The expensive ones (from about $90,000) are locked, alarmed and tracked: only a key cloner opens them (five seconds).
 - **The scanner**: walk up to a parked car and your phone reads it: what it is, what it's worth, the lock, the alarm, a GPS tracker, and what it'll take with the tools you have. While you work on a lock it shows how far along you are (step away and you stop).
@@ -1151,6 +1179,14 @@ Ideas for later: a quick chat line (over your head and as a toast), races betwee
 9. **V77 surfing, V78 Cars & Coffee, V79 a balloon flight, V80 the Beach Run.** Shipped.
 10. **V81 whale watching, V82 sunrise yoga, V83 fireworks over the bay, V84 karting, V85 a thrill park, V86 Palm Key (an island by seaplane), V87 snorkelling there, V88 kayaks and paddleboards, V89 horseback riding on the beach, V90 parasailing, V91 getting married, V92 mini golf, V93 bonfire nights, V94 fetch with Rocco.** Shipped.
 11. After that, more of real life: a gym class in town (there are gyms already, with workouts and yoga), an aquarium. Fishing off the pier and a dog that comes out with you are already in.
+
+## GTA 6-style systems (requested November 20, 2026)
+Asked for: "the capabilities of GTA 6", all four groups, "start everything, take your time". One tested release at a time:
+- Police and car theft: the suspect profile, outlined bars, the search area, a sixth bar (V123); locks, the scanner, the tools, trackers (V124).
+- Robberies and money: the hold-up with the till, the safe and the silent alarm; marked money and where to wash it; cash lost when cuffed or knocked out; the criminal profile (V125).
+- Two characters: Ash and Cass, switching, the partner on jobs and in chases (V126).
+- Combat, fitness and the phone: the feed and the camera (V127), the body (V128), carry limits and the taser (V129).
+- Still to do in this vein: the partner in the bank and casino jobs (who drives, who holds the room), a heist planning board, live-streaming from the camera, and hunting out past the city.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

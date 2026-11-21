@@ -31,6 +31,8 @@ const Arsenal = {
   give(k, ammo = 0) {
     const a = Save.d.arms[k], first = !a.own;
     a.own = true;
+    // (V129: a new long gun goes on your back; the one that was there goes in the trunk)
+    if (first && this.long(k)) { const old = this.slung(); Save.d.carry = k; if (old && old !== k && typeof HUD !== 'undefined' && Game.started) HUD.toast(`The ${WEAPONS[k].name.toLowerCase()} goes on your back; the ${WEAPONS[old].name.toLowerCase()} goes in the trunk of your car.`); }
     this.addAmmo(k, ammo);
     if (first && WEAPONS[k].mag) this.mag[k] = Math.min(WEAPONS[k].mag, a.ammo);
     if (first && !WEAPONS[k].throw && (!this.armed || WEAPONS[k].slot > this.w.slot)) this.select(k);
@@ -43,14 +45,38 @@ const Arsenal = {
   },
   spend(k) { this.mag[k] = Math.max(0, (this.mag[k] || 0) - 1); Save.d.arms[k].ammo = Math.max(0, Save.d.arms[k].ammo - 1); },
   reload(k) { this.mag[k] = Math.min(WEAPONS[k].mag, this.ammo(k)); },
+  // ---------- V129: what you can carry. A pistol and an SMG fit under a jacket or in a bag, grenades in a pocket; of
+  // the long guns (shotgun, rifle, marksman) you carry one, slung. The rest wait in the trunk of your car (in it or
+  // beside it, any of them come out) or the gun safe at home; your partner (V126) carries one of their own, and
+  // hands it over when you ask.
+  LONG: ['shotgun', 'rifle', 'marksman'],
+  long(k) { return this.LONG.includes(k); },
+  slung() { const c = Save.d.carry; if (c && this.owned(c)) return c; return (Save.d.carry = (this.long(this.cur) && this.owned(this.cur) ? this.cur : this.LONG.slice().reverse().find(q => this.owned(q))) || null); },
+  partnerGun() { if (Save.d.carry2 === undefined) { const mine = this.slung(); Save.d.carry2 = this.LONG.slice().reverse().find(q => q !== mine && this.owned(q)) || null; } const c = Save.d.carry2; return c && c !== this.slung() && this.owned(c) && typeof Duo !== 'undefined' && Duo.withYou() ? c : null; },
+  stash() {
+    const P = Player, v = P.vehicle;
+    if (v && v.owned) return 'trunk';
+    if (!v) for (const q of Vehicles.list) if (q.owned && !q.dead && !q.t.air && !q.t.boat && d2(q.cx, q.cz, P.x, P.z) < 4.5 * 4.5) return 'trunk';
+    if (typeof inEstate === 'function' && inEstate(P.x, P.z)) return 'home';
+    return null;
+  },
+  usable(k) { if (!this.owned(k)) return false; if (!this.long(k)) return true; return k === this.slung() || k === this.partnerGun() || !!this.stash(); },
+  // (holding something you can't carry now: the slung one, or the pistol)
+  fix() { if (this.usable(this.cur)) return; const k = this.slung() || (this.owned('pistol') ? 'pistol' : 'fists'); this.cur = k; Player.onSwitch(); HUD.weaponStrip(); },
   select(k) {
     if (!this.owned(k) || k === this.cur || WEAPONS[k].throw) return;
+    if (this.long(k) && k !== this.slung()) {
+      const old = this.slung(), n = WEAPONS[k].name.toLowerCase(), on = old ? WEAPONS[old].name.toLowerCase() : '';
+      if (k === this.partnerGun()) { Save.d.carry2 = old; Save.d.carry = k; HUD.toast(`${Duo.them()} hands you the ${n}${old ? ` and takes the ${on}` : ''}.`); }
+      else if (this.stash()) { const st = this.stash(); Save.d.carry = k; HUD.toast(`The ${n} out of the ${st === 'home' ? 'gun safe' : 'trunk'}${old ? `; the ${on} goes in` : ''}.`); }
+      else { HUD.toast(`The ${n}'s in the trunk of your car or at home: on foot you carry one long gun${old ? ` (the ${on})` : ''}.`); Audio.dry && Audio.dry(); return; }
+    }
     this.cur = k;
     Player.onSwitch();
     HUD.weaponStrip();
   },
   cycle(dir) {
-    const list = GUN_ORDER.filter(k => this.owned(k));
+    const list = GUN_ORDER.filter(k => this.usable(k));
     const i = list.indexOf(this.cur);
     this.select(list[(i + dir + list.length) % list.length]);
   },
@@ -377,7 +403,7 @@ const CarGuns = {
     const P = Player, pv = P.vehicle;
     for (const v of Vehicles.list) {
       const g = v.gunner;
-      if (!g || v.dead || v.removed) continue;
+      if (!g || v.dead || v.removed || g.mine) continue;
       if ((g.side > 0 && (v.drvDead || v.hideDriver || v.driver !== 'npc')) || (g.side < 0 && (v.paxDead || !v.paxLook))) { g.aimW = 0; continue; }
       const tx = pv ? pv.cx : P.x, tz = pv ? pv.cz : P.z, ty = pv ? pv.y + 1.0 : P.y + 1.2;
       const d = Math.hypot(tx - v.cx, tz - v.cz);

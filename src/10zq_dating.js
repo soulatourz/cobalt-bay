@@ -788,7 +788,7 @@ const Dating = {
     if (P.view === 'ring') { this.decline(); return; }
     if (P.busy) return;
     if ((P.view === 'acts' || P.view === 'msg' || P.view === 'call') && P.c && !P.direct && !P.c.gone) { P.view = 'contact'; this.renderPhone(); return; }
-    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff' || P.view === 'biz' || P.view === 'coop') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
+    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff' || P.view === 'duo' || P.view === 'feed' || P.view === 'biz' || P.view === 'coop') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
     this.closePhone();
   },
   hearts(c) { const n = Math.round(clamp(c.rel, 0, 100) / 20), f = c.kind === 'friend'; return (f ? '★' : '♥').repeat(n) + (f ? '☆' : '♡').repeat(5 - n); },
@@ -819,7 +819,7 @@ const Dating = {
       add('phH', 'Contacts');
       const L = this.people.filter(q => q.stage !== 'ex').sort((a, b) => (b.stage === 'partner') - (a.stage === 'partner') || b.rel - a.rel);
       if (!L.length) add('phEmpty', 'No numbers yet. Walk up to someone on their own and press Y: chat them up and ask for their number, or just talk, get on well and swap numbers as friends.');
-      L.slice(0, this.date ? 7 : 8).forEach((q) => {
+      L.slice(0, this.date ? 5 : 6).forEach((q) => {
         const i = P.opts.length;
         P.opts.push({ text: q.name, fn: () => { P.c = q; P.view = 'contact'; this.renderPhone(); } });
         const b = document.createElement('button');
@@ -832,6 +832,10 @@ const Dating = {
         b.onclick = () => P.opts[i].fn();
         sc.appendChild(b);
       });
+      // (V126: your partner)
+      Duo.phoneRow(this, P, opt);
+      // (V127: the feed)
+      Feed.phoneRow(this, P, opt);
       // (V62: people you hire)
       Staff.phoneRow(this, P, opt);
       // (businesses you own, or could)
@@ -870,6 +874,10 @@ const Dating = {
       add('phDs', P.busy ? 'Calling…' : 'On the phone', top);
       for (const m of P.msgs) add('phMsg' + (m.me ? ' me' : ''), m.text);
       if (!P.busy) for (const o of P.after || []) opt(o);
+    } else if (P.view === 'feed') {
+      Feed.phoneView(this, P, add, opt);
+    } else if (P.view === 'duo') {
+      Duo.phoneView(this, P, add, opt);
     } else if (P.view === 'staff') {
       Staff.phoneView(this, P, add, opt);
     } else if (P.view === 'biz') {

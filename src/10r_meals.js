@@ -412,6 +412,8 @@ const Meals = {
     if (m.tipsy) P.tipsy = Math.min(1, (P.tipsy || 0) + m.tipsy);
     HUD.toast(`${P.tipsy > 0.9 && m.tipsy ? 'Maybe that one was a mistake.' : m.text}  +${m.heal} health`);
     Game.stat && Game.stat('meals');
+    // (V128: and it goes on you)
+    Physique.ate(m === MEALS.burger ? 'burger' : m === MEALS.tacos ? 'tacos' : m === MEALS.bowl ? 'bowl' : m === MEALS.coffee ? 'coffee' : m.tipsy ? 'drink' : 'plate');
   },
   // the table laid: the plate in front, the drink to the right; what's held is picked up from them
   lay(s, m, A) {

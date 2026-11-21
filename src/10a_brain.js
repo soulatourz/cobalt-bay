@@ -688,7 +688,7 @@ const Brain = {
     // a crime, seen: someone reaches for the phone (or runs first and calls once they're clear)
     let caller = false;
     if (S.mayCall && S.by === Player && S.inc && S.callers < (S.sev > 0.7 ? 2 : 1) && (sees || S.sound) && d > 4 && p.tag !== 'event') {
-      const pc = S.inc.call * (0.45 + 0.55 * (1 - P.temper * 0.6)) * (P.brave < 0.2 ? 0.6 : 1) * (sees ? 1 : 0.6);
+      const pc = S.inc.call * (0.45 + 0.55 * (1 - P.temper * 0.6)) * (P.brave < 0.2 ? 0.6 : 1) * (sees ? 1 : 0.6) * Crim.callK();
       if (Math.random() < pc) { caller = true; S.callers++; }
     }
     if (posted && fear < 0.9) {
@@ -748,6 +748,7 @@ const Brain = {
       }
       case 'film':
         p.state = 'film'; p.timer = 7 + Math.random() * 12; p.filmAt = { x: sx, z: sz }; R.until = Game.time + p.timer + 0.5;
+        if (S.by === Player) Feed.filmed(p, S);
         if (Math.random() < 0.3) this.bark(p, pick(['This is crazy...', 'Are you seeing this?', 'I\'m getting this.', 'No way...']), 2.2, 'calm');
         break;
       case 'watch':
@@ -1338,7 +1339,7 @@ const Brain = {
     if (!payOr(price)) return;
     // eaten right there (the health comes with it)
     if (typeof Meals !== 'undefined' && !Acts.cur) Meals.cartMeal(K.ki, heal, text);
-    else { Player.health = Math.min(Player.maxHealth, Player.health + heal); HUD.toast(`${text}  +${heal} health`); Game.stat && Game.stat('meals'); }
+    else { Player.health = Math.min(Player.maxHealth, Player.health + heal); HUD.toast(`${text}  +${heal} health`); Game.stat && Game.stat('meals'); Physique.ate('snack'); }
     this.note(v, 'bought', 2);
     v.anim.nod = 1; v.anim.gest = 0.8;
     this.bark(v, M.op > 0.3 ? (this.line(v, 'regular') || pick(['The usual!', 'For you, a little extra.', 'Good to see you again!'])) : pick(['Here you go.', 'Enjoy!', 'Next!']), 2.2, 'calm');

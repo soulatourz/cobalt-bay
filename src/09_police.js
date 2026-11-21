@@ -31,6 +31,8 @@ const CRIMES = {
   theft: [0.7, 0, 0.4],
   // a bank's silent alarm
   bankrob: [3, 3, 1],
+  // a shop held up at gunpoint (V125: the clerk's silent alarm reports it later: StoreRob)
+  holdup: [1.2, 2, 0.6],
 };
 // a colour's everyday name (for what witnesses and officers say they saw)
 function colName(hex) {
@@ -120,11 +122,28 @@ const Police = {
     for (const h of Heli.list) if (!h.dead && !h.leaving && d2(h.sx, h.sz, x, z) < 60 * 60) return true;
     return false;
   },
+  // V129: an officer's taser: the wires, the crackle, and you're on the ground (a miss, further off, now and then)
+  tase(cop, d) {
+    const P = Player, hit = Math.random() < clamp(1.15 - d * 0.08, 0.35, 0.95);
+    const hx = cop.x + Math.sin(cop.h) * 0.35, hz = cop.z + Math.cos(cop.h) * 0.35, hy = cop.y + 1.2;
+    const ex = hit ? P.x : P.x + rand(-1.2, 1.2), ez = hit ? P.z : P.z + rand(-1.2, 1.2);
+    Tracers.add(hx, hy, hz, ex, P.y + 1.1, ez, 0.006, 0.45); Tracers.add(hx, hy - 0.04, hz, ex, P.y + 0.8, ez, 0.006, 0.45);
+    Audio.pop && Audio.ready && Audio.pop(Audio.ctx.currentTime); Audio.hiss && Audio.hiss(cop.x, cop.z, 0.6);
+    Brain.bark && Brain.bark(cop, pick(['Taser! Taser!', 'Stop right there!', 'On the ground!']), 1.6, 'alarm');
+    if (!hit) return false;
+    const dx = P.x - cop.x, dz = P.z - cop.z, l = Math.hypot(dx, dz) || 1;
+    P.tasedT = Game.time + 3;
+    P.knock(dx / l * 1.1, dz / l * 1.1, 0.25);
+    HUD.toast('Tased. Down for a few seconds.');
+    return true;
+  },
   // when officers stop trying to cuff you and start shooting
   lethal() {
     const L = this.heatLevel;
     if (L >= 3) return true;
     if (L < 1) return false;
+    // (V125: a reckless criminal gets shot at from the first bar)
+    if (L >= Crim.lethalFrom()) return true;
     const P = Player;
     return (P.lastShot !== undefined && Game.time - P.lastShot < 25) || (Arsenal.armed && (P.raised || L >= 2));
   },
@@ -153,6 +172,8 @@ const Police = {
     if (kind === 'shots' && typeof BaseLife !== 'undefined' && BaseLife.authorized() && inBaseArea(x, z)) { BaseLife.onShots(x, z); return; }
     // gunfire during a gunfight someone else started doesn't get reported (people still run from it)
     if (kind === 'shots' && this.underFire()) { if (Brain.on) Brain.witness(kind, x, z, false); return; }
+    // (V125: how you do it goes on your criminal profile)
+    Crim.onCrime(kind);
     const masked = typeof Mask !== 'undefined' && Mask.on;
     const [amt, minL, reportChance] = CRIMES[kind] || [1, 0, 0.5];
     // anything done to the police they know about at once; everything else needs someone to see it (an

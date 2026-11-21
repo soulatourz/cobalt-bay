@@ -847,6 +847,11 @@ class Ped {
     this.wantH = Math.atan2(dx, dz);
     if (this.aggro > 0 && !P.rag) { this.combat(dt, d, dx, dz); return; }
     if (this.stun > 0) return;
+    // (V129: someone running from them, unarmed: the taser. Down for a few seconds, long enough to be cuffed)
+    if (!P.rag && P.state === 'foot' && !P.vehicle && d > 2.4 && d < 9 && P.speed > 2.6 && Game.time > (this.taseCool || 0) && Police.heatLevel >= 1 && !Game.over) {
+      this.taseCool = Game.time + rand(5, 9);
+      if (lineOfSight(this.x, this.z, P.x, P.z)) { Police.tase(this, d); if (P.rag) return; }
+    }
     if (d > 1.05) { const sp = d > 4 ? 5.6 : 2.2; this.x += dx / d * sp * dt; this.z += dz / d * sp * dt; }
     else this.cuffing = true;
   }
@@ -1765,7 +1770,7 @@ const Player = {
     if (this.sprintLock && this.stamina >= 30) this.sprintLock = false;
     this.sprinting = want && !this.sprintLock;
     if (this.sprinting) {
-      this.stamina = Math.max(0, this.stamina - dt * 6.5 * (1 - sk.stamina / 100));
+      this.stamina = Math.max(0, this.stamina - dt * 6.5 * (1 - sk.stamina / 100) * (this === Player ? Physique.breath() : 1));
       this.staminaT = 0;
       this.sprintRun = (this.sprintRun || 0) + Math.hypot(this.vx, this.vz) * dt;
       if (this.sprintRun > 150) { this.sprintRun = 0; Skills.add('stamina', 1); }
@@ -2074,7 +2079,7 @@ const Player = {
     this.shotQ = 0;
     if (mag <= 0) {
       if (reserve > 0) this.startReload();
-      else if (inp.firePressed) { Audio.dry(); this.fireT = 0.25; HUD.toast(`Out of ${W.name} ammo`); const next = GUN_ORDER.slice().reverse().find(g => g !== 'fists' && Arsenal.owned(g) && Arsenal.ammo(g) > 0); Arsenal.select(next || 'fists'); }
+      else if (inp.firePressed) { Audio.dry(); this.fireT = 0.25; HUD.toast(`Out of ${W.name} ammo`); const next = GUN_ORDER.slice().reverse().find(g => g !== 'fists' && Arsenal.usable(g) && Arsenal.ammo(g) > 0); Arsenal.select(next || 'fists'); }
       return;
     }
     this.shoot(W);
@@ -2210,7 +2215,7 @@ const Player = {
     Holster.place(this, true);
     const done = Body.stepRagdoll(this, dt);
     this.vx = 0; this.vz = 0;
-    if (this.state === 'fly' && done) { this.state = 'down'; this.downT = 0.7; }
+    if (this.state === 'fly' && done) { this.state = 'down'; this.downT = this.tasedT > Game.time ? 2.8 : 0.7; }
     if (this.state === 'down' && !Game.over) {
       this.downT -= dt;
       if (this.downT <= 0) { Body.getUp(this); this.state = 'getup'; }

@@ -111,8 +111,8 @@ const Loot = {
   // where a store was, said the way you'd say it: in the Old Quarter, downtown, in Sandline
   where(at) { if (!at) return 'in town'; if (at === 'Downtown') return 'downtown'; return /^(Old Quarter|Ironworks|Cobalt Docks)$/.test(at) ? `in the ${at}` : `in ${at}`; },
   rate(pc, who) { return who === 'sal' ? LOOT.sal : who === 'vic' ? LOOT.vic : LOOT.pawn[this.heat(pc)]; },
-  offer(pc, who) { return Math.round(pc.v * this.rate(pc, who) / 50) * 50; },
-  offerAll(L, who) { return Math.round(L.reduce((a, pc) => a + pc.v * this.rate(pc, who), 0) / 50) * 50; },
+  offer(pc, who) { return Math.round(pc.v * this.rate(pc, who) * Crim.fenceK() / 50) * 50; },
+  offerAll(L, who) { return Math.round(L.reduce((a, pc) => a + pc.v * this.rate(pc, who), 0) * Crim.fenceK() / 50) * 50; },
   // the line under the bag's total: how hot the hottest of it is
   chipNote() {
     const B = this.bag(); if (!B.length) return '';
@@ -120,10 +120,10 @@ const Loot = {
     return h === 0 ? 'Hot: fence it, or stash it in the safe at home' : h === 1 ? 'Cooling off: pawn shops pay more for it soon' : 'Cold: pawn shops pay half for it now';
   },
   // ---------- the pawn shop ----------
-  pawnText() { return Heist.bag() > 0 ? `Fence the jewellery (${fmtMoney(this.offerAll(this.bag(), 'pawn'))})` : 'Ask what he\'s got under the counter'; },
+  pawnText() { return Heist.bag() > 0 ? `Fence the jewellery (${fmtMoney(this.offerAll(this.bag(), 'pawn'))})` : StoreRob.marked() > 0 ? 'Sell him the marked notes' : 'Ask what he\'s got under the counter'; },
   pawnOpen() {
     // (V124: nothing to sell: what he keeps under the counter, the slim jims and the key cloners)
-    if (Heist.bag() <= 0) { CarTheft.openTools('pawn'); return; }
+    if (Heist.bag() <= 0 && StoreRob.marked() <= 0) { CarTheft.openTools('pawn'); return; }
     if (Police.heatLevel > 0) { HUD.toast('"Not with the police after you. Come back when it\'s quiet."'); Audio.dry(); return; }
     this.fix();
     HUD.openShop('custom', { title: 'Pawn shop', sub: () => (this.bag().length ? 'He looks it over with his glass. Hot, he pays a third of what it\'s worth; once it\'s cooled off (three days), half.' : 'Nothing left to sell.'), items: () => this.pawnItems() });
@@ -132,6 +132,7 @@ const Loot = {
     const B = this.bag(), out = [];
     if (B.length > 1) out.push({ id: 'pawnAll', name: 'Sell everything', desc: `${B.length} pieces, ${fmtMoney(this.sum(B))} in the shops`, price: 0, btnText: fmtMoney(this.offerAll(B, 'pawn')), custom: () => Heist.fence() });
     for (const pc of B.slice().sort((a, b) => b.v - a.v)) out.push({ id: 'pawn', name: this.name(pc, true), desc: `${this.heatText(pc)} · ${fmtMoney(pc.v)} in the shops`, price: 0, btnText: fmtMoney(this.offer(pc, 'pawn')), keepOpen: true, custom: () => this.sellOne(pc) });
+    const w = StoreRob.washItem('pawn'); if (w) out.push(w);
     out.push(...CarTheft.shopItems('pawn'));
     if (!this.known() && B.length) out.push({ id: 'pawnAsk', name: 'Ask who\'d pay more', desc: 'Too hot for him, or not enough? Someone else might take it', price: 0, btnText: 'Ask', keepOpen: true, custom: () => this.reveal('pawn') });
     return out;

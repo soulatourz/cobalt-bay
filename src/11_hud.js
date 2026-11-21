@@ -18,7 +18,7 @@ const HUD = {
     }
     this.el = {
       cash: $('cash'), heat: $('heat'), evade: $('evade'), clock: $('clock'), district: $('district'), hp: $('hpBar'), hpWrap: $('hpWrap'),
-      bank: $('bank'), carHud: $('carHud'), carName: $('carName'), fuelWrap: $('fuelWrap'), fuelBar: $('fuelBar'), speed: $('speed'), speedUnit: $('speedUnit'), carBar: $('carBar'), carBarWrap: $('carBarWrap'), boostWrap: $('boostWrap'), boost: $('boostBar'), gear: $('gear'), rpm: $('rpmBar'),
+      bank: $('bank'), marked: $('marked'), carHud: $('carHud'), carName: $('carName'), fuelWrap: $('fuelWrap'), fuelBar: $('fuelBar'), speed: $('speed'), speedUnit: $('speedUnit'), carBar: $('carBar'), carBarWrap: $('carBarWrap'), boostWrap: $('boostWrap'), boost: $('boostBar'), gear: $('gear'), rpm: $('rpmBar'),
       prompt: $('prompt'), hint: $('hint'), suspect: $('suspect'), scan: $('scan'), trackChip: $('trackChip'), sub: $('subtitle'), radio: $('radio'), arrest: $('arrest'), big: $('big'),
       mission: $('mission'), mTitle: $('mTitle'), mObj: $('mObj'), mTimer: $('mTimer'), mProg: $('mProg'), toasts: $('toasts'),
       wpnHud: $('wpnHud'), wpnName: $('wpnName'), wpnAmmo: $('wpnAmmo'), wpnNade: $('wpnNade'), wpnReload: $('wpnReload'), xhair: $('xhair'), lockMark: $('lockMark'), hitmark: $('hitmark'), dmg: $('dmgdir'), scope: $('scope'), wstrip: $('wstrip'),
@@ -827,6 +827,10 @@ const HUD = {
     // the account, small under it
     const bt = 'BANK ' + fmtMoney(Money.bank());
     if (e.bank.textContent !== bt) e.bank.textContent = bt;
+    // (V125: marked money, apart from the rest)
+    const mk = Save.d.marked || 0;
+    if (e.marked.hidden !== !mk) e.marked.hidden = !mk;
+    if (mk) { const mt = 'MARKED ' + fmtMoney(mk); if (e.marked.textContent !== mt) e.marked.textContent = mt; }
     // heat
     const lvl = Police.heatLevel;
     this.heatBars.forEach((b, i) => b.classList.toggle('on', i < lvl));
@@ -961,9 +965,9 @@ const HUD = {
     this.prompt(null);
     this.wheelSel = GUN_ORDER.indexOf(Arsenal.cur);
     GUN_ORDER.forEach((k, i) => {
-      const d = this.wheelSegs[i], own = Arsenal.owned(k);
+      const d = this.wheelSegs[i], own = Arsenal.usable(k), has = Arsenal.owned(k);
       d.classList.toggle('own', own); d.classList.toggle('none', !own); d.classList.toggle('cur', k === Arsenal.cur);
-      d.querySelector('small').textContent = !own ? 'not owned' : k === 'fists' ? '' : `${Arsenal.ammo(k)} rounds`;
+      d.querySelector('small').textContent = !has ? 'not owned' : !own ? 'in the trunk' : k === 'fists' ? '' : `${Arsenal.ammo(k)} rounds${k === Arsenal.partnerGun() ? ` · ${Duo.them()}'s` : ''}`;
     });
     this.el.wheel.hidden = false;
     const k = Math.min(1, Math.min(window.innerWidth, window.innerHeight) * 0.94 / 420);
@@ -976,12 +980,12 @@ const HUD = {
     if (l > 30) {
       const n = GUN_ORDER.length, a = Math.atan2(this.wheelX, -this.wheelY);
       const i = ((Math.round(a / TAU * n) % n) + n) % n;
-      if (Arsenal.owned(GUN_ORDER[i]) && i !== this.wheelSel) { this.wheelSel = i; this.paintWheel(); Audio.ui(); }
+      if (Arsenal.usable(GUN_ORDER[i]) && i !== this.wheelSel) { this.wheelSel = i; this.paintWheel(); Audio.ui(); }
     }
   },
   wheelStep(dir) {
     const n = GUN_ORDER.length;
-    for (let k = 1; k <= n; k++) { const i = ((this.wheelSel + dir * k) % n + n) % n; if (Arsenal.owned(GUN_ORDER[i])) { this.wheelSel = i; break; } }
+    for (let k = 1; k <= n; k++) { const i = ((this.wheelSel + dir * k) % n + n) % n; if (Arsenal.usable(GUN_ORDER[i])) { this.wheelSel = i; break; } }
     this.paintWheel();
   },
   paintWheel() {
@@ -995,7 +999,7 @@ const HUD = {
     this.wheelOpen = false;
     this.el.wheel.hidden = true;
     const k = GUN_ORDER[this.wheelSel];
-    if (pick && k && Arsenal.owned(k) && k !== Arsenal.cur) Arsenal.select(k);
+    if (pick && k && Arsenal.usable(k) && k !== Arsenal.cur) Arsenal.select(k);
   },
   // ---------- weapons ----------
   updateWeapons(dt) {
@@ -1057,7 +1061,7 @@ const HUD = {
     if (!IS_TOUCH && GUN_ORDER.filter(k => Arsenal.owned(k)).length >= 3) this.hint('wheel', 'Hold Tab for the weapon wheel: time slows while you pick.');
     el.innerHTML = '';
     for (const k of GUN_ORDER) {
-      if (!Arsenal.owned(k)) continue;
+      if (!Arsenal.usable(k)) continue;
       const s = document.createElement('span');
       s.textContent = WEAPONS[k].name;
       if (k === Arsenal.cur) s.className = 'on';
@@ -1294,7 +1298,7 @@ const HUD = {
     const d = Save.d, st = d.stats;
     const medals = Object.values(d.races).filter(r => r.medal === 3).length;
     const items = [
-      [fmtMoney(Money.bank()), 'In the bank'], [fmtMoney(d.cash), 'Cash on you'],
+      [fmtMoney(Money.bank()), 'In the bank'], [fmtMoney(d.cash), 'Cash on you'], ...(d.marked ? [[fmtMoney(d.marked), 'Marked money']] : []), [Crim.name(), 'Criminal profile'], [Duo.me(), 'Playing as'], [Physique.label(), 'Body'],
       [fmtMoney(st.earned), 'Earned'], [`${Math.min(d.story, STORY.length)} / ${STORY.length}`, 'Story jobs'], [st.stolen, 'Cars taken'],
       [st.fares, 'Taxi fares'], [`${d.jumps.length} / ${City.ramps.length}`, 'Stunt jumps'], [`${d.tapes.length} / ${City.tapes.length}`, 'Mixtapes'],
       [`${medals} / ${City.races.length}`, 'Gold medals'], [Units.long(st.km), 'Driven'], [st.cuffed, 'Times cuffed'],

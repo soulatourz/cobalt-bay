@@ -99,34 +99,9 @@ const Interiors = {
     }
     // (the fits that run themselves: a barbershop's chairs)
     for (const [, rec] of this.built) if (rec.fit.tick) rec.fit.tick(rec, dt);
-    // a hold-up: point a gun at whoever is behind the counter and they empty the till
-    if (inside && Player.raised && !Player.vehicle && inside.kind !== 'bank' && inside.kind !== 'casino') {
-      const rec = this.built.get(inside.id);
-      const fx = -Math.sin(CameraRig.yaw), fz = -Math.cos(CameraRig.yaw);
-      let tgt = null;
-      if (rec) for (const p of rec.peds) {
-        if (!p.staff || p.dead || p.removed || p.staff === 'guard' || p.staff === 'dj') continue;
-        const dx = p.x - Player.x, dz = p.z - Player.z, d = Math.hypot(dx, dz) || 1;
-        if (d < 9 && (dx * fx + dz * fz) / d > 0.8) tgt = p;
-      }
-      if (tgt && !(inside.robbedAt > (Game.time || 0) - 600)) {
-        if (!this.robT) { Peds.scare(Player.x, Player.z, 14, 8, tgt); HUD.toast('"Okay, okay! Don\'t shoot!"'); }
-        this.robT = (this.robT || 0) + dt;
-        tgt.handsUpT = 2; tgt.state = 'idle'; tgt.timer = 1e9;
-        if (this.robT > 2.4) {
-          const base = { jewelry: [900, 2400], office: [300, 1100], club: [300, 700], bar: [150, 420], store: [120, 380] }[inside.kind] || [70, 240];
-          const cash = Math.round(rand(base[0], base[1]) / 5) * 5;
-          Game.addCash(cash); Audio.cash && Audio.cash();
-          HUD.toast(`The clerk empties the till into a bag: $${cash}. Get out before the police arrive.`);
-          Police.addHeat(1.2, 2, null, Mask.on);
-          Game.stat && Game.stat('robberies');
-          inside.robbedAt = Game.time || 0; this.robT = 0;
-          tgt.handsUpT = 6;
-          // they'll remember your face; so will the street
-          Brain.note(tgt, 'robbed'); if (!Mask.on) Brain.raiseDanger(tgt.x, tgt.z, 0.35);
-        }
-      } else this.robT = Math.max(0, (this.robT || 0) - dt);
-    } else this.robT = 0;
+    // a hold-up (V125: StoreRob): point a gun at whoever is behind the counter and they empty the till
+    if (inside && !Player.vehicle && inside.kind !== 'bank' && inside.kind !== 'casino') StoreRob.update(dt, inside, this.built.get(inside.id));
+    else StoreRob.robT = 0;
     // doors swing open for anyone close
     for (const [, rec] of this.built) {
       const s = rec.shop, d = rec.door;
@@ -859,6 +834,8 @@ const INTERIOR_FITS = {
     f.staff.push({ x: W / 2, z: -D + 0.4, h: 0, role: 'attendant', look: {} });
     pb.box(W / 2 - 0.7, W / 2 + 0.7, IN_F, IN_F + 1.0, -D + 0.75, -D + 1.1, _ic('#9aa0a6'), [0.5, 0.2]);
     f.spots.push({ x: 1.3, z: -D / 2, r: 1.6, text: 'Wash your clothes ($4)', fn: () => buyService(4, 'Forty minutes, one load. Your clothes smell like nothing at all.') });
+    // (V125: the door at the back, past the attendant: marked money washed)
+    f.spots.push({ x: W / 2 + 1.1, z: -D + 0.6, r: 1.0, text: () => StoreRob.marked() > 0 ? `Knock on the back door (wash ${fmtMoney(StoreRob.marked())} of marked notes)` : 'Knock on the back door', fn: () => StoreRob.openWash() });
   },
   gym(B, W, D, R, s, f) {
     const pb = B.pb, yoga = s.name === 'YOGA';
@@ -1115,6 +1092,7 @@ function buyFood(price, heal, text, prop) {
     Player.health = Math.min(Player.maxHealth, Player.health + heal);
     HUD.toast(text + (heal ? `  +${heal} health` : ''));
     Game.stat && Game.stat('meals');
+    Physique.ate(heal >= 35 ? 'burger' : 'snack');
   };
 }
 function buyHeal(price, heal, text) { return () => { if (!payOr(price)) return; Player.health = Math.min(Player.maxHealth, Player.health + heal); HUD.toast(text); }; }

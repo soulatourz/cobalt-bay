@@ -255,6 +255,8 @@ const Homes = {
     if (kay) Household.trainBoost = false;
     const k = kay && !perk ? 2 : 1, got = k * (perk ? 2 : 1);
     Skills.add('strength', 5 * k); Skills.add('stamina', 4 * k);
+    // (V128: and it comes off)
+    Physique.burn(BODY.gym * k);
     Time.addHours(1);
     Player.health = Math.min(Player.maxHealth, Player.health + 10);
     HUD.big('Workout done', `${what}${kay ? ' with Kayla' : ''} · Strength +${5 * got} · Stamina +${4 * got}`, 'good');

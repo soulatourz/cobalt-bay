@@ -99,8 +99,8 @@ const Casino = {
     if (!J.paid && c && !c.dead && J.t > 3.5 && d2(c.x, c.z, Player.x, Player.z) < 7 * 7) {
       J.paid = true;
       const take = Math.round(rand(14000, 26000) / 50) * 50;
-      Game.addCash(take); Audio.cash && Audio.cash();
-      HUD.toast(`The cashier pushes a bag through the bars: $${take.toLocaleString()}`);
+      const mk = StoreRob.pay(take, 0.4).marked;
+      HUD.toast(`The cashier pushes a bag through the bars: $${take.toLocaleString()}${mk ? ` (${fmtMoney(mk)} of it marked)` : ''}`);
       Police.addHeat(2, 4, null, typeof Mask !== 'undefined' && Mask.on);
       Save.d.casinoBar = Brain.now() + 72;
     }

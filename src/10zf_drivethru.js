@@ -280,6 +280,7 @@ const DriveThru = {
     P.health = Math.min(P.maxHealth, P.health + it.heal);
     HUD.toast(`${it.meal === 'burger' ? (it.id[0] === 'c' ? 'A ' + it.name.replace(/^#\d /, '').replace(' combo', '') + ', fries and a soda, in the car. Just what you needed.' : 'A cheeseburger in the car. Just right.') : it.meal === 'fries' ? 'Hot fries, straight from the bag.' : it.meal === 'shake' ? 'A chocolate shake, through the straw.' : 'An iced coffee. Better already.'}  +${it.heal} health`);
     Game.stat && Game.stat('meals');
+    Physique.ate('fast');
   },
   // the hands while you eat (after the seat's pose): the right one brings the food up for a bite every few seconds,
   // a sip from the cup in the left between bites; the face chews

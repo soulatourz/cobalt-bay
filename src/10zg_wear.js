@@ -122,6 +122,7 @@ const Wear = {
     if (!this.live && v.isPlayer && shooter !== Player) return;
     if (!this.puncture(v, i, 'shot')) return;
     if (shooter === Player && v.ai && v.ai.mode === 'traffic') v.ai.panic = Math.max(v.ai.panic || 0, 4);
+    if ((shooter === Player || (shooter && shooter.duo)) && v.policeUnit && v.ai && v.ai.mode === 'pursuit') Crim.onTyre();
   },
   wheelXZ(v, i) { const w = v.model.wheels[i]; return v.local(w[0], w[2]); },
   // ---------- every frame ----------

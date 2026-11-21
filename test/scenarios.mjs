@@ -3034,3 +3034,8 @@ export { propview } from './propview.mjs';
 export { grassview } from './grassview.mjs';
 export { wanted2 } from './wanted2.mjs';
 export { theft } from './theft.mjs';
+export { robbery } from './robbery.mjs';
+export { duo } from './duo.mjs';
+export { feed } from './feed.mjs';
+export { body } from './body.mjs';
+export { carry } from './carry.mjs';

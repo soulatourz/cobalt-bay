@@ -98,6 +98,8 @@ const CarTheft = {
   },
   scan() {
     const el = HUD.el && HUD.el.scan; if (!el) return;
+    // (the safe's bar has the panel while a shop's being robbed)
+    if (StoreRob.showing) { this.scanKey = ''; return; }
     const W = this.work;
     if (W) {
       const pct = Math.min(1, W.t / W.need);
