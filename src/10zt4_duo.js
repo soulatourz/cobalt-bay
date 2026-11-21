@@ -102,6 +102,9 @@ const Duo = {
     // a hold-up on: the room's theirs
     const J = typeof StoreRob !== 'undefined' && StoreRob.job;
     if (J && Interiors.inside === J.s && !J.safeDone) { this.holdRoom(g, J, dt); return; }
+    // (a bank: the lobby)
+    const BJ = typeof Banks !== 'undefined' && Banks.job;
+    if (BJ && Interiors.inside === BJ.s && BJ.rec) { this.holdRoom(g, { s: BJ.s, rec: BJ.rec, x: P.x, z: P.z }, dt); return; }
     this.gT -= dt;
     if (this.gT <= 0) { this.gT = 0.25; this.tgt = this.threat(); }
     const t = this.tgt;
@@ -295,7 +298,7 @@ const Duo = {
       Game.fade(0.45);
       Game.later(0.2, () => {
         this.keepHp();
-        g.remove(); this.p = null;
+        if (!g.removed) g.remove(); this.p = null;
         const old = this.swapPersona();
         P.place(gx, gz, gh, gy);
         CameraRig.yaw = gh + Math.PI; CameraRig.init = false;

@@ -166,6 +166,12 @@ const Banks = {
     if (J.manager) this.handsUp(J.manager, 120);
     // the lobby sees it (their reactions are their own; no calls: the silent alarm does that)
     Brain.witness('holdup', Player.x, Player.z, false);
+    // (V126: your partner in on it: the guard's covered from the start, and an eye on the manager's hands slows the
+    // alarm)
+    if (Duo.withYou()) {
+      J.guardT = 1; J.alarm += 12; J.crew = true;
+      Game.later(1.4, () => { if (this.job === J) HUD.toast(`${Duo.them()} has the guard covered and an eye on the manager's hands: the alarm will take longer.`); });
+    }
     HUD.big('Bank robbery', s.bankName, 'bad');
     Audio.heatUp();
     if (!Missions.active && !Missions.job) HUD.mission('Bank robbery', '');

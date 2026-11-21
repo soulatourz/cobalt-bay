@@ -15,7 +15,7 @@ const Input = {
     window.addEventListener('keydown', e => {
       // a slider or a list in the menu keeps its keys, except Esc, which leaves it and closes the menu
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) { if (e.code !== 'Escape') return; e.target.blur(); }
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) && Game.state === 'play') e.preventDefault();
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) && (Game.state === 'play' || Game.state === 'photo')) e.preventDefault();
       if (Game.state === 'play' && (e.ctrlKey || e.metaKey) && ['KeyS', 'KeyD', 'KeyF', 'KeyP', 'KeyG', 'KeyH', 'KeyE', 'KeyR'].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.pressed.add(e.code);
       if (e.code === 'CapsLock') this.pressed.add('Focus');
