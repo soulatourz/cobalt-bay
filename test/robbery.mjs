@@ -97,12 +97,12 @@ export async function robbery({ ev, shot, step, press, tp }) {
     await ev(() => { window.__cb.Save.d.marked = 400; });
     await tp(L.x, L.z, L.face); await step(1.5); await step(1.3, ['KeyW']); await step(0.4);
     const sp = await ev((id) => { const rec = window.__cb.Interiors.built.get(id); return rec ? rec.spots.map(p => typeof p.text === 'function' ? p.text() : p.text) : null; }, L.id);
-    ok('the laundromat has a back door that washes marked notes', sp && sp.some(t => /back door \(wash \$400/.test(t)), sp);
+    ok('the laundromat has a back door that washes marked notes', sp && sp.some(t => /back door \(wash \$400|or the back room/.test(t)), sp);
     await ev(() => { window.__cb.Save.d.marked = 0; });
   } else ok('a laundromat to find', false, null);
 
   // 7. cuffed with cash on you: they keep it (and the marked notes); the bank's untouched
-  await ev(() => { const cb = window.__cb; cb.Save.d.cash = 800; cb.Save.d.bank = 5000; cb.Save.d.marked = 300; cb.Game.busted(); });
+  await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Save.d.cash = 800; cb.Save.d.bank = 5000; cb.Save.d.marked = 300; cb.Game.busted(); });
   const bigTxt = await ev(() => { const b = document.getElementById('big'); return b ? b.textContent : ''; });
   await step(3.4);
   const after = await ev(() => { const cb = window.__cb; return { cash: cb.Save.d.cash, bank: cb.Save.d.bank, marked: cb.Save.d.marked || 0 }; });

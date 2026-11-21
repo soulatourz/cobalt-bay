@@ -133,10 +133,14 @@ const StoreRob = {
     return { id: 'wash', name: where === 'laundry' ? 'Wash the marked notes' : 'Sell him the marked notes', desc: `${fmtMoney(m)} of marked money: ${where === 'laundry' ? 'through the back, and it comes out clean' : 'he knows someone who moves it'}; you get ${Math.round(k * 100)}%`, price: 0, btnText: fmtMoney(pay),
       custom: () => { Save.d.marked = 0; Game.addCash(pay); Audio.cash && Audio.cash(); HUD.toast(`Clean money: ${fmtMoney(pay)}.`); Save.write(); } };
   },
-  openWash() {
-    if (Police.heatLevel > 0) { HUD.toast('"Not with the police after you."'); Audio.dry(); return; }
-    if (this.marked() <= 0) { HUD.toast('The man at the back shrugs. "Nothing to wash."'); return; }
-    HUD.openShop('custom', { title: 'The back room', sub: 'Past the dryers, a door marked STAFF. A man counts the bundles twice.', items: () => { const it = this.washItem('laundry'); return it ? [it] : []; } });
+  openWash(fold) {
+    if (Police.heatLevel > 0) { HUD.toast('"Not with the police after you."'); Audio.dry(); if (fold) fold(); return; }
+    if (this.marked() <= 0) { if (fold) fold(); else HUD.toast('The man at the back shrugs. "Nothing to wash."'); return; }
+    HUD.openShop('custom', { title: 'The back room', sub: 'Past the dryers, a door marked STAFF. A man counts the bundles twice.', items: () => {
+      const it = this.washItem('laundry'), out = it ? [it] : [];
+      if (fold) out.push({ id: 'fold', name: 'Just the wash and fold', desc: 'Your clothes, the usual way', price: 0, btnText: 'Ask', custom: () => Game.later(0.05, fold) });
+      return out;
+    } });
   },
 };
 // ---------- the criminal profile ----------

@@ -103,7 +103,9 @@ const LaundryArt = {
     // spots: E by the washers (your wash), at the counter (wash and fold)
     const midW = washers[Math.min(washers.length - 1, Math.floor(washers.length / 2))];
     if (midW) f.spots.push({ x: 1.25, z: midW.z, r: Math.max(1.5, washers.length * LAUN.wPitch / 2), text: () => Laundry.promptText('self'), fn: (sp, shop) => Laundry.walkIn(shop) });
-    if (counter) f.spots.push({ x: counter.stand.x, z: counter.stand.z, r: 1.1, text: () => Laundry.promptText('fold'), fn: (sp, shop) => Laundry.washFold(shop) });
+    // (V125: with marked money on you, the counter has a back room too; no counter, a door at the back by the change machine)
+    if (counter) f.spots.push({ x: counter.stand.x, z: counter.stand.z, r: 1.1, text: () => StoreRob.marked() > 0 ? `${Laundry.promptText('fold')} · or the back room` : Laundry.promptText('fold'), fn: (sp, shop) => StoreRob.marked() > 0 ? StoreRob.openWash(() => Laundry.washFold(shop)) : Laundry.washFold(shop) });
+    else if (change) f.spots.push({ x: change.stand.x, z: change.stand.z, r: 0.8, text: () => StoreRob.marked() > 0 ? `Knock on the back door (wash ${fmtMoney(StoreRob.marked())} of marked notes)` : 'Knock on the back door', fn: () => StoreRob.openWash() });
     f.laundry = { washers, dryers, chairs, table, change, soap, counter, W, D, door: { x: W - IN_DOOR_W / 2, z: -0.6 }, name: LAUN.names[Math.floor(R() * LAUN.names.length)] };
     for (const c of chairs) f.seats.push({ x: c.x, z: c.z, h: c.h, laundry: true });
   },
