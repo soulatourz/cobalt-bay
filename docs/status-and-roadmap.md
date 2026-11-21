@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V130: the casino job with your partner (November 2026)
+- **Cass in on the casino robbery**: with Cass beside you when you pull a gun at the cage, the guards put their hands up instead of drawing (Cass has a gun on them), Cass cleans out the second window too (about a third more in the bag), and the police come at three bars, not four.
+- Tested: the casino-with-partner test 2/2, the casino robbery 2/2; no errors.
+
 ### V129: one long gun, and the taser (November 2026)
 - **What you can carry.** A pistol and an SMG fit under a jacket or in a bag, grenades in a pocket; of the long guns (shotgun, rifle, marksman) you carry **one**, slung. The rest wait in the **trunk of your car** (in it or beside it, any of them comes out, and the one you had goes in) or the gun safe at home. Away from them, the weapon wheel shows them "in the trunk". A new long gun goes on your back and the old one into the trunk.
 - **Your partner carries one too**, and hands it over when you pick it (taking yours). Switching who you play (V126), each has their own on their back.
@@ -1193,7 +1197,8 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 - Robberies and money: the hold-up with the till, the safe and the silent alarm; marked money and where to wash it; cash lost when cuffed or knocked out; the criminal profile (V125).
 - Two characters: Ash and Cass, switching, the partner on jobs and in chases (V126).
 - Combat, fitness and the phone: the feed and the camera (V127), the body (V128), carry limits and the taser (V129).
-- Still to do in this vein: the partner in the bank and casino jobs (who drives, who holds the room), a heist planning board, live-streaming from the camera, and hunting out past the city.
+- The partner in the casino job (V130); in the bank job the partner covers the guard and slows the alarm (V126).
+- Still to do in this vein: a heist planning board, live-streaming from the camera, and hunting out past the city.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
