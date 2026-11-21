@@ -24,8 +24,8 @@ export async function robbery({ ev, shot, step, press, tp }) {
     const c = rec.peds.find(p => p.staff && p.staff !== 'guard' && !p.dead);
     if (!c) return { inside: !!I.inside, staff: rec.peds.map(p => p.staff) };
     // stand in front of the counter, three metres off, and face them
-    const dx = Math.sin(c.h), dz = Math.cos(c.h);
-    P.x = c.x + dx * 2.6; P.z = c.z + dz * 2.6;
+    // (between them and the door, inside the shop)
+    { const s = cb.Shops.list[id] || cb.Interiors.inside, ex = s.door.x - c.x, ez = s.door.z - c.z, el = Math.hypot(ex, ez) || 1, k = Math.min(2.6, el * 0.55); P.x = c.x + ex / el * k; P.z = c.z + ez / el * k; }
     window.__clerk = c;
     return { inside: I.inside && I.inside.id === id, staff: c.staff };
   }, s.id);

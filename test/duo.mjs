@@ -72,7 +72,8 @@ export async function duo({ ev, shot, step, press, tp }) {
     for (const p of cb.Peds.list.slice()) if (p.cop) p.remove();
     const c = rec && rec.peds.find(p => p.staff && p.staff !== 'guard' && !p.dead);
     if (!c) return null;
-    P.x = c.x + Math.sin(c.h) * 2.6; P.z = c.z + Math.cos(c.h) * 2.6;
+    // (between them and the door, inside the shop)
+    { const s = cb.Shops.list[id] || cb.Interiors.inside, ex = s.door.x - c.x, ez = s.door.z - c.z, el = Math.hypot(ex, ez) || 1, k = Math.min(2.6, el * 0.55); P.x = c.x + ex / el * k; P.z = c.z + ez / el * k; }
     let yaw = Math.atan2(-(c.x - P.x), -(c.z - P.z));
     for (let k = 0; k < 4; k++) { const ox = P.x + Math.cos(yaw) * 0.68, oz = P.z - Math.sin(yaw) * 0.68; yaw = Math.atan2(-(c.x - ox), -(c.z - oz)); }
     cb.CameraRig.yaw = yaw; cb.CameraRig.pitch = 0.08; P.h = yaw + Math.PI;
