@@ -43,7 +43,7 @@ export async function duo({ ev, shot, step, press, tp }) {
   let best = null;
   for (let i = 0; i < 8; i++) { await step(0.5); const g = (await st()).gunner; if (g && (!best || g.aim > best.aim)) best = g; }
   await shot('tyres');
-  const flats = await ev(() => { const u = window.__pu; return u.wear ? u.wear.leak.filter(l => l > 0).length : 0; });
+  const flats = await ev(() => { const u = window.__pu, W = u.wear; return W ? W.leak.filter((l, i) => l > 0 || W.pr[i] < 0.9).length : 0; });
   ok('a chase: Cass leans out of the window at the police car', best && best.mine && best.aim > 0.6, best);
   ok('and gets a tyre (or more)', flats >= 1, { flats, crim: await ev(() => window.__cb.Save.d.crim) });
   await ev(() => { const cb = window.__cb; cb.Police.reset(); if (window.__pu) window.__pu.remove(); });

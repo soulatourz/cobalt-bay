@@ -270,10 +270,11 @@ const Shots = {
         // a tyre: low down at a corner (just inside the body's box at the sides, and under it)
         if (v.wheelBase >= 0 && Wear.uses(v) && !Wear.runFlat(v)) {
           const WL = v.model.wheels, tw = v.t.tireW || 0.24, wr = v.t.wr;
+          // (low at the front or back, under the bumper: the tyre behind it can take it, V126)
+          const past = R.car === v ? (ly + dy * R.t < wr * 2 ? 1.3 : 0.25) : 0;
           for (let wi = 0; wi < 4; wi++) {
-            const wp = WL[wi], tt = rayBox(lx, ly, lz, ldx, dy, ldz, [wp[0] - tw / 2 - 0.02, wp[0] + tw / 2 + 0.02, 0, wr * 1.9, wp[2] - wr * 0.95, wp[2] + wr * 0.95], R.t + 0.3);
-            // (low at the front or back, under the bumper: the tyre behind it, V126)
-            if (tt >= 0 && (R.car === v ? tt < R.t + (ly + dy * R.t < wr * 2 ? 1.3 : 0.25) : tt < R.t)) { R.t = Math.min(R.t, tt); R.kind = 'car'; R.car = v; R.tyre = wi; R.nx = -dx; R.ny = -dy; R.nz = -dz; break; }
+            const wp = WL[wi], tt = rayBox(lx, ly, lz, ldx, dy, ldz, [wp[0] - tw / 2 - 0.02, wp[0] + tw / 2 + 0.02, 0, wr * 1.9, wp[2] - wr * 0.95, wp[2] + wr * 0.95], R.t + Math.max(past, 0.3));
+            if (tt >= 0 && (R.car === v ? tt < R.t + past : tt < R.t)) { R.t = Math.min(R.t, tt); R.kind = 'car'; R.car = v; R.tyre = wi; R.nx = -dx; R.ny = -dy; R.nz = -dz; break; }
           }
         }
         const tg = rayBox(lx, ly, lz, ldx, dy, ldz, bx[1], R.t);

@@ -12,7 +12,7 @@ export async function dbgtyre({ ev, shot, step, press, tp }) {
     await step(0.5);
     console.log('DBG', JSON.stringify(await ev(() => {
       const cb = window.__cb, D = cb.Duo, v = cb.Player.vehicle, u = window.__pu, G = v && v.gunner, W = cb.Wear;
-      const out = { inCar: !!v, pax: v && v.paxLook === D.other().look, gCar: D.gCar === v, tgt: D.tgt === u, units: cb.Police.units().length, gunner: G ? { aim: +G.aimW.toFixed(2), mine: G.mine, tx: +G.tx.toFixed(1), tz: +G.tz.toFixed(1), ty: +G.ty.toFixed(2), muzzle: !!G.muzzle } : null, fireT: +D.fireT.toFixed(2), uses: W.uses(u), rf: W.runFlat(u), wb: u.wheelBase, leak: u.wear ? u.wear.leak : null, u: [+u.x.toFixed(1), +u.z.toFixed(1), +u.y.toFixed(2)], v: [+v.x.toFixed(1), +v.z.toFixed(1)], type: u.type };
+      const out = { inCar: !!v, pax: v && v.paxLook === D.other().look, gCar: D.gCar === v, tgt: D.tgt === u, units: cb.Police.units().length, gunner: G ? { aim: +G.aimW.toFixed(2), mine: G.mine, tx: +G.tx.toFixed(1), tz: +G.tz.toFixed(1), ty: +G.ty.toFixed(2), muzzle: !!G.muzzle } : null, fireT: +D.fireT.toFixed(2), uses: W.uses(u), rf: W.runFlat(u), wb: u.wheelBase, leak: u.wear ? u.wear.leak : null, pr: u.wear ? u.wear.pr : null, u: [+u.x.toFixed(1), +u.z.toFixed(1), +u.y.toFixed(2)], v: [+v.x.toFixed(1), +v.z.toFixed(1)], type: u.type };
       if (G) {
         // a test ray from the window to that wheel
         const m = v.local(-(v.t.Wd / 2 + 0.3), v.model.seat[2] + 0.3), mx = m[0], my = v.y + 1.2, mz = m[1];
