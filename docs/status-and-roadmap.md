@@ -10,15 +10,18 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - **What you can carry.** A pistol and an SMG fit under a jacket or in a bag, grenades in a pocket; of the long guns (shotgun, rifle, marksman) you carry **one**, slung. The rest wait in the **trunk of your car** (in it or beside it, any of them comes out, and the one you had goes in) or the gun safe at home. Away from them, the weapon wheel shows them "in the trunk". A new long gun goes on your back and the old one into the trunk.
 - **Your partner carries one too**, and hands it over when you pick it (taking yours). Switching who you play (V126), each has their own on their back.
 - **The police taser.** Run from officers on foot, unarmed and not yet shot at: one with a clear line on you, close enough, fires a taser (two wires, a crackle). It can miss further off; when it lands you're down for a few seconds, long enough to be cuffed. A reckless criminal (V125) doesn't get the taser: they shoot.
+- Tested: the carry test 8/8 (the trunk, the wheel, beside your car, the partner's gun, tased and cuffed), no errors.
 
 ### V128: your body shows how you live (November 2026)
 - **What you eat goes on**: a drive-thru combo more than a burger at a table, more than a bowl of noodles or a coffee. **Running, swimming and the gym take it off**, and a little goes every hour anyway.
 - **It shows**: the body morphs from lean to heavy, and the gym's strength builds visible muscle. Each of the two of you has their own body.
 - **Weight costs breath**: carrying a lot of it, sprinting runs you out of stamina sooner. The pause menu's stats say where you're at ("Fit, toned", "Soft round the middle"...).
+- Tested: the body test 5/5 (a dozen drive-thru meals, the sprint, six gym sessions, lean), no errors.
 
 ### V127: Flash, the city's feed, and your camera (November 2026)
 - **Flash**, in your phone: what the city's posting (the weather, the traffic, the night out, a helicopter over the district for twenty minutes) and **you**: anyone who gets their phone out at something you did posts the clip ("the shop on the corner's getting held up RIGHT NOW"). Masked, it's a stranger in a mask; bare-faced with the police after you, the clip gives them your face. A bank vault emptied makes the news.
 - **L: the camera.** The city holds still; the mouse (or A/D, W/S) moves round you, F turns it round for a selfie, 1 to 5 change the filter (natural, warm, cool, mono, neon), Space takes it, Enter posts it. Likes come in over the next hour or so (a good light, a good car, your partner in it, the middle of a chase), followers with them, and **brands notice**: a few hundred dollars a shout-out into your bank, more as you grow. A bare-faced selfie mid-chase gives the police your face.
+- Tested: the feed test 8/8 (the city's posts, a clip of a hold-up, the camera, a filter and a selfie, posting, likes and a brand deal, Flash in the phone); the bank test 17/17; no errors.
 
 ### V126: two of you (November 2026)
 - **Ash and Cass.** Ash is the one you've been playing; **Cass** is your partner, in your phone: come and meet me, wait here, go home.
@@ -26,6 +29,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - **O switches who you play.** Side by side it's instant; in a car the other one takes the wheel; apart, the city cuts across to wherever they are (not with the police after you, and not in the middle of a story job). Each keeps their own clothes, hair, ink, body, the cash on them and how hurt they are; the bank, the cars, the guns and the heat are shared.
 - **In on the job**: in a hold-up Cass keeps the customers on the floor (nobody calls it in) and leans on the clerk (the safe opens faster); in a chase Cass leans out of the window and shoots out the pursuers' tyres.
 - **Down**: the ambulance takes Cass to the hospital, out of it for six hours.
+- Tested: the partner test 13/13 (called over, side by side, switching on foot, in the car and apart, the tyres in a chase, a hold-up together, down); no errors.
 
 ### V125: robbing a shop, marked money, and your criminal profile (November 2026)
 - **A hold-up, start to finish.** Gun on whoever's behind the counter: they empty the till into a bag. They don't call with a gun on them: the **silent alarm** goes off when they can (ten to twenty seconds later), unless an officer saw it or a customer calls. Keep the gun on them and they open **the safe** under the counter (three or four times the till, eleven seconds with the alarm running), or throw a grenade at the counter: open at once, half of it burnt.
@@ -33,11 +37,13 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - **Cash on you is lost** when you're cuffed (they keep it) or knocked out (someone goes through your pockets): bank it at an ATM.
 - **Your criminal profile**: careful work (jobs where nobody gets hurt, masked, shooting out a police car's tyres rather than its driver) against reckless (killing, blowing things up, running people down). **Professional**: fewer witnesses dare call it in, fences pay 10% more. **Reckless**: more of them call, and the police shoot from the first bar. Far enough the wrong way it's **shattered**, for good.
 - Your first car is unlocked, the key in it (V124 had locked it like any other).
+- Tested: the robbery test 10/10 (the till, the safe, the silent alarm, a grenade, marked money and the back room, the profile, cuffed), and the older tests round it: the start-up check, parking 12/12, the realism run 17/17, modded cars, the car wash 19/19, banks 17/17; no errors.
 
 ### V124: stealing cars, the modern way (November 2026)
 - **Every parked car has its own security.** Old cars (the seventies to nineties saloons, coupes and vans, the beaters) have old locks, and some aren't locked at all: a **slim jim** (hardware stores, $60) opens one in a couple of seconds without a sound; without one the window goes in. Modern cars are locked with an immobiliser: a **key cloner** (under the pawn shop's counter, $1,800) opens and starts one in three quiet seconds; without one you smash the window and hotwire it (six seconds, and its alarm always goes off). The expensive ones (from about $90,000) are locked, alarmed and tracked: only a key cloner opens them (five seconds).
 - **The scanner**: walk up to a parked car and your phone reads it: what it is, what it's worth, the lock, the alarm, a GPS tracker, and what it'll take with the tools you have. While you work on a lock it shows how far along you are (step away and you stop).
 - **GPS trackers**: the expensive cars, and some of the dearer modern ones, report where they are. Drive one off and idle along and it pings the police (a bar of heat, and they know the car): keep it moving, or have the tracker pulled at Bayside Auto Salvage ($750).
+- Tested: the theft test 12/12 (the three tiers, the scanner, smashing in, the tools, cloning, the tracker and pulling it), no errors.
 
 ### V123: what the police know (November 2026)
 - **A suspect profile.** The police keep what they know about who they're after: your face (if they've seen it bare), the clothes you had on, the car you were in and its paint, and the gun they saw. It's under the heat bars while they're after you ("IDENTIFIED" or "UNIDENTIFIED SUSPECT", what you're wearing, the car, armed with what). Witnesses who call it in describe your clothes and the car too.
@@ -46,6 +52,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - **The search area**: when they lose sight of you, a dashed circle on the radar shows where they're searching, spreading out from where they last saw you. Out of it the trail goes cold faster; close to the last sighting, slower.
 - **A sixth bar**: keep it up at five and the army joins the hunt: their eight-wheeled APCs with the tactical units, three helicopters.
 - A respray while they can't see you: if they don't know your face, that's the end of it (as before); if they do, they're looking for another car but still for you.
+- Tested: the police test 11/11 (identified, other clothes, masked, a witness's description, changed clothes, the car and a respray, the search area, six bars), no errors.
 
 ### V122: a real-model K-9 unit (November 2026)
 - **The K-9 units are a real model**: the Ridgeway in the police black and white with K-9 UNIT along the doors and the light bar on its roof (about five in six).
