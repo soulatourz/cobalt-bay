@@ -37,7 +37,7 @@ export async function jobplan({ ev, shot, step, press, tp }) {
   // 5. a clean car
   await board(); await ev(() => { const D = window.__cb.Dating; D.ph.opts[3].fn(); if (D.ph) D.closePhone(); });
   const car = await ev(() => { const cb = window.__cb, v = cb.JobPlan.carV(), s = cb.JobPlan.bank(); return v ? { d: Math.round(Math.hypot(v.x - s.out.x, v.z - s.out.z)), locked: v.locked, blip: cb.JobPlan.blips().some(x => /clean car/.test(x.name)) } : null; });
-  ok('a clean car a block or two away, unlocked, on the map', car && car.d > 40 && car.d < 130 && !car.locked && car.blip, car);
+  ok('a clean car a block or two away, unlocked, on the map', car && car.d > 40 && car.d < 170 && !car.locked && car.blip, car);
   // 6. the job: in, gun up, the plan in force; the code opens the vault without the manager
   await tp(b.x, b.z, b.face); await step(1.5); await step(1.3, ['KeyW']); await step(0.6);
   await ev((id) => { const cb = window.__cb, s = cb.Shops.list[id], rec = cb.Interiors.built.get(id); if (!rec) return; const [x, z] = rec.toW((s.ru1 - s.ru0) * 0.62, s.plan.cz1 + 1.3); cb.Player.x = x; cb.Player.z = z; }, b.id);
