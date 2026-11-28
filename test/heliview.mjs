@@ -4,7 +4,9 @@ export async function heliview({ ev, shot, step }) {
   const checks = [];
   const ok = (name, cond, info) => { checks.push([name, !!cond]); console.log((cond ? 'PASS ' : 'FAIL ') + name, info !== undefined ? JSON.stringify(info) : ''); };
   await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.say = () => {}; cb.HUD.toast = () => {}; cb.Save.d.settings.tips = false; const h = document.getElementById('hud'); if (h) h.style.display = 'none'; });
-  const r = await ev(() => { const cb = window.__cb, S = cb.SkyHeli; cb.Time.hour = 23; cb.Player.place(600, 330, 0); const s = S.start(); return { s, night: S.h && S.h.night, c: S.h && [Math.round(S.h.cx), Math.round(S.h.cz)] }; });
+  await ev(() => { const cb = window.__cb; cb.Time.hour = 23; cb.Player.place(600, 330, 0); });
+  await step(0.5);
+  const r = await ev(() => { const cb = window.__cb, S = cb.SkyHeli; const s = S.start(); return { s, night: S.h && S.h.night, c: S.h && [Math.round(S.h.cx), Math.round(S.h.cz)] }; });
   await step(2);
   const st = await ev(() => { const S = window.__cb.SkyHeli, h = S.h; return { on: S.on, vis: h.m.g.visible, beam: h.m.beam.visible, y: Math.round(h.y), d: Math.round(Math.hypot(h.x - 600, h.z - 330)) }; });
   ok('at night a police helicopter circles some streets, its light on', r.s && r.night && st.on && st.vis && st.beam, { r, st });
