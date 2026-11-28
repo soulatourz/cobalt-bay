@@ -3046,3 +3046,4 @@ export { lightview } from './lightview.mjs';
 export { clutterview } from './clutterview.mjs';
 export { birds } from './birds.mjs';
 export { balconyview } from './balconyview.mjs';
+export { cloudview } from './cloudview.mjs';

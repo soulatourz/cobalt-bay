@@ -6,6 +6,25 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V135: balconies (November 2026)
+- **Balconies on the apartment blocks**: a concrete slab out a metre from the wall under the windows, with a railing of dark metal bars, or a solid parapet in the wall's own colour on the Spanish and deco blocks. Stacked up the faces, every window on some blocks and every other on others; more where the money is, fewer in the hard-up streets. They throw their shadows down the walls in the sun.
+- The air-conditioners stay off the windows that have a balcony.
+- Tested: BALCONYTESTED
+
+### V134: birds (November 2026)
+- **Gulls over the coast**: flocks wheeling over the beach, the pier, the marina and Palm Key by day, gliding and flapping at all heights; none at night or in heavy rain.
+- **Pigeons on the sidewalks**: small groups pecking about near you. Run at them, drive past fast, or walk right up and they burst up, circle and come down again. A gunshot or an explosion sends every bird near it into the air.
+- Tested: BIRDSTESTED
+
+### V133: street clutter (November 2026)
+- **What a real street has lying about**, from photo-scanned models: the morning's delivery outside the cafés, restaurants, bars and shops (cardboard boxes, stacked plastic crates); round the warehouses and yards, a pallet with a crate on it, oil drums, an old tyre, gas bottles, pallet stacks with cement bags, a generator, concrete barriers along a wall. About 2,500 pieces in set arrangements, solid to walk into.
+- Tested: the clutter test 7/7 (counts, the ten models loaded at believable sizes, each kind of set drawn close by, solid); the smoke test, the realism test 17/17 and the parking test 12/12 on the same build; no errors.
+
+### V132: reflections and sun shafts (November 2026)
+- **Wet streets that reflect**: after rain the road mirrors the street lamps, the lit windows, the headlights and the signs, as long streaks on wet asphalt and sharp in the puddles; strongest at a low angle, the way real wet roads look.
+- **Sun shafts**: with the sun low, light breaks through between the buildings and the trees in rays.
+- Tested: before-and-after shots in rain at night, on a wet morning and at sunset; no errors.
+
 ### V131: planning a bank job (November 2026)
 - **The board, in your phone** ("Plan a job"): pick one of the three banks nearest you, then work through it before you go in:
   - **Scout it**: take a picture of its front with the camera (L). You learn when the cash comes in: the vault holds a quarter more on the day.
@@ -1209,6 +1228,11 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 - The partner in the casino job (V130); in the bank job the partner covers the guard and slows the alarm (V126).
 - A planning board for bank jobs (V131).
 - Still to do in this vein: live-streaming from the camera, and hunting out past the city.
+
+## As realistic as GTA 6 (requested November 28, 2026)
+Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
+- Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135).
+- Next in this vein: better clouds near a low sun (they come out pointed), more life in the windows and on the roofs.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

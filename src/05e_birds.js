@@ -51,9 +51,12 @@ const Birds = {
       sh.vertexShader = 'attribute float aWing, aPhase, aFlap; attribute vec3 aTint; uniform float uBirdT; varying vec3 vTint;\n' + sh.vertexShader
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           // (the wings beat up and down from the shoulder, more toward the tip; folded flat when gliding)
-          float fl = sin(uBirdT * mix(9.0, 15.0, fract(aPhase * 7.1)) + aPhase * 6.283) * aFlap;
-          transformed.y += aWing * (fl * 0.22 + (1.0 - aFlap) * 0.03);
+          // (aFlap below zero: on the ground, the wings folded along the back to the tail)
+          float fold = clamp(-aFlap, 0.0, 1.0), fa = max(aFlap, 0.0);
+          float fl = sin(uBirdT * mix(9.0, 15.0, fract(aPhase * 7.1)) + aPhase * 6.283) * fa;
+          transformed.y += aWing * (fl * 0.22 + (1.0 - fa) * 0.03 * (1.0 - fold));
           transformed.x *= 1.0 - aWing * abs(fl) * 0.12;
+          if (fold > 0.0 && aWing > 0.0) { float ax = abs(transformed.x); transformed.z -= (ax - 0.03) * 0.6 * fold; transformed.x = sign(transformed.x) * mix(ax, 0.035 + ax * 0.06, fold); transformed.y += 0.022 * fold; }
           vTint = aTint;`);
       sh.fragmentShader = 'varying vec3 vTint;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTint;');
     };
@@ -62,7 +65,7 @@ const Birds = {
     scene.add(im); this.im = im;
     for (let i = 0; i < N; i++) {
       const gull = i < BIRDS.gullN;
-      const tint = gull ? [1, 1, 1] : pick([[0.62, 0.64, 0.72], [0.55, 0.56, 0.62], [0.7, 0.68, 0.66], [0.45, 0.45, 0.5]]);
+      const tint = gull ? [1, 1, 1] : pick([[0.24, 0.25, 0.3], [0.19, 0.2, 0.23], [0.32, 0.3, 0.29], [0.13, 0.13, 0.15], [0.42, 0.4, 0.38]]);
       this.list.push({ i, gull, on: false, x: 0, y: 0, z: 0, h: 0, bank: 0, pitch: 0, s: gull ? rand(1.45, 1.7) : rand(0.62, 0.72), st: 'off', phase: Math.random(), flap: 0, tint });
     }
     // where the gulls are: over the beach, the pier, the marina, Palm Key, the port
@@ -120,12 +123,12 @@ const Birds = {
       const G = b.grp;
       if (!G || !this.groups.includes(G)) { b.on = false; b.grp = null; continue; }
       if (b.st === 'ground') {
-        b.flap = 0;
+        b.flap = -1;
         // (pecking about: a step or a hop now and then, the head down)
         b.t -= dt;
         if (b.t < 0) { b.t = rand(0.6, 2.2); b.h += rand(-1.4, 1.4); b.hop = 0.25; }
         if (b.hop > 0) { b.hop -= dt; const sp = 0.9 * dt; const nx = b.x + Math.sin(b.h) * sp, nz = b.z + Math.cos(b.h) * sp; if (Math.hypot(nx - G.x, nz - G.z) < 3) { b.x = nx; b.z = nz; } }
-        b.y = groundHeight(b.x, b.z) + 0.03 + (b.hop > 0 ? Math.abs(Math.sin(b.hop * 12)) * 0.04 : 0);
+        b.y = groundHeight(b.x, b.z) + 0.045 + (b.hop > 0 ? Math.abs(Math.sin(b.hop * 12)) * 0.04 : 0);
         b.pitch = b.hop > 0 ? 0 : 0.35 * (0.5 + 0.5 * Math.sin(Game.time * 6 + b.i));
         b.bank = 0;
       } else if (b.st === 'up') {

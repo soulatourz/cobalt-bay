@@ -55,6 +55,13 @@ float cloudCov( vec2 p ) {
   return clamp( ( n - t ) / 0.2, 0.0, 1.0 );
 }
 float cloudDens( vec2 p ) { return smoothstep( 0.0, 0.3, cloudCov( p ) ); }
+// (V136) how high a cloud piles up over a point (0..~1.1 of its 850 m): steep sides from the flat base, then a lumpy top
+// of towers a few hundred metres across, so they read as cumulus rather than the single peak a plain height field makes
+float cloudTop( vec2 p ) {
+  float cv = cloudCov( p );
+  float tw = texture2D( uCloudTex, ( p + uCloudP.yz ) * ( 1.0 / 2300.0 ) + vec2( 0.21, 0.63 ) ).r;
+  return pow( cv, 0.32 ) * ( 0.42 + 0.7 * tw );
+}
 `;
 { const f = THREE.ShaderChunk.fog_pars_fragment, i = f.lastIndexOf('#endif'); THREE.ShaderChunk.fog_pars_fragment = f.slice(0, i) + CLOUD_GLSL + f.slice(i); }
 THREE.ShaderChunk.fog_fragment = '';
@@ -241,32 +248,32 @@ void main(){
     // (V101) marched through as a volume, not hit as a shell: soft, see-through edges thickening to solid middles,
     // each bit lit by how much cloud lies between it and the sun (bright on the sunward side, grey-blue in its own
     // shade and underneath). The steps start at a different depth for each pixel, so they don't stack up as slices
-    float base = uCloudP.w, H = 850.0;
+    float base = uCloudP.w, H = 950.0;
     float t0 = max((base - cameraPosition.y) / el, 0.0), t1 = min((base + H - cameraPosition.y) / el, t0 + 9000.0);
     float span = (t1 - t0) * sqrt(max(1.0 - el * el, 0.0));
-    int n = int(clamp(span / 150.0, 6.0, 36.0));
+    int n = int(clamp(span / 105.0, 8.0, 48.0));
     float dt = (t1 - t0) / float(n);
     float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 sunD = normalize(vec3(uSunDir.x, max(uSunDir.y, 0.06), uSunDir.z));
     vec3 under = mix(hz, uZen, 0.35) * 0.55;
     vec3 top = uSunCol * 0.74 + uHaze * 0.42;
     float T = 1.0, tFirst = -1.0; vec3 acc = vec3(0.0);
-    for (int i = 0; i < 36; i++) {
+    for (int i = 0; i < 48; i++) {
       if (i >= n) break;
       float tt = t0 + (float(i) + jit) * dt;
       vec3 p = cameraPosition + d * tt;
       float hh = (p.y - base) / H;
-      float c = sqrt(cloudCov(p.xz)) - hh - 0.03;
+      float c = cloudTop(p.xz) - hh - 0.03;
       if (c + 0.09 <= 0.0) continue;
       float ero = texture2D(uCloudTex, p.xz * (1.0 / 1700.0) + vec2(p.y * (1.0 / 2600.0), -p.y * (1.0 / 3100.0)) + uCloudP.yz * (1.0 / 1700.0)).r;
       // (far off, where a step is hundreds of metres, the fine wear would only come out as grain: it fades, and the
       // edges soften)
       float farK = smoothstep(1500.0, 6000.0, tt);
-      float den = clamp((c + (ero - 0.5) * 0.18 * (1.0 - farK)) * mix(3.5, 2.2, farK), 0.0, 1.0);
+      float den = clamp((c + (ero - 0.5) * mix(0.18, 0.36, clamp(hh, 0.0, 1.0)) * (1.0 - farK)) * mix(3.5, 2.2, farK), 0.0, 1.0);
       if (den <= 0.0) continue;
       if (tFirst < 0.0) tFirst = tt;
       vec3 pl = p + sunD * 190.0, pl2 = p + sunD * 480.0;
-      float fl = sqrt(cloudCov(pl.xz)) - (pl.y - base) / H - 0.03, fl2 = sqrt(cloudCov(pl2.xz)) - (pl2.y - base) / H - 0.03;
+      float fl = cloudTop(pl.xz) - (pl.y - base) / H - 0.03, fl2 = cloudTop(pl2.xz) - (pl2.y - base) / H - 0.03;
       float beer = exp(-max(fl, 0.0) * 6.0 - max(fl2, 0.0) * 4.0);
       float powder = 1.0 - exp(-den * 3.0);
       float lit = clamp(beer * mix(0.55, 1.0, powder) * (0.5 + 0.5 * clamp(hh * 1.4, 0.0, 1.0)) + 0.06, 0.0, 1.0);
