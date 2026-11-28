@@ -16,7 +16,7 @@ export async function coneview({ ev, shot, step }) {
     return ev(() => { const L = window.__cb.LightCones; return { n: L.im.count, k: +L.k.value.toFixed(3), beams: L.beams ? L.beams.count : -1 }; });
   };
   const a = await view(3 * 80 + 30, 4 * 80 + 2.2, 3 * 80 + 140, 4 * 80 + 1, 22, 'clear');
-  ok('a clear night: faint cones under the lamps near you', a.n > 4 && a.k > 0.02 && a.k < 0.08, a);
+  ok('a clear night: faint cones under the lamps near you', a.n > 4 && a.k > 0.03 && a.k < 0.1, a);
   await pair('clear-night');
   const b = await view(3 * 80 + 30, 4 * 80 + 2.2, 3 * 80 + 140, 4 * 80 + 1, 22, 'rain');
   ok('in the rain: stronger', b.n > 4 && b.k > a.k * 2, b);

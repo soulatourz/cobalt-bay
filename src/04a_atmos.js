@@ -558,14 +558,14 @@ vec3 lensDrops(vec2 uv, float sc, float t, float slide, float seed) {
   vec2 id = floor(g), f = fract(g) - 0.5;
   float r1 = hash(id + seed), r2 = hash(id + seed + 17.3), r3 = hash(id + seed + 41.9);
   float life = fract(t * (0.05 + 0.08 * r2) + r1);
-  float on = step(0.45, r3) * smoothstep(0.0, 0.04, life) * smoothstep(1.0, 0.55, life);
+  float on = step(0.62, r3) * smoothstep(0.0, 0.04, life) * smoothstep(1.0, 0.55, life);
   vec2 p = f - (vec2(r1, r2) - 0.5) * 0.5;
   // (a sliding one is drawn out upward, a trail behind it)
   p.y += slide * life * 0.25;
   float r = mix(0.1, 0.24, r2) * (1.0 - slide * 0.25);
   vec2 q = p / vec2(1.0, 1.0 + slide * 0.6);
   float dd = length(q);
-  float m = smoothstep(r, r * 0.8, dd) * on;
+  float m = smoothstep(r, r * 0.55, dd) * on;
   return vec3(q / r * m, m);
 }
 void main(){
@@ -574,11 +574,14 @@ void main(){
   if (uLens > 0.01) {
     vec3 a = lensDrops(vUv, 9.0, uTime, 0.0, 3.1), b = lensDrops(vUv, 4.5, uTime, 1.0, 9.7);
     vec2 off = (a.xy * a.z + b.xy * b.z) * uLens;
-    uvL = vUv - off * vec2(0.022, 0.03);
-    rim = (smoothstep(0.55, 0.95, length(a.xy)) * a.z + smoothstep(0.55, 0.95, length(b.xy)) * b.z) * uLens;
+    uvL = vUv - off * vec2(0.008, 0.011);
+    rim = (smoothstep(0.45, 0.9, length(a.xy)) * a.z + smoothstep(0.45, 0.9, length(b.xy)) * b.z) * uLens;
   }
   vec4 c = texture2D(tDiffuse, uvL);
-  if (rim > 0.001) c.rgb *= 1.0 - rim * 0.35;
+  // (out of focus: what's seen through a drop is a blur)
+  float inDrop = length(uvL - vUv) * 200.0;
+  if (inDrop > 0.01) { vec2 bo = vec2(0.004, 0.006) * clamp(inDrop, 0.0, 1.0); c = c * 0.2 + (texture2D(tDiffuse, uvL + bo) + texture2D(tDiffuse, uvL - bo) + texture2D(tDiffuse, uvL + vec2(bo.y, -bo.x)) + texture2D(tDiffuse, uvL - vec2(bo.y, -bo.x))) * 0.2; }
+  if (rim > 0.001) c.rgb *= 1.0 - rim * 0.18;
   if (uFocus > 0.002) { vec2 o = d * 0.012 * uFocus; c.r = texture2D(tDiffuse, vUv + o).r; c.b = texture2D(tDiffuse, vUv - o).b; }
   vec3 col = c.rgb;
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));

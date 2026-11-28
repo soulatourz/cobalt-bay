@@ -22,7 +22,9 @@ const LightCones = {
         void main() {
           vV = -position.y;
           vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
-          vec3 wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+          // (the normal through the cone's stretch: its inverse scale, so the sides seen edge-on fade properly)
+          vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+          vec3 wn = normalize(mat3(modelMatrix * instanceMatrix) * (normal / (sc * sc)));
           vec3 vd = normalize(cameraPosition - wp.xyz);
           vEdge = abs(dot(wn, vd));
           vD = length(cameraPosition - wp.xyz);
@@ -55,7 +57,7 @@ const LightCones = {
     const on = World.lampOnU ? World.lampOnU.value : 0;
     if (on <= 0.01) return 0;
     const W = typeof Weather !== 'undefined' ? Weather : { rain: 0, over: 0 };
-    return on * (0.035 + W.over * 0.05 + W.rain * 0.2);
+    return on * (0.05 + W.over * 0.08 + W.rain * 0.3);
   },
   // ---------- V137: the cars' headlight beams in the air: a soft strip out ahead of each lit headlight, turned to face
   // you, brightest down the middle and near the lamp ----------
@@ -98,7 +100,7 @@ const LightCones = {
   },
   updateBeams(k) {
     const im = this.beams; if (!im) return;
-    this.bk.value = k * 1.15;
+    this.bk.value = k * 2.2;
     if (k <= 0) { im.count = 0; return; }
     const cx = camera.position.x, cz = camera.position.z, L = [];
     for (const v of Vehicles.list) {
