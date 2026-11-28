@@ -521,16 +521,19 @@ function roofSolar(ch, X0, X1, Z0, Z1, yE, yR, hip) {
   const half = (Z1 - Z0) / 2, rh = yR - yE, Ls = Math.hypot(half, rh);
   const v = [0, rh / Ls, -half / Ls], n = [0, half / Ls, rh / Ls], u = [1, 0, 0];
   const s0 = 0.16, s1 = 0.84, rows = Math.floor((s1 - s0) * Ls / 1.7);
-  // (a hip roof narrows toward the ridge: the field is as wide as the slope is at its top row)
-  const inset = hip ? half * s1 : 0, xl = X0 + inset + 0.9, xr = X1 - inset - 0.9, cols = Math.floor((xr - xl) / 1.04);
-  if (rows < 1 || cols < 2) return;
-  const x0 = (xl + xr) / 2 - cols * 1.04 / 2;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const sAt = s0 * Ls + r * 1.7;
-    const o = [x0 + c * 1.04, yE + v[1] * sAt + n[1] * 0.07, Z1 + v[2] * sAt + n[2] * 0.07];
-    solarPanel(ch.trim, o, u, v, n, 1.0, 1.65);
+  let placed = 0;
+  for (let r = 0; r < rows; r++) {
+    const sAt = s0 * Ls + r * 1.7, sTop = (sAt + 1.7) / Ls;
+    // (a hip roof narrows toward the ridge: each row as wide as the slope is at its top edge)
+    const inset = hip ? half * sTop : 0, xl = X0 + inset + 0.9, xr = X1 - inset - 0.9, cols = Math.floor((xr - xl) / 1.04);
+    if (cols < 2) continue;
+    const x0 = (xl + xr) / 2 - cols * 1.04 / 2;
+    for (let c = 0; c < cols; c++) solarPanel(ch.trim, [x0 + c * 1.04, yE + v[1] * sAt + n[1] * 0.07, Z1 + v[2] * sAt + n[2] * 0.07], u, v, n, 1.0, 1.65);
+    placed += cols;
   }
+  if (placed) SolarStats.houses.push([(X0 + X1) / 2, (Z0 + Z1) / 2, placed]);
 }
+const SolarStats = { houses: [], flat: [] };
 // (the panels' own dice, so the rest of the roof comes out as it always has)
 // on a flat roof: rows tilted up toward the south, across the south half of the roof, on low racks
 function flatSolar(ch, t, y) {
@@ -538,6 +541,7 @@ function flatSolar(ch, t, y) {
   const v = [0, st, -ct], n = [0, ct, st], u = [1, 0, 0];
   const xl = t.x0 + 2, xr = t.x1 - 2, cols = Math.floor((xr - xl) / 1.04);
   const zs = t.z1 - 2, ze = (t.z0 + t.z1) / 2 + 1;
+  SolarStats.flat.push([(t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2, y]);
   for (let zr = zs; zr - dep * ct > ze; zr -= 3.2) {
     for (let c = 0; c < cols; c++) solarPanel(ch.trim, [xl + c * 1.04, y + 0.35, zr], u, v, n, 1.0, dep);
     // the rack's back legs
