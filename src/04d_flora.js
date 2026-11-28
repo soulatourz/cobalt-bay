@@ -210,7 +210,7 @@ function foliageMat(map, o = {}) {
         float ph = ip.x * 0.37 + ip.z * 0.21;
         float sy = length(instanceMatrix[1].xyz), sx = max(length(instanceMatrix[0].xyz), 0.001);
         float h = ${trunk ? 'position.y * position.y' : '1.0 + position.y * 0.15'};
-        // (V142: harder in a wind, the gusts with it; and in a real blow the whole tree leans downwind)
+        // (V141: harder in a wind, the gusts with it; and in a real blow the whole tree leans downwind)
         float amp = ${sway.toFixed(4)} * ${trunk ? 'sy' : '(ip.y + 2.0)'} * uWindW.z;
         float w = sin(uTimeW * 0.9 + ph) * 0.7 + sin(uTimeW * 2.1 + ph * 1.7) * 0.3;
         transformed.x += w * amp * h / sx;
@@ -387,7 +387,7 @@ const Flora = {
     this.sunCol.value.copy(World.sun.color).multiplyScalar(World.sun.intensity);
     this.sunView.value.copy(Time.dirVec).transformDirection(camera.matrixWorldInverse);
   },
-  // (V142: the weather's wind for the trees, gusting with the litter's gusts; every frame, from the main loop)
+  // (V141: the weather's wind for the trees, gusting with the litter's gusts; every frame, from the main loop)
   windTick() {
     const W = typeof Weather !== 'undefined' ? Weather : { wind: 0.15, windA: 0 }, g = typeof Litter !== 'undefined' ? Litter.gust : 0.5;
     this.wind.value.set(Math.sin(W.windA), Math.cos(W.windA), 0.75 + W.wind * 1.5 + g * W.wind * 0.9, W.wind * W.wind * (1.5 + g * 2.5));

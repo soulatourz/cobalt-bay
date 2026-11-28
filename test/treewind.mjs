@@ -1,4 +1,4 @@
-// ---------- V142: the trees in the wind: a calm day against a storm (two frames apart, for looking at) ----------
+// ---------- V141: the trees in the wind: a calm day against a storm (two frames apart, for looking at) ----------
 // node test/play.mjs treewind
 export async function treewind({ ev, shot, step }) {
   const checks = [];

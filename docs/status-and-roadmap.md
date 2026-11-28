@@ -6,7 +6,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
-### V142: trees in the wind (November 2026)
+### V141: trees in the wind (November 2026)
 - **The trees go with the weather**: on a calm day a gentle sway as before; as the wind gets up they sway harder, gusting with the same gusts that send the litter skittering, and in a storm the palms lean over downwind.
 - Tested: the tree-wind test 1/1 (sway and lean against the calm, looked at on a calm day and in a storm); no errors.
 
@@ -1257,7 +1257,7 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Litter and leaves blowing along the street (V140); the trees in the wind (V142).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V141).
 - Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
 - Next in this vein: more life on the roofs, steam from vents and manholes, wind in the trees.
 
