@@ -6,6 +6,13 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V155: hurricane season (November 2026)
+- **A hurricane comes in off the sea** now and then (a small chance each game day), or straight away from Settings > Weather > "A hurricane, now". Each has a name and a category. The warning goes out on screen and on Flash eight game hours ahead; the sky streaks over, the wind gets up, the swell builds.
+- **The outer bands**: squalls of rain that come and go. **The core**: a roaring wind (you hear it howl, muffled indoors and in a car) with rain driven nearly flat in long streaks, dark, the haze closing in, lightning; the palms bent right over and thrashing; the sea grey-green and streaked white, heaped up over Sandline beach (the water's edge comes a dozen metres up the sand; you can wade in it); palm fronds and sheets of roofing flying down the street (one can hit you); cars pushed sideways, light ones most; almost nobody out and few cars; the Glades' airboat hire shut.
+- **The eye**: the wind drops to nothing and the rain stops, sky overhead; a warning that it isn't over. Then the back of it, the wind from the other way. Then it eases and moves inland.
+- **The aftermath**: the power's out across the city (street lights dark, nearly every window dark, a few on generators), coming back over the next nine game hours; fronds and branches down in the streets round you and in a wrack line along the top of the beach; a fishing boat washed up on the sand. The debris is cleared over the next day or so.
+- Tested: the hurricane test 5/5 (the warning on screen and on Flash; in the core the wind, the rain, the sea up the beach, things flying, nobody out; the eye calm and dry; afterwards the debris, the boat on the beach and the power out; at night the street lights dark), looked at on the beach, along the beach road, in the street, from above, in the eye, the morning after and that night; the fog test; the smoke test; no errors.
+
 ### V154: alligators and wading birds (November 2026)
 - **Alligators** live in the Glades: basking on the muddy banks of the channels and lakes (some lying with their jaws hanging open), cruising the channels with only the eyes, the snout and the ridge of the back above the water, sinking out of sight and surfacing somewhere else, now and then hauling out on a bank. Walk up on one and it slides off into the water; get right up close and it hisses with its mouth wide and lunges, and the bite hurts; swim near one and it comes for you. An airboat roaring up sends them under. They take a few bullets. Drawn as ten instanced parts posed every frame (body, head, jaw, three tail joints, four legs) with a scaly hide, teeth and eyes.
 - **Wading birds**: great egrets, great blue herons, roseate spoonbills, white ibis in little bands and wood storks stand in the shallows and along the banks, stalk slowly with the neck out, strike down into the water, preen. Come near on foot, roar up in a boat or fire a shot and they lift off with slow deep wingbeats (herons and egrets with the neck folded back, the rest with it stretched out, legs trailing), croaking, and settle again further off. Now and then a band of ibis goes over high.
@@ -1328,8 +1335,8 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
-- The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154).
-- Next: a hurricane; wildlife and hunting in the hills, and animals in the city; live-streaming from the phone; street incidents.
+- The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155).
+- Next: wildlife and hunting in the hills above the Glades, and animals in the city; live-streaming from the phone; street incidents.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

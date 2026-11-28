@@ -738,11 +738,13 @@ const Facade = {
     this.mat = m;
     // lights in windows: fewer as the night goes on
     World.facadeLit = () => {
-      const h = Time.hour;
+      const h = Time.hour, outK = typeof Hurricane !== 'undefined' ? Math.min(1, Hurricane.outage * 1.5) : 0;
       const late = h > 22 || h < 5 ? (h > 22 ? (h - 22) / 4 : clamp((5 - h) / 3, 0, 1)) : 0;
       this.U.uLit.value = lerp(0.62, 0.28, clamp(late, 0, 1));
       // how full the offices are: in through the morning, a dip at lunch, out after five, a few working late
       this.U.uWork.value = h < 6.5 ? 0.03 : h < 9 ? lerp(0.03, 1, smooth01((h - 6.5) / 2.5)) : h < 12 ? 1 : h < 13.3 ? 0.72 : h < 17 ? 1 : h < 19.5 ? lerp(1, 0.12, smooth01((h - 17) / 2.5)) : h < 23 ? lerp(0.12, 0.03, (h - 19.5) / 3.5) : 0.03;
+      // (V155: the power out after a hurricane: a window here and there on a generator)
+      this.U.uLit.value *= 1 - 0.88 * outK; this.U.uWork.value *= 1 - 0.9 * outK;
     };
   },
 };

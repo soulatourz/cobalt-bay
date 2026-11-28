@@ -44,6 +44,7 @@ const Weather = {
   // what comes next: after rain it clears up; out of a clear spell, anything
   next() {
     const k = this.kind, r = Math.random();
+    if (k === 'hurricane') return typeof Hurricane !== 'undefined' && Hurricane.on ? 'hurricane' : 'cloudy';
     if (k === 'rain' || k === 'storm') return r < 0.6 ? 'cloudy' : 'clear';
     if (k === 'cloudy') return r < 0.42 ? 'clear' : r < 0.82 ? 'rain' : 'storm';
     if (k === 'fog') return r < 0.75 ? 'clear' : 'cloudy';
@@ -74,11 +75,11 @@ const Weather = {
     // (picked in Settings: it changes in a few seconds rather than rolling in)
     if (this.lastMode !== undefined && m !== this.lastMode && (Save.d.settings.weather || 'live') !== 'live') this.fastT = 10;
     this.lastMode = m;
-    const fast = (this.fastT = Math.max(0, (this.fastT || 0) - dt)) > 0 ? 8 : 1;
+    const fast = (this.fastT = Math.max(0, (this.fastT || 0) - dt)) > 0 ? 8 : m === 'hurricane' ? 3 : 1;
     // the cloud builds first and the rain follows it in (and stops before the sky clears)
     const kO = 1 - Math.exp(-dt * 0.045 * fast), kR = 1 - Math.exp(-dt * 0.07 * fast);
     this.over += (K.over - this.over) * kO;
-    this.rain += ((this.over > K.over * 0.85 ? K.rain : 0) - this.rain) * kR;
+    this.rain += ((this.over > K.over * 0.85 || (m === 'hurricane' && this.over > 0.6) ? K.rain : 0) - this.rain) * kR;
     this.storm += ((this.rain > 0.5 ? K.storm : 0) - this.storm) * kR;
     this.wind += (K.wind - this.wind) * kO;
     // (the fog burns off as the sun gets up: by late morning it's going whatever the forecast says)
@@ -109,6 +110,7 @@ const Weather = {
     this.updateRain();
     Umbrellas.update();
     Audio.rain(this.rain, (World.indoor || 0) > 0.5 || (typeof Underwater !== 'undefined' && Underwater.on), !!Player.vehicle);
+    if (Audio.gale) Audio.gale(this.wind, typeof Hurricane !== 'undefined' ? Hurricane.gust || 1 : 1, (World.indoor || 0) > 0.5, !!Player.vehicle);
   },
   // called from updateTimeOfDay with the clear-sky colours already set: grey them over, dim the sun, thicken the
   // haze, flash with the lightning. Returns the gloom (0..1: how dark it is for the lamps)
@@ -121,7 +123,7 @@ const Weather = {
     grey(U.uZen.value, o * 0.85, r * 0.35); grey(U.uHor.value, o * 0.8, r * 0.3); grey(U.uHaze.value, o * 0.9, r * 0.3);
     grey(scene.fog.color, o * 0.8, r * 0.35);
     A.uFogSunCol.value.lerp(scene.fog.color, o * 0.9);
-    A.uFogP.value.x *= 1 + o * 0.6 + r * 2.4 + st * 0.8;
+    A.uFogP.value.x *= 1 + o * 0.6 + r * 2.4 + st * 0.8 + (typeof Hurricane !== 'undefined' ? Hurricane.k * 3.5 : 0);
     // (V150) the marine layer: thick near the ground and thinning fast with height, so the street's lost in it a couple of
     // hundred metres off while the tops of the towers stand clear above it; the haze goes a soft pearl grey
     const fg = this.fog;
@@ -137,9 +139,10 @@ const Weather = {
     World.sun.intensity *= Math.max(0.04, 1 - 0.84 * o - 0.1 * r);
     // (a camera opens up under cloud: the picture doesn't go as dark as the light does)
     World.exposure *= 1 + 0.3 * o * (1 - Time.night);
+    if (typeof Hurricane !== 'undefined' && Hurricane.k > 0) { World.exposure *= 1 - 0.38 * Hurricane.k; World.hemi.intensity *= 1 - 0.3 * Hurricane.k; }
     // lightning: everything lit blue-white for an instant
     World.hemi.intensity += f * 2.8;
-    this.gloom = o * 0.42 + r * 0.25 + st * 0.2 + this.fog * 0.15;
+    this.gloom = o * 0.42 + r * 0.25 + st * 0.2 + this.fog * 0.15 + (typeof Hurricane !== 'undefined' ? Hurricane.k * 0.25 : 0);
     return this.gloom;
   },
   // ---------- rain ----------
@@ -157,11 +160,11 @@ const Weather = {
     base.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     base.setAttribute('aDrop', new THREE.BufferAttribute(d, 4));
     base.setIndex(new THREE.BufferAttribute(idx, 1));
-    this.rainU = { uCam: { value: new THREE.Vector3() }, uT: { value: 0 }, uAmt: { value: 0 }, uWind: { value: new THREE.Vector2() }, uCol: { value: new THREE.Color(0.8, 0.83, 0.88) }, uA: { value: 0.3 } };
+    this.rainU = { uCam: { value: new THREE.Vector3() }, uT: { value: 0 }, uAmt: { value: 0 }, uWind: { value: new THREE.Vector2() }, uLen: { value: 1 }, uCol: { value: new THREE.Color(0.8, 0.83, 0.88) }, uA: { value: 0.3 } };
     const m = new THREE.ShaderMaterial({
       // (the streaks are turned to face the camera in the shader: either winding can come out)
       uniforms: this.rainU, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
-      vertexShader: `attribute vec4 aDrop; uniform vec3 uCam; uniform float uT, uAmt; uniform vec2 uWind; varying float vA;
+      vertexShader: `attribute vec4 aDrop; uniform vec3 uCam; uniform float uT, uAmt, uLen; uniform vec2 uWind; varying float vA;
         const vec3 BOX = vec3(46.0, 28.0, 46.0);
         void main() {
           float e = position.y, s = position.x;
@@ -172,7 +175,7 @@ const Weather = {
           vec3 dir = normalize(vec3(uWind.x, -sp, uWind.y));
           // (shorter close to the camera, where a long streak would fill the view)
           float dw = length(cameraPosition - w);
-          vec3 a = w - dir * (0.3 + aDrop.w * 0.4) * clamp(dw / 7.0, 0.3, 1.0) * e;
+          vec3 a = w - dir * (0.3 + aDrop.w * 0.4) * uLen * clamp(dw / 7.0, 0.3, 1.0) * e;
           vec3 toC = cameraPosition - a; float dc = length(toC);
           a += normalize(cross(dir, toC / max(dc, 1e-3))) * s * 0.0055 * (1.0 + dc * 0.07);
           vA = step(fract(aDrop.w * 7.13 + aDrop.x * 3.1), uAmt) * smoothstep(1.2, 3.5, dc) * (1.0 - smoothstep(15.0, 22.0, dc)) * mix(0.2, 1.0, e);
@@ -191,12 +194,15 @@ const Weather = {
     if (!this.rainMesh.visible) return;
     U.uCam.value.copy(cp); U.uT.value = Game.time || 0;
     U.uAmt.value = clamp(this.rain * 1.1, 0, 1);
-    const ws = this.wind * 4.5;
+    const ws = this.wind * 4.5 * (this.wind > 1 ? 1.5 : 1);
     U.uWind.value.set(Math.cos(this.windA) * ws, Math.sin(this.windA) * ws);
     // lighter against a dark night sky, and lit up by the lightning
     const n = Time.night;
     U.uCol.value.setRGB(0.74, 0.78, 0.84).multiplyScalar(lerp(1, 0.45, n) + this.flash * 1.5);
     U.uA.value = lerp(0.3, 0.24, n);
+    // (V155: a hurricane's rain is driven nearly flat, long streaks, sheets of it)
+    const hk = typeof Hurricane !== 'undefined' ? Hurricane.k : 0;
+    U.uLen.value = 1 + hk * 1.4; U.uA.value *= 1 + hk * 0.6;
   },
   // ---------- lightning ----------
   initBolt() {

@@ -378,6 +378,8 @@ const CityLife = {
     if (hr > 20 || hr < 3) for (const s of Shops.near(Player.x, Player.z, 140, _lifeNear)) if ((s.kind === 'club' || s.kind === 'bar') && Shops.open(s)) { pk = Math.max(pk, 0.9); break; }
     // (rain keeps half of them indoors, a storm most)
     this.pedK = pk * (1 - 0.65 * Math.min(1, Weather.rain * 1.4)); this.carK = this.curve(hr, this.CAR_CURVE);
+    // (V155: in a hurricane almost nobody's out)
+    if (typeof Hurricane !== 'undefined' && Hurricane.k > 0.05) { this.pedK *= 1 - 0.92 * Math.min(1, Hurricane.k * 1.3); this.carK *= 1 - 0.75 * Math.min(1, Hurricane.k * 1.3); }
   },
   civCount() { let n = 0; for (const p of Peds.list) if (!p.dead && !p.cop && !p.tag) n++; return n; },
   // more people about than the hour calls for (the café crowd and the queues all went back to walking, or the

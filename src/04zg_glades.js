@@ -280,7 +280,7 @@ varying float vGlT; varying float vGlTint;`)
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 0.66), new THREE.MeshBasicMaterial({ map: tex })); sg.position.set(H.x, y0 + 3.25, H.z + 0.02); scene.add(sg);
     for (const b of [{ x0: H.x - 2.2, x1: H.x + 2.2, z0: H.z - 0.5, z1: H.z + 0.5, h: y0 + 1.12, kind: 'solid' }, { x0: H.x - 2.2, x1: H.x + 2.2, z0: H.z - 2.2, z1: H.z - 2.0, h: y0 + 2.6, kind: 'solid' }]) { b.isBox = true; City.boxes.push(b); Grid.add(b, b.x0, b.z0, b.x1, b.z1); }
   },
-  isOpen() { const h = Time.hour; return h >= GLADES.open[0] && h < GLADES.open[1]; },
+  isOpen() { const h = Time.hour; return h >= GLADES.open[0] && h < GLADES.open[1] && !(typeof Hurricane !== 'undefined' && Hurricane.k > 0.2); },
   // ---------- per frame ----------
   update(dt) {
     const cx = camera.position.x, cz = camera.position.z;

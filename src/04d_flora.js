@@ -469,7 +469,7 @@ const Flora = {
   // (V141: the weather's wind for the trees, gusting with the litter's gusts; every frame, from the main loop)
   windTick() {
     const W = typeof Weather !== 'undefined' ? Weather : { wind: 0.15, windA: 0 }, g = typeof Litter !== 'undefined' ? Litter.gust : 0.5;
-    this.wind.value.set(Math.sin(W.windA), Math.cos(W.windA), 0.75 + W.wind * 1.5 + g * W.wind * 0.9, W.wind * W.wind * (1.5 + g * 2.5));
+    this.wind.value.set(Math.sin(W.windA), Math.cos(W.windA), 0.75 + W.wind * 1.5 + g * W.wind * 0.9, W.wind * W.wind * (1.5 + g * 2.5) * (W.wind > 1 ? 1 + (W.wind - 1) * 1.4 : 1));
   },
 };
 function hash2(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
