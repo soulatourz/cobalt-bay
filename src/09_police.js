@@ -822,7 +822,7 @@ const Heli = {
         m.pool.material.opacity = 0.2 * night;
       }
     }
-    Audio.heliTick(this.list.concat(Aircraft.list.filter(a => a.t.air === 'heli' && a.spool > 0.25 && !a.removed)));
+    Audio.heliTick(this.list.concat(Aircraft.list.filter(a => a.t.air === 'heli' && a.spool > 0.25 && !a.removed), typeof SkyHeli !== 'undefined' ? SkyHeli.list : []));
   },
   drop(h, i) {
     scene.remove(h.m.g, h.m.beam, h.m.pool);
