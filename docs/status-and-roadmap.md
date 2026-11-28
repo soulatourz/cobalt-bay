@@ -10,7 +10,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - **Warning lights on the towers**: red lights on the roof corners of everything over 50 m (about 300 of them), a beacon on top of the tallest; at night they glow, and most flash slowly together, the way a skyline does.
 - **Airliners coming in**: one or two at a time, low over the city toward the airport off to the north-east, about a kilometre up, with the red and green wingtip lights, the white strobe and, at night, the landing lights in the nose.
 - **Contrails**: now and then by day a jet high up draws a white line across the blue, spreading and fading behind it.
-- Tested: SKYTESTED
+- Tested: the sky test 3/3 (about 300 warning lights, an airliner coming in with its lights on at night and seen by day, a contrail by day), looked at over downtown by night and by day; the smoke test and the lens test on the same build; no errors.
 
 ### V142: spray off the tyres (November 2026)
 - **Cars throw up spray on a wet road**: a fine mist off the tyres (the rear ones most), more the faster they go and the wetter it is, hanging and drifting back in their wake; trucks and buses throw up more. None in the dry or off the road.
