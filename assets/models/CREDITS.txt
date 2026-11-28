@@ -62,3 +62,4 @@ wooden_crate_01.glb    "Wooden Crate 01" by James Ray Cock, Poly Haven (CC0)
 cement_bag.glb         "Cement Bag", Poly Haven (CC0)
 pallet_a01.glb         "Pallet" by NVIDIA (SimReady), CC BY 4.0
                        (https://huggingface.co/datasets/nvidia/simready-assets); converted from USD to glTF by Patch.
+(V149) cardboard_box_01, concrete_road_barrier, portable_generator, wooden_crate_01, propane_tank, fire_hydrant, metal_trash_can, exterior_aircon_unit and utility_box_02 simplified (meshoptimizer, through glTF-Transform) to a fifth to a tenth of their triangles; textures unchanged.

@@ -98,7 +98,8 @@ const Clutter = {
       geo.computeBoundingBox(); this.H[k] = geo.boundingBox.max.y - geo.boundingBox.min.y;
       for (const m of RealProp.mats[k]) { m.envMap = World.envMap; m.needsUpdate = true; }
       const im = new THREE.InstancedMesh(geo, RealProp.mats[k], CLUTTER.CAP);
-      im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+      // (the plastic crate's open grid can't be simplified: it keeps its detail but leaves its shadow to the occlusion)
+      im.count = 0; im.castShadow = k !== 'crate'; im.receiveShadow = true; im.frustumCulled = false;
       scene.add(im); this.near[k] = im;
     }
     // (stacked: each one's height off the ground from what's under it; a tyre lying flat is its width high)
