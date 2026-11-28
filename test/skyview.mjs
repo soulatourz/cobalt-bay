@@ -15,7 +15,7 @@ export async function skyview({ ev, shot, step }) {
       const cb = window.__cb, S = cb.SkyLife; cb.Time.hour = hour;
       const p = S.planes.find(p => p.high === high); p.wait = 0;
       const c = cb.camera.position;
-      p.x = c.x + 900; p.z = c.z - (high ? 2500 : 1800); p.h = -Math.PI / 2 - 0.3; if (high) p.y = 6600; else p.y = 1000;
+      p.x = c.x + (high ? 900 : 500); p.z = c.z - (high ? 2500 : 700); p.h = -Math.PI / 2 - 0.3; if (high) p.y = 6600; else p.y = 1100;
       cb.CameraRig.update = () => { const cc = cb.camera; cc.lookAt(p.x, p.y, p.z); };
       return { y: p.y };
     }, [hour, high]);
