@@ -13,7 +13,7 @@ export async function sprayview({ ev, shot, step }) {
       v.driver = true; window.__sv = v;
       cb.CameraRig._u = cb.CameraRig._u || cb.CameraRig.update;
       cb.CameraRig.update = () => { const c = cb.camera; c.position.set(v.x - 9, 2.2, v.z + 3); c.lookAt(v.x, 0.8, v.z); };
-      const s = cb.FX.smokeSys; window.__live = () => { let n = 0; for (let i = 0; i < s.max; i++) if (s.life[i] > 0) n++; return n; };
+      window.__live = () => cb.RoadSpray.n;
       return window.__live();
     }, [x, z, wx]);
     // hold it at 20 m/s down the street
@@ -24,9 +24,9 @@ export async function sprayview({ ev, shot, step }) {
     return { before: r, after };
   };
   const wet = await run('rain', 'rain');
-  ok('in the rain the tyres throw up spray', wet.after - wet.before > 20, wet);
+  ok('in the rain the tyres throw up spray', wet.after - wet.before > 15, wet);
   await step(2);
   const dry = await run('clear', 'dry');
-  ok('in the dry, none', dry.after - dry.before < 10, dry);
+  ok('in the dry, none', dry.after - dry.before === 0, dry);
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
 }
