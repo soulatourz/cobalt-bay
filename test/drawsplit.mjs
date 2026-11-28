@@ -8,7 +8,7 @@ export async function drawsplit({ ev, step }) {
     const cb = window.__cb, I = cb.renderer.info;
     // (the shadow maps aren't all redrawn every frame: averaged over twelve frames, after four to settle)
     const measure = () => { for (let i = 0; i < 4; i++) cb.draw(); I.autoReset = false; I.reset(); for (let i = 0; i < 12; i++) cb.draw(); const o = { calls: Math.round(I.render.calls / 12), tris: Math.round(I.render.triangles / 12) }; I.autoReset = true; return o; };
-    const base = measure(), out = { base };
+    const base = measure(), out = { base, base2: measure(), base3: measure() };
     const groups = {
       balconies: (() => { const ms = [cb.Balconies.slabMesh && cb.Balconies.slabMesh.material, cb.Balconies.railMesh && cb.Balconies.railMesh.material]; const L = []; cb.scene.traverse(o => { if (o.isMesh && ms.includes(o.material)) L.push(o); }); return L; })(),
       balconyLife: Object.values(cb.Balconies.lifeIm || {}),
@@ -17,10 +17,11 @@ export async function drawsplit({ ev, step }) {
       birds: [cb.Birds.im], cones: [cb.LightCones.im, cb.LightCones.beams], litter: [cb.Litter.im],
       sky: [cb.SkyLife.im, cb.SkyLife.trails, cb.SkyLife.planePts, cb.SkyLife.beaconPts],
     };
+    groups.clutterAgain = groups.clutter;
     for (const [k, list] of Object.entries(groups)) {
       const L = list.filter(Boolean), was = L.map(m => m.visible);
       L.forEach(m => m.visible = false);
-      const m = measure(); out[k] = { calls: base.calls - m.calls, tris: base.tris - m.tris };
+      const m = measure(); out[k] = { calls: base.calls - m.calls, tris: base.tris - m.tris, abs: m };
       L.forEach((m, i) => m.visible = was[i]);
     }
     // the biggest single meshes in the scene by triangles (for whatever else is heavy)
