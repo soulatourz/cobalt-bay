@@ -8,8 +8,12 @@ export async function litterview({ ev, shot, step }) {
   await ev(([x, z]) => { const cb = window.__cb; cb.Player.place(x, z + 9.5, 0); cb.CameraRig._u = cb.CameraRig._u || cb.CameraRig.update; cb.CameraRig.update = () => { const c = cb.camera; c.position.set(x, 1.6, z); c.lookAt(x + 7, 0, z + 2); }; }, [x, z]);
   await step(1.5);
   const a = await ev(() => { const L = window.__cb.Litter; return { live: L.list.filter(i => i.live).length, drawn: L.im.count }; });
-  ok('lying about near you', a.live > 50 && a.drawn === a.live, a);
+  ok('lying about near you', a.live > 60 && a.drawn === a.live, a);
   await shot('lying');
+  // close, looking down at the sidewalk
+  await ev(() => { const cb = window.__cb, L = cb.Litter, it = L.list.filter(i => i.live).sort((a, b) => Math.hypot(a.x - cb.camera.position.x, a.z - cb.camera.position.z) - Math.hypot(b.x - cb.camera.position.x, b.z - cb.camera.position.z))[3]; const keep = cb.CameraRig.update; window.__keep = keep; cb.CameraRig.update = () => { const c = cb.camera; c.position.set(it.x + 1.6, it.y + 1.5, it.z + 1.6); c.lookAt(it.x, it.y, it.z); }; });
+  await step(0.3); await shot('close');
+  await ev(() => { window.__cb.CameraRig.update = window.__keep; });
   // a strong gust
   const pos = () => ev(() => window.__cb.Litter.list.map(i => [i.x, i.z, i.y]));
   let p0 = await pos();
