@@ -9,7 +9,7 @@ const STEAM = { R: 75, share: 0.14, every: 0.5 };
 const Steam = {
   near: [], t: 0,
   // how much light there is to see it by (the particles aren't lit by the scene): full by day, dim at night
-  lightK() { return (1 - 0.72 * Time.night) * (1 - 0.25 * (typeof Weather !== 'undefined' ? Weather.over : 0)); },
+  lightK() { return (1 - 0.55 * Time.night) * (1 - 0.25 * (typeof Weather !== 'undefined' ? Weather.over : 0)); },
   // the manholes near (x, z) that steam: on the streets along x = i P and z = j P, at 37k + 18.5 along, LANE either side
   find(cx, cz) {
     const out = [], R = STEAM.R, hs = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -48,7 +48,7 @@ const Steam = {
       if (Math.random() > dt * 9 * k) continue;
       const g = groundHeight(m.x, m.z), c = (0.8 + Math.random() * 0.12) * L;
       FX.smokeSys.emit(m.x + rand(-0.25, 0.25), g + 0.05, m.z + rand(-0.25, 0.25), wx * 0.3 + rand(-0.2, 0.2), rand(0.6, 1.2), wz * 0.3 + rand(-0.2, 0.2),
-        rand(2.6, 4), 0.35, rand(2.2, 3.4), c, c, c * 1.02, 0.2 * k, 0.25, -0.35, c * 0.95, c * 0.95, c);
+        rand(2.6, 4), 0.35, rand(2.2, 3.4), c, c, c * 1.02, 0.15 * k, 0.25, -0.35, c * 0.95, c * 0.95, c);
       // (the plume leans off with the wind as it rises: the drift is in the velocity, the particle's drag keeps it slow)
     }
   },
