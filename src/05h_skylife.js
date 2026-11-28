@@ -169,3 +169,59 @@ const SkyLife = {
     this.trails.count = nt; this.trails.instanceMatrix.needsUpdate = true;
   },
 };
+// ============================================================
+// V152: a helicopter over the city. At night a police helicopter now and then circles a few blocks somewhere off from
+// you, a hundred-odd metres up, its searchlight sweeping the streets under it (it's after someone else); by day now
+// and then a news helicopter hangs over downtown. Its beat comes and goes with the distance. Never while the police
+// have one of their own after you.
+// ============================================================
+const SkyHeli = {
+  h: null, t: 0, on: false, next: 20, list: [],
+  ensure() { if (!this.h) { const m = Heli.build(); scene.add(m.g); this.h = { m, x: 0, y: 140, z: 0, a: 0, rot: 0, t: 0, cx: 0, cz: 0, r: 120, sx: 0, sz: 0, night: false }; } return this.h; },
+  start() {
+    const P = Player, night = Time.night > 0.4, h = this.ensure();
+    if (night) {
+      // (somewhere a few blocks off, in the streets)
+      let c = null; for (let k = 0; k < 12 && !c; k++) { const q = Missions.ringPointAround(P.x, P.z, 350, 900); if (q) c = q; }
+      if (!c) return false;
+      h.cx = c.x; h.cz = c.z; h.r = rand(90, 150); h.y = rand(110, 160);
+    } else { h.cx = 700 + rand(-120, 120); h.cz = 420 + rand(-120, 120); h.r = rand(30, 60); h.y = rand(220, 280); }
+    h.night = night; h.a = rand(0, TAU); h.t = 0;
+    this.on = true; this.left = rand(150, 260);
+    return true;
+  },
+  update(dt) {
+    if (typeof Heli === 'undefined') return;
+    const busy = Heli.list.length > 0 || (World.indoor || 0) > 0.5;
+    if (!this.on) {
+      this.list.length = 0;
+      if ((this.next -= dt) <= 0) { this.next = rand(90, 240); const want = Time.night > 0.4 ? Math.random() < 0.7 : Math.random() < 0.35; if (want && !busy) this.start(); }
+      if (this.h) { this.h.m.g.visible = false; this.h.m.beam.visible = this.h.m.pool.visible = false; }
+      return;
+    }
+    const h = this.h, m = h.m;
+    if (busy || (this.left -= dt) <= 0) { this.on = false; m.g.visible = false; m.beam.visible = m.pool.visible = false; this.list.length = 0; return; }
+    h.t += dt;
+    const w = (h.night ? 22 : 9) / h.r;
+    h.a += w * dt;
+    h.x = h.cx + Math.cos(h.a) * h.r; h.z = h.cz + Math.sin(h.a) * h.r;
+    const yaw = Math.atan2(-Math.sin(h.a), Math.cos(h.a));
+    m.g.visible = true; m.g.position.set(h.x, h.y + Math.sin(h.t * 0.4) * 2, h.z); m.g.rotation.set(0.06, yaw, -0.18, 'YXZ');
+    h.rot += dt * 26; m.rotor.rotation.y = h.rot; m.tail.rotation.x = h.rot * 1.6;
+    m.red.visible = (h.t * 1.1) % 1 < 0.5; m.strobe.visible = (h.t * 1.7) % 1 < 0.08;
+    const night = Time.night, show = h.night && night > 0.2;
+    m.beam.visible = m.pool.visible = show;
+    if (show) {
+      // (the light sweeps round the streets under it, hunting)
+      h.sx = h.cx + Math.sin(h.t * 0.23) * 45 + Math.sin(h.t * 0.61) * 18; h.sz = h.cz + Math.cos(h.t * 0.19) * 45 + Math.cos(h.t * 0.53) * 18;
+      const lx = h.x, ly = h.y - 0.2, lz = h.z, gy = groundHeight(h.sx, h.sz) + 0.06;
+      const bx = h.sx - lx, by = gy - ly, bz = h.sz - lz, bl = Math.hypot(bx, by, bz) || 1;
+      m.beam.position.set(lx, ly, lz); m.beam.scale.set(1, bl, 1);
+      m.beam.quaternion.setFromUnitVectors(_heliUp.set(0, -1, 0), _heliDir.set(bx / bl, by / bl, bz / bl));
+      m.beam.material.opacity = 0.035 * night; m.pool.position.set(h.sx, gy, h.sz); m.pool.material.opacity = 0.2 * night;
+    }
+    this.list.length = 0; this.list.push(h);
+    // (its beat, with whatever else is flying: the police's own update does the same when it runs)
+    if (typeof Audio !== 'undefined' && Audio.heliTick) Audio.heliTick(this.list.concat(Aircraft.list.filter(a => a.t.air === 'heli' && a.spool > 0.25 && !a.removed)));
+  },
+};

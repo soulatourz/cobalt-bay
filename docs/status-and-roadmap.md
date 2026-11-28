@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V152: a helicopter over the city (November 2026)
+- **The police are after somebody**: at night now and then a police helicopter circles a few blocks somewhere a few hundred metres off from you, 110 to 160 m up, its searchlight sweeping the streets under it; by day now and then a news helicopter hangs over downtown. You hear its beat come and go with the distance. It goes when the police send their own helicopter after you.
+- Tested: the helicopter test 2/2 (at night circling with its light on; gone when a police one comes after you), looked at from the street and from above; the smoke test on the same build; no errors.
+
 ### V151: no pyramids on the horizon (November 2026)
 - **The far clouds lie flat**: seen side-on near the horizon, especially toward a low sun, the small far-off cumulus came out as little pointed pyramids; the far ones now pile up less, so they read as the low, flat-bottomed puffs they are.
 - Tested: the cloud test 2/2, looked at toward a low sun, overhead and over the sea; no errors.
@@ -1305,7 +1309,7 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145); heat haze (V146); speed blur (V147); the sea reflecting the sky (V148); the marine layer, and the hills in the haze (V150); flat far clouds (V151).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145); heat haze (V146); speed blur (V147); the sea reflecting the sky (V148); the marine layer, and the hills in the haze (V150); flat far clouds (V151); a helicopter over the city (V152).
 - Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
 - Next in this vein: more life on the roofs.
 
