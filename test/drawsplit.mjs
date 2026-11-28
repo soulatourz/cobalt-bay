@@ -9,7 +9,7 @@ export async function drawsplit({ ev, step }) {
     const measure = () => { I.autoReset = false; I.reset(); cb.draw(); const o = { calls: I.render.calls, tris: I.render.triangles }; I.autoReset = true; return o; };
     const base = measure(), out = { base };
     const groups = {
-      balconies: [cb.Balconies.slabMesh, cb.Balconies.railMesh],
+      balconies: (() => { const ms = [cb.Balconies.slabMesh && cb.Balconies.slabMesh.material, cb.Balconies.railMesh && cb.Balconies.railMesh.material]; const L = []; cb.scene.traverse(o => { if (o.isMesh && ms.includes(o.material)) L.push(o); }); return L; })(),
       balconyLife: Object.values(cb.Balconies.lifeIm || {}),
       clutter: Object.values(cb.Clutter.near || {}),
       realProps: Object.values(cb.RealProp.near || {}),
