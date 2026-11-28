@@ -2,7 +2,8 @@
 // HUD, minimap, big map, menus, shop
 // ============================================================
 // (V66: out to the bigger city's east quay and its south coast, at a pixel a metre)
-const MAP_X0 = -440, MAP_Z0 = -300, MAP_W = Math.ceil(W + 280 - MAP_X0), MAP_H = Math.ceil(H + 340 - MAP_Z0);
+// (V153: west and south far enough for the Glades)
+const MAP_X0 = Math.min(-440, GL.x0 - 40), MAP_Z0 = -300, MAP_W = Math.ceil(W + 280 - MAP_X0), MAP_H = Math.ceil(Math.max(H + 340, GL.z1 + 60) - MAP_Z0);
 // faces for the people who talk to you (the portraits from the image shot list)
 const PORTRAITS = { Dee: 'P1', Juno: 'P2', Ivo: 'P3', Hollis: 'P4', Sal: 'P5', 'Desk sergeant': 'P6', Recruiter: 'P7', Armorer: 'P8', Medic: 'P9' };
 const _hv = new THREE.Vector3();
@@ -79,6 +80,7 @@ const HUD = {
     // (V66: east of the bay, the land runs on south: the quays along the bay and the south coast, the streets' grey)
     if (BAY_EAST) { R(BAY_QX, SEA_Z + HR + SW, QUAY_E, QUAY_S2, '#262a30'); R(BAY_X - HR - SW, SEA_Z, W + HR + SW, H + HR + SW, '#15191f'); }
     R(JX0, SEA_Z, JX1, JETTY_END, '#3c3c39');
+    if (typeof Glades !== 'undefined') Glades.drawMap(g);
     const tint = { N: '#1e291c', O: '#1c1c21', D: '#1a1d25', G: '#1f3a1d', I: '#211f1c', S: '#2b271e', K: '#1b1e24', L: '#22201e' };
     for (const b of City.blocks) R(b.x0, b.z0, b.x1, b.z1, tint[b.d]);
     g.fillStyle = '#1d4458'; g.beginPath(); g.arc(POND.x, POND.z, POND.r, 0, TAU); g.fill();
@@ -391,7 +393,7 @@ const HUD = {
   },
   // ---------- big map: full screen; drag or arrow keys to move, wheel / pinch / + − to zoom, click to set a waypoint ----------
   // the part of the world the map is about (it opens on you, and can't be dragged off it)
-  MAPBOX: { x0: -435, z0: -280, x1: W + 180, z1: H + 280 },
+  MAPBOX: { x0: Math.min(-435, GL.x0 - 30), z0: -280, x1: W + 180, z1: Math.max(H + 280, GL.z1 + 40) },
   initBigMap() {
     const cv = $('bigmap');
     this.mapPtr = new Map();

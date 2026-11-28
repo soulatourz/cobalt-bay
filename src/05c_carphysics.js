@@ -100,6 +100,10 @@ const BOAT_KINDS = {
 for (const [k, o] of Object.entries(BOAT_KINDS)) VTYPES['b_' + k] = Object.assign({}, BOAT_BASE, o, { boatKind: k });
 // (V69) a jet ski, rented by the hour on Sandline beach: small, quick, nimble; ridden astride (body: 06h_boats.js)
 VTYPES.jetski = Object.assign({}, BOAT_BASE, { name: 'Wavecat', style: 'boat', L: 3.2, Wd: 1.18, mass: 380, thrust: 9.5, dragQ: 0.026, turn: 1.75, vmax: 20, steerMax: 0.5, jetski: true, colors: ['#f2c21c', '#e8201c', '#2c6cff', '#f2efe6', '#1aa8c8', '#38e048'] });
+// (V153) an airboat, hired at Gator Hole Camp in the Glades or at the airboat dock on Sandline's west end: a flat
+// aluminium hull, the driver up on a high seat, a caged aircraft propeller blowing it along. It skims over the sawgrass
+// and the mud as well as water (Boat.step); loud (body: 06h_boats.js)
+VTYPES.airboat = Object.assign({}, BOAT_BASE, { name: 'Swamp Runner', style: 'boat', L: 4.8, Wd: 2.2, mass: 650, thrust: 8.0, dragQ: 0.03, turn: 1.15, vmax: 21, steerMax: 0.5, airboat: true, cyl: 6, redline: 3000, colors: ['#c8ccd0', '#2f5a3c', '#c89a2a', '#1d2c4a', '#8a2a24', '#3a3d40'] });
 // the post's airfield crash tender: the big 8x8 with a water tank instead of fuel, in fire-engine red
 VTYPES.arff = Object.assign({}, VTYPES.tanker8, { name: 'Crash Tender', colors: ['#b81c20'], mil: false, camo: false, rimCols: [0xc8ccd0] });
 // the city's marked units are black-and-white: dark lower panels, white doors and roof

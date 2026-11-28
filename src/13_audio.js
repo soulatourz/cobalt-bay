@@ -471,11 +471,13 @@ const Audio = {
       e.body.frequency.setTargetAtTime(90 + rn * 160, t, 0.08);
       let lvl = 0.03 + gas * 0.045 + rn * 0.035;
       if (rpm >= T.redline * 0.985 && gas > 0.5) lvl *= (Game.time * 28) % 1 < 0.5 ? 1 : 0.35;
+      // (V153: an airboat is loud: the aero engine, and the propeller's roar on top of it)
+      if (T.airboat) lvl *= 1.45;
       // out of gas: the engine's dead; nearly out, it coughs
       if (Fuel.dead(v)) lvl = 0; else if (Fuel.sput > 0) lvl *= 0.3;
       e.g.gain.setTargetAtTime(lvl, t, 0.04);
       e.nf.frequency.setTargetAtTime(fire * 3 + 200, t, 0.05);
-      e.ng.gain.setTargetAtTime(Fuel.dead(v) ? 0 : gas * rn * 0.5, t, 0.06);
+      e.ng.gain.setTargetAtTime(Fuel.dead(v) ? 0 : (T.airboat ? 0.12 + gas * 0.9 : gas * rn * 0.5), t, 0.06);
       // a tuning garage's race build: the turbo whistles as it spools, and sighs when you lift
       if (v.mods && v.mods.engine === 3 && !Fuel.dead(v)) {
         if (!this.turbo) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine'; o.frequency.value = 1800; g.gain.value = 0; o.connect(g); g.connect(this.sfx); o.start(t); this.turbo = { o, g, gas: 0 }; }
@@ -601,6 +603,9 @@ const Audio = {
       S.step++; S.next += st;
     }
   },
+  // (V154) an alligator's hiss: a long breathy rasp; a wading bird's harsh croak as it lifts off
+  hiss(x, z) { if (!this.ready) return; const v = Math.max(0.15, this.att(x, z)), t = this.ctx.currentTime; this.noise(t, 1.1, 0.32 * v, 'bandpass', 3200, 0.6, 2400); this.noise(t + 0.05, 0.95, 0.14 * v, 'highpass', 5200, 0.7); },
+  croak(x, z, size = 1) { if (!this.ready) return; const v = this.att(x, z); if (v < 0.02) return; const t = this.ctx.currentTime, f = 240 / size; this.tone(t, f, 0.24, 0.1 * v, 'sawtooth', null, 0.01, f * 0.7); this.noise(t, 0.22, 0.1 * v, 'bandpass', 900 / size, 2); },
   bark(x, z) {
     if (!this.ready) return;
     const v = Math.max(0.12, this.att(x, z)), t = this.ctx.currentTime;

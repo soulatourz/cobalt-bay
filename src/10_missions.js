@@ -573,6 +573,7 @@ const Missions = {
     if (typeof Cinema !== 'undefined' && CN.seats.length) b.push({ x: CN.places.front.x, z: CN.places.front.z, film: true, color: '#ff6a7a', name: 'The Meridian', desc: Cinema.blipText() });
     if (typeof Pier !== 'undefined' && PierArt.built) b.push(...Pier.blips());
     if (typeof Marina !== 'undefined' && MarinaArt.built) b.push(...Marina.blips());
+    if (typeof Glades !== 'undefined') b.push(...Glades.blips());
     if (typeof Hotel !== 'undefined' && HT.blk) b.push({ x: HT.places.front.x, z: HT.places.front.z + 2, bed: true, color: '#f2a493', name: 'The Coral Crown', desc: 'A hotel on the beach boulevard: rooms with a balcony over the bay, the pool deck, The Coral Room bar.' });
     if (typeof Bowling !== 'undefined' && BW.lanes.length) b.push({ x: BW.places.front.x, z: BW.places.front.z + 2, pin: true, color: '#2af0e0', name: 'Orbit Bowl', desc: 'Bowling: twelve lanes, open nine in the morning till two at night. Cosmic bowling from nine.' });
     return b;

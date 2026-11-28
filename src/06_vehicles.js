@@ -37,6 +37,8 @@ class Vehicle {
     this.gear = 1; this.rpm = 850; this.shiftT = 0; this.axs = 0; this.ays = 0; this.onGround = true; this.inWater = 0;
     this.surfMu = 1; this.surfRoll = 0.012; this.surfBump = 0; this.surfT = 0; this.assist = false; this.tqMul = 1; this.dead = false;
     this.y = groundHeight(x, z); this.vy = 0; this.airTime = 0;
+    // (V153: a boat starts afloat, not down on the bottom)
+    if (this.t.boat) { const ws = Boat.water(x, z); if (ws > this.y) this.y = ws; }
     // (V65: spawned at a height, opts.y, it stands on the road deck there: 02v_highway.js)
     this.onDeck = false;
     if (opts.y !== undefined) { const dk = deckAt(x, z, opts.y); if (dk > this.y) { this.y = dk; this.onDeck = true; } }

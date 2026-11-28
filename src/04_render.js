@@ -203,9 +203,15 @@ function waterMaterial(col, deep, scale, shore) {
     sh.uniforms.uTimeWt = Atmos.U.uTime;
     sh.uniforms.uDeep = { value: C(deep) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvWw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw; uniform float uTimeWt; uniform vec3 uDeep;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw; uniform float uTimeWt; uniform vec3 uDeep;' + (shore ? `
+      // (V153: over the Glades the water is tea-dark from the peat and lies calm among the grass)
+      float glMask(vec2 p) {
+        float gx = smoothstep(${(GL.x0 + 40).toFixed(1)}, ${(GL.x0 + 300).toFixed(1)}, p.x) * (1.0 - smoothstep(${(GL.x1 - 70).toFixed(1)}, ${(GL.x1 + 30).toFixed(1)}, p.x));
+        float gz = smoothstep(${(GL.z0 - 20).toFixed(1)}, ${(GL.z0 + 60).toFixed(1)}, p.y) * (1.0 - smoothstep(${(GL.z1 - 300).toFixed(1)}, ${(GL.z1 - 40).toFixed(1)}, p.y));
+        return gx * gz;
+      }` : ''))
       // (V101) far off, the ripples' reflections blur together (a hair rougher), so they don't flash as white scraps
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.26, smoothstep(40.0, 420.0, length(vWw.xz - cameraPosition.xz)));')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.26, smoothstep(40.0, 420.0, length(vWw.xz - cameraPosition.xz)));' + (shore ? '\n roughnessFactor = mix(roughnessFactor, 0.17, glMask(vWw.xz));' : ''))
       .replace('#include <normal_fragment_maps>', `
         vec2 wq = vWw.xz * ${(1 / scale).toFixed(4)};
         vec3 n1 = texture2D(normalMap, wq + vec2(uTimeWt * 0.012, uTimeWt * 0.007)).xyz * 2.0 - 1.0;
@@ -214,7 +220,7 @@ function waterMaterial(col, deep, scale, shore) {
         float fd = smoothstep(40.0, 600.0, length(vWw.xz - cameraPosition.xz));
         // (V148: the long swell's tilt eases off with distance too: far out the sea lies flatter, a smooth sheen with the
         // sky in it rather than a field of white scraps where the ripples catch the bright horizon)
-        vec3 wn = normalize(vec3((n1.xy * (1.0 - fd * 0.7) + n2.xy * 0.6 * (1.0 - fd) + n3.xy * (0.9 - 0.55 * fd)) * mix(0.38, 0.26, fd), 1.0));
+        vec3 wn = normalize(vec3((n1.xy * (1.0 - fd * 0.7) + n2.xy * 0.6 * (1.0 - fd) + n3.xy * (0.9 - 0.55 * fd)) * mix(0.38, 0.26, fd)${shore ? ' * (1.0 - 0.72 * glMask(vWw.xz))' : ''}, 1.0));
         normal = normalize((viewMatrix * vec4(wn.x, wn.z, -wn.y, 0.0)).xyz);`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float far = smoothstep(30.0, 260.0, length(vWw.xz - cameraPosition.xz));
@@ -240,9 +246,10 @@ function waterMaterial(col, deep, scale, shore) {
           float foam = max(run, max(crest, trail * smoothstep(0.55, 0.75, lace)));
           foam *= smoothstep(0.32, 0.6, lace + foam * 0.25);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.92, 0.92), clamp(foam, 0.0, 1.0) * 0.92);
-        }` : ''}`);
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.05, 0.03), glMask(vWw.xz) * 0.9);` : ''}`);
   };
-  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '') + '3';
+  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '') + '4';
   return m;
 }
 function makeMaterials() {

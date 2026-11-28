@@ -76,6 +76,8 @@ const Litter = {
       const a = ahead ? fa + rand(-1.1, 1.1) : rand(0, TAU), d = ahead ? rand(LITTER.R * 0.5, LITTER.R) : 1.5 + Math.pow(Math.random(), 1.3) * (LITTER.R - 1.5);
       const x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d, gy = groundHeight(x, z);
       if (gy < -0.3 || !pointFree(x, z, 0.15)) continue;
+      // (V153: no city litter out in the Glades)
+      if (typeof nearGlades === 'function' && nearGlades(x, z, 30)) continue;
       Object.assign(it, { x, z, y: gy + 0.018, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, spin: 0, yaw: rand(0, TAU), live: true });
       return true;
     }
