@@ -5,7 +5,7 @@ export async function litterview({ ev, shot, step }) {
   const ok = (name, cond, info) => { checks.push([name, !!cond]); console.log((cond ? 'PASS ' : 'FAIL ') + name, info !== undefined ? JSON.stringify(info) : ''); };
   await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.speed = 0; cb.Time.hour = 16; cb.Weather.force('clear'); cb.HUD.say = () => {}; cb.HUD.toast = () => {}; cb.Save.d.settings.tips = false; const h = document.getElementById('hud'); if (h) h.style.display = 'none'; });
   const x = 3 * 80 + 30, z = 4 * 80 + 2.2;
-  await ev(([x, z]) => { const cb = window.__cb; cb.Player.place(x, z + 9.5, 0); cb.CameraRig._u = cb.CameraRig._u || cb.CameraRig.update; cb.CameraRig.update = () => { const c = cb.camera; c.position.set(x, 1.6, z + 9); c.lookAt(x + 6, 0, z + 9); }; }, [x, z]);
+  await ev(([x, z]) => { const cb = window.__cb; cb.Player.place(x, z + 9.5, 0); cb.CameraRig._u = cb.CameraRig._u || cb.CameraRig.update; cb.CameraRig.update = () => { const c = cb.camera; c.position.set(x, 1.6, z); c.lookAt(x + 7, 0, z + 2); }; }, [x, z]);
   await step(1.5);
   const a = await ev(() => { const L = window.__cb.Litter; return { live: L.list.filter(i => i.live).length, drawn: L.im.count }; });
   ok('lying about near you', a.live > 50 && a.drawn === a.live, a);
