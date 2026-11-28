@@ -488,8 +488,11 @@ function rooftop(ch, b, t, isTop, tower, R, st) {
     ch.trim.box(sx - sw / 2, sx + sw / 2, y, y + hh, sz - sd / 2, sz + sd / 2, st.col.clone().multiplyScalar(0.9), RM.stucco);
     ch.trim.box(sx - sw / 2 - 0.1, sx + sw / 2 + 0.1, y + hh, y + hh + 0.12, sz - sd / 2 - 0.1, sz + sd / 2 + 0.1, _c('#8a8c90'), RM.conc);
   }
+  // (V145: rows of solar panels across the south half of many warehouse and shop roofs, the plant on the north half)
+  const solar = !tower && w > 12 && d > 12 && (b.mat === 'ware' ? hash2(t.x0 + 3.1, t.z0) < 0.45 : b.store && b.h < 20 ? hash2(t.x0 + 3.1, t.z0) < 0.2 : false);
+  if (solar) flatSolar(ch, t, y);
   const n = Math.min(6, Math.floor(w * d / 140) + 1);
-  for (let k = 0; k < n; k++) hvac(ch.trim, lerp(t.x0 + 3, t.x1 - 3, R()), lerp(t.z0 + 3, t.z1 - 3, R()), y, R);
+  for (let k = 0; k < n; k++) hvac(ch.trim, lerp(t.x0 + 3, t.x1 - 3, R()), solar ? lerp(t.z0 + 3, (t.z0 + t.z1) / 2 - 2, R()) : lerp(t.z0 + 3, t.z1 - 3, R()), y, R);
   if (R() < 0.35) {
     // ducts
     const dx = lerp(t.x0 + 2, t.x1 - 2, R()), L = Math.min(w - 4, 4 + R() * 8);
@@ -503,6 +506,43 @@ function rooftop(ch, b, t, isTop, tower, R, st) {
   }
   // a billboard over the street on low commercial roofs
   if (!tower && (st.d === 'O' || st.d === 'S' || st.d === 'I') && b.h < 26 && R() < 0.3) billboard(ch, t, y, R);
+}
+// ---------- V145: solar panels ----------
+// a panel: a silver frame and the dark cells over it, on a plane through corner o along u (across) and v (up the panel)
+const SOLAR_CELL = _c('#16223a'), SOLAR_FRAME = _c('#b8bcc2');
+function solarPanel(pb, o, u, v, n, w, h) {
+  const P = (a, b, lift) => [o[0] + u[0] * a + v[0] * b + n[0] * lift, o[1] + u[1] * a + v[1] * b + n[1] * lift, o[2] + u[2] * a + v[2] * b + n[2] * lift];
+  pb.quadOut(P(0, 0, 0), P(w, 0, 0), P(w, h, 0), P(0, h, 0), SOLAR_FRAME, RM.metal, n);
+  pb.quadOut(P(0.04, 0.04, 0.012), P(w - 0.04, 0.04, 0.012), P(w - 0.04, h - 0.04, 0.012), P(0.04, h - 0.04, 0.012), SOLAR_CELL, RM.glass, n);
+}
+// on a pitched roof: the slope facing +z (the sun's side, south), only where the ridge runs along x
+function roofSolar(ch, X0, X1, Z0, Z1, yE, yR, hip) {
+  if (X1 - X0 < Z1 - Z0) return;
+  const half = (Z1 - Z0) / 2, rh = yR - yE, Ls = Math.hypot(half, rh);
+  const v = [0, rh / Ls, -half / Ls], n = [0, half / Ls, rh / Ls], u = [1, 0, 0];
+  const s0 = 0.16, s1 = 0.84, rows = Math.floor((s1 - s0) * Ls / 1.7);
+  // (a hip roof narrows toward the ridge: the field is as wide as the slope is at its top row)
+  const inset = hip ? half * s1 : 0, xl = X0 + inset + 0.9, xr = X1 - inset - 0.9, cols = Math.floor((xr - xl) / 1.04);
+  if (rows < 1 || cols < 2) return;
+  const x0 = (xl + xr) / 2 - cols * 1.04 / 2;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const sAt = s0 * Ls + r * 1.7;
+    const o = [x0 + c * 1.04, yE + v[1] * sAt + n[1] * 0.07, Z1 + v[2] * sAt + n[2] * 0.07];
+    solarPanel(ch.trim, o, u, v, n, 1.0, 1.65);
+  }
+}
+// (the panels' own dice, so the rest of the roof comes out as it always has)
+// on a flat roof: rows tilted up toward the south, across the south half of the roof, on low racks
+function flatSolar(ch, t, y) {
+  const tilt = 0.26, ct = Math.cos(tilt), st = Math.sin(tilt), dep = 1.7;
+  const v = [0, st, -ct], n = [0, ct, st], u = [1, 0, 0];
+  const xl = t.x0 + 2, xr = t.x1 - 2, cols = Math.floor((xr - xl) / 1.04);
+  const zs = t.z1 - 2, ze = (t.z0 + t.z1) / 2 + 1;
+  for (let zr = zs; zr - dep * ct > ze; zr -= 3.2) {
+    for (let c = 0; c < cols; c++) solarPanel(ch.trim, [xl + c * 1.04, y + 0.35, zr], u, v, n, 1.0, dep);
+    // the rack's back legs
+    ch.trim.box(xl, xr, y, y + 0.35 + dep * st, zr - dep * ct - 0.04, zr - dep * ct + 0.04, SOLAR_FRAME, RM.metal);
+  }
 }
 function hvac(pb, x, z, y, R) {
   const w = 1.4 + R() * 2.2, d = 1.2 + R() * 1.8, h = 0.9 + R() * 1.0;
@@ -604,6 +644,8 @@ function buildHouse(h) {
   const hip = kind === 'spanish' ? R() < 0.7 : kind === 'ranch' ? R() < 0.5 : false;
   const rc = kind === 'spanish' ? _c('#ffffff') : _c(['#7a7672', '#5d5f63', '#6e5a4a', '#8a8580', '#4a4c50'][Math.floor(R() * 5)]);
   roofOver(pb, ch, x0 - o, x1 + o, z0 - o, z1 + o, yE, yR, hip, rc, col, S, seed, x0, x1, z0, z1, B + wallH);
+  // (V145: solar panels on the slope that faces the sun, on some of the houses)
+  if (hash2(x0 * 1.31 + 7.7, z0 * 0.73) < (kind === 'spanish' ? 0.14 : 0.3)) roofSolar(ch, x0 - o, x1 + o, z0 - o, z1 + o, yE, yR, hip);
   // fascia board along the eaves
   const fc = kind === 'spanish' ? col.clone().multiplyScalar(0.9) : _c('#f2f0ea');
   if (kind !== 'spanish') {
