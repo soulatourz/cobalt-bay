@@ -25,7 +25,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 ### V135: balconies (November 2026)
 - **Balconies on the apartment blocks**: a concrete slab out a metre from the wall under the windows, with a railing of dark metal bars, or a solid parapet in the wall's own colour on the Spanish and deco blocks. Stacked up the faces, every window on some blocks and every other on others; more where the money is, fewer in the hard-up streets. They throw their shadows down the walls in the sun.
 - The air-conditioners stay off the windows that have a balcony.
-- Tested: BALCONYTESTED
+- Tested: the balcony test 8/8 (about 16,000 placed, railings and parapets, two city-wide meshes of about 400,000 triangles drawn tile by tile, no air-conditioner under one, railed, solid, tall and poorer-street blocks looked at); no errors.
 
 ### V134: birds (November 2026)
 - **Gulls over the coast**: flocks wheeling over the beach, the pier, the marina and Palm Key by day, gliding and flapping at all heights; none at night or in heavy rain.
