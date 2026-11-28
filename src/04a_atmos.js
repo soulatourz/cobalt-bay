@@ -266,7 +266,9 @@ void main(){
       float tt = t0 + (i == 0 ? 0.0 : float(i) + jit - 0.5) * dt;
       vec3 p = cameraPosition + d * tt;
       float hh = (p.y - base) / H;
-      float c = cloudTop(p.xz) - hh - 0.03;
+      // (far off, seen side-on near the horizon, a cloud's height field shows as a peak: the far ones pile up less, so they
+      // read as the low flat-bottomed puffs they are rather than little pyramids)
+      float c = cloudTop(p.xz) * mix(1.0, 0.55, smoothstep(1200.0, 5000.0, tt)) - hh - 0.03;
       if (c + 0.09 <= 0.0) continue;
       float ero = texture2D(uCloudTex, p.xz * (1.0 / 1700.0) + vec2(p.y * (1.0 / 2600.0), -p.y * (1.0 / 3100.0)) + uCloudP.yz * (1.0 / 1700.0)).r;
       // (far off, where a step is hundreds of metres, the fine wear would only come out as grain: it fades, and the
