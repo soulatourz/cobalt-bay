@@ -386,7 +386,9 @@ const Flora = {
   update() {
     this.sunCol.value.copy(World.sun.color).multiplyScalar(World.sun.intensity);
     this.sunView.value.copy(Time.dirVec).transformDirection(camera.matrixWorldInverse);
-    // (V142: the weather's wind, gusting with the litter's gusts, 05f_litter.js)
+  },
+  // (V142: the weather's wind for the trees, gusting with the litter's gusts; every frame, from the main loop)
+  windTick() {
     const W = typeof Weather !== 'undefined' ? Weather : { wind: 0.15, windA: 0 }, g = typeof Litter !== 'undefined' ? Litter.gust : 0.5;
     this.wind.value.set(Math.sin(W.windA), Math.cos(W.windA), 0.75 + W.wind * 1.5 + g * W.wind * 0.9, W.wind * W.wind * (1.5 + g * 2.5));
   },

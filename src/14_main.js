@@ -980,7 +980,7 @@ const Game = {
     Swimwear.update(dt);
     RealProp.update(dt);
     Clutter.update(dt);
-    Birds.update(dt); LightCones.update(dt); Balconies.updateLife(dt); Litter.update(dt);
+    Birds.update(dt); LightCones.update(dt); Balconies.updateLife(dt); Litter.update(dt); Flora.windTick();
     RealCar.tick();
     StoreRob.tick(dt);
     CarTheft.update(dt);
