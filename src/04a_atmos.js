@@ -544,13 +544,39 @@ function updateEnvironment() {
 // a light vignette and grain. Focus (slowed time) drains colour and splits the edges; being badly hurt drains
 // and darkens the frame.
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uAmount: { value: 0.3 }, uFocus: { value: 0 }, uHurt: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
+  uniforms: { tDiffuse: { value: null }, uAmount: { value: 0.3 }, uFocus: { value: 0 }, uHurt: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uLens: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmount, uFocus, uHurt, uTime, uNight; uniform vec2 uRes; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmount, uFocus, uHurt, uTime, uNight, uLens; uniform vec2 uRes; varying vec2 vUv;
 float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+// (V139) raindrops on the lens: a layer of beads that come and go where they land, and a layer of bigger drops that
+// gather, then slide down and run off; each bends the picture behind it like a little lens, with a dark rim
+vec3 lensDrops(vec2 uv, float sc, float t, float slide, float seed) {
+  vec2 a = vec2(uRes.x / uRes.y, 1.0);
+  vec2 g = uv * a * sc; g.y += slide * t * 0.6;
+  vec2 id = floor(g), f = fract(g) - 0.5;
+  float r1 = hash(id + seed), r2 = hash(id + seed + 17.3), r3 = hash(id + seed + 41.9);
+  float life = fract(t * (0.05 + 0.08 * r2) + r1);
+  float on = step(0.45, r3) * smoothstep(0.0, 0.04, life) * smoothstep(1.0, 0.55, life);
+  vec2 p = f - (vec2(r1, r2) - 0.5) * 0.5;
+  // (a sliding one is drawn out upward, a trail behind it)
+  p.y += slide * life * 0.25;
+  float r = mix(0.1, 0.24, r2) * (1.0 - slide * 0.25);
+  vec2 q = p / vec2(1.0, 1.0 + slide * 0.6);
+  float dd = length(q);
+  float m = smoothstep(r, r * 0.8, dd) * on;
+  return vec3(q / r * m, m);
+}
 void main(){
   vec2 d = vUv - 0.5;
-  vec4 c = texture2D(tDiffuse, vUv);
+  vec2 uvL = vUv; float rim = 0.0;
+  if (uLens > 0.01) {
+    vec3 a = lensDrops(vUv, 9.0, uTime, 0.0, 3.1), b = lensDrops(vUv, 4.5, uTime, 1.0, 9.7);
+    vec2 off = (a.xy * a.z + b.xy * b.z) * uLens;
+    uvL = vUv - off * vec2(0.022, 0.03);
+    rim = (smoothstep(0.55, 0.95, length(a.xy)) * a.z + smoothstep(0.55, 0.95, length(b.xy)) * b.z) * uLens;
+  }
+  vec4 c = texture2D(tDiffuse, uvL);
+  if (rim > 0.001) c.rgb *= 1.0 - rim * 0.35;
   if (uFocus > 0.002) { vec2 o = d * 0.012 * uFocus; c.r = texture2D(tDiffuse, vUv + o).r; c.b = texture2D(tDiffuse, vUv - o).b; }
   vec3 col = c.rgb;
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -746,6 +772,11 @@ const Post = {
     U.uHurt.value = damp(U.uHurt.value, hurt, 3, dt);
     if (U.uFocus.value < 0.003) U.uFocus.value = 0;
     if (U.uHurt.value < 0.003) U.uHurt.value = 0;
+    // (V139: rain gathers on the lens outdoors in the rain, more looking up than down; it clears under cover)
+    const W = typeof Weather !== 'undefined' ? Weather : null, fy = camera.matrixWorld.elements[9] * -1;
+    const want = this.lensForce !== undefined ? this.lensForce : W && (World.indoor || 0) < 0.5 ? Math.min(1, W.rain * 1.3) * THREE.MathUtils.smoothstep(fy, -0.55, 0.15) : 0;
+    U.uLens.value = damp(U.uLens.value, want, want > U.uLens.value ? 0.5 : 1.4, dt);
+    if (U.uLens.value < 0.005) U.uLens.value = 0;
   },
   // V132: the light pass's inputs, each frame
   lightOn() { const L = this.light && this.light.uniforms; if (!L || !this.beauty.depthTexture || this.lightForceOff) return false; return (typeof Weather !== 'undefined' && Weather.wet > 0.02 && (World.indoor || 0) < 0.5) || this.shaftK() > 0.002; },
