@@ -70,7 +70,7 @@ const Clutter = {
     // outside the food places, the shops and the market: the delivery
     let nShop = 0;
     for (const s of (typeof Shops !== 'undefined' ? Shops.list : [])) {
-      if (!s.W || !/restaurant|cafe|bar|store|market|club/.test(s.kind || '') || R() > 0.42) continue;
+      if (!s.W || !/restaurant|cafe|bar|store|market|club/.test(s.kind || '') || R() > 0.16) continue;
       const W = s.W, u = s.ru0 + 0.15, P = (uu, oo) => [W.ax + W.tx * uu + W.nx * oo, W.az + W.tz * uu + W.nz * oo];
       const a = P(u, 0.12);
       if (put(R() < 0.5 ? 'delivery' : 'crates', a[0], a[1], W.tx, W.tz, W.nx, W.nz)) nShop++;

@@ -5,7 +5,7 @@ export async function clutterview({ ev, shot, step }) {
   const ok = (name, cond, info) => { checks.push([name, !!cond]); console.log((cond ? 'PASS ' : 'FAIL ') + name, info !== undefined ? JSON.stringify(info) : ''); };
   await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.hour = 11; cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.say = () => {}; cb.HUD.toast = () => {}; cb.Save.d.settings.tips = false; const h = document.getElementById('hud'); if (h) h.style.display = 'none'; });
   const info = await ev(() => { const C = window.__cb.Clutter; return { counts: C.counts, loaded: Object.keys(C.near), H: Object.fromEntries(Object.entries(C.H).map(([k, v]) => [k, +v.toFixed(2)])) }; });
-  ok('placed: deliveries outside the shops and yards round the warehouses', info.counts && info.counts.shop > 60 && info.counts.yard > 40, info.counts);
+  ok('placed: deliveries outside the shops and yards round the warehouses', info.counts && info.counts.shop > 200 && info.counts.shop < 900 && info.counts.yard > 40, info.counts);
   ok('all ten models loaded, at believable sizes', info.loaded.length === 10 && info.H.barrel > 0.7 && info.H.barrel < 1.1 && info.H.barrier > 0.6 && info.H.barrier < 1.2 && info.H.cbox > 0.2 && info.H.cbox < 0.8, info);
   // look at a few: the first item of a set, from 4.5 m out and a little up
   const look = async (name, pred) => {

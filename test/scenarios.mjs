@@ -3044,3 +3044,4 @@ export { casinocrew } from './casinocrew.mjs';
 export { jobplan } from './jobplan.mjs';
 export { lightview } from './lightview.mjs';
 export { clutterview } from './clutterview.mjs';
+export { birds } from './birds.mjs';
