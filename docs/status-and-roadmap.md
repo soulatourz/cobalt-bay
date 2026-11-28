@@ -6,6 +6,14 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V142: trees in the wind (November 2026)
+- **The trees go with the weather**: on a calm day a gentle sway as before; as the wind gets up they sway harder, gusting with the same gusts that send the litter skittering, and in a storm the palms lean over downwind.
+- Tested: the tree-wind test 1/1 (sway and lean against the calm, looked at on a calm day and in a storm); no errors.
+
+### V140: litter and leaves on the move (November 2026)
+- **What blows about a street**: dry leaves, sheets of newspaper, sweet wrappers and plastic bags lie about near you, crumpled. When the wind gusts they skitter along and tumble, the bags and leaves first; a car going by fast throws them up in its wake; run through them and they scatter. In the rain they lie wet and flat and stay put. None indoors.
+- Tested: the litter test 3/3 (lying about near you, a gust takes most of them downwind, in the rain none move), looked at close up; no errors.
+
 ### V139: rain on the lens (November 2026)
 - **Raindrops on the camera** when you're out in the rain: beads that land and fade, bigger drops that gather and run down, each bending the street behind it. More looking ahead or up, fewer looking down; it clears once you're under cover or the rain stops.
 - Tested: the lens test 2/2 (drops gather looking ahead in the rain, gone again once it's dry); looked at by day and by night; no errors.
@@ -1249,7 +1257,7 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Litter and leaves blowing along the street (V140).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V142).
 - Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
 - Next in this vein: more life on the roofs, steam from vents and manholes, wind in the trees.
 
