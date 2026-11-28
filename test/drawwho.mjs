@@ -12,16 +12,25 @@ export async function drawwho({ ev, step }) {
       e.calls++; e.cams.add(camera.type + (camera.name || ''));
       return orig(camera, scene, geometry, material, object, group);
     };
-    for (let i = 0; i < 4; i++) cb.draw();
-    by.clear();
-    cb.draw();
+    const trace = () => { for (let i = 0; i < 4; i++) cb.draw(); by.clear(); cb.draw(); const m = new Map(); for (const [k, e] of by) m.set(k, { ...e }); return m; };
+    const A = trace();
+    const hide = Object.values(cb.Clutter.near); hide.forEach(m => m.visible = false);
+    const B = trace();
+    hide.forEach(m => m.visible = true);
     R.renderBufferDirect = orig;
+    // what draws less with the clutter hidden
+    const diff = new Map();
+    for (const [k, e] of A) { const b = B.get(k), d = e.calls - (b ? b.calls : 0); if (d) { const nm = e.name + ' [' + [...e.cams].join(',') + ']'; const o = diff.get(nm) || { name: nm, objs: 0, calls: 0 }; o.objs++; o.calls += d; diff.set(nm, o); } }
+    window.__diff = [...diff.values()].sort((a, b) => b.calls - a.calls).slice(0, 20);
+    window.__AB = [[...A.values()].reduce((s, e) => s + e.calls, 0), [...B.values()].reduce((s, e) => s + e.calls, 0)];
+    by.clear(); for (const [k, e] of A) by.set(k, e);
     const L = [...by.values()].map(e => ({ name: e.name, calls: e.calls, n: e.n, cams: [...e.cams].join(',') })).sort((a, b) => b.calls - a.calls);
     const tot = L.reduce((s, e) => s + e.calls, 0);
     const clutter = L.filter(e => e.name.startsWith('CLUTTER'));
-    return { tot, objects: L.length, top: L.slice(0, 25), clutter };
+    return { tot, objects: L.length, top: L.slice(0, 5), clutter: [], diff: window.__diff, AB: window.__AB };
   });
-  console.log('WHO tot', r.tot, 'objects', r.objects);
+  console.log('WHO tot', r.tot, 'objects', r.objects, 'visible/hidden', JSON.stringify(r.AB));
+  for (const e of r.diff) console.log('WHOD', JSON.stringify(e));
   for (const e of r.top) console.log('WHO', JSON.stringify(e));
   for (const e of r.clutter) console.log('WHOC', JSON.stringify(e));
   console.log('CHECKS done');
