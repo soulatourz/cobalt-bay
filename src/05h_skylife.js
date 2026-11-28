@@ -16,12 +16,12 @@ const SkyLife = {
   },
   // ---------- glowing points (the building lights and the planes' lights): a size in pixels, a colour, a flash ----------
   // mode: 0 steady, 1 slow flash (the buildings), 2 strobe (a plane's white), 3 beacon (a plane's red, slower)
-  pointsMat() {
+  pointsMat(sz = 2600) {
     return new THREE.ShaderMaterial({
-      uniforms: { uT: this.uT, uN: this.uN },
+      uniforms: { uT: this.uT, uN: this.uN, uSz: { value: sz } },
       vertexShader: `
         attribute vec3 aCol; attribute vec2 aMode;
-        uniform float uT, uN;
+        uniform float uT, uN, uSz;
         varying vec3 vCol; varying float vA;
         void main() {
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
@@ -32,7 +32,7 @@ const SkyLife = {
           else if (m > 2.5) on = 0.25 + 0.75 * step(0.55, fract(uT * 0.75 + ph));
           vA = on * (m > 1.5 ? 1.0 : uN);
           vCol = aCol;
-          gl_PointSize = clamp(2600.0 / d, 2.0, 7.0) * (m > 1.5 ? 1.0 : 1.2);
+          gl_PointSize = clamp(uSz / d, 2.0, 9.0) * (m > 1.5 ? 1.0 : 1.2);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `
@@ -81,15 +81,16 @@ const SkyLife = {
     const N = SKYL.planes + SKYL.highJets;
     const im = new THREE.InstancedMesh(this.planeGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3, fog: false }), N);
     im.count = 0; im.frustumCulled = false; scene.add(im); this.im = im;
-    // four lights a plane: left wingtip red, right green, the white strobe on the tail, the red beacon underneath
-    this.lp = new Float32Array(N * 4 * 3);
+    // five lights a plane: left wingtip red, right green, the white strobe on the tail, the red beacon underneath, and
+    // at night the landing lights in the nose (bright: what you see first of one coming in)
+    this.lp = new Float32Array(N * 5 * 3);
     const C = [], Md = [];
-    for (let i = 0; i < N; i++) { C.push(1, 0.08, 0.05, 0.1, 1, 0.2, 1, 1, 1, 1, 0.06, 0.03); Md.push(0, 0, 0, 0, 2, i * 0.37, 3, i * 0.21); }
+    for (let i = 0; i < N; i++) { C.push(1, 0.08, 0.05, 0.1, 1, 0.2, 1, 1, 1, 1, 0.06, 0.03, 1.6, 1.55, 1.4); Md.push(0, 0, 0, 0, 2, i * 0.37, 3, i * 0.21, 0, 0); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.lp, 3));
     g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3));
     g.setAttribute('aMode', new THREE.Float32BufferAttribute(Md, 2));
-    const pts = new THREE.Points(g, this.pointsMat());
+    const pts = new THREE.Points(g, this.pointsMat(7000));
     // (a plane's lights show day and night: uN only dims the buildings' ones; a steady wing light is kept for night)
     pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts); this.planePts = pts;
     // the contrails: a strip behind each high jet, turned to face you, widening and fading
@@ -153,8 +154,8 @@ const SkyLife = {
       const sc = p.high ? 2.2 : 1;
       _skM.compose(_skV.set(p.x, p.y, p.z), _skQ, _skS.set(sc, sc, sc)); this.im.setMatrixAt(n, _skM);
       // its lights, in the plane's frame
-      const L = [[-17 * sc, -0.6, 1], [17 * sc, -0.6, 1], [0, 6.5 * sc, -21 * sc], [0, -2.2 * sc, 0]];
-      for (let k = 0; k < 4; k++) { _skV.set(L[k][0], L[k][1], L[k][2]).applyQuaternion(_skQ); this.lp[(n * 4 + k) * 3] = p.x + _skV.x; this.lp[(n * 4 + k) * 3 + 1] = p.y + _skV.y; this.lp[(n * 4 + k) * 3 + 2] = p.z + _skV.z; }
+      const L = [[-17 * sc, -0.6, 1], [17 * sc, -0.6, 1], [0, 6.5 * sc, -21 * sc], [0, -2.2 * sc, 0], [0, p.high ? -1e5 : -1.6, 17]];
+      for (let k = 0; k < 5; k++) { _skV.set(L[k][0], L[k][1], L[k][2]).applyQuaternion(_skQ); this.lp[(n * 5 + k) * 3] = p.x + _skV.x; this.lp[(n * 5 + k) * 3 + 1] = p.y + _skV.y; this.lp[(n * 5 + k) * 3 + 2] = p.z + _skV.z; }
       if (p.high) {
         // (the trail back along its path, 3 km, from just behind the tail)
         const bx = -Math.sin(p.h), bz = -Math.cos(p.h);
@@ -164,7 +165,7 @@ const SkyLife = {
       n++;
     }
     this.im.count = n; this.im.instanceMatrix.needsUpdate = true;
-    this.planePts.geometry.setDrawRange(0, n * 4); this.planePts.geometry.attributes.position.needsUpdate = true;
+    this.planePts.geometry.setDrawRange(0, n * 5); this.planePts.geometry.attributes.position.needsUpdate = true;
     this.trails.count = nt; this.trails.instanceMatrix.needsUpdate = true;
   },
 };
