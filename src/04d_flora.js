@@ -191,6 +191,55 @@ function branchGeo(R, n, H) {
   return g;
 }
 
+// (V153) a red mangrove's wood: three thin trunks leaning out from the middle, and the prop roots arching out from them
+// and down into the water all round (y = 0 the ground; the roots go on a little under it)
+function mangroveWoodGeo(R) {
+  const parts = [];
+  const limb = (a, b, r0, r1) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
+    const g = trunkGeo(r0, r1, 0, 0, 5, 1, 0.5, L * 0.5); g.scale(1, L, 1);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L));
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(a[0], a[1], a[2]), q, new THREE.Vector3(1, 1, 1)));
+    parts.push(g);
+  };
+  const tops = [];
+  for (let k = 0; k < 3; k++) {
+    const a = k / 3 * TAU + R() * 0.8, lean = 0.4 + R() * 0.7, base = [Math.cos(a) * 0.12, 0.9, Math.sin(a) * 0.12], top = [Math.cos(a) * lean, 3.2 + R() * 0.6, Math.sin(a) * lean];
+    limb(base, top, 0.11, 0.06); tops.push(base);
+  }
+  for (let k = 0; k < 11; k++) {
+    const a = k / 11 * TAU + R() * 0.4, hy = 0.9 + R() * 1.0, out = 1.6 + R() * 0.9;
+    const P = [[Math.cos(a) * 0.12, hy, Math.sin(a) * 0.12], [Math.cos(a) * out * 0.42, hy + 0.3, Math.sin(a) * out * 0.42], [Math.cos(a) * out * 0.82, hy * 0.55, Math.sin(a) * out * 0.82], [Math.cos(a) * out, -0.45, Math.sin(a) * out]];
+    for (let i = 0; i < 3; i++) limb(P[i], P[i + 1], 0.055 - i * 0.008, 0.048 - i * 0.008);
+  }
+  const pos = [], nor = [], uv = [];
+  for (const g of parts) { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeBoundingSphere();
+  return g;
+}
+// (V153) a bald cypress's limbs (for a tree 15 m tall; scaled with it): long, near level, from the upper third
+function cypLimbGeo(R) {
+  const parts = [];
+  for (let k = 0; k < 7; k++) {
+    const g = trunkGeo(0.09, 0.03, 0, 0, 5, 2, 0.6, 2.4);
+    g.scale(1, 2.6 + R() * 1.8, 1);
+    const az = k / 7 * TAU + R() * 0.6, tilt = 0.9 + R() * 0.5;
+    g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-tilt)).applyMatrix4(new THREE.Matrix4().makeRotationY(az)).applyMatrix4(new THREE.Matrix4().makeTranslation(0, 15 * (0.6 + R() * 0.3), 0));
+    parts.push(g);
+  }
+  const pos = [], nor = [], uv = [];
+  for (const g of parts) { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeBoundingSphere();
+  return g;
+}
 // foliage material: alpha-tested, both sides lit the same (no normal flip), sways in the wind
 function foliageMat(map, o = {}) {
   const sway = o.sway || 0, flutter = o.flutter || 0, trunk = !!o.trunk;
@@ -295,7 +344,7 @@ const Flora = {
       hedge: canopyGeo(mulberry32(4242), [FICUS, SYC, FICUS], 38, 0.8, 0.54, 0.8, 0.62, 0.5, false),
     };
     // where each tree goes
-    const lists = { fan: [], date: [], queen: [], ficus: [], syc: [], jaca: [], pine: [], cypress: [], hedge: [] };
+    const lists = { fan: [], date: [], queen: [], ficus: [], syc: [], jaca: [], pine: [], cypress: [], hedge: [], mangrove: [], baldcyp: [], oak: [] };
     for (const t of City.trees) {
       const r = hash2(t.x, t.z);
       const d = districtAt(t.x, t.z);
@@ -305,6 +354,11 @@ const Flora = {
       else if (t.kind === 3) sp = 'fan';
       else if (t.kind === 4) sp = 'cypress';
       else if (t.kind === 5) sp = 'hedge';
+      // (V153: the Glades' trees: red mangroves, bald cypress, cabbage palms, the tree islands' hardwoods)
+      else if (t.kind === 6) sp = 'mangrove';
+      else if (t.kind === 7) sp = 'baldcyp';
+      else if (t.kind === 8) sp = 'fan';
+      else if (t.kind === 9) sp = r < 0.65 ? 'oak' : 'syc';
       else if (d === 'D') sp = r < 0.7 ? 'ficus' : 'fan';
       else if (d === 'O') sp = r < 0.4 ? 'ficus' : r < 0.6 ? 'jaca' : r < 0.85 ? 'fan' : 'syc';
       else if (d === 'G') sp = r < 0.45 ? 'syc' : r < 0.7 ? 'ficus' : r < 0.85 ? 'jaca' : 'date';
@@ -328,7 +382,7 @@ const Flora = {
     // --- fan palms: thin trunks 12-24 m tall, small heads, many with a dead skirt
     for (const t of lists.fan) {
       const r = hash2(t.z, t.x);
-      t.H = (t.kind === 3 ? 16 : 11) + r * (t.kind === 3 ? 9 : 10) * Math.max(0.8, t.s);
+      t.H = t.kind === 8 ? 5 + r * 6 * Math.max(0.8, t.s) : (t.kind === 3 ? 16 : 11) + r * (t.kind === 3 ? 9 : 10) * Math.max(0.8, t.s);
       t.lean = (hash2(t.x * 1.3, t.z) - 0.5) * 0.06;
       t.crownV = Math.floor(hash2(t.x, t.z * 1.7) * 3);
       t.skirt = hash2(t.z * 0.7, t.x) < 0.55 ? (hash2(t.x, t.z) < 0.6 ? 1 : 0) : -1;
@@ -375,6 +429,31 @@ const Flora = {
       if (m) { lists.pine.forEach((t, i) => { t.can = m; t.ci = i; t.canS = t.s; t.canY = B(t.x, t.z); m.setColorAt(i, _col.setRGB(0.55, 0.68, 0.6)); }); m.instanceColor.needsUpdate = true; } }
     { const m = put(G.cypress, mats.leaves, lists.cypress, t => [t.x, B(t.x, t.z), t.z, t.rot, t.s, t.s, t.s]);
       if (m) { lists.cypress.forEach((t, i) => { t.can = m; t.ci = i; t.canS = t.s; t.canY = B(t.x, t.z); m.setColorAt(i, _col.setRGB(0.5, 0.62, 0.48)); }); m.instanceColor.needsUpdate = true; } }
+    // --- (V153) the Glades: red mangroves up on their arching roots, bald cypress (buttressed, a thin flat crown of
+    // pale feathery green), the tree islands' broad hardwoods
+    { const R2 = mulberry32(1530);
+      const tint = (m, l, r0, g0, b0) => { if (!m) return; l.forEach((t, i) => { t.can = m; t.ci = i; t.canS = t.s; t.canY = B(t.x, t.z); const r = hash2(t.x * 0.7, t.z * 0.3); m.setColorAt(i, _col.setRGB(r0 * (0.9 + r * 0.2), g0 * (0.92 + r * 0.16), b0 * (0.9 + r * 0.2))); }); m.instanceColor.needsUpdate = true; };
+      const L1 = lists.mangrove;
+      if (L1.length) {
+        put(mangroveWoodGeo(R2), mats.bark, L1, t => [t.x, B(t.x, t.z), t.z, t.rot, t.s, t.s, t.s]);
+        tint(put(canopyGeo(R2, [FICUS, FICUS, SYC], 40, 3.0, 1.5, 3.0, 3.4, 1.9, true), mats.leaves, L1, t => [t.x, B(t.x, t.z), t.z, t.rot, t.s, t.s, t.s]), L1, 0.5, 0.64, 0.46);
+      }
+      const L2 = lists.baldcyp;
+      if (L2.length) {
+        for (const t of L2) t.H = (11 + hash2(t.z, t.x) * 8) * t.s;
+        put(trunkGeo(0.3, 0.09, 0.5, 0, 8, 7, 1, 8), mats.bark, L2, t => [t.x, B(t.x, t.z), t.z, t.rot, t.s, t.H, t.s]);
+        // (its limbs, spreading from the upper third; the crown a broad, ragged flat-topped cloud on them)
+        put(cypLimbGeo(R2), mats.bark, L2, t => [t.x, B(t.x, t.z), t.z, t.rot, t.H / 15, t.H / 15, t.H / 15]);
+        const m = put(canopyGeo(R2, [SYC, FICUS, SYC], 46, 3.8, 3.0, 3.8, 0, 2.3, true), mats.leaves, L2, t => [t.x, B(t.x, t.z) + t.H - 3.2 * t.s, t.z, t.rot, t.s, t.s * 1.05, t.s]);
+        tint(m, L2, 0.68, 0.74, 0.44);
+        if (m) L2.forEach(t => { t.canY = B(t.x, t.z) + t.H - 3.2 * t.s; });
+      }
+      const L3 = lists.oak;
+      if (L3.length) {
+        put(G.treeWood, mats.bark, L3, t => [t.x, B(t.x, t.z), t.z, t.rot, t.s * 1.25, t.s, t.s * 1.25]);
+        tint(put(canopyGeo(R2, [SYC, FICUS, SYC], 52, 5.0, 2.3, 5.0, 5.8, 2.6, true), mats.leaves, L3, t => [t.x, B(t.x, t.z), t.z, t.rot, t.s, t.s, t.s]), L3, 0.6, 0.7, 0.5);
+      }
+    }
     // --- hedges & shrubs (no collision, low)
     put(G.hedge, mats.shrubL, [...lists.hedge, ...(City.shrubs || [])], t => [t.x, t.y !== undefined ? t.y : B(t.x, t.z), t.z, t.rot, t.s, t.h || t.s, t.s], { shadow: high, kind: "thin" });
     // bougainvillea spilling over some walls

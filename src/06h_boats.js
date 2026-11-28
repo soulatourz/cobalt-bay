@@ -149,3 +149,86 @@ function buildJetski(key) {
   CarModels[key] = model;
   return model;
 }
+
+// ---------- (V153) the airboat ----------
+// a flat aluminium jon-boat hull, a bench up front, the driver's seat up on its frame, the engine behind him on its
+// mount, the propeller in its round wire cage at the stern and three tall rudders behind that. (The propeller itself
+// is a part of its own that spins: Boat.sync.) y = 0 the waterline
+function buildAirboat(key) {
+  if (CarModels[key]) return CarModels[key];
+  const T = VTYPES[key], L2 = T.L / 2, Wh = T.Wd / 2;
+  const G = { p: new IdxGeo(), g: new IdxGeo(), d: new IdxGeo() }, lit = new GeoBuilder();
+  const white = C(0xffffff), dark = C(0x1a1b1d), alu = C(0xa8adb2), deck = C(0x5c6064), cage = C(0x9a9ea4), seat = C(0x24304a), eng = C(0x34363a), rud = C(0x2a2c30);
+  const lightParts = {};
+  const light = (name, x, y, z, r, col) => { const st = lit.p.length / 3; lit.box(x - r, x + r, y - r, y + r, z - r, z + r, col, true); (lightParts[name] = lightParts[name] || []).push([st, lit.p.length / 3]); };
+  const tube = (g, x0, y0, z0, x1, y1, z1, r, col) => {
+    const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dx, dy, dz);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L));
+    g.addGeo(new THREE.CylinderGeometry(r, r, L, 6), col, new THREE.Matrix4().compose(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), q, new THREE.Vector3(1, 1, 1)));
+  };
+  // the hull: boxy, flat underneath, the bow raked up out of the water
+  const hull = [
+    { z: -L2, w: Wh * 0.97, y0: -0.12, y1: 0.42, e: 7, eb: 7 }, { z: -L2 * 0.5, w: Wh, y0: -0.14, y1: 0.44, e: 7, eb: 7 },
+    { z: L2 * 0.35, w: Wh, y0: -0.13, y1: 0.46, e: 7, eb: 7 }, { z: L2 * 0.7, w: Wh * 0.97, y0: -0.02, y1: 0.48, e: 7, eb: 7 },
+    { z: L2 * 0.9, w: Wh * 0.92, y0: 0.14, y1: 0.5, e: 7, eb: 7 }, { z: L2, w: Wh * 0.86, y0: 0.3, y1: 0.52, e: 7, eb: 7 },
+  ];
+  airLoft(G, hull, 20, null, (x, y) => (y < 0.06 ? dark : white));
+  // the deck, the gunwales' aluminium edge
+  airBox(G.d, -Wh + 0.07, Wh - 0.07, 0.4, 0.47, -L2 + 0.08, L2 * 0.86, deck);
+  for (const sd of [1, -1]) airBox(G.d, sd * (Wh - 0.06), sd * (Wh + 0.01), 0.44, 0.54, -L2 + 0.02, L2 * 0.88, alu);
+  // the passengers' bench up front, facing forward
+  airBox(G.d, -0.86, 0.86, 0.47, 0.82, 0.62, 1.12, seat);
+  airBox(G.d, -0.86, 0.86, 0.82, 1.28, 0.56, 0.64, seat);
+  for (const sx of [-0.8, 0.8]) airBox(G.d, sx - 0.03, sx + 0.03, 0.47, 0.82, 0.66, 1.08, alu);
+  // the driver's seat up on its frame, a foot bar, the steering stick on the left
+  for (const sx of [-0.45, 0.45]) for (const sz of [-0.62, -1.18]) tube(G.d, sx, 0.47, sz, sx * 0.92, 1.46, sz, 0.035, alu);
+  for (const sz of [-0.62, -1.18]) tube(G.d, -0.45, 0.95, sz, 0.45, 0.95, sz, 0.025, alu);
+  airBox(G.d, -0.5, 0.5, 1.44, 1.5, -1.25, -0.55, alu);
+  airBox(G.d, -0.42, 0.42, 1.5, 1.63, -1.18, -0.6, seat);
+  airBox(G.d, -0.42, 0.42, 1.63, 2.12, -1.24, -1.13, seat);
+  tube(G.d, -0.4, 1.0, -0.34, 0.4, 1.0, -0.34, 0.03, alu);
+  for (const sx of [-0.4, 0.4]) tube(G.d, sx, 0.47, -0.3, sx, 1.0, -0.34, 0.03, alu);
+  tube(G.d, -0.62, 0.47, -0.48, -0.62, 1.72, -0.58, 0.022, dark);
+  airBall(G.d, -0.62, 1.75, -0.585, 0.045, dark);
+  // the engine on its mount behind the seat: a flat-six with its exhaust stacks
+  for (const sx of [-0.32, 0.32]) for (const sz of [-1.4, -1.9]) tube(G.d, sx, 0.47, sz, sx, 1.16, sz, 0.04, alu);
+  airBox(G.d, -0.36, 0.36, 1.16, 1.84, -1.96, -1.34, eng);
+  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) airBox(G.d, sx * 0.36, sx * 0.54, 1.3, 1.6, -1.9 + k * 0.19, -1.76 + k * 0.19, eng);
+  for (const sx of [-0.2, 0.2]) tube(G.d, sx, 1.84, -1.5, sx * 1.4, 2.25, -1.62, 0.04, C(0x6a6458));
+  airTube(G.d, 0, 1.5, -2.12, -1.96, 0.11, 0.09, dark, 10);
+  // the cage: two rings and the spokes of the guard behind the propeller, its struts down to the stern
+  const pz = -2.22;
+  G.d.addGeo(new THREE.TorusGeometry(1.02, 0.024, 4, 36), cage, M4(0, 1.5, pz));
+  G.d.addGeo(new THREE.TorusGeometry(1.02, 0.02, 4, 36), cage, M4(0, 1.5, pz + 0.3));
+  G.d.addGeo(new THREE.TorusGeometry(0.55, 0.014, 4, 28), cage, M4(0, 1.5, pz - 0.02));
+  for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; tube(G.d, Math.cos(a) * 0.1, 1.5 + Math.sin(a) * 0.1, pz - 0.02, Math.cos(a) * 1.02, 1.5 + Math.sin(a) * 1.02, pz - 0.02, 0.011, cage); }
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; tube(G.d, Math.cos(a) * 1.02, 1.5 + Math.sin(a) * 1.02, pz, Math.cos(a) * 1.02, 1.5 + Math.sin(a) * 1.02, pz + 0.3, 0.014, cage); }
+  for (const sx of [-1, 1]) { tube(G.d, sx * 0.72, 0.78, pz, sx * 0.98, 0.47, -1.7, 0.03, alu); tube(G.d, sx * 0.72, 0.78, pz + 0.3, sx * 0.72, 0.47, -2.3, 0.03, alu); }
+  // three tall rudders behind the cage
+  for (const sx of [-0.55, 0, 0.55]) airBox(G.d, sx - 0.016, sx + 0.016, 0.62, 2.3, -2.78, -2.42, rud);
+  tube(G.d, -0.6, 2.18, -2.6, 0.6, 2.18, -2.6, 0.02, alu);
+  tube(G.d, -0.6, 0.7, -2.6, 0.6, 0.7, -2.6, 0.02, alu);
+  light('head', 0, 0.66, L2 * 0.9, 0.06, C(0xfff4d0));
+  const paint = G.p.build(), glassG = G.g.build(), trim = G.d.build();
+  const top = new Float32Array(25); for (let i = 0; i < 25; i++) top[i] = 1.0;
+  const model = {
+    paint, glass: glassG, trim, lit: lit.build(), shadow: paint, lightParts, roofY: 2.2, top, decal: null,
+    bars: [], turret: null, hideRider: false, boxes: [[-Wh, Wh, -0.15, 0.9, -L2, L2], [-0.5, 0.5, 0.9, 2.2, -1.3, -0.5], [-1.05, 1.05, 0.5, 2.55, -2.4, -1.9]],
+    doorStart: { paint: paint.index.count, glass: glassG.index.count, trim: trim.index.count },
+    door: { x: Wh, za: -0.4, zb: -1.2 },
+    wheels: [], seat: [0, 1.5, -0.9], rim: 'steel', hiQ: false,
+  };
+  CarModels[key] = model;
+  return model;
+}
+// the propeller: two blades and a hub, and a faint disc when it's spinning too fast to see (Boat.sync turns it)
+function airboatProp() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3a3a36, roughness: 0.55, metalness: 0.3 });
+  const blade = new THREE.BoxGeometry(0.16, 0.92, 0.035); blade.translate(0, 0.5, 0);
+  for (const r of [0, Math.PI]) { const m = new THREE.Mesh(blade, mat); m.rotation.z = r; m.rotation.y = 0.25; g.add(m); }
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat); hub.scale.z = 1.4; g.add(hub);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.97, 40), new THREE.MeshBasicMaterial({ color: 0x8a8a84, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  g.add(disc); g.userData.disc = disc; g.userData.blades = g.children.slice(0, 2);
+  return g;
+}

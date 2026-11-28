@@ -140,6 +140,7 @@ function buildBoatModel(key) {
   if (CarModels[key]) return CarModels[key];
   if (VTYPES[key].boatKind) return buildBoatKind(key);
   if (VTYPES[key].jetski) return buildJetski(key);
+  if (VTYPES[key].airboat) return buildAirboat(key);
   const T = VTYPES[key], police = !!T.policeBoat, L2 = T.L / 2, Wh = T.Wd / 2;
   const G = { p: new IdxGeo(), g: new IdxGeo(), d: new IdxGeo() }, lit = new GeoBuilder();
   const white = C(0xffffff), dark = C(0x1a1b1d), deck = C(0x8a8a84), blue = C(0x1c2c52), stripe = police ? blue : C(0x2a2a2e), chrome = C(0xb8bcc2);
@@ -218,7 +219,8 @@ const Boat = {
   },
   step(v, T, dt) {
     const ws = this.water(v.x, v.z), gh = this.floor(v.x, v.z), depth = ws - gh;
-    const afloat = ws > -50 && depth > 0.4;
+    // (V153: an airboat skims over anything wetter than a tree island: the sawgrass flats, mud, a hand's depth of water)
+    const air = !!T.airboat, afloat = ws > -50 && depth > (air ? -0.55 : 0.4);
     const pilot = (v.driver || v.ai) && !v.dead;
     let fwd = v.vx * Math.sin(v.h) + v.vz * Math.cos(v.h), lat = v.vx * Math.cos(v.h) - v.vz * Math.sin(v.h);
     v.w = v.w || 0;
@@ -226,6 +228,8 @@ const Boat = {
       const thr = pilot ? v.throttle : 0;
       const F = thr > 0 ? thr * T.thrust * (v.boost && pilot ? 1.25 : 1) : thr * T.thrust * 0.45;
       fwd += (F - T.dragQ * fwd * Math.abs(fwd) - 0.12 * fwd) * dt;
+      // (over the grass and the mud it drags a little, and the sawgrass hisses along the hull)
+      if (air && depth < 0.35) fwd -= fwd * (0.22 + clamp(-depth, 0, 0.5) * 0.6) * dt;
       lat *= Math.exp(-dt * 2.4);
       const yawT = pilot ? -v.steer * T.turn * clamp(Math.abs(fwd) / 6, 0.3, 1) * (fwd < -0.5 ? -1 : 1) : 0;
       v.w = damp(v.w, yawT, 2.4, dt);
@@ -234,12 +238,26 @@ const Boat = {
     v.vx = fwd * Math.sin(v.h) + lat * Math.cos(v.h); v.vz = fwd * Math.cos(v.h) - lat * Math.sin(v.h);
     v.x += v.vx * dt; v.z += v.vz * dt;
     // keep to the bay: far out it turns you back
+    // (V153: not in the Glades, out past the western hills, a long way but still yours to explore)
     const dd = Math.hypot(v.x - 520, v.z - 900);
-    if (dd > 1500) { v.vx -= (v.x - 520) / dd * 4 * dt; v.vz -= (v.z - 900) / dd * 4 * dt; }
+    if (dd > 1500 && !(typeof nearGlades === 'function' && nearGlades(v.x, v.z, 120))) { v.vx -= (v.x - 520) / dd * 4 * dt; v.vz -= (v.z - 900) / dd * 4 * dt; }
+    // (and the hills where they come down to the sea west of the beach: no driving up into them)
+    if (v.x < -300 && v.z < 1520 && hillHeight(v.x, v.z) > WATER_Y - 0.4) { if (v.vz < 0) v.vz *= -0.3; v.z += 4 * dt; }
+    // an airboat's bow running into a tree island's bank (or the camp's): it stops there
+    if (air && afloat) {
+      const L2 = T.L / 2, sg = fwd >= 0 ? 1 : -1, bx = v.x + Math.sin(v.h) * L2 * sg, bz = v.z + Math.cos(v.h) * L2 * sg;
+      if (ws - this.floor(bx, bz) < -0.6) {
+        const f2 = v.vx * Math.sin(v.h) + v.vz * Math.cos(v.h);
+        if (Math.abs(f2) > 4) { v.damage(f2 * f2 * 0.6, null); Audio.hit(Math.min(1, Math.abs(f2) / 15), v.x, v.z); if (v.isPlayer) FX.shake = Math.max(FX.shake, Math.min(0.5, Math.abs(f2) / 22)); }
+        v.vx -= Math.sin(v.h) * f2 * 1.25; v.vz -= Math.cos(v.h) * f2 * 1.25;
+        v.x -= Math.sin(v.h) * 0.06 * sg; v.z -= Math.cos(v.h) * 0.06 * sg;
+      }
+    }
     // bob on the swell, bow up when it planes, lean out in a turn
     const t = Game.time, wave = Math.sin(t * 1.3 + v.x * 0.11) * 0.07 + Math.sin(t * 0.9 + v.z * 0.13) * 0.05;
     const sink = v.dead ? Math.min(2.5, (v.deadT || 0) * 0.25) : 0;
-    v.y = (afloat ? ws + wave : Math.max(gh, ws > -50 ? ws - 0.3 : gh)) - sink;
+    // (an airboat over the grass rides on it: up on the mud where it shows, the swell gone in the marsh)
+    v.y = (afloat ? (air && depth < 0.3 ? Math.max(ws, gh + 0.06) + wave * clamp(depth / 0.3, 0, 1) : ws + wave) : Math.max(gh, ws > -50 ? ws - 0.3 : gh)) - sink;
     v.pitchA = damp(v.pitchA || 0, -clamp(Math.abs(fwd) / T.vmax, 0, 1) * 0.11 + Math.sin(t * 1.1 + v.z * 0.2) * 0.025, 3, dt);
     v.rollA = damp(v.rollA || 0, clamp(v.w * fwd * 0.035, -0.22, 0.22) + Math.sin(t * 1.4 + v.x * 0.17) * 0.03, 3, dt);
     v.onGround = !afloat; v.inWater = afloat ? 1 : 0; v.slope = v.pitchA;
@@ -268,15 +286,32 @@ const Boat = {
       if (Math.random() < 3 * dt) { const [fx2, fz2] = v.local(rand(-0.6, 0.6), -T.L / 2 - rand(1, 3)); FX.smokeSys.emit(fx2, ws + 0.03, fz2, 0, 0.05, 0, rand(1.2, 2), 0.3, 0.9, 0.96, 0.98, 1, 0.35, 1, 0); }
     }
     if (afloat && fwd > 9 && Math.random() < 2.5 * dt) { const [bx, bz] = v.local((Math.random() < 0.5 ? -1 : 1) * T.Wd / 2, T.L * 0.2); FX.spray(bx, ws, bz, 0.6); }
-    v.rpm = 900 + Math.abs(v.throttle) * 4200; v.gas = Math.abs(v.throttle); v.gear = 1;
+    v.rpm = air ? 1100 + Math.abs(v.throttle) * 1700 : 900 + Math.abs(v.throttle) * 4200; v.gas = Math.abs(v.throttle); v.gear = 1;
+    // (the airboat's propeller wash: grass and spray thrown back behind it)
+    if (air && afloat && v.gas > 0.2 && Math.random() < dt * 30 * v.gas) {
+      const [sx, sz] = v.local(rand(-0.8, 0.8), -T.L / 2 - 0.6), bx2 = -Math.sin(v.h), bz2 = -Math.cos(v.h), sp = rand(4, 9) * v.gas;
+      if (depth < 0.3) FX.smokeSys.emit(sx, v.y + 0.25, sz, bx2 * sp + rand(-1, 1), rand(0.4, 1.6), bz2 * sp + rand(-1, 1), rand(0.25, 0.5), 0.12, 0.55, 0.55, 0.5, 0.32, 0.6, 1, 9);
+      else FX.smokeSys.emit(sx, ws + 0.15, sz, bx2 * sp + rand(-1, 1), rand(0.6, 2.2), bz2 * sp + rand(-1, 1), rand(0.35, 0.7), 0.08, 0.45, 0.94, 0.96, 1, 0.5, 1, 9);
+    }
   },
   sync(v, dt) {
-    const g = v.group;
+    const g = v.group, d = dt;
     g.position.set(v.x, v.y, v.z);
     g.rotation.set(v.pitchA || 0, v.h, v.rollA || 0, 'YXZ');
     v.body.position.y = 0; v.body.rotation.set(0, 0, 0);
     g.updateMatrixWorld();
     v.beam.visible = false;
+    // (V153: the airboat's propeller, spinning up with the throttle: the blades blur into a disc)
+    if (v.t.airboat && d > 0) {
+      if (!v.prop) { v.prop = airboatProp(); v.prop.position.set(0, 1.5, -2.06 + v.t.mo); v.group.add(v.prop); v.propW = 0; v.propA = 0; }
+      const want = v.dead ? 0 : (v.driver || v.isPlayer) ? 26 + v.gas * 150 : 0;
+      v.propW = damp(v.propW, want, want > v.propW ? 1.8 : 0.6, d);
+      v.propA = (v.propA + v.propW * d) % TAU;
+      const fast = v.propW > 40, P = v.prop.userData;
+      for (const b of P.blades) b.visible = !fast;
+      P.disc.material.opacity = clamp((v.propW - 30) / 80, 0, 1) * 0.22;
+      v.prop.rotation.z = fast ? v.propA * 0.02 : v.propA;
+    }
     if (v.policeUnit && v.barR) {
       const on = v.siren && !v.dead, t = Game.time + (v.id % 7) * 0.13;
       const half = (t * 1.6) % 1 < 0.5, burst = Math.floor(t * 13) % 3 !== 2;
