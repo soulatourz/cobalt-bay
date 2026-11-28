@@ -122,7 +122,7 @@ const Clutter = {
       if (L.length > CLUTTER.CAP) { L.sort((a, b) => a[0] - b[0]); L.length = CLUTTER.CAP; }
       let i = 0;
       for (const [, it] of L) setInst(im, i++, it.x, it.y === undefined ? it.g : it.y, it.z, it.rot, 1, 1, 1, 0, it.tilt || 0);   // (a lying tyre turns about its own length, onto its side)
-      im.count = i; im.instanceMatrix.needsUpdate = true;
+      im.count = i; im.instanceMatrix.needsUpdate = true; im.visible = i > 0;   // (none near: not drawn at all, in any pass)
     }
   },
 };

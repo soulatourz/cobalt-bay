@@ -61,6 +61,10 @@ const RealProp = {
         }
         out.addGroup(start, n, mats.length); start += n;
         m.envMapIntensity = 0.6;
+        // (V149: glass that the model asks to be drawn by transmission (the generator's gauge window) is plain see-through
+        // glass instead: one transmissive material anywhere in view makes the renderer draw the whole city a second time
+        // every frame to see through it, even with none of that prop on screen)
+        if (m.transmission > 0) { m.transmission = 0; m.transparent = true; m.opacity = Math.min(m.opacity, 0.4); m.depthWrite = false; }
         mats.push(m);
       }
       out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
@@ -166,7 +170,7 @@ const RealProp = {
       for (const s of now) if (!was.has(s)) setInst(s.mesh, s.i, s.x, s.base, s.z, s.rot, 0, 0, 0);
       this.shown[k] = now;
       let i = 0; for (const s of now) setInst(im, i++, s.x, s.base, s.z, s.rot);
-      im.count = i; im.instanceMatrix.needsUpdate = true;
+      im.count = i; im.instanceMatrix.needsUpdate = true; im.visible = i > 0;
     }
   },
 };
