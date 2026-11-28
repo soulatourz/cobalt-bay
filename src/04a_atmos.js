@@ -739,9 +739,10 @@ const AdaptShader = {
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D tPrev, tCur; uniform float uDt, uReset; varying vec2 vUv;
 void main(){
-  float p = texture2D(tPrev, vec2(0.5)).r, c = texture2D(tCur, vec2(0.5)).r;
+  float p = texture2D(tPrev, vec2(0.5)).r, c = clamp(texture2D(tCur, vec2(0.5)).r, 0.001, 4.0);
   float k = 1.0 - exp(-uDt * (c > p ? 1.8 : 0.8));
-  gl_FragColor = vec4(uReset > 0.5 || p <= 0.0 ? c : mix(p, c, k), 0.0, 0.0, 1.0);
+  // (eased in log terms, the way eyes go: a stop brighter takes as long as a stop darker from anywhere)
+  gl_FragColor = vec4(uReset > 0.5 || p <= 0.0 || p != p ? c : exp(mix(log(p), log(c), k)), 0.0, 0.0, 1.0);
 }`,
 };
 const _lp = new THREE.Vector3();
