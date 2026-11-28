@@ -713,52 +713,11 @@ void main(){
 //         tone curve, then the grade;
 //   Fast: just the tone curve.
 // The last pass scales it up to the screen, so the render resolution can follow the frame rate (DynRes).
-const ADAPT = { day: 0.2, night: 0.06 };
-// ---------- V141: eyes that adjust. How bright the picture is, measured on the GPU each frame (a log average over a
-// grid of samples, the middle counting more), eased toward over a second or two (quicker getting used to the bright than
-// to the dark), and the exposure nudged against it: step into a dim shop or a tunnel and after a moment it opens up;
-// come out into the sun and it's glaring for a beat. Measured against how bright it usually is outdoors at this hour,
-// so the day and the night keep the look they have; a tightly held range, so it never pumps. ----------
-const LumShader = {
-  uniforms: { tDiffuse: { value: null }, uExp: { value: 1 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uExp; varying vec2 vUv;
-void main(){
-  float s = 0.0, wsum = 0.0;
-  for (int j = 0; j < 12; j++) for (int i = 0; i < 12; i++) {
-    vec2 uv = (vec2(float(i), float(j)) + 0.5) / 12.0;
-    float w = 1.0 - 0.65 * clamp(length(uv - 0.5) * 1.6, 0.0, 1.0);
-    vec3 c = texture2D(tDiffuse, uv).rgb * uExp;
-    s += log(dot(c, vec3(0.2126, 0.7152, 0.0722)) + 1e-4) * w; wsum += w;
-  }
-  gl_FragColor = vec4(exp(s / wsum), 0.0, 0.0, 1.0);
-}`,
-};
-const AdaptShader = {
-  uniforms: { tPrev: { value: null }, tCur: { value: null }, uDt: { value: 0.016 }, uReset: { value: 1 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tPrev, tCur; uniform float uDt, uReset; varying vec2 vUv;
-void main(){
-  float p = texture2D(tPrev, vec2(0.5)).r, c = clamp(texture2D(tCur, vec2(0.5)).r, 0.001, 4.0);
-  float k = 1.0 - exp(-uDt * (c > p ? 1.8 : 0.8));
-  // (eased in log terms, the way eyes go: a stop brighter takes as long as a stop darker from anywhere)
-  gl_FragColor = vec4(uReset > 0.5 || p <= 0.0 || p != p ? c : exp(mix(log(p), log(c), k)), 0.0, 0.0, 1.0);
-}`,
-};
 const _lp = new THREE.Vector3();
 const Post = {
-  on: false, full: false, w: 1, h: 1, adaptOff: true,
+  on: false, full: false, w: 1, h: 1,
   init() {
     this.output = new OutputPass();
-    // (V141: the output pass scales the picture by the eyes' adjustment before the tone curve)
-    { const U = this.output.uniforms, m = this.output.material;
-      U.tAdapt = { value: null }; U.uAdapt = { value: 0 }; U.uKey = { value: 0.2 };
-      m.fragmentShader = m.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform sampler2D tAdapt; uniform float uAdapt, uKey;')
-        .replace('gl_FragColor = texture2D( tDiffuse, vUv );', 'gl_FragColor = texture2D( tDiffuse, vUv ); if ( uAdapt > 0.0 ) { float La = texture2D( tAdapt, vec2( 0.5 ) ).r; gl_FragColor.rgb *= mix( 1.0, clamp( pow( uKey / max( La, 1e-4 ), 0.45 ), 0.74, 1.65 ), uAdapt ); }');
-      m.needsUpdate = true; }
-    this.lumPass = new ShaderPass(LumShader); this.adaptPass = new ShaderPass(AdaptShader);
-    const t1 = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-    this.lumRT = t1(); this.adRT = [t1(), t1()]; this.adI = 0;
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.45, 0.95);
     this.gradePass = new ShaderPass(GradeShader);
     this.vignette = this.gradePass;
@@ -855,29 +814,6 @@ const Post = {
     const U = this.vignette.uniforms;
     U.uTime.value = Game.time || 0; U.uNight.value = n;
   },
-  // V141: measure the picture, ease the eyes toward it, hand the output pass the result and the usual brightness for now
-  adapt(src, dt) {
-    const L = this.lumPass, A = this.adaptPass;
-    L.uniforms.uExp.value = renderer.toneMappingExposure;
-    L.renderToScreen = false; L.render(renderer, this.lumRT, src);
-    const prev = this.adRT[this.adI], next = this.adRT[1 - this.adI];
-    A.uniforms.tPrev.value = prev.texture; A.uniforms.tCur.value = this.lumRT.texture;
-    A.uniforms.uDt.value = Math.min(dt || 0.016, 0.1); A.uniforms.uReset.value = this.adReset ? 1 : 0; this.adReset = false;
-    // (ShaderPass reads the input from its tDiffuse; this one reads its own two, so it's handed one just to run)
-    A.renderToScreen = false; A.render(renderer, next, prev);
-    this.adI = 1 - this.adI;
-    const O = this.output.uniforms;
-    O.tAdapt.value = next.texture;
-    O.uAdapt.value = this.adaptOff ? 0 : 1;
-    O.uKey.value = this.adaptKey();
-  },
-  // (for the tests: the measured brightness now and where the eyes are)
-  adaptRead() { const f = new Float32Array(4), r = []; for (const t of [this.lumRT, this.adRT[1 - this.adI]]) { renderer.readRenderTargetPixels(t, 0, 0, 1, 1, f); r.push(+f[0].toFixed(4)); } return { now: r[0], eyes: r[1], key: +this.adaptKey().toFixed(4), k: +Math.min(1.65, Math.max(0.74, Math.pow(this.adaptKey() / Math.max(r[1], 1e-4), 0.45))).toFixed(3) }; },
-  // how bright the picture usually is outdoors at this hour and in this weather (where the eyes are already used to it)
-  adaptKey() {
-    const n = Time.night, W = typeof Weather !== 'undefined' ? Weather : { over: 0, rain: 0 };
-    return lerp(ADAPT.day, ADAPT.night, n) * (1 - 0.3 * W.over - 0.15 * W.rain);
-  },
   render(dt) {
     // (the graphics were reset and the city's buffers are on the GPU only: nothing to draw with, see GpuOnly)
     if (GpuOnly.lost) return;
@@ -903,14 +839,12 @@ const Post = {
       // (V132: wet-ground reflections and sun shafts, from the occluded picture and the depth)
       let src = this.rtA, dst = this.rtB;
       if (this.lightOn()) { this.lightUpdate(); this.light.renderToScreen = false; this.light.render(renderer, this.rtB, this.rtA); src = this.rtB; dst = this.rtA; }
-      this.adapt(src, dt);
       this.bloom.render(renderer, null, src, dt, false);
       this.output.renderToScreen = false;
       this.output.render(renderer, dst, src);
       this.gradePass.renderToScreen = true;
       this.gradePass.render(renderer, null, dst);
     } else {
-      this.output.uniforms.uAdapt.value = 0;
       this.output.renderToScreen = true;
       this.output.render(renderer, null, this.beauty);
     }
