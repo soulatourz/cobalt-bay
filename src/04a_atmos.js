@@ -561,7 +561,7 @@ vec3 lensDrops(vec2 uv, float sc, float t, float slide, float seed) {
   vec2 id = floor(g), f = fract(g) - 0.5;
   float r1 = hash(id + seed), r2 = hash(id + seed + 17.3), r3 = hash(id + seed + 41.9);
   float life = fract(t * (0.05 + 0.08 * r2) + r1);
-  float on = step(0.62, r3) * smoothstep(0.0, 0.04, life) * smoothstep(1.0, 0.55, life);
+  float on = step(mix(0.62, 0.78, slide), r3) * smoothstep(0.0, 0.04, life) * smoothstep(1.0, 0.55, life);
   vec2 p = f - (vec2(r1, r2) - 0.5) * 0.5;
   // (a sliding one is drawn out upward, a trail behind it)
   p.y += slide * life * 0.25;
@@ -584,7 +584,9 @@ void main(){
   // (out of focus: what's seen through a drop is a blur)
   float inDrop = length(uvL - vUv) * 200.0;
   if (inDrop > 0.01) { vec2 bo = vec2(0.004, 0.006) * clamp(inDrop, 0.0, 1.0); c = c * 0.2 + (texture2D(tDiffuse, uvL + bo) + texture2D(tDiffuse, uvL - bo) + texture2D(tDiffuse, uvL + vec2(bo.y, -bo.x)) + texture2D(tDiffuse, uvL - vec2(bo.y, -bo.x))) * 0.2; }
-  if (rim > 0.001) c.rgb *= 1.0 - rim * 0.18;
+  // (a drop gathers the light: a touch brighter inside, a faint dark edge)
+  if (inDrop > 0.01) c.rgb *= 1.0 + 0.07 * clamp(inDrop, 0.0, 1.0);
+  if (rim > 0.001) c.rgb *= 1.0 - rim * 0.1;
   if (uFocus > 0.002) { vec2 o = d * 0.012 * uFocus; c.r = texture2D(tDiffuse, vUv + o).r; c.b = texture2D(tDiffuse, vUv - o).b; }
   vec3 col = c.rgb;
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));

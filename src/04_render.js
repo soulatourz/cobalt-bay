@@ -915,6 +915,7 @@ async function buildWorld() {
   if (typeof Birds !== 'undefined') Birds.init();
   if (typeof LightCones !== 'undefined') LightCones.init();
   if (typeof Litter !== 'undefined') Litter.init();
+  if (typeof SkyLife !== 'undefined') SkyLife.init();
   Hoods.init(); await Boot.step('bw.Hoods.init');
   Street.init(); await Boot.step('bw.Street.init');
   Backdrop.init(); await Boot.step('bw.Backdrop.init');
