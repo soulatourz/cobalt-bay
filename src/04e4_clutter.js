@@ -94,7 +94,9 @@ const Clutter = {
   },
   initNear() {
     for (const k of Object.keys(CLUTTER_KINDS)) {
-      const geo = RealProp.geo[k]; if (!geo) continue;
+      let geo = RealProp.geo[k]; if (!geo) continue;
+      // (the tyre: turned so its axle runs along x, then laying it down is a turn about its own z)
+      if (k === 'tyre') { geo.computeBoundingBox(); const b = geo.boundingBox; if (b.max.z - b.min.z < b.max.x - b.min.x) geo = geo.clone().rotateY(Math.PI / 2); }
       geo.computeBoundingBox(); this.H[k] = geo.boundingBox.max.y - geo.boundingBox.min.y;
       for (const m of RealProp.mats[k]) { m.envMap = World.envMap; m.needsUpdate = true; }
       const im = new THREE.InstancedMesh(geo, RealProp.mats[k], CLUTTER.CAP);
@@ -119,7 +121,7 @@ const Clutter = {
       const im = this.near[k], L = by[k] || [];
       if (L.length > CLUTTER.CAP) { L.sort((a, b) => a[0] - b[0]); L.length = CLUTTER.CAP; }
       let i = 0;
-      for (const [, it] of L) setInst(im, i++, it.x, it.y === undefined ? it.g : it.y, it.z, it.rot, 1, 1, 1, it.tilt || 0, 0);
+      for (const [, it] of L) setInst(im, i++, it.x, it.y === undefined ? it.g : it.y, it.z, it.rot, 1, 1, 1, 0, it.tilt || 0);   // (a lying tyre turns about its own length, onto its side)
       im.count = i; im.instanceMatrix.needsUpdate = true;
     }
   },
