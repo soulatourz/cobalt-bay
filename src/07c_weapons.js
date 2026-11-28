@@ -325,6 +325,7 @@ const Shots = {
     // (V134: a shot sends the pigeons up)
     if (typeof Birds !== 'undefined' && !W.silent) Birds.scare(mx, mz, 45);
     if (typeof Waders !== 'undefined' && !W.silent) Waders.scare(mx, mz, 110);
+    if (typeof Wild !== 'undefined' && !W.silent) Wild.scare(mx, mz, 230);
     let dx = tx - mx, dy = ty - my, dz = tz - mz;
     const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
     // two axes perpendicular to the shot for the spread cone
@@ -337,6 +338,16 @@ const Shots = {
       let ex = dx + ux * ca + vx * sa, ey = dy + vy * sa, ez = dz + uz * ca + vz * sa;
       const el = Math.hypot(ex, ey, ez); ex /= el; ey /= el; ez /= el;
       const R = this.cast(mx, my, mz, ex, ey, ez, W.range, shooter, opts.fromCar || null);
+      // (V156: a deer, a boar, a coyote in the way)
+      if (typeof Wild !== 'undefined' && Wild.list.length) {
+        const A = Wild.ray(mx, my, mz, ex, ey, ez, R.t);
+        if (A) {
+          const out = Wild.shot(A.a, W.dmg * (shooter === Player ? 1 : 0.5));
+          hitSomeone = true; if (out === 2) killed = true;
+          if (p < 2 || Math.random() < 0.3) Tracers.add(mx + ex * 0.6, my + ey * 0.6, mz + ez * 0.6, mx + ex * A.t, my + ey * A.t, mz + ez * A.t, W.pellets > 1 ? 0.018 : 0.028);
+          continue;
+        }
+      }
       // (V154: an alligator in the way)
       if (typeof Gators !== 'undefined' && Gators.list.length) {
         const A = Gators.ray(mx, my, mz, ex, ey, ez, R.t);

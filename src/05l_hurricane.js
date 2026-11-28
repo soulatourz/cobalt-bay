@@ -59,7 +59,7 @@ const Hurricane = {
     if (this.after > 0) {
       this.after = Math.max(0, this.after - gh);
       if (this.after === 0) this.clearDebris();
-      else if (this.debrisAt && Math.hypot(Player.x - this.debrisAt.x, Player.z - this.debrisAt.z) > 220) this.scatterDebris();
+      else if (this.debrisAt && Math.hypot(Player.x - this.debrisAt.x, Player.z - this.debrisAt.z) > 110 && !Traffic.visible(this.debrisAt.x, this.debrisAt.z, 1)) this.scatterDebris();
     }
     // (the windows go dark with the power, and come back with it)
     if (Math.abs(this.outage - (this.outShown || 0)) > 0.03 && World.facadeLit) { this.outShown = this.outage; World.facadeLit(); }
@@ -157,7 +157,7 @@ const Hurricane = {
     // a palm frond, a strip of roofing, a sign: flat cards tumbling down the street (and, after, lying all over it)
     const frond = new THREE.PlaneGeometry(0.55, 2.4, 1, 3); frond.rotateX(-Math.PI / 2);
     { const p = frond.attributes.position; for (let k = 0; k < p.count; k++) { const z = p.getZ(k); p.setY(k, 0.18 * (1 - (z / 1.2) ** 2)); p.setX(k, p.getX(k) * (0.4 + 0.6 * (1 - Math.abs(z) / 1.2))); } frond.computeVertexNormals(); }
-    const m = new THREE.MeshStandardMaterial({ map: Tex.frond_dead, color: 0xc8b890, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 });
+    const m = new THREE.MeshStandardMaterial({ map: Tex.frond_dead, color: 0xd8c8a0, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 });
     const branch = new THREE.CylinderGeometry(0.05, 0.09, 2.6, 6); branch.rotateZ(Math.PI / 2);
     const sheet = new THREE.BoxGeometry(1.2, 0.02, 0.9);
     this.fly = { frond: new THREE.InstancedMesh(frond, m, 40), sheet: new THREE.InstancedMesh(sheet, new THREE.MeshStandardMaterial({ color: 0x8a8e90, metalness: 0.5, roughness: 0.5 }), 12) };
@@ -208,15 +208,16 @@ const Hurricane = {
     const frond = (x, z) => { const y = groundHeight(x, z); if (y < -0.6 || nf >= NF) return; setInst(D.frond, nf++, x, y + 0.02, z, R() * TAU, 0.9 + R() * 0.3, 1, 0.9 + R() * 0.3, (R() - 0.5) * 0.2, (R() - 0.5) * 0.2); };
     const branch = (x, z) => { const y = groundHeight(x, z); if (y < -0.6 || nb >= NB) return; setInst(D.branch, nb++, x, y + 0.08, z, R() * TAU, 0.6 + R() * 0.8, 1, 1, 0, (R() - 0.5) * 0.3); };
     // under the trees near you, blown downwind of them
-    const near = City.trees.filter(t => Math.abs(t.x - cx) < 200 && Math.abs(t.z - cz) < 200);
-    for (let k = 0; k < 2600 && near.length && (nf < NF * 0.75 || nb < NB * 0.8); k++) {
+    const near = City.trees.filter(t => Math.abs(t.x - cx) < 150 && Math.abs(t.z - cz) < 150);
+    for (let k = 0; k < 2600 && near.length && (nf < NF * 0.35 || nb < NB * 0.4); k++) {
       const t = near[Math.floor(R() * near.length)], d = R() * 10, a = this.dirA + (R() - 0.5) * 2.2, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
       if (!pointFree(x, z, 0.3)) continue;
       if (t.sp === 'fan' || t.sp === 'date' || t.sp === 'queen') frond(x, z); else branch(x, z);
     }
     // anywhere in the streets, blown along
-    for (let k = 0; k < 1200 && (nf < NF * 0.9 || nb < NB); k++) {
-      const x = cx + (R() - 0.5) * 280, z = cz + (R() - 0.5) * 280;
+    // (thickest round you: most within fifty metres, thinning out to a hundred and sixty)
+    for (let k = 0; k < 2400 && (nf < NF * 0.9 || nb < NB); k++) {
+      const a = R() * TAU, r = 160 * Math.pow(R(), 1.6), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
       if (!pointFree(x, z, 0.3)) continue;
       if (R() < 0.6) frond(x, z); else branch(x, z);
     }

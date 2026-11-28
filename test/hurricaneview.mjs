@@ -33,7 +33,9 @@ export async function hurricaneview({ ev, shot, step }) {
   ok('afterwards: fronds and branches all over, a boat washed up on the beach, the power out', !a.on && a.ph === 'after' && a.fronds > 300 && a.branches > 100 && a.boat && a.out > 0.5, a);
   await ev(() => { const cb = window.__cb; cb.Weather.force('cloudy'); cb.Time.hour = 9; });
   await step(2);
-  await cam(380, 2.2, 905, 440, 0.5, 880, 1); await shot('after-street');
+  const dbg = await ev(() => { const cb = window.__cb, D = cb.Hurricane.down, m = new cb.THREE.Matrix4(), p = new cb.THREE.Vector3(); let n = 0; for (let i = 0; i < D.frond.count; i++) { D.frond.getMatrixAt(i, m); p.setFromMatrixPosition(m); if (Math.hypot(p.x - cb.Player.x, p.z - cb.Player.z) < 50) n++; } return { near: n, px: Math.round(cb.Player.x), pz: Math.round(cb.Player.z) }; });
+  console.log('DEBRIS', JSON.stringify(dbg));
+  await cam(dbg.px - 14, 2.0, dbg.pz - 30, dbg.px + 10, 0.2, dbg.pz - 50, 1); await shot('after-street');
   const bx = a.bx || 400;
   await cam(bx + 12, 3, 985, bx, 0, 998, 1); await shot('after-beach');
   await ev(() => { const cb = window.__cb; cb.Time.hour = 22; });

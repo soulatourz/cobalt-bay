@@ -6,6 +6,12 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V156: Coyote Ridge, and hunting (November 2026)
+- **The hills above the Glades are open country now**: where the western range comes down to the sea, about 650 by 480 m of its lower slopes you can walk, up to a hundred metres above the water: golden grass to your knees, dark scrub in the folds, oaks down the gullies, boulders. A trail with orange-topped marker posts zigzags up from a little landing on the shore (by boat or airboat from the Glades) to a lookout with a bench and a view over the Glades, Palm Key and the bay. Its ground is the backdrop hills' own shape worked out finer, joined to them at the edge with no seam; the backdrop's distant houses are gone from it.
+- **Wildlife**: mule deer in little herds (the bucks with antlers), wild boar, coyotes in pairs (howling after dark), jackrabbits. They graze and wander, lift their heads when something's not right and run when it is: they see you coming (less if you crouch or move slowly, and less at night), smell you if the wind's blowing from you to them, hear a shot a long way off. A boar that's been shot and not killed, or that you surprise close up, comes for you, and it hurts.
+- **Hunting**: shoot one (a rifle drops a deer in one shot), E by it to field-dress it; gators too. Gator Hole Camp buys what you bring in, after a $120 licence: a clean one-shot kill is worth more, a big buck most of all.
+- Tested: the ridge test 6/6 (the ground walkable from the landing to the lookout, with its oaks, scrub and boulders; wildlife about; a deer shot drops and the rest run; field-dressed into your bag; licence and sale at the camp; a wounded boar charges and hurts), looked at from the Glades, up the trail, from the lookout, and the deer and boar close up; the hurricane, Glades and smoke tests; no errors.
+
 ### V155: hurricane season (November 2026)
 - **A hurricane comes in off the sea** now and then (a small chance each game day), or straight away from Settings > Weather > "A hurricane, now". Each has a name and a category. The warning goes out on screen and on Flash eight game hours ahead; the sky streaks over, the wind gets up, the swell builds.
 - **The outer bands**: squalls of rain that come and go. **The core**: a roaring wind (you hear it howl, muffled indoors and in a car) with rain driven nearly flat in long streaks, dark, the haze closing in, lightning; the palms bent right over and thrashing; the sea grey-green and streaked white, heaped up over Sandline beach (the water's edge comes a dozen metres up the sand; you can wade in it); palm fronds and sheets of roofing flying down the street (one can hit you); cars pushed sideways, light ones most; almost nobody out and few cars; the Glades' airboat hire shut.
@@ -1335,8 +1341,8 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
-- The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155).
-- Next: wildlife and hunting in the hills above the Glades, and animals in the city; live-streaming from the phone; street incidents.
+- The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156).
+- Next: animals in the city; live-streaming from the phone; street incidents.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
