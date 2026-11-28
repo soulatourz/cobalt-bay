@@ -16,7 +16,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ### V137: light in the air at night (November 2026)
 - **You can see the light**: a soft cone under each street lamp near you, down from the head to the street, and the cars' headlight beams reaching out ahead of them. Faint on a clear night, plain on a cloudy one, strong in the rain. A knocked-down lamp has none; none by day.
-- Tested: CONETESTED
+- Tested: the light-in-the-air test 5/5 (faint on a clear night, more on a cloudy one, strong in the rain, the headlight beams in the rain, none by day); looked at with the cones off and on; no errors.
 
 ### V136: better clouds (November 2026)
 - **Cumulus that look like cumulus**: steep sides up from a flat base and lumpy tops of towers a few hundred metres across, instead of the single pointed peak each cloud had; finer steps through them, so their edges are soft instead of speckled.
