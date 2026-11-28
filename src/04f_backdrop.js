@@ -94,6 +94,8 @@ const Backdrop = {
     // neither smears up close nor repeats far off), dark clumps of chaparral scrub over golden grass on the gentler
     // slopes, bare rock with its layers showing where it's steep, and gullies darker where the scrub follows the water
     m.onBeforeCompile = sh => {
+      // (V150: the city's haze and fog on the hills too: they had their own shader and missed it, standing out crisp)
+      Atmos.inject(sh, m);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHW; varying vec3 vHN;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvHW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHN = normalize(mat3(modelMatrix) * objectNormal);');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -119,7 +121,7 @@ float hV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           diffuseColor.rgb = mix(diffuseColor.rgb, rc, rock * 0.85);
         }`);
     };
-    m.customProgramCacheKey = () => 'hills-v103';
+    m.customProgramCacheKey = () => 'hills-v150';
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     scene.add(mesh);
