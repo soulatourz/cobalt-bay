@@ -3056,3 +3056,4 @@ export { litterdbg } from './litterdbg.mjs';
 export { sprayview } from './sprayview.mjs';
 export { steamview } from './steamview.mjs';
 export { solarview } from './solarview.mjs';
+export { heatview } from './heatview.mjs';
