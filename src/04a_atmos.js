@@ -501,7 +501,7 @@ function initEnvironment() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       totalEmissiveRadiance += vec3(1.0, 0.82, 0.58) * envWin * step(0.62, envH(floor(eq) + floor(vEP.x * 0.1) * 7.0)) * uEnvNight * 0.5;`);
   };
-  es.add(new THREE.Mesh(gb.build(), World.envBldMat));
+  World.envBld = new THREE.Mesh(gb.build(), World.envBldMat); es.add(World.envBld);
   World.envSun = new THREE.DirectionalLight(0xffffff, 2);
   World.envAmb = new THREE.AmbientLight(0xffffff, 0.5);
   es.add(World.envSun, World.envAmb);
@@ -523,6 +523,13 @@ function initEnvironment() {
   World.envRT = World.pmrem.fromCubemap(World.envCube);
   World.envMap = World.envRT.texture;
   scene.environment = World.envMap;
+  // (V148: the sea's own: the sky and the horizon without the ring of stand-in buildings, which out on the water
+  // came back as flat grey scraps in every ripple)
+  World.envBld.visible = false; World.envWin.visible = false;
+  World.envCam.update(renderer, es);
+  World.envSeaRT = World.pmrem.fromCubemap(World.envCube);
+  World.envBld.visible = true;
+  if (typeof Mats !== 'undefined' && Mats.water) { Mats.water.envMap = World.envSeaRT.texture; Mats.water.needsUpdate = true; }
   World.envHour = -1;
 }
 function updateEnvironment() {
@@ -540,6 +547,11 @@ function updateEnvironment() {
   World.envWin.visible = n > 0.12;
   World.envCam.update(renderer, World.envScene);
   World.pmrem.fromCubemap(World.envCube, World.envRT);
+  if (World.envSeaRT) {
+    const wv = World.envWin.visible; World.envBld.visible = false; World.envWin.visible = false;
+    World.envCam.update(renderer, World.envScene); World.pmrem.fromCubemap(World.envCube, World.envSeaRT);
+    World.envBld.visible = true; World.envWin.visible = wv;
+  }
   Sky.uniforms.uEnv.value = 1;
   World.envHour = Time.hour;
 }
