@@ -3068,3 +3068,4 @@ export { gladesview } from './gladesview.mjs';
 export { gatorview } from './gatorview.mjs';
 export { airdbg } from './airdbg.mjs';
 export { hurricaneview } from './hurricaneview.mjs';
+export { ridgeview } from './ridgeview.mjs';

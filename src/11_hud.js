@@ -81,6 +81,7 @@ const HUD = {
     if (BAY_EAST) { R(BAY_QX, SEA_Z + HR + SW, QUAY_E, QUAY_S2, '#262a30'); R(BAY_X - HR - SW, SEA_Z, W + HR + SW, H + HR + SW, '#15191f'); }
     R(JX0, SEA_Z, JX1, JETTY_END, '#3c3c39');
     if (typeof Glades !== 'undefined') Glades.drawMap(g);
+    if (typeof Ridge !== 'undefined') Ridge.drawMap(g);
     const tint = { N: '#1e291c', O: '#1c1c21', D: '#1a1d25', G: '#1f3a1d', I: '#211f1c', S: '#2b271e', K: '#1b1e24', L: '#22201e' };
     for (const b of City.blocks) R(b.x0, b.z0, b.x1, b.z1, tint[b.d]);
     g.fillStyle = '#1d4458'; g.beginPath(); g.arc(POND.x, POND.z, POND.r, 0, TAU); g.fill();

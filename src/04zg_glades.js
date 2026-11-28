@@ -97,79 +97,12 @@ float gV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); 
       data[c * 4] = THREE.DataUtils.toHalfFloat(GL.h[c]); data[c * 4 + 1] = THREE.DataUtils.toHalfFloat(d);
       data[c * 4 + 2] = THREE.DataUtils.toHalfFloat(glN(x / 23 - 2.2, z / 23 + 5.5, 2)); data[c * 4 + 3] = 0;
     }
-    const tex = new THREE.DataTexture(data, nx, nz, THREE.RGBAFormat, THREE.HalfFloatType);
-    tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const hi = !Save.d.settings || Save.d.settings.quality !== 'low';
-    const U = this.gU = {
-      tGlH: { value: tex }, uGlR: { value: new THREE.Vector4(GL.x0, GL.z0, 1 / (GL.S * nx), 1 / (GL.S * nz)) },
-      uGlTime: Atmos.U.uTime, uGlWind: Flora.wind,
-    };
-    const mk = (size, step, blades, segs, bigS, r0, r1, seed) => {
-      const geo = this.clumpGeo(blades, segs, mulberry32(seed));
-      const R = mulberry32(seed + 1), n = Math.round(size / step), off = new Float32Array(n * n * 4);
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4; off[k] = (i + R()) * step; off[k + 1] = (j + R()) * step; off[k + 2] = R() * TAU; off[k + 3] = (0.7 + R() * 0.6) * bigS; }
-      const ig = new THREE.InstancedBufferGeometry();
-      ig.index = geo.index; for (const a of ['position', 'normal']) ig.setAttribute(a, geo.attributes[a]); ig.setAttribute('aT', geo.attributes.aT);
-      ig.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); ig.instanceCount = n * n;
-      const tile = new THREE.Vector4(0, 0, size, 0), fade = new THREE.Vector4(r0, r1, 0, 0);
-      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0, side: THREE.DoubleSide });
-      mat.onBeforeCompile = sh => {
-        Atmos.inject(sh, mat);
-        Object.assign(sh.uniforms, U, { uGlTile: { value: tile }, uGlFade: { value: fade } });
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-attribute vec4 aOff; attribute float aT;
-uniform sampler2D tGlH; uniform vec4 uGlR, uGlTile, uGlFade, uGlWind; uniform float uGlTime;
-varying float vGlT; varying float vGlTint;`)
-          .replace('#include <beginnormal_vertex>', `
-          vec2 gp = uGlTile.xy + mod(aOff.xy - uGlTile.xy, uGlTile.z);
-          vec2 guv = (gp - uGlR.xy) * uGlR.zw;
-          vec4 gs = texture2D(tGlH, guv);
-          float gIn = step(0.0, guv.x) * step(guv.x, 1.0) * step(0.0, guv.y) * step(guv.y, 1.0);
-          float gh = gs.r;
-          float grow = smoothstep(${(WATER_Y - 0.62).toFixed(2)}, ${(WATER_Y - 0.48).toFixed(2)}, gh) * (1.0 - smoothstep(${(WATER_Y + 0.3).toFixed(2)}, ${(WATER_Y + 0.42).toFixed(2)}, gh));
-          float rr = fract(aOff.z * 7.31 + aOff.x * 0.013);
-          grow *= gIn * step(rr, gs.g);
-          float gd = length(gp - cameraPosition.xz);
-          float gsz = grow * aOff.w * smoothstep(uGlFade.x - 8.0, uGlFade.x, gd) * (1.0 - smoothstep(uGlFade.y * 0.72, uGlFade.y, gd)) * (0.75 + 0.45 * gs.g);
-          float gc = cos(aOff.z), gsn = sin(aOff.z);
-          vGlT = aT; vGlTint = gs.b + rr * 0.3;
-          vec3 objectNormal = normalize(vec3(gc * normal.x - gsn * normal.z, normal.y, gsn * normal.x + gc * normal.z) + vec3(0.0, 0.9, 0.0));`)
-          .replace('#include <begin_vertex>', `
-          vec3 lp = vec3(gc * position.x - gsn * position.z, position.y, gsn * position.x + gc * position.z) * gsz;
-          float sw = (0.5 + 0.5 * sin(uGlTime * 1.6 + gp.x * 0.21 + gp.y * 0.17)) * uGlWind.z * 0.09 + uGlWind.w * 0.12;
-          lp.xz += uGlWind.xy * lp.y * lp.y * sw;
-          vec3 transformed = vec3(gp.x, gh, gp.y) + lp;`);
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlT; varying float vGlTint;')
-          .replace('#include <color_fragment>', `#include <color_fragment>
-          vec3 gBase = vec3(0.04, 0.055, 0.015), gMid = mix(vec3(0.15, 0.16, 0.036), vec3(0.22, 0.18, 0.05), vGlTint), gTip = mix(vec3(0.36, 0.26, 0.1), vec3(0.27, 0.24, 0.08), vGlTint);
-          diffuseColor.rgb = vGlT < 0.45 ? mix(gBase, gMid, vGlT / 0.45) : mix(gMid, gTip, (vGlT - 0.45) / 0.55);`);
-      };
-      mat.customProgramCacheKey = () => 'glades-grass-v153';
-      const mesh = new THREE.Mesh(ig, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.visible = false;
-      scene.add(mesh);
-      return { mesh, tile, size };
-    };
-    this.grass = [mk(hi ? 128 : 96, hi ? 1.3 : 1.7, 13, 3, 1, 0, hi ? 60 : 45, 3301), mk(hi ? 560 : 420, hi ? 4.0 : 5.2, 9, 2, 1.6, hi ? 52 : 38, hi ? 270 : 200, 3402)];
-  },
-  // a clump of sawgrass: long narrow blades fanning out of the water, curving over near their tips
-  clumpGeo(n, segs, R) {
-    const P = [], N = [], T = [], I = [];
-    for (let b = 0; b < n; b++) {
-      const a = R() * TAU, r0 = R() * 0.38, lean = 0.1 + R() * 0.55, H = 1.0 + R() * 1.1, w = 0.04 + R() * 0.035, bend = 0.25 + R() * 0.45;
-      const dx = Math.cos(a), dz = Math.sin(a), sx = -dz, sz = dx, base = P.length / 3;
-      for (let k = 0; k <= segs; k++) {
-        const t = k / segs, y = H * t, out = r0 + Math.sin(lean) * H * t + bend * t * t * t * H * 0.5, ww = w * (1 - t * 0.85);
-        const cx = dx * out, cz = dz * out, yy = y - bend * t * t * t * H * 0.25;
-        if (k < segs) { P.push(cx - sx * ww, yy, cz - sz * ww, cx + sx * ww, yy, cz + sz * ww); N.push(dx, 0.3, dz, dx, 0.3, dz); T.push(t, t); }
-        else { P.push(cx, yy, cz); N.push(dx, 0.3, dz); T.push(1); }
-      }
-      for (let k = 0; k < segs - 1; k++) { const q = base + k * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
-      const q = base + (segs - 1) * 2; I.push(q, q + 1, q + 2);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 1));
-    g.setIndex(I);
-    return g;
+    this.grass = grassField({ data, nx, nz, x0: GL.x0, z0: GL.z0, S: GL.S, key: 'glades',
+      band: [WATER_Y - 0.62, WATER_Y - 0.48, WATER_Y + 0.3, WATER_Y + 0.42],
+      cols: [[0.04, 0.055, 0.015], [0.15, 0.16, 0.036], [0.22, 0.18, 0.05], [0.36, 0.26, 0.1], [0.27, 0.24, 0.08]],
+      clump: { h: [1.0, 2.1], w: [0.04, 0.075], r: 0.38 },
+      layers: [[hi ? 128 : 96, hi ? 1.3 : 1.7, 13, 3, 1, 0, hi ? 60 : 45, 3301], [hi ? 560 : 420, hi ? 4.0 : 5.2, 9, 2, 1.6, hi ? 52 : 38, hi ? 270 : 200, 3402]] });
   },
   // ---------- Gator Hole Camp ----------
   buildCamp() {
@@ -336,12 +269,22 @@ varying float vGlT; varying float vGlTint;`)
   prompt(key) {
     const St = this.atSite();
     if (!St) return null;
+    // (V156: the camp buys what you've hunted: a licence first)
+    if (St.key === 'camp' && St.staff && typeof Wild !== 'undefined' && Wild.bagValue() > 0) { const H = Save.d.hunt; return H.lic ? `${key('E')} Sell your hunt (${H.bag.length}) · ${fmtMoney(Wild.bagValue())}` : `${key('E')} Buy a hunting licence (${fmtMoney(WILD.licence)}) and sell your hunt · ${fmtMoney(Wild.bagValue())}`; }
     if (!this.isOpen() || !St.staff) return `${St.name}: airboats for hire 7 in the morning till 8 at night`;
     if (this.rent) return `${key('E')} Hand the airboat back`;
     return `${key('E')} Hire an airboat · ${fmtMoney(GLADES.price)} · yours till you leave it`;
   },
   interact() {
     const St = this.atSite();
+    if (St && St.key === 'camp' && St.staff && typeof Wild !== 'undefined' && Wild.bagValue() > 0) {
+      const H = Save.d.hunt, v = Wild.bagValue();
+      if (!H.lic) { if (!Money.can(WILD.licence)) { HUD.toast(`A hunting licence is ${fmtMoney(WILD.licence)}`); return true; } Money.pay(WILD.licence); H.lic = true; HUD.toast('Hunting licence: good for the season', 'money'); }
+      Game.addCash(v); H.sold = (H.sold || 0) + v; H.bag = []; Audio.cash();
+      HUD.say('Gator Hole Camp', pick(['Nice. Clean shot on that one.', 'That\'ll go in the freezer. Here you go.', 'Good haul. Come back with a big buck and I\'ll hang it on the wall.']), 4);
+      HUD.toast(`Sold your hunt: ${fmtMoney(v)}`, 'money');
+      return true;
+    }
     if (!St || !this.isOpen() || !St.staff) return false;
     if (this.rent) { this.endRent(true); return true; }
     if (!Money.can(GLADES.price)) { HUD.toast(`An airboat is ${fmtMoney(GLADES.price)}: you don't have it`); return true; }
@@ -411,3 +354,87 @@ varying float vGlT; varying float vGlTint;`)
     for (const D2 of GL.decks) g.fillRect(D2.x0, D2.z0, D2.x1 - D2.x0, D2.z1 - D2.z0);
   },
 };
+
+// ---------- (V153, shared since V156) a field of grass clumps ----------
+// one picture of the ground (R its height, G how thick the grass grows, B a tint) that every clump looks itself up
+// in; fixed patterns of clumps that move with the camera a whole tile at a time (so each clump stays where it
+// grows): a thick one close round you, a thinner one of bigger clumps further out. o: the picture (data, nx, nz,
+// x0, z0, S), band (it grows where the ground's height is between band[1] and band[2], fading over band[0..1] and
+// band[2..3]), cols (base, two mids, two tips: linear colours), clump (h, w ranges, r spread), layers ([size, step,
+// blades, segments, scale, fade-in r0, fade-out r1, seed] each). Returns the layers ({ mesh, tile, size }).
+function grassField(o) {
+  const tex = new THREE.DataTexture(o.data, o.nx, o.nz, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  const V = (c) => new THREE.Vector3(c[0], c[1], c[2]), B = o.band, C = o.cols;
+  const U = {
+    tGlH: { value: tex }, uGlR: { value: new THREE.Vector4(o.x0, o.z0, 1 / (o.S * o.nx), 1 / (o.S * o.nz)) },
+    uGlTime: Atmos.U.uTime, uGlWind: Flora.wind, uGlBand: { value: new THREE.Vector4(B[0], B[1], B[2], B[3]) },
+    uGlC0: { value: V(C[0]) }, uGlC1: { value: V(C[1]) }, uGlC2: { value: V(C[2]) }, uGlC3: { value: V(C[3]) }, uGlC4: { value: V(C[4]) },
+  };
+  const mk = (size, step, blades, segs, bigS, r0, r1, seed) => {
+    const geo = clumpGeo(blades, segs, mulberry32(seed), o.clump);
+    const R = mulberry32(seed + 1), n = Math.round(size / step), off = new Float32Array(n * n * 4);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4; off[k] = (i + R()) * step; off[k + 1] = (j + R()) * step; off[k + 2] = R() * TAU; off[k + 3] = (0.7 + R() * 0.6) * bigS; }
+    const ig = new THREE.InstancedBufferGeometry();
+    ig.index = geo.index; for (const a of ['position', 'normal']) ig.setAttribute(a, geo.attributes[a]); ig.setAttribute('aT', geo.attributes.aT);
+    ig.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); ig.instanceCount = n * n;
+    const tile = new THREE.Vector4(0, 0, size, 0), fade = new THREE.Vector4(r0, r1, 0, 0);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0, side: THREE.DoubleSide });
+    mat.onBeforeCompile = sh => {
+      Atmos.inject(sh, mat);
+      Object.assign(sh.uniforms, U, { uGlTile: { value: tile }, uGlFade: { value: fade } });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+attribute vec4 aOff; attribute float aT;
+uniform sampler2D tGlH; uniform vec4 uGlR, uGlTile, uGlFade, uGlWind, uGlBand; uniform float uGlTime;
+varying float vGlT; varying float vGlTint;`)
+        .replace('#include <beginnormal_vertex>', `
+        vec2 gp = uGlTile.xy + mod(aOff.xy - uGlTile.xy, uGlTile.z);
+        vec2 guv = (gp - uGlR.xy) * uGlR.zw;
+        vec4 gs = texture2D(tGlH, guv);
+        float gIn = step(0.0, guv.x) * step(guv.x, 1.0) * step(0.0, guv.y) * step(guv.y, 1.0);
+        float gh = gs.r;
+        float grow = smoothstep(uGlBand.x, uGlBand.y, gh) * (1.0 - smoothstep(uGlBand.z, uGlBand.w, gh));
+        float rr = fract(aOff.z * 7.31 + aOff.x * 0.013);
+        grow *= gIn * step(rr, gs.g);
+        float gd = length(gp - cameraPosition.xz);
+        float gsz = grow * aOff.w * smoothstep(uGlFade.x - 8.0, uGlFade.x, gd) * (1.0 - smoothstep(uGlFade.y * 0.72, uGlFade.y, gd)) * (0.75 + 0.45 * gs.g);
+        float gc = cos(aOff.z), gsn = sin(aOff.z);
+        vGlT = aT; vGlTint = gs.b + rr * 0.3;
+        vec3 objectNormal = normalize(vec3(gc * normal.x - gsn * normal.z, normal.y, gsn * normal.x + gc * normal.z) + vec3(0.0, 0.9, 0.0));`)
+        .replace('#include <begin_vertex>', `
+        vec3 lp = vec3(gc * position.x - gsn * position.z, position.y, gsn * position.x + gc * position.z) * gsz;
+        float sw = (0.5 + 0.5 * sin(uGlTime * 1.6 + gp.x * 0.21 + gp.y * 0.17)) * uGlWind.z * 0.09 + uGlWind.w * 0.12;
+        lp.xz += uGlWind.xy * lp.y * lp.y * sw;
+        vec3 transformed = vec3(gp.x, gh, gp.y) + lp;`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlT; varying float vGlTint; uniform vec3 uGlC0, uGlC1, uGlC2, uGlC3, uGlC4;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 gMid = mix(uGlC1, uGlC2, vGlTint), gTip = mix(uGlC3, uGlC4, vGlTint);
+        diffuseColor.rgb = vGlT < 0.45 ? mix(uGlC0, gMid, vGlT / 0.45) : mix(gMid, gTip, (vGlT - 0.45) / 0.55);`);
+    };
+    mat.customProgramCacheKey = () => 'grass-field-v156';
+    const mesh = new THREE.Mesh(ig, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.visible = false;
+    scene.add(mesh);
+    return { mesh, tile, size };
+  };
+  return o.layers.map(L => mk(...L));
+}
+// a clump of grass: long narrow blades fanning out, curving over near their tips
+function clumpGeo(n, segs, R, c = { h: [1.0, 2.1], w: [0.04, 0.075], r: 0.38 }) {
+  const P = [], N = [], T = [], I = [];
+  for (let b = 0; b < n; b++) {
+    const a = R() * TAU, r0 = R() * c.r, lean = 0.1 + R() * 0.55, H = lerp(c.h[0], c.h[1], R()), w = lerp(c.w[0], c.w[1], R()), bend = 0.25 + R() * 0.45;
+    const dx = Math.cos(a), dz = Math.sin(a), sx = -dz, sz = dx, base = P.length / 3;
+    for (let k = 0; k <= segs; k++) {
+      const t = k / segs, y = H * t, out = r0 + Math.sin(lean) * H * t + bend * t * t * t * H * 0.5, ww = w * (1 - t * 0.85);
+      const cx = dx * out, cz = dz * out, yy = y - bend * t * t * t * H * 0.25;
+      if (k < segs) { P.push(cx - sx * ww, yy, cz - sz * ww, cx + sx * ww, yy, cz + sz * ww); N.push(dx, 0.3, dz, dx, 0.3, dz); T.push(t, t); }
+      else { P.push(cx, yy, cz); N.push(dx, 0.3, dz); T.push(1); }
+    }
+    for (let k = 0; k < segs - 1; k++) { const q = base + k * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+    const q = base + (segs - 1) * 2; I.push(q, q + 1, q + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 1));
+  g.setIndex(I);
+  return g;
+}

@@ -628,6 +628,7 @@ const Audio = {
   },
   // (V154) an alligator's hiss: a long breathy rasp; a wading bird's harsh croak as it lifts off
   hiss(x, z) { if (!this.ready) return; const v = Math.max(0.15, this.att(x, z)), t = this.ctx.currentTime; this.noise(t, 1.1, 0.32 * v, 'bandpass', 3200, 0.6, 2400); this.noise(t + 0.05, 0.95, 0.14 * v, 'highpass', 5200, 0.7); },
+  howl(x, z) { if (!this.ready) return; const v = Math.max(0.08, this.att(x, z) * 2), t = this.ctx.currentTime; for (let i = 0; i < 3; i++) { const tt = t + i * 0.55 + Math.random() * 0.2, f = 520 + Math.random() * 160; this.tone(tt, f * 0.8, 0.9, 0.05 * v, 'sine', null, 0.15, f * 1.25); this.tone(tt + 0.6, f * 1.2, 0.5, 0.035 * v, 'sine', null, 0.05, f * 0.7); } },
   croak(x, z, size = 1) { if (!this.ready) return; const v = this.att(x, z); if (v < 0.02) return; const t = this.ctx.currentTime, f = 240 / size; this.tone(t, f, 0.24, 0.1 * v, 'sawtooth', null, 0.01, f * 0.7); this.noise(t, 0.22, 0.1 * v, 'bandpass', 900 / size, 2); },
   bark(x, z) {
     if (!this.ready) return;

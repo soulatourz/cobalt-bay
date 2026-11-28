@@ -80,6 +80,8 @@ const Backdrop = {
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
       const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
       if (pos[a * 3 + 1] < -1.9 && pos[b * 3 + 1] < -1.9 && pos[c * 3 + 1] < -1.9 && pos[d * 3 + 1] < -1.9) continue;
+      // (V156: Coyote Ridge has its own finer ground: 02z_ridge.js)
+      if (xs[i] >= RIDGE.x0 && xs[i + 1] <= RIDGE.x1 && zs[j] >= RIDGE.z0 && zs[j + 1] <= RIDGE.z1) continue;
       idx.push(a, c, b, b, c, d);
     }
     const g = new THREE.BufferGeometry();
@@ -90,6 +92,7 @@ const Backdrop = {
     g.computeVertexNormals();
     const tex = Tex.terrain_c;
     const m = new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: 0.95, metalness: 0 });
+    this.hillMat = m;
     // (V103) the hills as dry Californian hillside, not a smeared texture: the ground picture at three scales (so it
     // neither smears up close nor repeats far off), dark clumps of chaparral scrub over golden grass on the gentler
     // slopes, bare rock with its layers showing where it's steep, and gullies darker where the scrub follows the water
@@ -141,6 +144,9 @@ float hV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       houses.push({ x, y, z, r: R() * TAU, w: 9 + R() * 8, d: 8 + R() * 7, h: 3.5 + R() * 3 });
       if (R() < 0.7) lights.push(x + (R() - 0.5) * 8, y + 2 + R() * 2, z + (R() - 0.5) * 8);
     }
+    // (V156: none on Coyote Ridge, which you can walk now)
+    for (let i = houses.length - 1; i >= 0; i--) if (nearRidge(houses[i].x, houses[i].z, 20)) houses.splice(i, 1);
+    for (let i = lights.length - 3; i >= 0; i -= 3) if (nearRidge(lights[i], lights[i + 2], 20)) lights.splice(i, 3);
     const hb = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
     const hm = new THREE.InstancedMesh(hb, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), houses.length);
     const roof = new THREE.ConeGeometry(0.75, 0.5, 4, 1).rotateY(Math.PI / 4).translate(0, 1.2, 0);
@@ -170,6 +176,7 @@ float hV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     // (V64: none under the estate's terrace: the tops of a few stuck up through the floor, green pyramids in the back
     // garden, and now in the car gallery built on it)
     for (let i = trees.length - 1; i >= 0; i--) { const t = trees[i]; if (t[0] > EST.x0 - 16 && t[0] < EST.x1 + 16 && t[2] > EST.z0 - 16 && t[2] < EST.z1 + 42) trees.splice(i, 1); }
+    for (let i = trees.length - 1; i >= 0; i--) if (nearRidge(trees[i][0], trees[i][2], 4)) trees.splice(i, 1);
     // (V103) a rounded clump (a few lumps run together) instead of a faceted diamond
     const tg = (() => { const a = new THREE.IcosahedronGeometry(0.62, 1).translate(0, 0.55, 0), b = new THREE.IcosahedronGeometry(0.5, 1).translate(0.38, 0.42, 0.18), c = new THREE.IcosahedronGeometry(0.46, 1).translate(-0.3, 0.4, -0.22);
       const P = [], N = []; for (const x of [a, b, c]) { P.push(...x.attributes.position.array); N.push(...x.attributes.normal.array); }
