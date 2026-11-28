@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V146: heat haze (November 2026)
+- **The air shimmers on a hot afternoon**: on a clear day around the middle of the day, what's low down and some way off (the far end of a street, the cars and people down it, the feet of the buildings) wavers in the heat over the ground. None in the morning or evening, under cloud, on wet ground or indoors.
+- Tested: the heat test 3/3 (on at two on a clear afternoon, off at eight in the morning and in the rain), looked at off and on down a long street; the light test (wet reflections and sun shafts, which share the pass) on the same build; no errors.
+
 ### V145: solar panels (November 2026)
 - **Solar on the roofs, the way California has them**: about one house in seven has a field of panels on the roof slope that faces the sun (on the hip roofs row by row, narrowing toward the ridge); many warehouses and some of the low shop roofs have rows of tilted panels across their south half, the air plant moved to the other half. The rest of each roof comes out as it always has.
 - Tested: the solar test 1/1 (panels on about a hundred houses and two hundred flat roofs), looked at from above; the smoke test and the steam test on the same build; no errors.
@@ -1277,7 +1281,7 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145); heat haze (V146).
 - Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
 - Next in this vein: more life on the roofs.
 

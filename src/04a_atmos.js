@@ -623,11 +623,11 @@ const LightShader = {
     uProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
     uNear: { value: 0.3 }, uFar: { value: 9000 }, uRes: { value: new THREE.Vector2(1, 1) },
     uWet: { value: 0 }, uRain: { value: 0 }, uTime: { value: 0 }, uIndoor: { value: 0 },
-    uSun: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSunCol: { value: new THREE.Color(1, 0.85, 0.6) }, uShaft: { value: 0 },
+    uSun: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSunCol: { value: new THREE.Color(1, 0.85, 0.6) }, uShaft: { value: 0 }, uHeat: { value: 0 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `#include <packing>
-uniform sampler2D tDiffuse, tDepth; uniform mat4 uProj, uCamWorld; uniform float uNear, uFar, uWet, uRain, uTime, uIndoor, uShaft;
+uniform sampler2D tDiffuse, tDepth; uniform mat4 uProj, uCamWorld; uniform float uNear, uFar, uWet, uRain, uTime, uIndoor, uShaft, uHeat;
 uniform vec2 uRes; uniform vec3 uSun, uSunCol; varying vec2 vUv;
 float hsh(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float wetH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
@@ -638,6 +638,18 @@ vec2 proj(vec3 q){ vec4 c = uProj * vec4(q, 1.0); return c.xy / c.w * 0.5 + 0.5;
 void main(){
   vec3 col = texture2D(tDiffuse, vUv).rgb;
   float d0 = texture2D(tDepth, vUv).x;
+  // ---- V146: heat haze. On a hot clear afternoon the air just over the ground shimmers: what's low down and some way off
+  // (the far end of a street, the cars and the feet of the buildings down it) wavers, a few pixels, mostly up and down ----
+  if (uHeat > 0.002 && uIndoor < 0.5 && d0 < 0.99999) {
+    float zH = -perspectiveDepthToViewZ(d0, uNear, uFar);
+    vec3 wp = (uCamWorld * vec4(vpos(vUv, -zH), 1.0)).xyz;
+    float k = uHeat * smoothstep(35.0, 160.0, zH) * (1.0 - smoothstep(700.0, 1600.0, zH)) * (1.0 - smoothstep(1.0, 9.0, wp.y));
+    if (k > 0.001) {
+      vec2 q = vec2(vUv.x * uRes.x * 0.018, vUv.y * uRes.y * 0.06 - uTime * 2.6);
+      float n = (wetN(q) - 0.5) + (wetN(q * 2.3 + 7.1) - 0.5) * 0.5;
+      col = texture2D(tDiffuse, vUv + vec2(n * 0.35, n) * k * 3.2 / uRes).rgb;
+    }
+  }
   // ---- reflections on the wet ground ----
   if (uWet > 0.02 && uIndoor < 0.5 && d0 < 0.99999) {
     float z = perspectiveDepthToViewZ(d0, uNear, uFar);
@@ -789,7 +801,13 @@ const Post = {
     if (U.uLens.value < 0.005) U.uLens.value = 0;
   },
   // V132: the light pass's inputs, each frame
-  lightOn() { const L = this.light && this.light.uniforms; if (!L || !this.beauty.depthTexture || this.lightForceOff) return false; return (typeof Weather !== 'undefined' && Weather.wet > 0.02 && (World.indoor || 0) < 0.5) || this.shaftK() > 0.002; },
+  lightOn() { const L = this.light && this.light.uniforms; if (!L || !this.beauty.depthTexture || this.lightForceOff) return false; return (typeof Weather !== 'undefined' && Weather.wet > 0.02 && (World.indoor || 0) < 0.5) || this.shaftK() > 0.002 || this.heatK() > 0.002; },
+  // V146: how hot the ground is: a clear sky, the sun high, the middle of the day; none wet, indoors or at night
+  heatK() {
+    if (this.heatForceOff || (World.indoor || 0) > 0.5 || typeof Weather === 'undefined') return 0;
+    const h = Time.hour, day = THREE.MathUtils.smoothstep(h, 10.5, 12.5) * (1 - THREE.MathUtils.smoothstep(h, 16.5, 18.5));
+    return day * THREE.MathUtils.smoothstep(Time.sunEl, 0.45, 0.8) * (1 - Weather.over) * (1 - Math.min(1, Weather.wet * 2));
+  },
   shaftK() {
     // (the sun in front of you, how low it is, how hazy; none at night, indoors or under heavy cloud)
     const sd = Time.sunDir; if (!sd || Time.sunEl <= -0.02 || (World.indoor || 0) > 0.5) return 0;
@@ -808,7 +826,7 @@ const Post = {
     U.uNear.value = camera.near; U.uFar.value = camera.far; U.uRes.value.set(this.w, this.h);
     U.uWet.value = typeof Weather !== 'undefined' ? Weather.wet : 0; U.uRain.value = typeof Weather !== 'undefined' ? Weather.rain : 0;
     U.uIndoor.value = World.indoor || 0; U.uTime.value = Game.time || 0;
-    const k = this.shaftK(); U.uShaft.value = k;
+    const k = this.shaftK(); U.uShaft.value = k; U.uHeat.value = this.heatK();
     if (k > 0) { U.uSun.value.set(this._sunUV[0], this._sunUV[1], 1); U.uSunCol.value.copy(World.sun.color).multiplyScalar(0.6 + 0.4 * Math.min(1, World.sun.intensity / 3)); }
   },
   update() {
