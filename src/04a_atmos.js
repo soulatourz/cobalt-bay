@@ -549,9 +549,9 @@ function updateEnvironment() {
 // a light vignette and grain. Focus (slowed time) drains colour and splits the edges; being badly hurt drains
 // and darkens the frame.
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uAmount: { value: 0.3 }, uFocus: { value: 0 }, uHurt: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uLens: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uAmount: { value: 0.3 }, uFocus: { value: 0 }, uHurt: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uLens: { value: 0 }, uSpeed: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmount, uFocus, uHurt, uTime, uNight, uLens; uniform vec2 uRes; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmount, uFocus, uHurt, uTime, uNight, uLens, uSpeed; uniform vec2 uRes; varying vec2 vUv;
 float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 // (V139) raindrops on the lens: a layer of beads that come and go where they land, and a layer of bigger drops that
 // gather, then slide down and run off; each bends the picture behind it like a little lens, with a dark rim
@@ -581,6 +581,8 @@ void main(){
     rim = (smoothstep(0.45, 0.9, length(a.xy)) * a.z + smoothstep(0.45, 0.9, length(b.xy)) * b.z) * uLens;
   }
   vec4 c = texture2D(tDiffuse, uvL);
+  // (V147: at speed the edges of the picture streak out from the middle, the way the eye blurs what rushes past)
+  if (uSpeed > 0.01) { float e = uSpeed * smoothstep(0.12, 0.55, length(d)); if (e > 0.004) { vec4 acc = c; for (int i = 1; i < 7; i++) acc += texture2D(tDiffuse, uvL - d * e * 0.045 * float(i) / 6.0); c = acc / 7.0; } }
   // (out of focus: what's seen through a drop is a blur)
   float inDrop = length(uvL - vUv) * 200.0;
   if (inDrop > 0.01) { vec2 bo = vec2(0.004, 0.006) * clamp(inDrop, 0.0, 1.0); c = c * 0.2 + (texture2D(tDiffuse, uvL + bo) + texture2D(tDiffuse, uvL - bo) + texture2D(tDiffuse, uvL + vec2(bo.y, -bo.x)) + texture2D(tDiffuse, uvL - vec2(bo.y, -bo.x))) * 0.2; }
@@ -798,6 +800,11 @@ const Post = {
     const W = typeof Weather !== 'undefined' ? Weather : null, fy = camera.matrixWorld.elements[9] * -1;
     const want = this.lensForce !== undefined ? this.lensForce : W && (World.indoor || 0) < 0.5 ? Math.min(1, W.rain * 1.3) * THREE.MathUtils.smoothstep(fy, -0.55, 0.15) : 0;
     U.uLens.value = damp(U.uLens.value, want, want > U.uLens.value ? 0.5 : 1.4, dt);
+    // (V147: the speed blur, from about 80 km/h up, fullest past 200, only in a vehicle; Settings > Camera shake and
+    // speed effects turns it down or off)
+    const V = typeof Player !== 'undefined' ? Player.vehicle : null, sp = V && !V.dead ? Math.abs(V.fwd || 0) : 0;
+    const sw = this.speedForce !== undefined ? this.speedForce : Math.min(1, Math.max(0, (sp - 22) / 34)) * 0.85 * (Save.d.settings.shake === undefined ? 1 : Save.d.settings.shake);
+    U.uSpeed.value = damp(U.uSpeed.value, sw, 3, dt); if (U.uSpeed.value < 0.005) U.uSpeed.value = 0;
     if (U.uLens.value < 0.005) U.uLens.value = 0;
   },
   // V132: the light pass's inputs, each frame
