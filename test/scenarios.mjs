@@ -3059,3 +3059,4 @@ export { solarview } from './solarview.mjs';
 export { heatview } from './heatview.mjs';
 export { speedblur } from './speedblur.mjs';
 export { drawinfo } from './drawinfo.mjs';
+export { drawsplit } from './drawsplit.mjs';
