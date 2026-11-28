@@ -12,7 +12,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ### V138: life on the balconies (November 2026)
 - **Things on the balconies** close to you: pots of plants along the railings, a chair and a little table by the wall, the washing out on a drying rack (more of that in the poorer streets).
-- Tested: BLIFETESTED
+- Tested: the balcony-life test 4/4 (about 13,000 plants, 3,500 chairs and 1,700 racks of washing placed; each drawn close by); no errors. Behind the solid parapets the plants are bigger, so they show over the top.
 
 ### V137: light in the air at night (November 2026)
 - **You can see the light**: a soft cone under each street lamp near you, down from the head to the street, and the cars' headlight beams reaching out ahead of them. Faint on a clear night, plain on a cloudy one, strong in the rain. A knocked-down lamp has none; none by day.

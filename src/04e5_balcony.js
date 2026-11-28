@@ -157,7 +157,8 @@ Object.assign(Balconies, {
         const n = 1 + Math.floor(R() * 3);
         for (let k = 0; k < n; k++) {
           const u = 0.28 + R() * (B.len - 0.56), [x, z] = at(u, D - 0.32);
-          this.life.push({ kind: 'plant', x, z, y: B.y, rot: R() * 6.28, s: 0.75 + R() * 0.5, tint: 0.75 + R() * 0.4 });
+          // (behind a solid parapet only a big one shows over it)
+          this.life.push({ kind: 'plant', x, z, y: B.y, rot: R() * 6.28, s: B.solid ? 1.45 + R() * 0.55 : 0.75 + R() * 0.5, tint: 0.75 + R() * 0.4 });
         }
       }
       if (R() < 0.22 && B.len > 1.6) {
