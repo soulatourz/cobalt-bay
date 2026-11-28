@@ -57,7 +57,7 @@ const LightCones = {
     const on = World.lampOnU ? World.lampOnU.value : 0;
     if (on <= 0.01) return 0;
     const W = typeof Weather !== 'undefined' ? Weather : { rain: 0, over: 0 };
-    return on * (0.05 + W.over * 0.08 + W.rain * 0.3);
+    return on * (0.05 + W.over * 0.08 + W.rain * 0.3 + (W.fog || 0) * 0.35);
   },
   // ---------- V137: the cars' headlight beams in the air: a soft strip out ahead of each lit headlight, turned to face
   // you, brightest down the middle and near the lamp ----------

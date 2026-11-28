@@ -3062,3 +3062,4 @@ export { drawinfo } from './drawinfo.mjs';
 export { drawsplit } from './drawsplit.mjs';
 export { clutterdbg } from './clutterdbg.mjs';
 export { drawwho } from './drawwho.mjs';
+export { fogview } from './fogview.mjs';

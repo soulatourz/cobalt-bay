@@ -6,6 +6,11 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V150: the marine layer (November 2026)
+- **Fog in off the sea**: now and then a clear night turns, between three and seven in the morning, into the marine layer: a low pearl-grey fog thick at street level (down a street it swallows everything a couple of hundred metres off) and thinning fast with height, under an overcast sky. The street lamps' light hangs in it at night. It burns off as the sun gets up, going by late morning. Settings > Weather has Always foggy.
+- **The hills in the haze**: the hills round the city had their own shader and never took the city's haze, standing out crisp at any distance; now they fade into the air the way distant hills do, and into the fog with everything else.
+- Tested: the fog test 2/2 (thick fog down a street on a foggy morning, going by midday), looked at down a street, over downtown from above, from the beach and at night; the cloud test 2/2 (the hazier hills in clear weather); the smoke test; no errors.
+
 ### V149: as light as before (November 2026)
 - **The whole realism push now costs almost nothing a frame**: the portable generator's model (V133's yard clutter) had a gauge window drawn by transmission, and one transmissive material anywhere in view makes the renderer draw the whole city a second time every frame to see through it, even with no generator on screen. Its glass is plain see-through glass now (as the real cars' windows already were), and a prop with none of its kind near isn't drawn at all.
 - The street props and clutter models simplified to a fifth to a tenth of their triangles (the cardboard box from 12,000 to about 1,100, the air-conditioner to about 2,250), textures unchanged; the plastic crate (whose open grid can't be simplified) casts no shadow.
@@ -1296,7 +1301,7 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145); heat haze (V146); speed blur (V147); the sea reflecting the sky (V148).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145); heat haze (V146); speed blur (V147); the sea reflecting the sky (V148); the marine layer, and the hills in the haze (V150).
 - Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
 - Next in this vein: more life on the roofs.
 

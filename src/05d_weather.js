@@ -14,18 +14,20 @@ const WX = {
   cloudy: { over: 0.72, rain: 0, storm: 0, wind: 0.35, p: 0.22, h: [1.5, 4] },
   rain: { over: 0.94, rain: 0.55, storm: 0, wind: 0.4, p: 0.19, h: [1.2, 3.5] },
   storm: { over: 1, rain: 1, storm: 1, wind: 0.9, p: 0.09, h: [1, 2.2] },
+  // (V150) the marine layer: a low grey fog in off the sea, in the early morning; it burns off by late morning
+  fog: { over: 0.8, rain: 0, storm: 0, wind: 0.05, fog: 1, p: 0, h: [2, 4] },
 };
-const WX_NAMES = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', storm: 'Thunderstorm' };
+const WX_NAMES = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', storm: 'Thunderstorm', fog: 'Fog' };
 const _wxc = new THREE.Color();
 const Weather = {
-  kind: 'clear', left: 6, over: 0, rain: 0, storm: 0, wind: 0.15, wet: 0, flash: 0, flashT: -1, boltT: 8,
+  kind: 'clear', left: 6, over: 0, rain: 0, storm: 0, fog: 0, wind: 0.15, wet: 0, flash: 0, flashT: -1, boltT: 8,
   windA: 0.6, gloom: 0,
   init() {
     const W = Save.d.weather;
     if (W && WX[W.kind]) { this.kind = W.kind; this.left = W.left || 2; }
     const K = WX[this.mode()] || WX.clear;
     // (start already in it: no slow fade in at the start of a session)
-    this.over = K.over; this.rain = K.rain; this.storm = K.storm; this.wind = K.wind; this.wet = K.rain > 0 ? 1 : 0;
+    this.over = K.over; this.rain = K.rain; this.storm = K.storm; this.fog = K.fog || 0; this.wind = K.wind; this.wet = K.rain > 0 ? 1 : 0;
     this.initRain();
     this.initBolt();
     Umbrellas.init();
@@ -44,6 +46,9 @@ const Weather = {
     const k = this.kind, r = Math.random();
     if (k === 'rain' || k === 'storm') return r < 0.6 ? 'cloudy' : 'clear';
     if (k === 'cloudy') return r < 0.42 ? 'clear' : r < 0.82 ? 'rain' : 'storm';
+    if (k === 'fog') return r < 0.75 ? 'clear' : 'cloudy';
+    // (the marine layer rolls in before dawn: a clear night turning over between three and seven, now and then)
+    if (k === 'clear' && Time.hour > 3 && Time.hour < 7 && r < 0.3) return 'fog';
     let a = 0;
     for (const n in WX) { a += WX[n].p; if (r < a) return n; }
     return 'clear';
@@ -52,7 +57,7 @@ const Weather = {
   force(kind) {
     const K = WX[kind] || WX.clear;
     this.set(kind);
-    this.over = K.over; this.rain = K.rain; this.storm = K.storm; this.wind = K.wind; this.wet = K.rain > 0 ? 1 : this.wet * 0.3;
+    this.over = K.over; this.rain = K.rain; this.storm = K.storm; this.fog = K.fog || 0; this.wind = K.wind; this.wet = K.rain > 0 ? 1 : this.wet * 0.3;
   },
   // grip on a wet road (the tyres' share of the surface's grip)
   gripK() { return 1 - 0.22 * this.wet; },
@@ -76,6 +81,9 @@ const Weather = {
     this.rain += ((this.over > K.over * 0.85 ? K.rain : 0) - this.rain) * kR;
     this.storm += ((this.rain > 0.5 ? K.storm : 0) - this.storm) * kR;
     this.wind += (K.wind - this.wind) * kO;
+    // (the fog burns off as the sun gets up: by late morning it's going whatever the forecast says)
+    const fogTo = (K.fog || 0) * (Time.hour > 10.5 && Time.hour < 20 ? Math.max(0, 1 - (Time.hour - 10.5) / 1.5) : 1);
+    this.fog += (fogTo - this.fog) * kO; if (this.fog < 0.002) this.fog = 0;
     if (this.rain < 0.002) this.rain = 0;
     // soaked in a minute of rain, dry again a few minutes after it stops (quicker in sunshine)
     if (this.rain > 0.05) this.wet = Math.min(1, this.wet + dt * 0.035 * (0.4 + this.rain));
@@ -108,12 +116,21 @@ const Weather = {
     const o = this.over, r = this.rain, st = this.storm, f = this.flash;
     const U = Sky.uniforms, A = Atmos.U;
     U.uOver.value = o; U.uRainS.value = r; U.uFlash.value = f;
-    if (o < 0.002 && f < 0.002) { this.gloom = 0; return 0; }
+    if (o < 0.002 && f < 0.002 && this.fog < 0.002) { this.gloom = 0; return 0; }
     const grey = (c, k, dark) => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(_wxc.setRGB(l * 0.93, l * 0.96, l), k).multiplyScalar(1 - dark); };
     grey(U.uZen.value, o * 0.85, r * 0.35); grey(U.uHor.value, o * 0.8, r * 0.3); grey(U.uHaze.value, o * 0.9, r * 0.3);
     grey(scene.fog.color, o * 0.8, r * 0.35);
     A.uFogSunCol.value.lerp(scene.fog.color, o * 0.9);
     A.uFogP.value.x *= 1 + o * 0.6 + r * 2.4 + st * 0.8;
+    // (V150) the marine layer: thick near the ground and thinning fast with height, so the street's lost in it a couple of
+    // hundred metres off while the tops of the towers stand clear above it; the haze goes a soft pearl grey
+    const fg = this.fog;
+    if (fg > 0.002) {
+      A.uFogP.value.x = lerp(A.uFogP.value.x, 0.0105, fg); A.uFogP.value.y = lerp(1 / 420, 1 / 95, fg);
+      const pl = 0.78 * (1 - 0.8 * Time.night);
+      scene.fog.color.lerp(_wxc.setRGB(pl * 0.97, pl, pl * 1.02), fg * 0.8); A.uFogSunCol.value.lerp(_wxc.setRGB(pl * 1.04, pl * 1.02, pl * 0.98), fg * 0.7);
+      U.uSunVis.value *= 1 - 0.7 * fg; World.sun.intensity *= 1 - 0.55 * fg;
+    } else A.uFogP.value.y = 1 / 420;
     U.uSunVis.value *= 1 - o * 0.97;
     U.uMoonVis.value *= 1 - o * 0.97;
     Sky.stars.material.opacity *= 1 - o;
@@ -122,7 +139,7 @@ const Weather = {
     World.exposure *= 1 + 0.3 * o * (1 - Time.night);
     // lightning: everything lit blue-white for an instant
     World.hemi.intensity += f * 2.8;
-    this.gloom = o * 0.42 + r * 0.25 + st * 0.2;
+    this.gloom = o * 0.42 + r * 0.25 + st * 0.2 + this.fog * 0.15;
     return this.gloom;
   },
   // ---------- rain ----------
