@@ -25,7 +25,7 @@ const RoadSpray = {
       for (const [lx, lz, w] of [[hw, -hl, 1], [-hw, -hl, 1], [hw, hl, 0.45], [-hw, hl, 0.45]]) {
         if (Math.random() > w) continue;
         const [x, z] = v.local(lx, lz * sg);
-        const c = 0.78 + Math.random() * 0.1;
+        const c = (0.78 + Math.random() * 0.1) * (typeof Steam !== 'undefined' ? Steam.lightK() : 1);
         // (thrown back off the tread, up a little; it slows in the air and hangs)
         FX.smokeSys.emit(x, v.y + 0.2, z, fx * sp * rand(0.25, 0.45) + rand(-0.6, 0.6), rand(0.3, 1.0), fz * sp * rand(0.25, 0.45) + rand(-0.6, 0.6),
           rand(0.5, 0.9) * big, 0.25, (0.9 + sp * 0.03) * big, c, c + 0.02, c + 0.04, 0.1 + 0.08 * k, 2.6, 0.6);

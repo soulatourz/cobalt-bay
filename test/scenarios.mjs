@@ -3054,3 +3054,4 @@ export { litterview } from './litterview.mjs';
 export { treewind } from './treewind.mjs';
 export { litterdbg } from './litterdbg.mjs';
 export { sprayview } from './sprayview.mjs';
+export { steamview } from './steamview.mjs';
