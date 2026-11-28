@@ -3050,3 +3050,4 @@ export { cloudview } from './cloudview.mjs';
 export { coneview } from './coneview.mjs';
 export { balconylife } from './balconyview.mjs';
 export { lensview } from './lensview.mjs';
+export { litterview } from './litterview.mjs';

@@ -914,6 +914,7 @@ async function buildWorld() {
   // (V134: the gulls and the pigeons)
   if (typeof Birds !== 'undefined') Birds.init();
   if (typeof LightCones !== 'undefined') LightCones.init();
+  if (typeof Litter !== 'undefined') Litter.init();
   Hoods.init(); await Boot.step('bw.Hoods.init');
   Street.init(); await Boot.step('bw.Street.init');
   Backdrop.init(); await Boot.step('bw.Backdrop.init');
