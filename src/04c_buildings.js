@@ -335,7 +335,7 @@ function buildOne(b) {
       if (isParty) continue;
       // (V115: the apartment walls' window grid, for the air-conditioners under some of the windows, 04e2_realprop.js)
       if (typeof RealProp !== 'undefined' && !tower && !ware && !b.name && st.gl < 0.5 && nFl > 0 && /^(apt|spanish|brick|painted|deco|midcentury)$/.test(st.key))
-        RealProp.walls.push({ ax, az, bx, bz, nx, nz, gH, fh: st.fh, bW, nb, nFl, sill: st.sill, y0: t.y0, y1: t.y1, wealth: st.wealth });
+        RealProp.walls.push({ ax, az, bx, bz, nx, nz, gH, fh: st.fh, bW, nb, nFl, sill: st.sill, y0: t.y0, y1: t.y1, wealth: st.wealth, key: st.key, col: [st.col.r, st.col.g, st.col.b] });
       if (ti === 0 && (gT === 1 || gT === 2) && len > 3) LampMap.fronts.push([ax, az, bx, bz, nx, nz, gT]);
       // storefront awnings and a cornice over the shop signs
       if (ti === 0 && gT === 1 && len > 4) {
