@@ -6,6 +6,17 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V143: the sky over the city (November 2026)
+- **Warning lights on the towers**: red lights on the roof corners of everything over 50 m (about 300 of them), a beacon on top of the tallest; at night they glow, and most flash slowly together, the way a skyline does.
+- **Airliners coming in**: one or two at a time, low over the city toward the airport off to the north-east, about a kilometre up, with the red and green wingtip lights, the white strobe and, at night, the landing lights in the nose.
+- **Contrails**: now and then by day a jet high up draws a white line across the blue, spreading and fading behind it.
+- Tested: SKYTESTED
+
+### V142: spray off the tyres (November 2026)
+- **Cars throw up spray on a wet road**: a fine mist off the tyres (the rear ones most), more the faster they go and the wetter it is, hanging and drifting back in their wake; trucks and buses throw up more. None in the dry or off the road.
+- Lens drops: fewer of the big sliding ones, and a touch brighter inside than dark at the rim, so they read as drops.
+- Tested: the spray test 2/2 (spray off a car at speed in the rain, none in the dry), looked at from behind a car; no errors.
+
 ### V141: trees in the wind (November 2026)
 - **The trees go with the weather**: on a calm day a gentle sway as before; as the wind gets up they sway harder, gusting with the same gusts that send the litter skittering, and in a storm the palms lean over downwind.
 - Tested: the tree-wind test 1/1 (sway and lean against the calm, looked at on a calm day and in a storm); no errors.
@@ -1257,9 +1268,9 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Litter and leaves blowing along the street (V140); the trees in the wind (V141).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143).
 - Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
-- Next in this vein: more life on the roofs, steam from vents and manholes, wind in the trees.
+- Next in this vein: more life on the roofs, steam from vents and manholes.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
