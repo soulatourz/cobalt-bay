@@ -6,6 +6,10 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V148: the sea (November 2026)
+- **A sea that reflects the sky**: the open water no longer mirrors the city's stand-in blocks (which came back as flat grey scraps in every ripple out at sea); it has its own reflection of the sky and the horizon, a little under a mirror's so its deep blue holds, and further out it lies flatter with softer reflections.
+- Tested: looked at over the sea at noon, toward a low sun and along the beach; the cloud test 2/2 on the same build; no errors.
+
 ### V147: speed blur (November 2026)
 - **The feeling of speed**: from about 80 km/h in a vehicle, the edges of the picture streak out from the middle, fuller the faster you go (fullest past about 200 km/h); the middle, where you're looking, stays sharp. Settings > Camera shake and speed effects turns it down (Reduced) or off.
 - Tested: the speed-blur test 3/3 (none when slow, on at freeway speed, off with the setting), looked at at speed; the smoke test on the same build; no errors.
@@ -1285,7 +1289,7 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145); heat haze (V146); speed blur (V147).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V141); spray off the tyres (V142); the sky over the city: warning lights, airliners, contrails (V143); steam from the manholes (V144); solar panels on the roofs (V145); heat haze (V146); speed blur (V147); the sea reflecting the sky (V148).
 - Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
 - Next in this vein: more life on the roofs.
 
