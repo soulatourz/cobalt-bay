@@ -3061,3 +3061,4 @@ export { speedblur } from './speedblur.mjs';
 export { drawinfo } from './drawinfo.mjs';
 export { drawsplit } from './drawsplit.mjs';
 export { clutterdbg } from './clutterdbg.mjs';
+export { drawwho } from './drawwho.mjs';
