@@ -19,8 +19,9 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 - Tested: the light-in-the-air test 5/5 (faint on a clear night, more on a cloudy one, strong in the rain, the headlight beams in the rain, none by day); looked at with the cones off and on; no errors.
 
 ### V136: better clouds (November 2026)
-- **Cumulus that look like cumulus**: steep sides up from a flat base and lumpy tops of towers a few hundred metres across, instead of the single pointed peak each cloud had; finer steps through them, so their edges are soft instead of speckled.
-- Tested: CLOUDTESTED
+- **Cumulus that look like cumulus**: a flat base, the small ones low and wide, the big ones piling up into lumpy tops, with a finer wear that rounds their outlines, instead of the single pointed peak each cloud had; their edges seen from below are soft instead of speckled.
+- **Pigeons** fold their wings on the ground, rounder and grey.
+- Tested: the cloud test 2/2, looked at over the sea at noon, overhead, toward a low sun and away from it, and on a cloudy day; pigeons on the ground with their wings folded; no errors. With the sun low the smallest far-off clouds can still come out a little pointed.
 
 ### V135: balconies (November 2026)
 - **Balconies on the apartment blocks**: a concrete slab out a metre from the wall under the windows, with a railing of dark metal bars, or a solid parapet in the wall's own colour on the Spanish and deco blocks. Stacked up the faces, every window on some blocks and every other on others; more where the money is, fewer in the hard-up streets. They throw their shadows down the walls in the sun.
