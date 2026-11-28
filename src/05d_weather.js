@@ -15,7 +15,7 @@ const WX = {
   rain: { over: 0.94, rain: 0.55, storm: 0, wind: 0.4, p: 0.19, h: [1.2, 3.5] },
   storm: { over: 1, rain: 1, storm: 1, wind: 0.9, p: 0.09, h: [1, 2.2] },
   // (V150) the marine layer: a low grey fog in off the sea, in the early morning; it burns off by late morning
-  fog: { over: 0.45, rain: 0, storm: 0, wind: 0.05, fog: 1, p: 0, h: [2, 4] },
+  fog: { over: 0.8, rain: 0, storm: 0, wind: 0.05, fog: 1, p: 0, h: [2, 4] },
 };
 const WX_NAMES = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', storm: 'Thunderstorm', fog: 'Fog' };
 const _wxc = new THREE.Color();
