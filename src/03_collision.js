@@ -198,7 +198,7 @@ function waterSurfaceAt(x, z) {
   if (PoolGrid.size) { const pl = poolAt(x, z); if (pl) return pl.wy; }
   const pdx = x - POND.x, pdz = z - POND.z;
   if (pdx * pdx + pdz * pdz < POND.r * POND.r) return -0.12;
-  if (x < JX0 && z > BEACH_Z0) return z > 990.0 && z < 1084.0 && x > 804.0 && x < 859.0 && pierDeckY(x, z) !== undefined ? -99 : WATER_Y;
+  if (x < JX0 && z > BEACH_Z0) return z > 990.0 && z < 1084.0 && x > 804.0 && x < 859.0 && pierDeckY(x, z) !== undefined ? -99 : WATER_Y + seaLiftAt(z);
   return -99;
 }
 function rampAt(x, z, pad = 0) {

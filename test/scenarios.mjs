@@ -3067,3 +3067,4 @@ export { heliview } from './heliview.mjs';
 export { gladesview } from './gladesview.mjs';
 export { gatorview } from './gatorview.mjs';
 export { airdbg } from './airdbg.mjs';
+export { hurricaneview } from './hurricaneview.mjs';

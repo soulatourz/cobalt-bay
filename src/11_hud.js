@@ -1271,7 +1271,8 @@ const HUD = {
     crowds.onchange = () => { s.crowds = crowds.value; Crowds.auto = 1; Save.write(); };
     const wx = $('optWeather');
     wx.value = WX[s.weather] ? s.weather : 'live';
-    wx.onchange = () => { s.weather = wx.value; Save.write(); };
+    // (V155: a hurricane isn't an always: it comes through now, and the weather goes back to changing after)
+    wx.onchange = () => { if (wx.value === 'hurricane') { s.weather = 'live'; wx.value = 'live'; Hurricane.start({ at: HURR.warn - 0.6 }); } else { s.weather = wx.value; if (Hurricane.on) Hurricane.stop(); } Save.write(); };
     const voices = $('optVoices');
     voices.value = s.voices === false ? '0' : '1';
     voices.onchange = () => { s.voices = voices.value === '1'; if (!s.voices) Voices.stop(); Save.write(); };

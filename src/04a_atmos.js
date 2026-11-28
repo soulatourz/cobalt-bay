@@ -463,6 +463,8 @@ function updateTimeOfDay(dt, focus) {
   }
   renderer.toneMappingExposure = World.exposure * (Post.full ? 1 : 0.95);
   World.lampOn = smooth01((Math.max(Time.night, gloom) - 0.22) / 0.4);
+  // (V155: after a hurricane the power's out a while)
+  if (typeof Hurricane !== 'undefined' && Hurricane.outage > 0) World.lampOn *= 1 - 0.96 * Math.min(1, Hurricane.outage * 1.5);
   if (World.onTimeOfDay) World.onTimeOfDay(Time.night, World.lampOn);
   let dh = Math.abs(Time.hour - World.envHour); dh = Math.min(dh, 24 - dh);
   const dw = typeof Weather !== 'undefined' ? Math.abs(Weather.over + Weather.rain * 0.5 - (World.envWx || 0)) : 0;

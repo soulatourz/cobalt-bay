@@ -202,8 +202,10 @@ function waterMaterial(col, deep, scale, shore) {
     Atmos.inject(sh, m);
     sh.uniforms.uTimeWt = Atmos.U.uTime;
     sh.uniforms.uDeep = { value: C(deep) };
+    // (V155: a storm heaps the sea up white; a surge brings the waves' edge up the beach)
+    sh.uniforms.uSeaStorm = Atmos.U.uSeaStorm || (Atmos.U.uSeaStorm = { value: 0 }); sh.uniforms.uSurgeZ = Atmos.U.uSurgeZ || (Atmos.U.uSurgeZ = { value: 0 });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvWw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw; uniform float uTimeWt; uniform vec3 uDeep;' + (shore ? `
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw; uniform float uTimeWt; uniform vec3 uDeep; uniform float uSeaStorm, uSurgeZ;' + (shore ? `
       // (V153: over the Glades the water is tea-dark from the peat and lies calm among the grass)
       float glMask(vec2 p) {
         float gx = smoothstep(${(GL.x0 + 40).toFixed(1)}, ${(GL.x0 + 300).toFixed(1)}, p.x) * (1.0 - smoothstep(${(GL.x1 - 70).toFixed(1)}, ${(GL.x1 + 30).toFixed(1)}, p.x));
@@ -220,13 +222,13 @@ function waterMaterial(col, deep, scale, shore) {
         float fd = smoothstep(40.0, 600.0, length(vWw.xz - cameraPosition.xz));
         // (V148: the long swell's tilt eases off with distance too: far out the sea lies flatter, a smooth sheen with the
         // sky in it rather than a field of white scraps where the ripples catch the bright horizon)
-        vec3 wn = normalize(vec3((n1.xy * (1.0 - fd * 0.7) + n2.xy * 0.6 * (1.0 - fd) + n3.xy * (0.9 - 0.55 * fd)) * mix(0.38, 0.26, fd)${shore ? ' * (1.0 - 0.72 * glMask(vWw.xz))' : ''}, 1.0));
+        vec3 wn = normalize(vec3((n1.xy * (1.0 - fd * 0.7) + n2.xy * 0.6 * (1.0 - fd) + n3.xy * (0.9 - 0.55 * fd)) * mix(0.38, 0.26, fd) * (1.0 + uSeaStorm * 1.5)${shore ? ' * (1.0 - 0.72 * glMask(vWw.xz))' : ''}, 1.0));
         normal = normalize((viewMatrix * vec4(wn.x, wn.z, -wn.y, 0.0)).xyz);`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float far = smoothstep(30.0, 260.0, length(vWw.xz - cameraPosition.xz));
         diffuseColor.rgb = mix(diffuseColor.rgb, uDeep, far * 0.6);
         ${shore ? `
-        float sz = ${SHORE_Z.toFixed(1)};
+        float sz = ${SHORE_Z.toFixed(1)} - uSurgeZ;
         if (vWw.x < ${JX0.toFixed(1)}) {
           float dz = vWw.z - sz;
           // (V101) shallow water you can see the sand through: sandy at the very edge, then a clear light turquoise,
@@ -247,9 +249,16 @@ function waterMaterial(col, deep, scale, shore) {
           foam *= smoothstep(0.32, 0.6, lace + foam * 0.25);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.92, 0.92), clamp(foam, 0.0, 1.0) * 0.92);
         }
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.05, 0.03), glMask(vWw.xz) * 0.9);` : ''}`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.05, 0.03), glMask(vWw.xz) * 0.9);
+        if (uSeaStorm > 0.01) {
+          // whitecaps: streaks of foam where the wave pattern peaks, driven along; grey-green water under a storm
+          float wc = texture2D(normalMap, vWw.xz * 0.021 + vec2(uTimeWt * 0.04, uTimeWt * 0.027)).x * texture2D(normalMap, vWw.xz * 0.0071 - vec2(uTimeWt * 0.011, uTimeWt * 0.006)).y;
+          float cap = smoothstep(0.42 - uSeaStorm * 0.12, 0.62, wc) * uSeaStorm * (1.0 - glMask(vWw.xz) * 0.7);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.13, 0.12), uSeaStorm * 0.75);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.88, 0.88), cap * 0.85);
+        }` : ''}`);
   };
-  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '') + '4';
+  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '') + '5';
   return m;
 }
 function makeMaterials() {

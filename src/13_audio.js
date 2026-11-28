@@ -169,6 +169,29 @@ const Audio = {
     R.lg.gain.setTargetAtTime(0.13 * v * k * (inCar ? 2 : 1), t, 0.35);
     R.f.frequency.setTargetAtTime(inside ? 900 : inCar ? 2600 : 5200, t, 0.3);
   },
+  // (V155) a gale: a howling, rising and falling roar, its pitch with the gusts; muffled indoors and in a car
+  gale(w, gust, inside, inCar) {
+    if (!this.ready) return;
+    if (!this.galeN && w < 0.9) return;
+    const c = this.ctx, t = c.currentTime;
+    if (!this.galeN) {
+      const G = this.galeN = {};
+      G.src = c.createBufferSource(); G.src.buffer = this.noiseBuf; G.src.loop = true;
+      G.bp = c.createBiquadFilter(); G.bp.type = 'bandpass'; G.bp.frequency.value = 420; G.bp.Q.value = 2.2;
+      G.bp2 = c.createBiquadFilter(); G.bp2.type = 'bandpass'; G.bp2.frequency.value = 900; G.bp2.Q.value = 5;
+      G.lp = c.createBiquadFilter(); G.lp.type = 'lowpass'; G.lp.frequency.value = 2400;
+      G.g = c.createGain(); G.g.gain.value = 0; G.g2 = c.createGain(); G.g2.gain.value = 0;
+      G.src.connect(G.bp); G.bp.connect(G.lp); G.lp.connect(G.g); G.g.connect(this.sfx);
+      G.src.connect(G.bp2); G.bp2.connect(G.g2); G.g2.connect(this.sfx);
+      G.src.start(t);
+    }
+    const G = this.galeN, k = clamp((w - 0.9) / 1.4, 0, 1) * (Game.state === 'play' ? 1 : 0) * (inside ? 0.25 : inCar ? 0.5 : 1);
+    G.g.gain.setTargetAtTime(0.5 * k, t, 0.5);
+    G.g2.gain.setTargetAtTime(0.16 * k * clamp(gust - 0.7, 0, 1), t, 0.4);
+    G.bp.frequency.setTargetAtTime(260 + gust * 380, t, 0.6);
+    G.bp2.frequency.setTargetAtTime(600 + gust * 900, t, 0.5);
+    G.lp.frequency.setTargetAtTime(inside ? 600 : inCar ? 1100 : 2600, t, 0.3);
+  },
   makeRain() {
     const c = this.ctx, R = {};
     R.src = c.createBufferSource(); R.src.buffer = this.noiseBuf; R.src.loop = true;
