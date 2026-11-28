@@ -60,7 +60,8 @@ float cloudDens( vec2 p ) { return smoothstep( 0.0, 0.3, cloudCov( p ) ); }
 float cloudTop( vec2 p ) {
   float cv = cloudCov( p );
   float tw = texture2D( uCloudTex, ( p + uCloudP.yz ) * ( 1.0 / 2300.0 ) + vec2( 0.21, 0.63 ) ).r;
-  return pow( cv, 0.6 ) * ( 0.5 + 0.65 * tw );
+  // (the little ones stay flat lenses, a fraction of their width tall; only the big ones pile up)
+  return pow( cv, 0.6 ) * ( 0.5 + 0.65 * tw ) * mix( 0.35, 1.0, smoothstep( 0.05, 0.45, cv ) );
 }
 `;
 { const f = THREE.ShaderChunk.fog_pars_fragment, i = f.lastIndexOf('#endif'); THREE.ShaderChunk.fog_pars_fragment = f.slice(0, i) + CLOUD_GLSL + f.slice(i); }
@@ -271,7 +272,9 @@ void main(){
       // (far off, where a step is hundreds of metres, the fine wear would only come out as grain: it fades, and the
       // edges soften)
       float farK = smoothstep(1500.0, 6000.0, tt);
-      float den = clamp((c + (ero - 0.5) * mix(0.18, 0.36, clamp(hh, 0.0, 1.0)) * (1.0 - farK)) * mix(3.5, 2.2, farK), 0.0, 1.0);
+      // (a finer wear too, a few hundred metres across, so even the small ones have rounded, broken outlines)
+      float ero2 = farK < 0.95 ? texture2D(uCloudTex, p.xz * (1.0 / 430.0) + vec2(p.y * (1.0 / 700.0), 0.31) + uCloudP.yz * (1.0 / 430.0)).r : 0.5;
+      float den = clamp((c + ((ero - 0.5) * mix(0.18, 0.36, clamp(hh, 0.0, 1.0)) + (ero2 - 0.5) * 0.14) * (1.0 - farK)) * mix(3.5, 2.2, farK), 0.0, 1.0);
       if (den <= 0.0) continue;
       if (tFirst < 0.0) tFirst = tt;
       vec3 pl = p + sunD * 190.0, pl2 = p + sunD * 480.0;
