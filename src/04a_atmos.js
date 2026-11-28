@@ -614,7 +614,7 @@ void main(){
       float pud = smoothstep( 0.64, 0.69, wPn + 0.08 * uWet ) * ( 1.0 - smoothstep( 0.24, 0.4, wP.y ) ) * smoothstep( 0.45, 0.9, uWet );
       vec3 V = normalize(p);
       float fr = 0.04 + 0.96 * pow(1.0 - max(dot(-V, n), 0.0), 5.0);
-      float k = up * (pud * (0.55 + 0.4 * fr) + (1.0 - pud) * uWet * 0.42 * fr);
+      float k = up * (pud * (0.55 + 0.4 * fr) + (1.0 - pud) * uWet * (0.12 + 0.6 * fr));
       if (k > 0.01) {
         // (the drops shiver the puddles; the rest is rough)
         vec2 j = vec2(hsh(gl_FragCoord.xy + fract(uTime) * 37.0), hsh(gl_FragCoord.yx * 1.3 + 11.0)) - 0.5;
@@ -643,8 +643,8 @@ void main(){
           vec2 e = min(huv, 1.0 - huv);
           float fade = smoothstep(0.0, 0.07, e.x) * smoothstep(0.0, 0.1, e.y) * smoothstep(0.0, 0.35, hit) * step(0.0, R.y + 0.95);
           vec3 rc = texture2D(tDiffuse, huv).rgb;
-          // (rough wet asphalt: a little spread)
-          if (pud < 0.5) rc = 0.4 * rc + 0.15 * (texture2D(tDiffuse, huv + vec2(tx.x * 2.0, 0.0)).rgb + texture2D(tDiffuse, huv - vec2(tx.x * 2.0, 0.0)).rgb + texture2D(tDiffuse, huv + vec2(0.0, tx.y * 3.0)).rgb + texture2D(tDiffuse, huv - vec2(0.0, tx.y * 3.0)).rgb);
+          // (rough wet asphalt: the lights drawn out into streaks toward you, as on a real wet road)
+          if (pud < 0.5) { float sy = tx.y * (4.0 + 10.0 * (1.0 - pud)); rc = 0.28 * rc + 0.18 * (texture2D(tDiffuse, huv + vec2(0.0, sy)).rgb + texture2D(tDiffuse, huv - vec2(0.0, sy)).rgb) + 0.13 * (texture2D(tDiffuse, huv + vec2(0.0, sy * 2.2)).rgb + texture2D(tDiffuse, huv - vec2(0.0, sy * 2.2)).rgb) + 0.05 * (texture2D(tDiffuse, huv + vec2(tx.x * 2.0, 0.0)).rgb + texture2D(tDiffuse, huv - vec2(tx.x * 2.0, 0.0)).rgb); }
           float kk = k * fade;
           col = mix(col, col * 0.25 + rc * 0.82, kk);
         }
