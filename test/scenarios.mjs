@@ -3043,3 +3043,4 @@ export { dbgtyre } from './dbgtyre.mjs';
 export { casinocrew } from './casinocrew.mjs';
 export { jobplan } from './jobplan.mjs';
 export { lightview } from './lightview.mjs';
+export { clutterview } from './clutterview.mjs';

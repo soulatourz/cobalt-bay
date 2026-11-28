@@ -49,3 +49,16 @@ lct_3000.glb           "LCT 3000 '95 - Low poly model" by Daniel Zhabotinsky.
 phoenix_455.glb        "Phoenix 455 '71 - Low poly model" by Daniel Zhabotinsky.
 shvan_92.glb           "Shvan '92 - Low poly model" by Daniel Zhabotinsky.
                        (all at https://sketchfab.com/DanielZhabotinsky)
+
+Street and yard clutter (V133), packed by One-Shot Games (https://github.com/gbouslov/one-shot-games):
+cardboard_box_01.glb   "Cardboard Box 01" by Rahul Chaudhary, Poly Haven (CC0)
+plastic_crate_01.glb   "Plastic Crate 01" by PierreB3D, Poly Haven (CC0)
+Barrel_01.glb          "Barrel 01", Poly Haven (CC0)
+old_tyre.glb           "Old Tyre" by MP, Poly Haven (CC0)
+propane_tank.glb       "Propane Tank" by Slinc, Poly Haven (CC0)
+concrete_road_barrier.glb "Concrete Road Barrier" by Amal Kumar, Poly Haven (CC0)
+portable_generator.glb "Portable Generator" by James Ray Cock, Poly Haven (CC0)
+wooden_crate_01.glb    "Wooden Crate 01" by James Ray Cock, Poly Haven (CC0)
+cement_bag.glb         "Cement Bag", Poly Haven (CC0)
+pallet_a01.glb         "Pallet" by NVIDIA (SimReady), CC BY 4.0
+                       (https://huggingface.co/datasets/nvidia/simready-assets); converted from USD to glTF by Patch.

@@ -441,6 +441,8 @@ const Street = {
   smallProps() {
     // (V115: the air-conditioners and utility cabinets join the street's props first)
     if (typeof RealProp !== 'undefined') RealProp.place();
+    // (V133: the clutter by the shop fronts and round the warehouses)
+    if (typeof Clutter !== 'undefined') Clutter.place();
     const yellow = _c('#c9a227'), silver = _c('#c9ccce'), green = _c('#2e4a3a'), dk = _c('#1e2220');
     const G = (geo, mat4, col) => ({ geo, mat: mat4, col });
     const smallGeo = {
@@ -473,6 +475,7 @@ const Street = {
     }
     // (V109: close up, the photo-scanned hydrants and trash cans take their place, 04e2_realprop.js)
     if (typeof RealProp !== 'undefined') RealProp.initNear();
+    if (typeof Clutter !== 'undefined') Clutter.initNear();
   },
 };
 // geometry with vertex colours as one PBRBuilder chunk
