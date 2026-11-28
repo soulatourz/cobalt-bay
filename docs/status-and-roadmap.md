@@ -1248,7 +1248,9 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 ## As realistic as GTA 6 (requested November 28, 2026)
 Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
 - Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
-- Next in this vein: eyes adjusting to the dark and the bright (coming out of a tunnel or a building), litter and leaves blowing along the street, more life on the roofs.
+- Litter and leaves blowing along the street (V140).
+- Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
+- Next in this vein: more life on the roofs, steam from vents and manholes, wind in the trees.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
