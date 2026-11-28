@@ -55,12 +55,12 @@ float cloudCov( vec2 p ) {
   return clamp( ( n - t ) / 0.2, 0.0, 1.0 );
 }
 float cloudDens( vec2 p ) { return smoothstep( 0.0, 0.3, cloudCov( p ) ); }
-// (V136) how high a cloud piles up over a point (0..~1.1 of its 850 m): steep sides from the flat base, then a lumpy top
-// of towers a few hundred metres across, so they read as cumulus rather than the single peak a plain height field makes
+// (V136) how high a cloud piles up over a point (0..~1.15 of its 650 m): the small ones low and wide, the big ones
+// piling up, with a lumpy top of towers a few hundred metres across rather than the single peak a plain height field makes
 float cloudTop( vec2 p ) {
   float cv = cloudCov( p );
   float tw = texture2D( uCloudTex, ( p + uCloudP.yz ) * ( 1.0 / 2300.0 ) + vec2( 0.21, 0.63 ) ).r;
-  return pow( cv, 0.32 ) * ( 0.42 + 0.7 * tw );
+  return pow( cv, 0.6 ) * ( 0.5 + 0.65 * tw );
 }
 `;
 { const f = THREE.ShaderChunk.fog_pars_fragment, i = f.lastIndexOf('#endif'); THREE.ShaderChunk.fog_pars_fragment = f.slice(0, i) + CLOUD_GLSL + f.slice(i); }
@@ -248,10 +248,10 @@ void main(){
     // (V101) marched through as a volume, not hit as a shell: soft, see-through edges thickening to solid middles,
     // each bit lit by how much cloud lies between it and the sun (bright on the sunward side, grey-blue in its own
     // shade and underneath). The steps start at a different depth for each pixel, so they don't stack up as slices
-    float base = uCloudP.w, H = 950.0;
+    float base = uCloudP.w, H = 650.0;
     float t0 = max((base - cameraPosition.y) / el, 0.0), t1 = min((base + H - cameraPosition.y) / el, t0 + 9000.0);
     float span = (t1 - t0) * sqrt(max(1.0 - el * el, 0.0));
-    int n = int(clamp(span / 105.0, 8.0, 48.0));
+    int n = int(clamp(span / 90.0, 8.0, 48.0));
     float dt = (t1 - t0) / float(n);
     float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 sunD = normalize(vec3(uSunDir.x, max(uSunDir.y, 0.06), uSunDir.z));
@@ -260,7 +260,9 @@ void main(){
     float T = 1.0, tFirst = -1.0; vec3 acc = vec3(0.0);
     for (int i = 0; i < 48; i++) {
       if (i >= n) break;
-      float tt = t0 + (float(i) + jit) * dt;
+      // (the first look is right at the cloud base, the same for every pixel: the edges seen from below come out soft, not
+      // speckled by each pixel's own start)
+      float tt = t0 + (i == 0 ? 0.0 : float(i) + jit - 0.5) * dt;
       vec3 p = cameraPosition + d * tt;
       float hh = (p.y - base) / H;
       float c = cloudTop(p.xz) - hh - 0.03;
@@ -279,7 +281,7 @@ void main(){
       float lit = clamp(beer * mix(0.55, 1.0, powder) * (0.5 + 0.5 * clamp(hh * 1.4, 0.0, 1.0)) + 0.06, 0.0, 1.0);
       vec3 cc = mix(under, top, lit * mix(0.25, 1.0, uSunVis));
       cc = mix(cc, uCityGlow * mix(0.6, 1.5, 1.0 - clamp(hh, 0.0, 1.0)) + uZen * 0.7, uNight);
-      float a = 1.0 - exp(-den * dt * 0.012);
+      float a = 1.0 - exp(-den * dt * (i == 0 ? 0.5 : 1.0) * 0.015);
       acc += T * a * cc; T *= 1.0 - a;
       if (T < 0.02) break;
     }

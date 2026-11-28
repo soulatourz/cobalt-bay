@@ -39,8 +39,9 @@ const Birds = {
   },
   init() {
     const N = BIRDS.gullN + BIRDS.pigeonN, geo = this.mesh();
-    this.phase = new Float32Array(N); this.flap = new Float32Array(N); this.tint = new Float32Array(N * 3);
+    this.phase = new Float32Array(N); this.flap = new Float32Array(N); this.tint = new Float32Array(N * 3); this.girth = new Float32Array(N);
     geo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(this.phase, 1));
+    geo.setAttribute('aGirth', new THREE.InstancedBufferAttribute(this.girth, 1));
     geo.setAttribute('aFlap', new THREE.InstancedBufferAttribute(this.flap, 1));
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(this.tint, 3));
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
@@ -48,7 +49,7 @@ const Birds = {
     this.uT = { value: 0 };
     mat.onBeforeCompile = sh => {
       sh.uniforms.uBirdT = this.uT;
-      sh.vertexShader = 'attribute float aWing, aPhase, aFlap; attribute vec3 aTint; uniform float uBirdT; varying vec3 vTint;\n' + sh.vertexShader
+      sh.vertexShader = 'attribute float aWing, aPhase, aFlap, aGirth; attribute vec3 aTint; uniform float uBirdT; varying vec3 vTint;\n' + sh.vertexShader
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           // (the wings beat up and down from the shoulder, more toward the tip; folded flat when gliding)
           // (aFlap below zero: on the ground, the wings folded along the back to the tail)
@@ -57,6 +58,8 @@ const Birds = {
           transformed.y += aWing * (fl * 0.22 + (1.0 - fa) * 0.03 * (1.0 - fold));
           transformed.x *= 1.0 - aWing * abs(fl) * 0.12;
           if (fold > 0.0 && aWing > 0.0) { float ax = abs(transformed.x); transformed.z -= (ax - 0.03) * 0.6 * fold; transformed.x = sign(transformed.x) * mix(ax, 0.035 + ax * 0.06, fold); transformed.y += 0.022 * fold; }
+          // (a plump body: a pigeon's much rounder than its wings suggest; the wings near the body go with it)
+          if (abs(transformed.x) < 0.09) { transformed.x *= aGirth; } transformed.y *= mix(aGirth, 1.0, clamp(aWing * 2.0, 0.0, 1.0));
           vTint = aTint;`);
       sh.fragmentShader = 'varying vec3 vTint;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTint;');
     };
@@ -66,7 +69,7 @@ const Birds = {
     for (let i = 0; i < N; i++) {
       const gull = i < BIRDS.gullN;
       const tint = gull ? [1, 1, 1] : pick([[0.24, 0.25, 0.3], [0.19, 0.2, 0.23], [0.32, 0.3, 0.29], [0.13, 0.13, 0.15], [0.42, 0.4, 0.38]]);
-      this.list.push({ i, gull, on: false, x: 0, y: 0, z: 0, h: 0, bank: 0, pitch: 0, s: gull ? rand(1.45, 1.7) : rand(0.62, 0.72), st: 'off', phase: Math.random(), flap: 0, tint });
+      this.list.push({ i, gull, on: false, x: 0, y: 0, z: 0, h: 0, bank: 0, pitch: 0, s: gull ? rand(1.45, 1.7) : rand(0.62, 0.72), st: 'off', phase: Math.random(), flap: 0, tint, girth: gull ? 1.3 : 1.9 });
     }
     // where the gulls are: over the beach, the pier, the marina, Palm Key, the port
     const bz = typeof BEACH_Z0 !== 'undefined' ? BEACH_Z0 + 20 : 960;
@@ -128,7 +131,7 @@ const Birds = {
         b.t -= dt;
         if (b.t < 0) { b.t = rand(0.6, 2.2); b.h += rand(-1.4, 1.4); b.hop = 0.25; }
         if (b.hop > 0) { b.hop -= dt; const sp = 0.9 * dt; const nx = b.x + Math.sin(b.h) * sp, nz = b.z + Math.cos(b.h) * sp; if (Math.hypot(nx - G.x, nz - G.z) < 3) { b.x = nx; b.z = nz; } }
-        b.y = groundHeight(b.x, b.z) + 0.045 + (b.hop > 0 ? Math.abs(Math.sin(b.hop * 12)) * 0.04 : 0);
+        b.y = groundHeight(b.x, b.z) + 0.06 + (b.hop > 0 ? Math.abs(Math.sin(b.hop * 12)) * 0.04 : 0);
         b.pitch = b.hop > 0 ? 0 : 0.35 * (0.5 + 0.5 * Math.sin(Game.time * 6 + b.i));
         b.bank = 0;
       } else if (b.st === 'up') {
@@ -179,11 +182,11 @@ const Birds = {
       if ((b.x - cx) ** 2 + (b.z - cz) ** 2 > 700 * 700) continue;
       _bE.set(b.pitch || 0, b.h, b.bank || 0); _bQ.setFromEuler(_bE); _bM.compose(_bV.set(b.x, b.y, b.z), _bQ, _bS.set(b.s, b.s, b.s)); this.im.setMatrixAt(n, _bM);
       // (each slot's own phase, flap and tint)
-      this.phase[n] = b.phase; this.flap[n] = b.flap; this.tint[n * 3] = b.tint[0]; this.tint[n * 3 + 1] = b.tint[1]; this.tint[n * 3 + 2] = b.tint[2];
+      this.phase[n] = b.phase; this.flap[n] = b.flap; this.girth[n] = b.girth; this.tint[n * 3] = b.tint[0]; this.tint[n * 3 + 1] = b.tint[1]; this.tint[n * 3 + 2] = b.tint[2];
       n++;
     }
     this.im.count = n; this.im.instanceMatrix.needsUpdate = true;
     const g = this.im.geometry;
-    g.attributes.aPhase.needsUpdate = true; g.attributes.aFlap.needsUpdate = true; g.attributes.aTint.needsUpdate = true;
+    g.attributes.aPhase.needsUpdate = true; g.attributes.aGirth.needsUpdate = true; g.attributes.aFlap.needsUpdate = true; g.attributes.aTint.needsUpdate = true;
   },
 };
