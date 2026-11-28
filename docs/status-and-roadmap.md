@@ -8,7 +8,7 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ### V139: rain on the lens (November 2026)
 - **Raindrops on the camera** when you're out in the rain: beads that land and fade, bigger drops that gather and run down, each bending the street behind it. More looking ahead or up, fewer looking down; it clears once you're under cover or the rain stops.
-- Tested: LENSTESTED
+- Tested: the lens test 2/2 (drops gather looking ahead in the rain, gone again once it's dry); looked at by day and by night; no errors.
 
 ### V138: life on the balconies (November 2026)
 - **Things on the balconies** close to you: pots of plants along the railings, a chair and a little table by the wall, the washing out on a drying rack (more of that in the poorer streets).
