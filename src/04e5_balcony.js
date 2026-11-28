@@ -19,7 +19,7 @@ const Balconies = {
       const len = Math.hypot(w.bx - w.ax, w.bz - w.az), tx = (w.bx - w.ax) / len, tz = (w.bz - w.az) / len;
       const solid = (w.key === 'spanish' || w.key === 'deco') ? R() < 0.7 : R() < 0.15;
       const every = R() < 0.55 ? 1 : 2, off = R() < 0.5 ? 0 : 1;
-      const col = solid ? (w.col || [0.86, 0.82, 0.74]) : null;
+      const col = solid ? (w.col || [0.86, 0.82, 0.74]).map(v => v * 0.84) : null;   // (the wall's own colour, as its texture shows it)
       w.balc = new Set();
       for (let fi = w.gH > 0 ? 0 : 1; fi < w.nFl; fi++) {
         const y = w.gH + fi * w.fh;
@@ -102,3 +102,100 @@ const Balconies = {
     this.tris = (SP.length + RP.length) / 9;
   },
 };
+// ============================================================
+// V138: life on the balconies. Close to (within 90 m), some of them have things on them: pots of plants along the
+// railing (a leafy one, a tall one, a little palm), a chair or two by the wall with a small table, and on others the
+// washing out on a drying rack, more of it in the poorer streets. Placed the same every time; drawn only near you.
+// ============================================================
+const BLIFE = { R: 90, CAP: { plant: 280, chair: 180, rack: 120 } };
+Object.assign(Balconies, {
+  life: [], lifeIm: {}, lifeT: 0,
+  lifeGeo() {
+    const G = (geo, mat, col) => ({ geo, mat, col }), c = h => new THREE.Color(h);
+    const terra = c('#a85a3c'), leaf = c('#3f6f34'), leaf2 = c('#5d8a3a'), stem = c('#5a4a32');
+    const plant = mergeGeos([
+      G(new THREE.CylinderGeometry(0.17, 0.12, 0.3, 8), M4(0, 0.15, 0), terra),
+      G(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 8), M4(0, 0.31, 0), c('#8f4a30')),
+      G(new THREE.IcosahedronGeometry(0.28, 1), M4(0, 0.58, 0, 0, 0, 0, 1, 1.15, 1), leaf),
+      G(new THREE.IcosahedronGeometry(0.17, 0), M4(0.12, 0.8, 0.05, 0.4, 0.3, 0), leaf2),
+      G(new THREE.IcosahedronGeometry(0.15, 0), M4(-0.13, 0.74, -0.06, 0.2, 0.9, 0), leaf2),
+    ]);
+    // the chair: a bistro chair; the little table beside it
+    const ch = c('#ffffff');
+    const legs = [];
+    for (const [x, z] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) legs.push(G(new THREE.BoxGeometry(0.03, 0.45, 0.03), M4(x, 0.225, z), ch));
+    const chair = mergeGeos([
+      ...legs,
+      G(new THREE.BoxGeometry(0.42, 0.04, 0.42), M4(0, 0.46, 0), ch),
+      G(new THREE.BoxGeometry(0.42, 0.42, 0.03), M4(0, 0.7, -0.2, -0.1, 0, 0), ch),
+      G(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 12), M4(0.55, 0.62, 0.05), ch),
+      G(new THREE.CylinderGeometry(0.025, 0.025, 0.6, 6), M4(0.55, 0.31, 0.05), ch),
+      G(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 10), M4(0.55, 0.01, 0.05), ch),
+    ]);
+    // the drying rack: two frames, three bars, the washing hung over them
+    const al = c('#c8ccd0'), parts = [];
+    for (const x of [-0.6, 0.6]) { parts.push(G(new THREE.BoxGeometry(0.025, 1.0, 0.025), M4(x, 0.5, -0.22, 0.22, 0, 0), al)); parts.push(G(new THREE.BoxGeometry(0.025, 1.0, 0.025), M4(x, 0.5, 0.22, -0.22, 0, 0), al)); }
+    for (const z of [-0.12, 0, 0.12]) parts.push(G(new THREE.BoxGeometry(1.2, 0.015, 0.015), M4(0, 0.92, z), al));
+    const cloths = ['#d8d4cc', '#3a5a8a', '#b8342e', '#e8e2d0', '#5a8a5a', '#d8b040', '#2a2a30', '#c87aa0'];
+    let x = -0.52;
+    for (let k = 0; k < 6; k++) {
+      const w = 0.12 + ((k * 37) % 5) * 0.03, h = 0.28 + ((k * 53) % 4) * 0.08, z = [-0.12, 0, 0.12][k % 3];
+      parts.push(G(new THREE.PlaneGeometry(w, h), M4(x + w / 2, 0.92 - h / 2, z), c(cloths[(k * 3) % cloths.length])));
+      x += w + 0.04; if (x > 0.45) x = -0.48;
+    }
+    const rack = mergeGeos(parts);
+    return { plant, chair, rack };
+  },
+  placeLife() {
+    const R = mulberry32(20261130), D = BALC.depth;
+    for (const B of this.list) {
+      const rot = Math.atan2(B.nx, B.nz);
+      // (a spot on the slab: u along the wall from its start, v out from the wall)
+      const at = (u, v) => [B.ax + B.tx * u + B.nx * v, B.az + B.tz * u + B.nz * v];
+      const pPlant = B.wealth >= 2 ? 0.45 : 0.36, pRack = B.wealth === 0 ? 0.28 : B.wealth >= 2 ? 0.06 : 0.15;
+      if (R() < pPlant) {
+        const n = 1 + Math.floor(R() * 3);
+        for (let k = 0; k < n; k++) {
+          const u = 0.28 + R() * (B.len - 0.56), [x, z] = at(u, D - 0.32);
+          this.life.push({ kind: 'plant', x, z, y: B.y, rot: R() * 6.28, s: 0.75 + R() * 0.5, tint: 0.75 + R() * 0.4 });
+        }
+      }
+      if (R() < 0.22 && B.len > 1.6) {
+        const [x, z] = at(0.45 + R() * (B.len - 1.4), 0.38);
+        this.life.push({ kind: 'chair', x, z, y: B.y, rot: rot + (R() - 0.5) * 0.5, s: 1, tint: R() < 0.5 ? 1 : R() < 0.5 ? 0.18 : 0.45 });
+      }
+      if (R() < pRack && B.len > 1.5) {
+        const [x, z] = at(B.len / 2 + (R() - 0.5) * 0.3, D * 0.5);
+        this.life.push({ kind: 'rack', x, z, y: B.y, rot: rot + (R() - 0.5) * 0.15, s: 1, tint: 1 });
+      }
+    }
+  },
+  initLife() {
+    if (!this.list.length) return;
+    this.placeLife();
+    const geo = this.lifeGeo();
+    for (const k of ['plant', 'chair', 'rack']) {
+      const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: k === 'chair' ? 0.5 : 0.85, metalness: k === 'chair' ? 0.2 : 0, side: k === 'rack' ? THREE.DoubleSide : THREE.FrontSide });
+      const im = new THREE.InstancedMesh(geo[k], m, BLIFE.CAP[k]);
+      im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+      if (k !== 'rack') { for (let i = 0; i < BLIFE.CAP[k]; i++) im.setColorAt(i, _col.setRGB(1, 1, 1)); }
+      scene.add(im); this.lifeIm[k] = im;
+    }
+  },
+  updateLife(dt) {
+    if ((this.lifeT -= dt) > 0 || !this.life.length) return; this.lifeT = 0.5;
+    const cx = camera.position.x, cz = camera.position.z, R2 = BLIFE.R * BLIFE.R, by = { plant: [], chair: [], rack: [] };
+    for (const it of this.life) { const d = (it.x - cx) ** 2 + (it.z - cz) ** 2; if (d < R2) by[it.kind].push([d, it]); }
+    for (const k in this.lifeIm) {
+      const im = this.lifeIm[k], L = by[k];
+      if (L.length > BLIFE.CAP[k]) { L.sort((a, b) => a[0] - b[0]); L.length = BLIFE.CAP[k]; }
+      let i = 0;
+      for (const [, it] of L) {
+        setInst(im, i, it.x, it.y, it.z, it.rot, it.s, it.s, it.s);
+        if (k !== 'rack') im.setColorAt(i, k === 'chair' ? _col.setRGB(it.tint, it.tint, it.tint * (it.tint < 0.5 ? 0.9 : 1)) : _col.setRGB(it.tint, it.tint * 1.02, it.tint * 0.95));
+        i++;
+      }
+      im.count = i; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    }
+  },
+});

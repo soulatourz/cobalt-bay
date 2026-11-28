@@ -3048,3 +3048,4 @@ export { birds } from './birds.mjs';
 export { balconyview } from './balconyview.mjs';
 export { cloudview } from './cloudview.mjs';
 export { coneview } from './coneview.mjs';
+export { balconylife } from './balconyview.mjs';

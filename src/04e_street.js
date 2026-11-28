@@ -441,7 +441,7 @@ const Street = {
   smallProps() {
     // (V115: the air-conditioners and utility cabinets join the street's props first)
     // (V135: the balconies first: the air-conditioners keep off their windows)
-    if (typeof Balconies !== 'undefined') { Balconies.place(); Balconies.build(); }
+    if (typeof Balconies !== 'undefined') { Balconies.place(); Balconies.build(); Balconies.initLife(); }
     if (typeof RealProp !== 'undefined') RealProp.place();
     // (V133: the clutter by the shop fronts and round the warehouses)
     if (typeof Clutter !== 'undefined') Clutter.place();

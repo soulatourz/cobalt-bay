@@ -50,3 +50,32 @@ export async function balconyview({ ev, shot, step }) {
   ok('in the poorer streets too', !!d, d);
   console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
 }
+// ---------- V138: what's on the balconies: plants, chairs, the washing, drawn close by ----------
+export async function balconylife({ ev, shot, step }) {
+  const checks = [];
+  const ok = (name, cond, info) => { checks.push([name, !!cond]); console.log((cond ? 'PASS ' : 'FAIL ') + name, info !== undefined ? JSON.stringify(info) : ''); };
+  await ev(() => { const cb = window.__cb; if (cb.Missions.active) cb.Missions.abortAll(null); cb.Police.reset(); cb.Time.hour = 10.5; cb.Time.speed = 0; cb.Weather.force('clear'); cb.HUD.say = () => {}; cb.HUD.toast = () => {}; cb.Save.d.settings.tips = false; const h = document.getElementById('hud'); if (h) h.style.display = 'none'; });
+  const n = await ev(() => { const L = window.__cb.Balconies.life, c = {}; for (const it of L) c[it.kind] = (c[it.kind] || 0) + 1; return c; });
+  ok('placed: plants, chairs and washing on a share of the balconies', n.plant > 2000 && n.chair > 800 && n.rack > 400, n);
+  const look = async (name, kind) => {
+    const at = await ev((kind) => {
+      const cb = window.__cb, B = cb.Balconies, L = B.life.filter(it => it.kind === kind && it.y < 10);
+      const it = L[Math.floor(L.length * 0.53)];
+      const b = B.list.find(b => Math.abs(b.y - it.y) < 0.01 && Math.hypot(b.ax + b.tx * b.len / 2 - it.x, b.az + b.tz * b.len / 2 - it.z) < 3);
+      const nx = b ? b.nx : 0, nz = b ? b.nz : 1, tx = b ? b.tx : 1, tz = b ? b.tz : 0;
+      const g = cb.groundHeight(it.x + nx * 9, it.z + nz * 9);
+      cb.Player.place(it.x + nx * 11, it.z + nz * 11, 0);
+      cb.CameraRig._u = cb.CameraRig._u || cb.CameraRig.update;
+      cb.CameraRig.update = () => { const c = cb.camera; c.position.set(it.x + nx * 7 + tx * 3, Math.max(g + 1.7, it.y - 1), it.z + nz * 7 + tz * 3); c.lookAt(it.x, it.y + 0.5, it.z); };
+      return { x: +it.x.toFixed(1), z: +it.z.toFixed(1), y: +it.y.toFixed(1) };
+    }, kind);
+    await step(1.2);
+    const drawn = await ev(() => Object.fromEntries(Object.entries(window.__cb.Balconies.lifeIm).map(([k, im]) => [k, im.count])));
+    await shot(name);
+    return { at, drawn };
+  };
+  const a = await look('plants', 'plant'); ok('plants drawn close by', a.drawn.plant > 0, a);
+  const b = await look('chairs', 'chair'); ok('a chair drawn close by', b.drawn.chair > 0, b);
+  const c = await look('washing', 'rack'); ok('the washing drawn close by', c.drawn.rack > 0, c);
+  console.log('CHECKS', checks.filter(c => c[1]).length + '/' + checks.length);
+}
