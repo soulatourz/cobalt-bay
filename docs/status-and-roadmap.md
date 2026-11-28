@@ -6,6 +6,13 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V149: as light as before (November 2026)
+- **The whole realism push now costs almost nothing a frame**: the portable generator's model (V133's yard clutter) had a gauge window drawn by transmission, and one transmissive material anywhere in view makes the renderer draw the whole city a second time every frame to see through it, even with no generator on screen. Its glass is plain see-through glass now (as the real cars' windows already were), and a prop with none of its kind near isn't drawn at all.
+- The street props and clutter models simplified to a fifth to a tenth of their triangles (the cardboard box from 12,000 to about 1,100, the air-conditioner to about 2,250), textures unchanged; the plastic crate (whose open grid can't be simplified) casts no shadow.
+- The yard's lying tyre lies on its side (it stood half sunk in the ground).
+- Measured, a frame averaged over twelve: on a downtown street 2,018 draw calls and 8.8 million triangles, against V131's 1,931 and 8.5 million (before the fix 3,270 and 16 million); over downtown, the beach and the hills likewise within a few per cent of V131.
+- Tested: the measurement above; the clutter test 7/7; the realism test 17/17; the smoke test; no errors.
+
 ### V148: the sea (November 2026)
 - **A sea that reflects the sky**: the open water no longer mirrors the city's stand-in blocks (which came back as flat grey scraps in every ripple out at sea); it has its own reflection of the sky and the horizon, a little under a mirror's so its deep blue holds, and further out it lies flatter with softer reflections.
 - Tested: looked at over the sea at noon, toward a low sun and along the beach; the cloud test 2/2 on the same build; no errors.
