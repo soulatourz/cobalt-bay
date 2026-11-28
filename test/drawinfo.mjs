@@ -11,7 +11,8 @@ export async function drawinfo({ ev, step }) {
       return true;
     }, [v]);
     await step(1.5);
-    const info = await ev(() => { const cb = window.__cb, I = cb.renderer.info; I.autoReset = false; I.reset(); cb.draw(); const o = { calls: I.render.calls, tris: I.render.triangles, points: I.render.points }; I.autoReset = true; return o; });
+    // (averaged over twelve frames after four to settle: the shadow maps take turns being redrawn)
+    const info = await ev(() => { const cb = window.__cb, I = cb.renderer.info; for (let i = 0; i < 4; i++) cb.draw(); I.autoReset = false; I.reset(); for (let i = 0; i < 12; i++) cb.draw(); const o = { calls: Math.round(I.render.calls / 12), tris: Math.round(I.render.triangles / 12) }; I.autoReset = true; return o; });
     console.log('DRAW', name, JSON.stringify(info));
   }
   console.log('CHECKS done');
