@@ -617,13 +617,14 @@ void main(){
       float k = up * (pud * (0.55 + 0.4 * fr) + (1.0 - pud) * uWet * (0.12 + 0.6 * fr));
       if (k > 0.01) {
         // (the drops shiver the puddles; the rest is rough)
-        vec2 j = vec2(hsh(gl_FragCoord.xy + fract(uTime) * 37.0), hsh(gl_FragCoord.yx * 1.3 + 11.0)) - 0.5;
+        // (still per pixel, so it doesn't fizz from frame to frame)
+        vec2 j = vec2(hsh(gl_FragCoord.xy), hsh(gl_FragCoord.yx * 1.3 + 11.0)) - 0.5;
         vec3 nn = n;
-        float rough = mix(0.07, 0.006, pud);
+        float rough = mix(0.035, 0.004, pud);
         nn = normalize(nn + vec3(j.x, 0.0, j.y) * rough);
         if (uRain > 0.01 && pud > 0.01) { vec2 w = wP.xz * 3.1 + uTime * vec2(0.7, -0.5); nn = normalize(nn + vec3(sin(w.x * 2.3 + cos(w.y * 1.7)), 0.0, cos(w.y * 2.1 + sin(w.x * 1.3))) * 0.012 * uRain); }
         vec3 R = normalize(reflect(V, nn));
-        float stepL = 0.35 + (-z) * 0.018, t = stepL * (0.6 + 0.8 * hsh(gl_FragCoord.xy * 0.7 + uTime));
+        float stepL = 0.35 + (-z) * 0.018, t = stepL * (0.6 + 0.8 * hsh(gl_FragCoord.xy * 0.7));
         vec3 q = p; vec2 huv = vec2(-1.0); float hit = 0.0, prevT = 0.0;
         for (int i = 0; i < 30; i++) {
           q = p + R * t;
