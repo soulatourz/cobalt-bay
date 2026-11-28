@@ -17,7 +17,9 @@ export async function balconyview({ ev, shot, step }) {
     let n = 0;
     for (const b of cb.Balconies.list) {
       const cx = b.ax + b.tx * b.len / 2, cz = b.az + b.tz * b.len / 2;
-      for (const s of ac) if (Math.abs(s.x - cx - b.nx * 0.21) < b.len / 2 && Math.abs(s.z - cz - b.nz * 0.21) < b.len / 2 && s.y > b.y - 0.3 && s.y < b.y + 2.2) n++;
+      const r = Math.atan2(b.nx, b.nz);
+      // (on the same wall: facing the same way)
+      for (const s of ac) if (Math.cos(s.rot - r) > 0.95 && Math.abs(s.x - cx - b.nx * 0.21) < b.len / 2 && Math.abs(s.z - cz - b.nz * 0.21) < b.len / 2 && s.y > b.y - 0.3 && s.y < b.y + 2.2) n++;
     }
     return { n, ac: ac.length };
   });

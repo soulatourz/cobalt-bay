@@ -913,6 +913,7 @@ async function buildWorld() {
   LampMap.draw(); await Boot.step('bw.LampMap.draw');
   // (V134: the gulls and the pigeons)
   if (typeof Birds !== 'undefined') Birds.init();
+  if (typeof LightCones !== 'undefined') LightCones.init();
   Hoods.init(); await Boot.step('bw.Hoods.init');
   Street.init(); await Boot.step('bw.Street.init');
   Backdrop.init(); await Boot.step('bw.Backdrop.init');
