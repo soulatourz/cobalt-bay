@@ -55,6 +55,14 @@ float cloudCov( vec2 p ) {
   return clamp( ( n - t ) / 0.2, 0.0, 1.0 );
 }
 float cloudDens( vec2 p ) { return smoothstep( 0.0, 0.3, cloudCov( p ) ); }
+// (V136) how high a cloud piles up over a point (0..~1.15 of its 650 m): the small ones low and wide, the big ones
+// piling up, with a lumpy top of towers a few hundred metres across rather than the single peak a plain height field makes
+float cloudTop( vec2 p ) {
+  float cv = cloudCov( p );
+  float tw = texture2D( uCloudTex, ( p + uCloudP.yz ) * ( 1.0 / 2300.0 ) + vec2( 0.21, 0.63 ) ).r;
+  // (the little ones stay flat lenses, a fraction of their width tall; only the big ones pile up)
+  return pow( cv, 0.6 ) * ( 0.5 + 0.65 * tw ) * mix( 0.35, 1.0, smoothstep( 0.05, 0.45, cv ) );
+}
 `;
 { const f = THREE.ShaderChunk.fog_pars_fragment, i = f.lastIndexOf('#endif'); THREE.ShaderChunk.fog_pars_fragment = f.slice(0, i) + CLOUD_GLSL + f.slice(i); }
 THREE.ShaderChunk.fog_fragment = '';
@@ -241,38 +249,42 @@ void main(){
     // (V101) marched through as a volume, not hit as a shell: soft, see-through edges thickening to solid middles,
     // each bit lit by how much cloud lies between it and the sun (bright on the sunward side, grey-blue in its own
     // shade and underneath). The steps start at a different depth for each pixel, so they don't stack up as slices
-    float base = uCloudP.w, H = 850.0;
+    float base = uCloudP.w, H = 650.0;
     float t0 = max((base - cameraPosition.y) / el, 0.0), t1 = min((base + H - cameraPosition.y) / el, t0 + 9000.0);
     float span = (t1 - t0) * sqrt(max(1.0 - el * el, 0.0));
-    int n = int(clamp(span / 150.0, 6.0, 36.0));
+    int n = int(clamp(span / 90.0, 8.0, 48.0));
     float dt = (t1 - t0) / float(n);
     float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 sunD = normalize(vec3(uSunDir.x, max(uSunDir.y, 0.06), uSunDir.z));
     vec3 under = mix(hz, uZen, 0.35) * 0.55;
     vec3 top = uSunCol * 0.74 + uHaze * 0.42;
     float T = 1.0, tFirst = -1.0; vec3 acc = vec3(0.0);
-    for (int i = 0; i < 36; i++) {
+    for (int i = 0; i < 48; i++) {
       if (i >= n) break;
-      float tt = t0 + (float(i) + jit) * dt;
+      // (the first look is right at the cloud base, the same for every pixel: the edges seen from below come out soft, not
+      // speckled by each pixel's own start)
+      float tt = t0 + (i == 0 ? 0.0 : float(i) + jit - 0.5) * dt;
       vec3 p = cameraPosition + d * tt;
       float hh = (p.y - base) / H;
-      float c = sqrt(cloudCov(p.xz)) - hh - 0.03;
+      float c = cloudTop(p.xz) - hh - 0.03;
       if (c + 0.09 <= 0.0) continue;
       float ero = texture2D(uCloudTex, p.xz * (1.0 / 1700.0) + vec2(p.y * (1.0 / 2600.0), -p.y * (1.0 / 3100.0)) + uCloudP.yz * (1.0 / 1700.0)).r;
       // (far off, where a step is hundreds of metres, the fine wear would only come out as grain: it fades, and the
       // edges soften)
       float farK = smoothstep(1500.0, 6000.0, tt);
-      float den = clamp((c + (ero - 0.5) * 0.18 * (1.0 - farK)) * mix(3.5, 2.2, farK), 0.0, 1.0);
+      // (a finer wear too, a few hundred metres across, so even the small ones have rounded, broken outlines)
+      float ero2 = farK < 0.95 ? texture2D(uCloudTex, p.xz * (1.0 / 430.0) + vec2(p.y * (1.0 / 700.0), 0.31) + uCloudP.yz * (1.0 / 430.0)).r : 0.5;
+      float den = clamp((c + ((ero - 0.5) * mix(0.18, 0.36, clamp(hh, 0.0, 1.0)) + (ero2 - 0.5) * 0.14) * (1.0 - farK)) * mix(3.5, 2.2, farK), 0.0, 1.0);
       if (den <= 0.0) continue;
       if (tFirst < 0.0) tFirst = tt;
       vec3 pl = p + sunD * 190.0, pl2 = p + sunD * 480.0;
-      float fl = sqrt(cloudCov(pl.xz)) - (pl.y - base) / H - 0.03, fl2 = sqrt(cloudCov(pl2.xz)) - (pl2.y - base) / H - 0.03;
+      float fl = cloudTop(pl.xz) - (pl.y - base) / H - 0.03, fl2 = cloudTop(pl2.xz) - (pl2.y - base) / H - 0.03;
       float beer = exp(-max(fl, 0.0) * 6.0 - max(fl2, 0.0) * 4.0);
       float powder = 1.0 - exp(-den * 3.0);
       float lit = clamp(beer * mix(0.55, 1.0, powder) * (0.5 + 0.5 * clamp(hh * 1.4, 0.0, 1.0)) + 0.06, 0.0, 1.0);
       vec3 cc = mix(under, top, lit * mix(0.25, 1.0, uSunVis));
       cc = mix(cc, uCityGlow * mix(0.6, 1.5, 1.0 - clamp(hh, 0.0, 1.0)) + uZen * 0.7, uNight);
-      float a = 1.0 - exp(-den * dt * 0.012);
+      float a = 1.0 - exp(-den * dt * (i == 0 ? 0.5 : 1.0) * 0.015);
       acc += T * a * cc; T *= 1.0 - a;
       if (T < 0.02) break;
     }
@@ -537,13 +549,42 @@ function updateEnvironment() {
 // a light vignette and grain. Focus (slowed time) drains colour and splits the edges; being badly hurt drains
 // and darkens the frame.
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uAmount: { value: 0.3 }, uFocus: { value: 0 }, uHurt: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
+  uniforms: { tDiffuse: { value: null }, uAmount: { value: 0.3 }, uFocus: { value: 0 }, uHurt: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uLens: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmount, uFocus, uHurt, uTime, uNight; uniform vec2 uRes; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmount, uFocus, uHurt, uTime, uNight, uLens; uniform vec2 uRes; varying vec2 vUv;
 float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+// (V139) raindrops on the lens: a layer of beads that come and go where they land, and a layer of bigger drops that
+// gather, then slide down and run off; each bends the picture behind it like a little lens, with a dark rim
+vec3 lensDrops(vec2 uv, float sc, float t, float slide, float seed) {
+  vec2 a = vec2(uRes.x / uRes.y, 1.0);
+  vec2 g = uv * a * sc; g.y += slide * t * 0.6;
+  vec2 id = floor(g), f = fract(g) - 0.5;
+  float r1 = hash(id + seed), r2 = hash(id + seed + 17.3), r3 = hash(id + seed + 41.9);
+  float life = fract(t * (0.05 + 0.08 * r2) + r1);
+  float on = step(0.62, r3) * smoothstep(0.0, 0.04, life) * smoothstep(1.0, 0.55, life);
+  vec2 p = f - (vec2(r1, r2) - 0.5) * 0.5;
+  // (a sliding one is drawn out upward, a trail behind it)
+  p.y += slide * life * 0.25;
+  float r = mix(0.1, 0.24, r2) * (1.0 - slide * 0.25);
+  vec2 q = p / vec2(1.0, 1.0 + slide * 0.6);
+  float dd = length(q);
+  float m = smoothstep(r, r * 0.55, dd) * on;
+  return vec3(q / r * m, m);
+}
 void main(){
   vec2 d = vUv - 0.5;
-  vec4 c = texture2D(tDiffuse, vUv);
+  vec2 uvL = vUv; float rim = 0.0;
+  if (uLens > 0.01) {
+    vec3 a = lensDrops(vUv, 9.0, uTime, 0.0, 3.1), b = lensDrops(vUv, 4.5, uTime, 1.0, 9.7);
+    vec2 off = (a.xy * a.z + b.xy * b.z) * uLens;
+    uvL = vUv - off * vec2(0.008, 0.011);
+    rim = (smoothstep(0.45, 0.9, length(a.xy)) * a.z + smoothstep(0.45, 0.9, length(b.xy)) * b.z) * uLens;
+  }
+  vec4 c = texture2D(tDiffuse, uvL);
+  // (out of focus: what's seen through a drop is a blur)
+  float inDrop = length(uvL - vUv) * 200.0;
+  if (inDrop > 0.01) { vec2 bo = vec2(0.004, 0.006) * clamp(inDrop, 0.0, 1.0); c = c * 0.2 + (texture2D(tDiffuse, uvL + bo) + texture2D(tDiffuse, uvL - bo) + texture2D(tDiffuse, uvL + vec2(bo.y, -bo.x)) + texture2D(tDiffuse, uvL - vec2(bo.y, -bo.x))) * 0.2; }
+  if (rim > 0.001) c.rgb *= 1.0 - rim * 0.18;
   if (uFocus > 0.002) { vec2 o = d * 0.012 * uFocus; c.r = texture2D(tDiffuse, vUv + o).r; c.b = texture2D(tDiffuse, vUv - o).b; }
   vec3 col = c.rgb;
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -566,11 +607,116 @@ void main(){
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a);
 }`,
 };
+// ---------- V132: light that behaves like light. One pass after the occlusion, before the bloom, in linear light:
+//  - reflections on wet ground: the city in the puddles and on wet asphalt (street lamps, neon, headlights, the cars
+//    themselves), found by marching the reflected ray across the depth of the frame (screen-space reflections). The
+//    puddles are the wet chunk's own (same noise, same heights), near-mirrors, shivering where the drops land; the rest
+//    of the wet road a fainter, rougher sheen that comes up at a glancing angle. Where the ray leaves the frame the
+//    material's own reflection of the sky is left as it was.
+//  - sun shafts: when the sun's in front of you, low or through haze, its light streams between the buildings and the
+//    trees (the sky's openings, blurred out toward you from the sun).
+const LightShader = {
+  uniforms: {
+    tDiffuse: { value: null }, tDepth: { value: null },
+    uProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
+    uNear: { value: 0.3 }, uFar: { value: 9000 }, uRes: { value: new THREE.Vector2(1, 1) },
+    uWet: { value: 0 }, uRain: { value: 0 }, uTime: { value: 0 }, uIndoor: { value: 0 },
+    uSun: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSunCol: { value: new THREE.Color(1, 0.85, 0.6) }, uShaft: { value: 0 },
+  },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `#include <packing>
+uniform sampler2D tDiffuse, tDepth; uniform mat4 uProj, uCamWorld; uniform float uNear, uFar, uWet, uRain, uTime, uIndoor, uShaft;
+uniform vec2 uRes; uniform vec3 uSun, uSunCol; varying vec2 vUv;
+float hsh(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float wetH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float wetN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( wetH( i ), wetH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( wetH( i + vec2( 0.0, 1.0 ) ), wetH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
+float vz(vec2 uv){ return perspectiveDepthToViewZ(texture2D(tDepth, uv).x, uNear, uFar); }
+vec3 vpos(vec2 uv, float z){ vec2 n = uv * 2.0 - 1.0; return vec3((n.x + uProj[2][0]) * -z / uProj[0][0], (n.y + uProj[2][1]) * -z / uProj[1][1], z); }
+vec2 proj(vec3 q){ vec4 c = uProj * vec4(q, 1.0); return c.xy / c.w * 0.5 + 0.5; }
+void main(){
+  vec3 col = texture2D(tDiffuse, vUv).rgb;
+  float d0 = texture2D(tDepth, vUv).x;
+  // ---- reflections on the wet ground ----
+  if (uWet > 0.02 && uIndoor < 0.5 && d0 < 0.99999) {
+    float z = perspectiveDepthToViewZ(d0, uNear, uFar);
+    vec3 p = vpos(vUv, z);
+    vec2 tx = 1.0 / uRes;
+    // (the normal from the depth around it: the smaller step each way, so an edge doesn't bend it)
+    vec3 pr = vpos(vUv + vec2(tx.x, 0.0), vz(vUv + vec2(tx.x, 0.0))), pl = vpos(vUv - vec2(tx.x, 0.0), vz(vUv - vec2(tx.x, 0.0)));
+    vec3 pu = vpos(vUv + vec2(0.0, tx.y), vz(vUv + vec2(0.0, tx.y))), pd = vpos(vUv - vec2(0.0, tx.y), vz(vUv - vec2(0.0, tx.y)));
+    vec3 dx = abs(pr.z - p.z) < abs(p.z - pl.z) ? pr - p : p - pl;
+    vec3 dy = abs(pu.z - p.z) < abs(p.z - pd.z) ? pu - p : p - pd;
+    vec3 n = normalize(cross(dx, dy));
+    vec3 nW = normalize((uCamWorld * vec4(n, 0.0)).xyz);
+    float up = smoothstep(0.9, 0.98, nW.y);
+    if (up > 0.01) {
+      vec3 wP = (uCamWorld * vec4(p, 1.0)).xyz;
+      float wPn = wetN( wP.xz * 0.09 ) * 0.62 + wetN( wP.xz * 0.37 + 7.3 ) * 0.38;
+      float pud = smoothstep( 0.64, 0.69, wPn + 0.08 * uWet ) * ( 1.0 - smoothstep( 0.24, 0.4, wP.y ) ) * smoothstep( 0.45, 0.9, uWet );
+      vec3 V = normalize(p);
+      float fr = 0.04 + 0.96 * pow(1.0 - max(dot(-V, n), 0.0), 5.0);
+      float k = up * (pud * (0.55 + 0.4 * fr) + (1.0 - pud) * uWet * (0.12 + 0.6 * fr));
+      if (k > 0.01) {
+        // (the drops shiver the puddles; the rest is rough)
+        // (still per pixel, so it doesn't fizz from frame to frame)
+        vec2 j = vec2(hsh(gl_FragCoord.xy), hsh(gl_FragCoord.yx * 1.3 + 11.0)) - 0.5;
+        vec3 nn = n;
+        float rough = mix(0.035, 0.004, pud);
+        nn = normalize(nn + vec3(j.x, 0.0, j.y) * rough);
+        if (uRain > 0.01 && pud > 0.01) { vec2 w = wP.xz * 3.1 + uTime * vec2(0.7, -0.5); nn = normalize(nn + vec3(sin(w.x * 2.3 + cos(w.y * 1.7)), 0.0, cos(w.y * 2.1 + sin(w.x * 1.3))) * 0.012 * uRain); }
+        vec3 R = normalize(reflect(V, nn));
+        float stepL = 0.35 + (-z) * 0.018, t = stepL * (0.6 + 0.8 * hsh(gl_FragCoord.xy * 0.7));
+        vec3 q = p; vec2 huv = vec2(-1.0); float hit = 0.0, prevT = 0.0;
+        for (int i = 0; i < 30; i++) {
+          q = p + R * t;
+          if (q.z > -uNear) break;
+          vec2 uv2 = proj(q);
+          if (uv2.x < 0.0 || uv2.x > 1.0 || uv2.y < 0.0 || uv2.y > 1.0) break;
+          float sz = vz(uv2), dz = sz - q.z;
+          if (dz > 0.0 && dz < stepL * 2.2 + 0.25 + (-q.z) * 0.012) {
+            // (narrow it down)
+            float a = prevT, b = t;
+            for (int k2 = 0; k2 < 5; k2++) { float m = 0.5 * (a + b); vec3 qm = p + R * m; vec2 um = proj(qm); if (vz(um) - qm.z > 0.0) b = m; else a = m; }
+            huv = proj(p + R * b); hit = 1.0 - float(i) / 30.0; break;
+          }
+          prevT = t; stepL *= 1.11; t += stepL;
+        }
+        if (hit > 0.0) {
+          vec2 e = min(huv, 1.0 - huv);
+          float fade = smoothstep(0.0, 0.07, e.x) * smoothstep(0.0, 0.1, e.y) * smoothstep(0.0, 0.35, hit) * step(0.0, R.y + 0.95);
+          vec3 rc = texture2D(tDiffuse, huv).rgb;
+          // (rough wet asphalt: the lights drawn out into streaks toward you, as on a real wet road)
+          if (pud < 0.5) { float sy = tx.y * (4.0 + 10.0 * (1.0 - pud)); rc = 0.28 * rc + 0.18 * (texture2D(tDiffuse, huv + vec2(0.0, sy)).rgb + texture2D(tDiffuse, huv - vec2(0.0, sy)).rgb) + 0.13 * (texture2D(tDiffuse, huv + vec2(0.0, sy * 2.2)).rgb + texture2D(tDiffuse, huv - vec2(0.0, sy * 2.2)).rgb) + 0.05 * (texture2D(tDiffuse, huv + vec2(tx.x * 2.0, 0.0)).rgb + texture2D(tDiffuse, huv - vec2(tx.x * 2.0, 0.0)).rgb); }
+          float kk = k * fade;
+          col = mix(col, col * 0.25 + rc * 0.82, kk);
+        }
+      }
+    }
+  }
+  // ---- sun shafts ----
+  if (uShaft > 0.002) {
+    vec2 dl = uSun.xy - vUv;
+    float asp = uRes.x / uRes.y;
+    float ds = length(dl * vec2(asp, 1.0));
+    vec2 st = dl / 22.0;
+    vec2 u = vUv + st * hsh(gl_FragCoord.xy + fract(uTime * 3.0) * 71.0);
+    float acc = 0.0, w = 1.0, ws = 0.0;
+    for (int i = 0; i < 22; i++) {
+      float sky = step(0.99999, texture2D(tDepth, clamp(u, 0.001, 0.999)).x);
+      acc += sky * w; ws += w; w *= 0.965; u += st;
+    }
+    float sh = acc / ws;
+    col += uSunCol * sh * uShaft * exp(-ds * 2.4) * 1.6;
+  }
+  gl_FragColor = vec4(col, 1.0);
+}`,
+};
 // The picture: the scene is drawn into a multisampled (anti-aliased) target at the render resolution, then
 //   High: ambient occlusion (N8AO: soft contact shadow where things meet, at half resolution), bloom, the filmic
 //         tone curve, then the grade;
 //   Fast: just the tone curve.
 // The last pass scales it up to the screen, so the render resolution can follow the frame rate (DynRes).
+const _lp = new THREE.Vector3();
 const Post = {
   on: false, full: false, w: 1, h: 1,
   init() {
@@ -578,6 +724,7 @@ const Post = {
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.45, 0.95);
     this.gradePass = new ShaderPass(GradeShader);
     this.vignette = this.gradePass;
+    this.light = new ShaderPass(LightShader);
     // N8AO only asks its "scene" for fog: the occlusion fades out between ~90 and ~500 m, as the haze takes over
     this.aoScene = { fog: { isFog: true, near: 90, far: 520 }, traverse() {} };
     this.ao = new N8AOPass(this.aoScene, camera, 256, 256);
@@ -633,6 +780,34 @@ const Post = {
     U.uHurt.value = damp(U.uHurt.value, hurt, 3, dt);
     if (U.uFocus.value < 0.003) U.uFocus.value = 0;
     if (U.uHurt.value < 0.003) U.uHurt.value = 0;
+    // (V139: rain gathers on the lens outdoors in the rain, more looking up than down; it clears under cover)
+    const W = typeof Weather !== 'undefined' ? Weather : null, fy = camera.matrixWorld.elements[9] * -1;
+    const want = this.lensForce !== undefined ? this.lensForce : W && (World.indoor || 0) < 0.5 ? Math.min(1, W.rain * 1.3) * THREE.MathUtils.smoothstep(fy, -0.55, 0.15) : 0;
+    U.uLens.value = damp(U.uLens.value, want, want > U.uLens.value ? 0.5 : 1.4, dt);
+    if (U.uLens.value < 0.005) U.uLens.value = 0;
+  },
+  // V132: the light pass's inputs, each frame
+  lightOn() { const L = this.light && this.light.uniforms; if (!L || !this.beauty.depthTexture || this.lightForceOff) return false; return (typeof Weather !== 'undefined' && Weather.wet > 0.02 && (World.indoor || 0) < 0.5) || this.shaftK() > 0.002; },
+  shaftK() {
+    // (the sun in front of you, how low it is, how hazy; none at night, indoors or under heavy cloud)
+    const sd = Time.sunDir; if (!sd || Time.sunEl <= -0.02 || (World.indoor || 0) > 0.5) return 0;
+    const v = _lp.set(camera.position.x + sd.x * 1000, camera.position.y + sd.y * 1000, camera.position.z + sd.z * 1000).project(camera);
+    if (v.z > 1 || v.z < -1) return 0;
+    const onS = Math.max(0, 1 - Math.max(Math.abs(v.x), Math.abs(v.y)) / 1.6);
+    const low = 0.35 + 0.65 * (1 - THREE.MathUtils.smoothstep(Time.sunEl, 0.08, 0.6));
+    const over = typeof Weather !== 'undefined' ? 1 - 0.8 * Weather.over : 1;
+    this._sunUV = [v.x * 0.5 + 0.5, v.y * 0.5 + 0.5];
+    return onS * low * over * (1 - Time.night) * 0.55;
+  },
+  lightUpdate() {
+    const U = this.light.uniforms;
+    U.tDepth.value = this.beauty.depthTexture;
+    U.uProj.value.copy(camera.projectionMatrix); U.uCamWorld.value.copy(camera.matrixWorld);
+    U.uNear.value = camera.near; U.uFar.value = camera.far; U.uRes.value.set(this.w, this.h);
+    U.uWet.value = typeof Weather !== 'undefined' ? Weather.wet : 0; U.uRain.value = typeof Weather !== 'undefined' ? Weather.rain : 0;
+    U.uIndoor.value = World.indoor || 0; U.uTime.value = Game.time || 0;
+    const k = this.shaftK(); U.uShaft.value = k;
+    if (k > 0) { U.uSun.value.set(this._sunUV[0], this._sunUV[1], 1); U.uSunCol.value.copy(World.sun.color).multiplyScalar(0.6 + 0.4 * Math.min(1, World.sun.intensity / 3)); }
   },
   update() {
     const n = Time.night;
@@ -664,11 +839,14 @@ const Post = {
     if (this.full) {
       this.update();
       this.ao.render(renderer, this.rtA, this.beauty, dt, false);
-      this.bloom.render(renderer, null, this.rtA, dt, false);
+      // (V132: wet-ground reflections and sun shafts, from the occluded picture and the depth)
+      let src = this.rtA, dst = this.rtB;
+      if (this.lightOn()) { this.lightUpdate(); this.light.renderToScreen = false; this.light.render(renderer, this.rtB, this.rtA); src = this.rtB; dst = this.rtA; }
+      this.bloom.render(renderer, null, src, dt, false);
       this.output.renderToScreen = false;
-      this.output.render(renderer, this.rtB, this.rtA);
+      this.output.render(renderer, dst, src);
       this.gradePass.renderToScreen = true;
-      this.gradePass.render(renderer, null, this.rtB);
+      this.gradePass.render(renderer, null, dst);
     } else {
       this.output.renderToScreen = true;
       this.output.render(renderer, null, this.beauty);

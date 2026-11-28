@@ -6,6 +6,50 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V141: trees in the wind (November 2026)
+- **The trees go with the weather**: on a calm day a gentle sway as before; as the wind gets up they sway harder, gusting with the same gusts that send the litter skittering, and in a storm the palms lean over downwind.
+- Tested: the tree-wind test 1/1 (sway and lean against the calm, looked at on a calm day and in a storm); no errors.
+
+### V140: litter and leaves on the move (November 2026)
+- **What blows about a street**: dry leaves, sheets of newspaper, sweet wrappers and plastic bags lie about near you, crumpled. When the wind gusts they skitter along and tumble, the bags and leaves first; a car going by fast throws them up in its wake; run through them and they scatter. In the rain they lie wet and flat and stay put. None indoors.
+- Tested: the litter test 3/3 (lying about near you, a gust takes most of them downwind, in the rain none move), looked at close up; no errors.
+
+### V139: rain on the lens (November 2026)
+- **Raindrops on the camera** when you're out in the rain: beads that land and fade, bigger drops that gather and run down, each bending the street behind it. More looking ahead or up, fewer looking down; it clears once you're under cover or the rain stops.
+- Tested: the lens test 2/2 (drops gather looking ahead in the rain, gone again once it's dry); looked at by day and by night; no errors.
+
+### V138: life on the balconies (November 2026)
+- **Things on the balconies** close to you: pots of plants along the railings, a chair and a little table by the wall, the washing out on a drying rack (more of that in the poorer streets).
+- Tested: the balcony-life test 4/4 (about 13,000 plants, 3,500 chairs and 1,700 racks of washing placed; each drawn close by); no errors. Behind the solid parapets the plants are bigger, so they show over the top.
+
+### V137: light in the air at night (November 2026)
+- **You can see the light**: a soft cone under each street lamp near you, down from the head to the street, and the cars' headlight beams reaching out ahead of them. Faint on a clear night, plain on a cloudy one, strong in the rain. A knocked-down lamp has none; none by day.
+- Tested: the light-in-the-air test 5/5 (faint on a clear night, more on a cloudy one, strong in the rain, the headlight beams in the rain, none by day); looked at with the cones off and on; no errors.
+
+### V136: better clouds (November 2026)
+- **Cumulus that look like cumulus**: a flat base, the small ones low and wide, the big ones piling up into lumpy tops, with a finer wear that rounds their outlines, instead of the single pointed peak each cloud had; their edges seen from below are soft instead of speckled.
+- **Pigeons** fold their wings on the ground, rounder and grey.
+- Tested: the cloud test 2/2, looked at over the sea at noon, overhead, toward a low sun and away from it, and on a cloudy day; pigeons on the ground with their wings folded; no errors. With the sun low the smallest far-off clouds can still come out a little pointed.
+
+### V135: balconies (November 2026)
+- **Balconies on the apartment blocks**: a concrete slab out a metre from the wall under the windows, with a railing of dark metal bars, or a solid parapet in the wall's own colour on the Spanish and deco blocks. Stacked up the faces, every window on some blocks and every other on others; more where the money is, fewer in the hard-up streets. They throw their shadows down the walls in the sun.
+- The air-conditioners stay off the windows that have a balcony.
+- Tested: the balcony test 8/8 (about 16,000 placed, railings and parapets, two city-wide meshes of about 400,000 triangles drawn tile by tile, no air-conditioner under one, railed, solid, tall and poorer-street blocks looked at); no errors.
+
+### V134: birds (November 2026)
+- **Gulls over the coast**: flocks wheeling over the beach, the pier, the marina and Palm Key by day, gliding and flapping at all heights; none at night or in heavy rain.
+- **Pigeons on the sidewalks**: small groups pecking about near you. Run at them, drive past fast, or walk right up and they burst up, circle and come down again. A gunshot or an explosion sends every bird near it into the air.
+- Tested: the birds test 5/5 (gulls over the beach at all heights, pigeons on the ground near you, a shot sends them up together, they come down again along the street, no gulls at night); no errors. Pigeons on the ground fold their wings (checked in V136's test).
+
+### V133: street clutter (November 2026)
+- **What a real street has lying about**, from photo-scanned models: the morning's delivery outside the cafés, restaurants, bars and shops (cardboard boxes, stacked plastic crates); round the warehouses and yards, a pallet with a crate on it, oil drums, an old tyre, gas bottles, pallet stacks with cement bags, a generator, concrete barriers along a wall. About 2,500 pieces in set arrangements, solid to walk into.
+- Tested: the clutter test 7/7 (counts, the ten models loaded at believable sizes, each kind of set drawn close by, solid); the smoke test, the realism test 17/17 and the parking test 12/12 on the same build; no errors.
+
+### V132: reflections and sun shafts (November 2026)
+- **Wet streets that reflect**: after rain the road mirrors the street lamps, the lit windows, the headlights and the signs, as long streaks on wet asphalt and sharp in the puddles; strongest at a low angle, the way real wet roads look.
+- **Sun shafts**: with the sun low, light breaks through between the buildings and the trees in rays.
+- Tested: before-and-after shots in rain at night, on a wet morning and at sunset; no errors.
+
 ### V131: planning a bank job (November 2026)
 - **The board, in your phone** ("Plan a job"): pick one of the three banks nearest you, then work through it before you go in:
   - **Scout it**: take a picture of its front with the camera (L). You learn when the cash comes in: the vault holds a quarter more on the day.
@@ -1209,6 +1253,13 @@ Asked for: "the capabilities of GTA 6", all four groups, "start everything, take
 - The partner in the casino job (V130); in the bank job the partner covers the guard and slows the alarm (V126).
 - A planning board for bank jobs (V131).
 - Still to do in this vein: live-streaming from the camera, and hunting out past the city.
+
+## As realistic as GTA 6 (requested November 28, 2026)
+Asked for: "keep building and make as realistic as GTA 6". One tested release at a time:
+- Reflections on wet streets and sun shafts (V132); street clutter from photo-scanned models (V133); birds (V134); balconies (V135); better clouds (V136); light in the air under the lamps and in the headlights (V137); life on the balconies (V138); rain on the lens (V139).
+- Litter and leaves blowing along the street (V140); the trees in the wind (V141).
+- Tried and left out: the eyes adjusting to the dark and the bright. Measured, the city's own exposure for the time of day already evens the outdoors out, and the shops are lit brighter than the street, so it would only have flattened the look.
+- Next in this vein: more life on the roofs, steam from vents and manholes, wind in the trees.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

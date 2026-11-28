@@ -322,6 +322,8 @@ const Shots = {
   },
   // fire one shot (all pellets) from the muzzle toward (tx,ty,tz)
   fire(shooter, W, mx, my, mz, tx, ty, tz, spread, opts = {}) {
+    // (V134: a shot sends the pigeons up)
+    if (typeof Birds !== 'undefined' && !W.silent) Birds.scare(mx, mz, 45);
     let dx = tx - mx, dy = ty - my, dz = tz - mz;
     const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
     // two axes perpendicular to the shot for the spread cone

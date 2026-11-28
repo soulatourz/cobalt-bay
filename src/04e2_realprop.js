@@ -127,6 +127,7 @@ const RealProp = {
       const len = Math.hypot(w.bx - w.ax, w.bz - w.az), dx = (w.bx - w.ax) / len, dz = (w.bz - w.az) / len, rot = Math.atan2(w.nx, w.nz);
       for (let fi = w.gH > 0 ? 0 : 1; fi < w.nFl; fi++) for (let bi = 0; bi < w.nb; bi++) {
         if (R() > p) continue;
+        if (w.balc && w.balc.has(fi + ':' + bi)) continue;   // (V135: a balcony there)
         const sillY = w.gH + (fi + w.sill) * w.fh, yb = sillY - 0.16 - this.SIZE.ac[1];
         if (yb < w.y0 + 0.4 || sillY > w.y1 - 0.3) continue;
         const u = (bi + 0.5 + (R() - 0.5) * 0.3) * w.bW;
