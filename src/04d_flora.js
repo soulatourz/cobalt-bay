@@ -201,8 +201,8 @@ function foliageMat(map, o = {}) {
   if (!trunk || (o.mat && o.mat.alphaTest > 0)) m.alphaToCoverage = true;
   m.onBeforeCompile = sh => {
     Atmos.inject(sh, m);
-    sh.uniforms.uTimeW = Atmos.U.uTime;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTimeW;')
+    sh.uniforms.uTimeW = Atmos.U.uTime; sh.uniforms.uWindW = Flora.wind;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTimeW; uniform vec4 uWindW;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       {
@@ -210,10 +210,14 @@ function foliageMat(map, o = {}) {
         float ph = ip.x * 0.37 + ip.z * 0.21;
         float sy = length(instanceMatrix[1].xyz), sx = max(length(instanceMatrix[0].xyz), 0.001);
         float h = ${trunk ? 'position.y * position.y' : '1.0 + position.y * 0.15'};
-        float amp = ${sway.toFixed(4)} * ${trunk ? 'sy' : '(ip.y + 2.0)'};
+        // (V142: harder in a wind, the gusts with it; and in a real blow the whole tree leans downwind)
+        float amp = ${sway.toFixed(4)} * ${trunk ? 'sy' : '(ip.y + 2.0)'} * uWindW.z;
         float w = sin(uTimeW * 0.9 + ph) * 0.7 + sin(uTimeW * 2.1 + ph * 1.7) * 0.3;
         transformed.x += w * amp * h / sx;
         transformed.z += cos(uTimeW * 0.7 + ph * 1.3) * amp * 0.5 * h / sx;
+        { vec3 ld = (vec3(uWindW.x, 0.0, uWindW.y) * mat3(instanceMatrix)) / (sx * sx);
+          float lean = ${sway.toFixed(4)} * ${trunk ? 'sy' : '(ip.y + 2.0)'} * uWindW.w * (0.8 + 0.2 * sin(uTimeW * 1.7 + ph));
+          transformed.xz += ld.xz * lean * h; }
         ${flutter > 0 ? `transformed += normal * sin(uTimeW * 5.0 + dot(position, vec3(3.1, 2.3, 4.7)) + ph) * ${flutter.toFixed(3)};` : ''}
       }
       #endif`);
@@ -247,6 +251,8 @@ function foliageMat(map, o = {}) {
 
 const Flora = {
   sunCol: { value: new THREE.Color() }, sunView: { value: new THREE.Vector3() },
+  // the wind for the trees: its direction (x, z), how hard they sway, how far they lean downwind
+  wind: { value: new THREE.Vector4(0, 1, 1, 0) },
   sets: [],
   init() {
     const R = mulberry32(777);
@@ -380,6 +386,9 @@ const Flora = {
   update() {
     this.sunCol.value.copy(World.sun.color).multiplyScalar(World.sun.intensity);
     this.sunView.value.copy(Time.dirVec).transformDirection(camera.matrixWorldInverse);
+    // (V142: the weather's wind, gusting with the litter's gusts, 05f_litter.js)
+    const W = typeof Weather !== 'undefined' ? Weather : { wind: 0.15, windA: 0 }, g = typeof Litter !== 'undefined' ? Litter.gust : 0.5;
+    this.wind.value.set(Math.sin(W.windA), Math.cos(W.windA), 0.75 + W.wind * 1.5 + g * W.wind * 0.9, W.wind * W.wind * (1.5 + g * 2.5));
   },
 };
 function hash2(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
