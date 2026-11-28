@@ -248,7 +248,8 @@ function waterMaterial(col, deep, scale, shore) {
 function makeMaterials() {
   Mats.water = waterMaterial(0x1c4a5c, 0x0d2f42, 38, true);
   // (V148: the sea reflects the sky and the horizon, not the city's stand-in blocks: 04a_atmos.js)
-  if (World.envSeaRT) Mats.water.envMap = World.envSeaRT.texture;
+  // (a little less of it than a mirror would give, so the water's own deep blue holds against the pale horizon)
+  if (World.envSeaRT) { Mats.water.envMap = World.envSeaRT.texture; Mats.water.envMapIntensity = 0.68; }
   Mats.pondWater = waterMaterial(0x24463e, 0x1a3430, 6, false);
   // clear water: the tiles show through, and from under the surface it's still there
   Mats.poolWater = new THREE.MeshStandardMaterial({ color: 0x2a9ab8, roughness: 0.04, metalness: 0, normalMap: Tex.ocean_n, normalScale: new THREE.Vector2(0.25, 0.25), emissive: 0x2ab8e0, emissiveIntensity: 0, transparent: true, opacity: 0.58, depthWrite: false, side: THREE.DoubleSide });
