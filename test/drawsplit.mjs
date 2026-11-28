@@ -6,7 +6,8 @@ export async function drawsplit({ ev, step }) {
   await step(1.5);
   const res = await ev(() => {
     const cb = window.__cb, I = cb.renderer.info;
-    const measure = () => { I.autoReset = false; I.reset(); cb.draw(); const o = { calls: I.render.calls, tris: I.render.triangles }; I.autoReset = true; return o; };
+    // (the shadow maps aren't all redrawn every frame: averaged over twelve frames, after four to settle)
+    const measure = () => { for (let i = 0; i < 4; i++) cb.draw(); I.autoReset = false; I.reset(); for (let i = 0; i < 12; i++) cb.draw(); const o = { calls: Math.round(I.render.calls / 12), tris: Math.round(I.render.triangles / 12) }; I.autoReset = true; return o; };
     const base = measure(), out = { base };
     const groups = {
       balconies: (() => { const ms = [cb.Balconies.slabMesh && cb.Balconies.slabMesh.material, cb.Balconies.railMesh && cb.Balconies.railMesh.material]; const L = []; cb.scene.traverse(o => { if (o.isMesh && ms.includes(o.material)) L.push(o); }); return L; })(),
