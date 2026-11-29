@@ -562,6 +562,7 @@ const Missions = {
     if (typeof Turf !== 'undefined') b.push(...Turf.blips());
     if (typeof Dive !== 'undefined') b.push(...Dive.blips());
     if (typeof Regatta !== 'undefined') b.push(...Regatta.blips());
+    if (typeof Tennis !== 'undefined') b.push(...Tennis.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
