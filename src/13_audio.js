@@ -497,6 +497,7 @@ const Audio = {
       if (rpm >= T.redline * 0.985 && gas > 0.5) lvl *= (Game.time * 28) % 1 < 0.5 ? 1 : 0.35;
       // (V153: an airboat is loud: the aero engine, and the propeller's roar on top of it)
       if (T.airboat) lvl *= 1.45;
+      if (T.prop) lvl *= 1.3;
       // out of gas: the engine's dead; nearly out, it coughs
       if (Fuel.dead(v)) lvl = 0; else if (Fuel.sput > 0) lvl *= 0.3;
       e.g.gain.setTargetAtTime(lvl, t, 0.04);

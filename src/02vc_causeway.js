@@ -175,7 +175,7 @@ const Causeway = {
   count() { let n = 0; for (const v of Vehicles.list) if (v.ai && v.ai.mode === 'cway' && !v.dead) n++; return n; },
   // a car on a lane 110 to 190 m ahead of or behind the player along it, not on the turning circle
   trySpawn() {
-    if (this.count() >= 9) return false;
+    if (this.count() >= 9 || (typeof Drags !== 'undefined' && Drags.race)) return false;
     const pv = Player.vehicle, px = pv ? pv.x : Player.x, pz = pv ? pv.z : Player.z;
     const q = this.nearest(px, pz), lane = Math.random() < 0.5 ? 'S' : 'N', L = lane === 'S' ? CW.S : CW.N;
     const qi = q.lane === lane ? q.i : L.length - 1 - q.i, i = qi + Math.round((Math.random() < 0.5 ? -1 : 1) * rand(110, 190) / 4);
