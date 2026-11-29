@@ -326,6 +326,7 @@ const Shots = {
     if (typeof Birds !== 'undefined' && !W.silent) Birds.scare(mx, mz, 45);
     if (typeof Waders !== 'undefined' && !W.silent) Waders.scare(mx, mz, 110);
     if (typeof Wild !== 'undefined' && !W.silent) Wild.scare(mx, mz, 230);
+    if (shooter === Player && typeof Live !== 'undefined') Live.shot();
     let dx = tx - mx, dy = ty - my, dz = tz - mz;
     const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
     // two axes perpendicular to the shot for the spread cone

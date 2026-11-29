@@ -6,6 +6,35 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V160: fishing (November 2026)
+- **A rod and a line**: Bait & Tackle stands on the beach by the pier and at Gator Hole Camp sell a rod ($45). Walk to the water's edge (the pier's end, the beach, the camp's landing stage, the Glades' banks, the park pond) and E casts; the float rides the swell.
+- **The bite**: wait, and when the float goes under you have a moment to strike (E). Miss it and you wait for the next one.
+- **The fight**: hold E to reel in. The line's tension climbs while you reel and the fish pulls, harder in runs; ease off when the bar goes red or it snaps, and if you give it too much line it gets away. Big fish fight harder.
+- **What's out there**: off the city's piers and beach, red snapper, Spanish mackerel, grouper, barracuda, bonefish and the odd tarpon; in the Glades, largemouth bass, channel catfish, spotted gar, snook and peacock bass; in the park pond, bluegill and carp. Each with its own size range and price per kilo.
+- **The cooler**: what you land goes in it; sell it at either stand. Your biggest of each kind is kept, and a catch on stream gets the chat going.
+- Tested: the fishing test 4/4 (buy a rod, cast off the pier, strike and play a fish in without snapping the line, sell it); smoke test clean; no errors.
+
+### V159: street incidents (November 2026)
+- Five more things the street throws at you (random events, a blue blip on the map; get involved or drive on):
+  - **A fender-bender**: two cars stopped nose to tail with their hazards on, the drivers out shouting at each other. Step in (E) and calm them down; leave it and it turns into a fight.
+  - **Someone's collapsed** on the sidewalk, a bystander shouting for help. Kneel and do CPR (hold E) until they come round.
+  - **A lost dog**: its owner out calling for it. It's loose somewhere round the block (the blip's only roughly where); E to get hold of it, and it trots back at your heel.
+  - **A driver trapped in a smoking wreck**: get to the door and pull them out (E) before it catches fire.
+  - **A foot chase**: a police officer running after someone; bring the runner down and the officer thanks you.
+- Tested: the incidents test 5/5 (each one, start to finish, with its reward); no errors.
+
+### V158: going live (November 2026)
+- **Stream from your phone**: Shift+L (or Flash in the phone, "Go live") and you're live: a LIVE card with how many are watching and the chat scrolling past, reacting to what you're doing. Speed, air, a crash, a chase, gunfire, a gator up close, the Glades, a hurricane, the beach, downtown at night bring viewers in; standing about loses them.
+- **Dares**: now and then the chat dares you (hit 100 mph, get some air, find a gator, pet a dog, lose the cops, get to the beach, get up high, get on the water); do it in 90 seconds and the chat goes wild and tips.
+- **Tips** come in as you go, more when it's good. End the stream and the tips are yours, new followers come in, and the replay goes on your feed. Commit a crime live with your face showing and the police know who they're looking for.
+- Tested: the stream test 4/4 (live with the card up; the speed dare done and tipped; a crash brings them in; the end: tips, followers, the replay on your feed); no errors.
+
+### V157: animals in the city (November 2026)
+- **Cats** on the front steps and sidewalks of Northridge, Calder Flats, the Old Quarter and Sandline: sitting up on their haunches, lying out, wandering; rush one and it's off like a shot; E to stroke one (some let you).
+- **Squirrels** foraging in Central Green, darting to the nearest tree and up it when you come near; **rats** along the walls downtown, in the Ironworks and down at the docks after dark.
+- **The dog walkers' dogs**: stop and pet one (E), its tail going like mad.
+- Tested: the city animals test 5/5 (cats about in the morning; pet a dog on its walk; a cat bolts when crowded; a squirrel runs for a tree; rats downtown at night); the ridge test with the shared animal rig; no errors.
+
 ### V156: Coyote Ridge, and hunting (November 2026)
 - **The hills above the Glades are open country now**: where the western range comes down to the sea, about 650 by 480 m of its lower slopes you can walk, up to a hundred metres above the water: golden grass to your knees, dark scrub in the folds, oaks down the gullies, boulders. A trail with orange-topped marker posts zigzags up from a little landing on the shore (by boat or airboat from the Glades) to a lookout with a bench and a view over the Glades, Palm Key and the bay. Its ground is the backdrop hills' own shape worked out finer, joined to them at the edge with no seam; the backdrop's distant houses are gone from it.
 - **Wildlife**: mule deer in little herds (the bucks with antlers), wild boar, coyotes in pairs (howling after dark), jackrabbits. They graze and wander, lift their heads when something's not right and run when it is: they see you coming (less if you crouch or move slowly, and less at night), smell you if the wind's blowing from you to them, hear a shot a long way off. A boar that's been shot and not killed, or that you surprise close up, comes for you, and it hurts.
@@ -1341,8 +1370,8 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
-- The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156).
-- Next: animals in the city; live-streaming from the phone; street incidents.
+- The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); next, a causeway out to Palm Key over the water, then a car radio with stations.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

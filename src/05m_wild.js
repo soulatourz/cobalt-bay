@@ -12,6 +12,11 @@ const WILD_KINDS = {
   deer: { name: 'Mule deer', body: [0.2, 0.26, 0.62], legL: 0.84, neck: [0.07, 0.48], head: [0.09, 0.1, 0.2], ears: 0.13, tail: 0.12, col: '#8a6e52', head2: '#7a624a', leg: '#5a4a3a', walk: 1.2, run: 11, hp: 70, value: [140, 320], herd: [2, 5], sight: 55, kg: [45, 95] },
   boar: { name: 'Wild boar', body: [0.25, 0.3, 0.55], legL: 0.42, neck: [0.16, 0.12], head: [0.13, 0.14, 0.26], ears: 0.08, tail: 0.1, col: '#3e342c', head2: '#352c26', leg: '#2a2420', walk: 0.9, run: 8.5, hp: 120, value: [90, 200], herd: [1, 4], sight: 32, kg: [55, 120], tusks: true, charge: true },
   coyote: { name: 'Coyote', body: [0.13, 0.16, 0.4], legL: 0.46, neck: [0.07, 0.2], head: [0.08, 0.08, 0.17], ears: 0.09, tail: 0.32, col: '#9a8668', head2: '#a08c6e', leg: '#7a6a54', walk: 1.4, run: 12, hp: 40, value: [40, 80], herd: [1, 3], sight: 45, kg: [10, 18] },
+  // (V157: the city's animals, 05n_pets.js: dogs out on a lead, cats, squirrels in the park, rats at night)
+  dog: { name: 'Dog', body: [0.14, 0.18, 0.38], legL: 0.4, neck: [0.07, 0.16], head: [0.08, 0.085, 0.17], ears: 0.08, tail: 0.26, tailUp: 0.9, col: '#c8a060', head2: '#c8a060', leg: '#b89058', walk: 1.4, run: 6.5, hp: 60, value: [0, 0], herd: [1, 1], sight: 0, kg: [10, 35], city: true },
+  cat: { name: 'Cat', body: [0.075, 0.095, 0.2], legL: 0.19, neck: [0.04, 0.05], head: [0.055, 0.055, 0.065], ears: 0.045, tail: 0.27, tailUp: 1.4, col: '#c87a3a', head2: '#c87a3a', leg: '#b86e34', walk: 0.6, run: 6, hp: 20, value: [0, 0], herd: [1, 1], sight: 0, kg: [3, 6], city: true },
+  squirrel: { name: 'Squirrel', body: [0.04, 0.05, 0.085], legL: 0.06, neck: [0.025, 0.03], head: [0.028, 0.03, 0.04], ears: 0.022, tail: 0.17, tailUp: 2.1, col: '#8a6a50', head2: '#8a6a50', leg: '#7a5a42', walk: 1.2, run: 5, hp: 5, value: [0, 0], herd: [1, 1], sight: 0, kg: [0.4, 0.6], city: true, hop: true },
+  rat: { name: 'Rat', body: [0.035, 0.035, 0.09], legL: 0.035, neck: [0.02, 0.02], head: [0.025, 0.025, 0.045], ears: 0.015, tail: 0.17, col: '#4a4440', head2: '#4a4440', leg: '#6a5a58', walk: 1.0, run: 4.5, hp: 3, value: [0, 0], herd: [1, 1], sight: 0, kg: [0.2, 0.4], city: true },
   rabbit: { name: 'Jackrabbit', body: [0.07, 0.08, 0.17], legL: 0.13, neck: [0.04, 0.05], head: [0.05, 0.055, 0.08], ears: 0.14, tail: 0.04, col: '#9a8466', head2: '#a08a6a', leg: '#8a765a', walk: 0.8, run: 13, hp: 8, value: [10, 25], herd: [1, 1], sight: 18, kg: [2, 4], hop: true },
 };
 const WILD = { N: 20, R: 260, mix: [['deer', 0.45], ['boar', 0.22], ['coyote', 0.18], ['rabbit', 0.15]], licence: 120 };
@@ -44,7 +49,8 @@ const Wild = {
     })();
     const tusk = (() => { const parts = []; for (const s of [-1, 1]) { const g = new THREE.ConeGeometry(0.025, 0.12, 5); g.rotateX(-0.9); g.rotateZ(s * 0.5); g.translate(s * 0.07, -0.02, 0.18); parts.push(g); } return wMergeGeos(parts); })();
     const mat = (rough) => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: 0 });
-    const N = WILD.N + 8;
+    // (room for the city's animals too: V157, 05n_pets.js)
+    const N = WILD.N + 34;
     const mk = (g, n, rough = 0.88) => { if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); const m = new THREE.InstancedMesh(g, mat(rough), n); m.count = 0; m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.setColorAt(0, _col.setRGB(1, 1, 1)); scene.add(m); return m; };
     this.parts = { body: mk(body, N), neck: mk(neck, N), head: mk(head, N), ear: mk(ear, N * 2), tail: mk(tail, N), legU: mk(legU, N * 4), legL: mk(legL, N * 4), ant: mk(ant, N, 0.6), tusk: mk(tusk, N, 0.4) };
   },
@@ -153,12 +159,17 @@ const Wild = {
   draw() {
     const M = this.parts, cnt = { body: 0, neck: 0, head: 0, ear: 0, tail: 0, legU: 0, legL: 0, ant: 0, tusk: 0 };
     const put = (k, m, c) => { const i = cnt[k]++; if (i >= M[k].instanceMatrix.count) return; M[k].setMatrixAt(i, m); M[k].setColorAt(i, c); };
-    for (const a of this.list) {
-      const K = WILD_KINDS[a.kind], C = this.cols[a.kind], s = a.sz, run = a.speed > 4, gallop = clamp((a.speed - 3) / 4, 0, 1);
+    const all = typeof Pets !== 'undefined' && Pets.list.length ? this.list.concat(Pets.list) : this.list;
+    for (const a of all) {
+      if (a.hidden) continue;
+      const K = WILD_KINDS[a.kind], C = a.col || this.cols[a.kind], s = a.sz, run = a.speed > 4, gallop = clamp((a.speed - 3) / 4, 0, 1);
+      // (V157: sitting up on its haunches, or lying down, the tail wagging)
+      const sit = a.sit || 0, lie = a.lie || 0;
       const hop = K.hop && a.speed > 0.5 ? Math.abs(Math.sin(a.ph * Math.PI)) * 0.25 : 0;
       const bob = (run ? Math.abs(Math.sin(a.ph * TAU)) * 0.08 : Math.sin(a.ph * TAU * 2) * 0.012) * K.legL + hop;
-      const bh = K.legL * s * 0.97 + K.body[1] * s * 0.45 + bob * s;
-      _wE.set(a.pitch + (run ? -Math.sin(a.ph * TAU) * 0.06 * gallop : 0), a.h, a.roll, 'YXZ'); _wQ.setFromEuler(_wE);
+      // (sitting: up on its haunches, the body tipped up, its rear on the ground)
+      const bh = lerp((K.legL * s * 0.97 + K.body[1] * s * 0.45 + bob * s) * (1 - 0.5 * lie), K.body[2] * s * 0.62, sit) + (a.climb || 0);
+      _wE.set(a.pitch - 0.95 * sit - (a.climb ? 1.35 : 0) + (run ? -Math.sin(a.ph * TAU) * 0.06 * gallop : 0), a.h, a.roll, 'YXZ'); _wQ.setFromEuler(_wE);
       // (dead, it lies on its side on the ground)
       _wV.set(a.x, a.y + (a.dead ? K.body[0] * s * 0.9 : bh), a.z); _wS.set(1, 1, 1); _wB.compose(_wV, _wQ, _wS);
       _wM.makeScale(K.body[0] * s, K.body[1] * s, K.body[2] * s); _wT.multiplyMatrices(_wB, _wM); put('body', _wT, C.body);
@@ -174,14 +185,14 @@ const Wild = {
       if (a.kind === 'deer' && a.buck) { _wM.makeScale(s * 0.9, s * 0.9, s * 0.9); _wM.setPosition(0, K.head[1] * s * 0.8, K.head[2] * s * 0.15); _wT.multiplyMatrices(_wH, _wM); put('ant', _wT, C.ant); }
       if (K.tusks) { _wM.makeScale(s * 1.4, s * 1.4, s * 1.4); _wM.setPosition(0, 0, K.head[2] * s * 0.6); _wT.multiplyMatrices(_wH, _wM); put('tusk', _wT, C.tusk); }
       // the tail: a deer's flips up white as it runs
-      _wE.set(-0.5 - a.tailF * 1.6 + (a.kind === 'coyote' ? 0.6 : 0), 0, 0); _wQ.setFromEuler(_wE); _wV.set(0, K.body[1] * s * 0.3, -K.body[2] * s * 0.95); _wS.set(K.tail * s * 0.6, K.tail * s, K.tail * s * 0.6); _wM.compose(_wV, _wQ, _wS); _wT.multiplyMatrices(_wB, _wM); put('tail', _wT, C.tail);
+      _wE.set(-0.5 - a.tailF * 1.6 + (K.tailUp || 0) + (a.kind === 'coyote' ? 0.6 : 0), (a.wag || 0) * Math.sin(this.t * 15) * 0.7, 0, 'YXZ'); _wQ.setFromEuler(_wE); _wV.set(0, K.body[1] * s * 0.3, -K.body[2] * s * 0.95); _wS.set(K.tail * s * 0.6, K.tail * s, K.tail * s * 0.6); _wM.compose(_wV, _wQ, _wS); _wT.multiplyMatrices(_wB, _wM); put('tail', _wT, C.tail);
       // the legs: hips and shoulders under the body; each swings through its stride, the knee folding as it lifts
       const lu = K.legL * s * 0.5, ll = K.legL * s * 0.52, ox = K.body[0] * s * 0.55;
       const offs = run ? [0, 0.08, 0.5, 0.58] : [0, 0.5, 0.25, 0.75];
       const L4 = [[ox, K.body[2] * s * 0.62, offs[0]], [-ox, K.body[2] * s * 0.62, offs[1]], [ox, -K.body[2] * s * 0.62, offs[2]], [-ox, -K.body[2] * s * 0.62, offs[3]]];
       for (let k = 0; k < 4; k++) {
         const L = L4[k], ph = (a.ph + L[2]) * TAU, mv = a.dead ? 0 : Math.min(1, a.speed / 1.2);
-        const swing = Math.sin(ph) * (run ? 0.75 : 0.32) * mv + (a.dead ? (k < 2 ? 0.6 : -0.5) : 0);
+        const swing = Math.sin(ph) * (run ? 0.75 : 0.32) * mv + (a.dead ? (k < 2 ? 0.6 : -0.5) : 0) + (k < 2 ? 0.95 * sit + 1.3 * lie : -1.7 * sit - 1.3 * lie);
         const lift = Math.max(0, Math.cos(ph)) * (run ? 1.1 : 0.55) * mv;
         const front = k < 2;
         _wM.makeRotationX(swing); _wM.setPosition(L[0], -K.body[1] * s * 0.35, L[1]); _wN2.multiplyMatrices(_wB, _wM);

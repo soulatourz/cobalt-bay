@@ -120,6 +120,7 @@ const Feed = {
     add('phH', 'Flash');
     add('phDs', `${S.followers.toLocaleString()} followers · your posts ${S.posts.filter(p => p.mine).length}`);
     opt({ text: 'Take a photo (L)', fn: () => { D.closePhone(); Photo.open(); } }, 'Your camera: selfies, filters, then post it');
+    opt({ text: Live.on ? 'End the stream (Shift+L)' : 'Go live (Shift+L)', fn: () => { D.closePhone(); Live.toggle(); } }, Live.on ? `${Live.viewers.toLocaleString()} watching now` : 'Stream what you\'re doing: viewers, chat, dares, tips');
     opt({ text: 'Back', fn: () => D.phBack() });
     const now = this.now();
     for (const p of S.posts.slice(0, 14)) {
