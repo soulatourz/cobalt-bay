@@ -3110,3 +3110,5 @@ export { cabview } from './cabview.mjs';
 export { hitchview } from './hitchview.mjs';
 export { arcadeview } from './arcadeview.mjs';
 export { poolview } from './poolview.mjs';
+export { trapview } from './trapview.mjs';
+export { icecreamview } from './icecreamview.mjs';

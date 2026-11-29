@@ -6,6 +6,31 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V199: Frosty Pete's ice cream van (November 2026)
+- **The van**: on dry afternoons (11am to 7pm, no rain) Frosty Pete's works the streets round you. It is a pink and white van with a giant cone on the roof and the name down both sides, and its own little music-box tune tinkles ahead of it as it comes. It shows on your map while it's about.
+- **Its rounds**: it cruises slowly round the blocks near you, out of the busy commercial districts, and every so often pulls in and serves for a while.
+- **Waving it down**: on foot, get close as it goes by and it pulls in for you.
+- **At the hatch**: on its side, E gets you a rocket lolly ($2), a two-scoop cone ($3) or a sundae with sprinkles ($5). You eat it there and then, and it tops up your health.
+- When you leave the area, it goes off on its rounds. You can still steal it, tune and all.
+- Tested: the ice cream van test 4/4, plus the smoke test with no errors. It covered:
+  - the van coming round and showing on the map;
+  - waving it down;
+  - buying at the hatch;
+  - the van leaving when you do.
+
+### V198: speed traps (November 2026)
+- **Eight speed-trap cameras**: seven on the city's long straight avenues (four blocks or more with nothing turning them, spread across the city) and one out on the Palm Key Causeway. Each is a yellow camera box on an arm over the road from a roadside pole, with a white line across the road under it.
+- **Going through one**: in anything at all, the camera flashes and your speed comes up against its medals. Bronze is about 56 mph, silver 76, gold 96.
+- **Records and rewards**: your best on each camera is kept and shows on the map, coloured by medal. Each camera's first bronze, silver and gold pay ($600 in all for gold). Gold on every one is $2,500 and a post on your feed.
+- **No tickets**: these are the city's boy-racer league; nobody sends you a fine.
+- Tested: the speed-trap test 6/6, plus the smoke test with no errors. It covered:
+  - the eight cameras, on the road with their poles at the roadside;
+  - gold flat out, and paid;
+  - a slow pass;
+  - a faster second go for a new best and bronze;
+  - the causeway camera;
+  - gold on all of them.
+
 ### V197: pool at home (November 2026)
 - **The table in your lounge is real now**: sixteen balls racked on the felt, solids and stripes (the stripes with their white band). E at it and your partner racks them up for a game of eight-ball.
 - **Aiming and shooting**:
@@ -1698,7 +1723,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

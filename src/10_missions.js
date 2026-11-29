@@ -567,6 +567,8 @@ const Missions = {
     if (typeof GunClub !== 'undefined') b.push(...GunClub.blips());
     if (typeof Scooters !== 'undefined') b.push(...Scooters.blips());
     if (typeof Hitch !== 'undefined') b.push(...Hitch.blips());
+    if (typeof SpeedTraps !== 'undefined') b.push(...SpeedTraps.blips());
+    if (typeof IceCream !== 'undefined') b.push(...IceCream.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
