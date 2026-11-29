@@ -5,6 +5,8 @@
 // ============================================================
 function buildMotoModel(key) {
   if (CarModels[key]) return CarModels[key];
+  // (V178: a bicycle is built in 06i_bicycle.js)
+  if (VTYPES[key].pedal) return buildBikeModel(key);
   const T = VTYPES[key], police = !!T.police;
   const G = { p: new IdxGeo(), g: new IdxGeo(), d: new IdxGeo() }, lit = new GeoBuilder();
   const white = C(0xffffff), dark = C(0x18191b), black = C(0x0d0e0f), chrome = C(0xb8bcc2), grey = C(0x5a5e64), seatC = C(0x141414);
@@ -112,6 +114,7 @@ const Moto = {
     const riding = (v.driver || v.isPlayer) && !v.dead;
     const want = riding ? clamp(v.ays / GRAV * (v.speed > 1.5 ? 1 : v.speed / 1.5), -0.78, 0.78) : (v.dead ? 1.45 : 0.14);
     v.lean = damp(v.lean || 0, want, riding ? 7 : 3, dt);
+    if (T.pedal) Bicycle.sync(v, dt);
     // the rider's helmet: yours here; someone else's when their body is posed on the seat (Peds.seat), so it sits
     // on this frame's head and not last frame's
     if (v.helmet && (v.dead || (!v.isPlayer && !v.drv))) v.helmet.visible = false;

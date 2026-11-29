@@ -894,6 +894,7 @@ const INTERIOR_FITS = {
     f.spots.push(pharm ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: 'Buy first aid ($30)', fn: () => buyHeal(30, 100, 'A first-aid kit. You patch yourself up.') }
       : snack ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: 'Buy a snack ($3)', fn: buyFood(3, 12, 'A soda and a bag of chips.') }
       : pawn ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: () => Loot.pawnText(), fn: () => Loot.pawnOpen() }
+      : name === 'BIKES' && typeof BikeShop !== 'undefined' ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: 'Bikes: buy one, or take yours out', fn: (sp, shop) => BikeShop.open(shop || (sp && sp.rec && sp.rec.shop)) }
       : name === 'HARDWARE' ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: () => CarTheft.has('slimjim') ? 'Browse' : `Buy a slim jim ($${THEFT.slimjim})`, fn: () => CarTheft.openTools('hardware') }
       : { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: 'Browse', fn: () => HUD.toast(['Nothing you need today.', 'You look around for a while.', 'The clerk nods at you.'][Math.floor(Math.random() * 3)]) });
   },

@@ -3089,3 +3089,4 @@ export { surrenderview } from './surrenderview.mjs';
 export { seaplaneview } from './seaplaneview.mjs';
 export { skywaysview } from './skywaysview.mjs';
 export { dragview } from './dragview.mjs';
+export { bikeview } from './bikeview.mjs';
