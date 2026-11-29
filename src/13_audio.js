@@ -498,6 +498,8 @@ const Audio = {
       // (V153: an airboat is loud: the aero engine, and the propeller's roar on top of it)
       if (T.airboat) lvl *= 1.45;
       if (T.prop) lvl *= 1.3;
+      // (V178: a bicycle has no engine)
+      if (T.pedal) lvl = 0;
       // out of gas: the engine's dead; nearly out, it coughs
       if (Fuel.dead(v)) lvl = 0; else if (Fuel.sput > 0) lvl *= 0.3;
       e.g.gain.setTargetAtTime(lvl, t, 0.04);

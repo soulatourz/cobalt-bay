@@ -113,6 +113,8 @@ class Vehicle {
     }
     // aircraft: rotors, retractable gear, flight state
     if (T.air) Aircraft.attach(this);
+    // (V178: a bicycle's cranks)
+    if (T.pedal) Bicycle.attach(this);
     // wheels: the model's own rim design on ordinary tyres (the tuning garages can change both)
     this.rimKind = m.rim; this.tireKind = 'std';
     this.wheelBase = Vehicles.tireSlotsK.std.alloc();
@@ -157,6 +159,7 @@ class Vehicle {
     const ups = this.isPlayer ? Save.d.ups : null;
     // (a badly beaten-up engine loses power: down to half as the car nears the end)
     this.tqMul = (ups ? [1, 1.08, 1.16, 1.25][ups.engine] : 1) * (boosting ? 1.45 : 1) * (this.health < 450 ? lerp(0.5, 1, this.health / 450) : 1) * (this.wear ? Wear.tq(this) : 1);
+    if (this.t.pedal) this.tqMul = Bicycle.power(this);
     this.brakeMul = ups ? [1, 1.1, 1.2, 1.32][ups.brakes] : 1;
     this.assist = this.isPlayer;
     this.fullLock = !this.isPlayer;

@@ -11,7 +11,7 @@ const FUEL = { kmPerGal: 1.86, idleGal: 0.0006, low: 0.22, crit: 0.07, galPerSec
 const Fuel = {
   sputT: 0, sput: 0, warnT: 0, npcT: 12, npcs: [], hoses: [], live: null,
   // (aircraft, boats and the army's armour keep their own tanks)
-  uses(v) { return !!v && !v.t.air && !v.t.boat && !v.t.mil && !v.turret && !v.dead; },
+  uses(v) { return !!v && !v.t.air && !v.t.boat && !v.t.mil && !v.t.pedal && !v.turret && !v.dead; },
   tankGal(v) { return v.t.moto ? 4.2 : v.t.bus ? 60 : clamp(v.t.L * 3.1, 11, 34); },
   // how far a gallon goes, against an ordinary car's
   eff(v) { return v.t.moto ? 3 : v.t.bus ? 0.4 : 1; },
