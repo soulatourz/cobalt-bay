@@ -278,6 +278,8 @@ const Highway = {
     }
     // the freeway (02w_bayloop.js)
     if (typeof BayLoop !== 'undefined' && BAYLOOP.on) BayLoop.layout();
+    // (V161: the causeway out to Palm Key: 02vc_causeway.js)
+    if (typeof Causeway !== 'undefined') Causeway.layout();
   },
 };
 // (for the tests: test/highway.mjs and test/freeway.mjs; kept off the shared window.__cb line so the merges stay simple)

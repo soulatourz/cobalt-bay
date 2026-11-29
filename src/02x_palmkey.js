@@ -14,6 +14,8 @@ const PK = {
   // the boardwalk west from the west beach, the cross walk at its end, the bungalows along it
   walk: null, cross: null, bungalows: [],
   lodge: null, loungers: [], hammocks: [], trees: [],
+  // (V161: the causeway's turning circle and parking, cut into the slope behind the east beach: 02vc_causeway.js)
+  pad: { x0: 556, x1: 592, z0: 2982, z1: 3018, y: 1.4 },
 };
 // the coast: how far out the sand meets the water, by direction (an irregular round)
 function pkCoast(th) { return PK.r0 + 26 * Math.sin(3 * th + 0.7) + 14 * Math.sin(5 * th + 2.1) + 7 * Math.sin(7 * th + 0.3); }
@@ -31,6 +33,12 @@ function palmKeyHeight(x, z) {
   if (!nearPalmKey(x, z)) return undefined;
   const dk = pkDeckAt(x, z);
   if (dk !== undefined) return dk;
+  // (V161: the causeway's pad, level, the ground easing into it over 14 m)
+  const pd = PK.pad, ex = Math.max(pd.x0 - x, x - pd.x1, 0), ez = Math.max(pd.z0 - z, z - pd.z1, 0);
+  if (ex < 14 && ez < 14) { const e = Math.hypot(ex, ez), h = pkNatural(x, z); return e >= 14 || h === undefined ? h : lerp(pd.y, h, smooth01(e / 14)); }
+  return pkNatural(x, z);
+}
+function pkNatural(x, z) {
   const dx = x - PK.x, dz = z - PK.z, d = Math.hypot(dx, dz), th = Math.atan2(dz, dx), dIn = pkCoast(th) - d;
   if (dIn >= 0) {
     if (dIn < 28) return WATER_Y + 2.0 * smooth01(dIn / 28);
@@ -65,7 +73,7 @@ function palmKeyHeight(x, z) {
   // loungers in pairs under umbrellas along the north and north-west beach
   for (let a = N - 0.75; a < N + 0.6; a += 0.075) { if (Math.abs(a - N) < 0.05) continue; const p = pkAt(a, 14), q = pkAt(a, 15); PK.loungers.push({ x: p.x, z: p.z, h: Math.atan2(q.x - p.x, q.z - p.z) + Math.PI, th: a }); }
   // hammocks between palms back from the east beach
-  for (const a of [-0.25, 0.05, 0.35]) { const p = pkAt(a, 30); PK.hammocks.push({ x: p.x, z: p.z, h: a + Math.PI / 2 }); }
+  for (const a of [-0.45, 0.35, 0.6]) { const p = pkAt(a, 30); PK.hammocks.push({ x: p.x, z: p.z, h: a + Math.PI / 2 }); }
   // the palms: thick along the beach's top, scattered over the hill (not on the lodge, the paths, the hammocks)
   const R = mulberry32(8812);
   for (let i = 0; i < 520; i++) {
@@ -74,6 +82,7 @@ function palmKeyHeight(x, z) {
     if (Math.abs(p.x - PK.lodge.x) < 14 && Math.abs(p.z - PK.lodge.z) < 11) continue;
     if (Math.abs(p.x - PK.jetty.x) < 5 && p.z < PK.lodge.z + 12) continue;
     if (PK.hammocks.some(h => Math.hypot(p.x - h.x, p.z - h.z) < 4)) continue;
+    if (p.x > PK.pad.x0 - 10 && Math.abs(p.z - (PK.pad.z0 + PK.pad.z1) / 2) < (PK.pad.z1 - PK.pad.z0) / 2 + 10) continue;
     if (PK.trees.some(t => Math.hypot(p.x - t.x, p.z - t.z) < 5)) continue;
     PK.trees.push({ x: p.x, z: p.z, kind: 1 });
   }

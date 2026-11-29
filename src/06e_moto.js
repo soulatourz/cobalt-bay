@@ -240,7 +240,8 @@ const Boat = {
     // keep to the bay: far out it turns you back
     // (V153: not in the Glades, out past the western hills, a long way but still yours to explore)
     const dd = Math.hypot(v.x - 520, v.z - 900);
-    if (dd > 1500 && !(typeof nearGlades === 'function' && nearGlades(v.x, v.z, 120))) { v.vx -= (v.x - 520) / dd * 4 * dt; v.vz -= (v.z - 900) / dd * 4 * dt; }
+    // (V161: further out to the south, along the causeway to Palm Key)
+    if (dd > (v.z > 1900 ? 2700 : 1500) && !(typeof nearGlades === 'function' && nearGlades(v.x, v.z, 120))) { v.vx -= (v.x - 520) / dd * 4 * dt; v.vz -= (v.z - 900) / dd * 4 * dt; }
     // (and the hills where they come down to the sea west of the beach: no driving up into them)
     if (v.x < -300 && v.z < 1520 && hillHeight(v.x, v.z) > WATER_Y - 0.4) { if (v.vz < 0) v.vz *= -0.3; v.z += 4 * dt; }
     // an airboat's bow running into a tree island's bank (or the camp's): it stops there

@@ -138,6 +138,9 @@ const HighwayArt = {
         for (const [a, b] of spansOutside(0, p.len, gaps)) strip(a, b, sd * 7.8, sd * 7.95, white);
         for (const [a, b] of gaps) for (let u = Math.max(0, a); u < Math.min(p.len, b); u += 6) strip(u, Math.min(u + 2, b, p.len), sd * 7.8, sd * 7.95, white);
       }
+    } else if (p.kind === 'causeway') {
+      // (V161: the causeway: a lane each way, a double yellow down the middle, white edge lines by the parapets)
+      for (const sd of [-1, 1]) { strip(0, p.len, sd * 0.08, sd * 0.2, yellow); strip(0, p.len, sd * CW.edge, sd * (CW.edge + 0.15), white); }
     } else if (p.kind === 'ramp') {
       const g = o.gaps || {};
       for (const sd of [-1, 1]) if (!(g[sd < 0 ? 'l' : 'r'] || []).length) strip(0, p.len, sd * (p.hw - 0.7), sd * (p.hw - 0.56), white);
@@ -176,7 +179,10 @@ const HighwayArt = {
       }
       // the lines (a whisker over the road)
       const ly = y + 0.015;
-      for (const sd of [-1, 1]) {
+      if (p.kind === 'causeway') for (const sd of [-1, 1]) {
+        ring(K.paint, p.r + sd * 0.08, p.r + sd * 0.2, ly, c.cYellow, c.rmP, [0, 1, 0]);
+        ring(K.paint, p.r + sd * CW.edge, p.r + sd * (CW.edge + 0.15), ly, c.cWhite, c.rmP, [0, 1, 0]);
+      } else for (const sd of [-1, 1]) {
         ring(K.paint, p.r + sd * 0.62, p.r + sd * 0.76, ly, c.cYellow, c.rmP, [0, 1, 0]);
         ring(K.paint, p.r + sd * 7.8, p.r + sd * 7.95, ly, c.cWhite, c.rmP, [0, 1, 0]);
         if (k % 4 === 0) ring(K.paint, p.r + sd * 4.23, p.r + sd * 4.37, ly, c.cWhite, c.rmP, [0, 1, 0]);

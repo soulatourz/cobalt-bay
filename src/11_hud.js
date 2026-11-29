@@ -3,7 +3,7 @@
 // ============================================================
 // (V66: out to the bigger city's east quay and its south coast, at a pixel a metre)
 // (V153: west and south far enough for the Glades)
-const MAP_X0 = Math.min(-440, GL.x0 - 40), MAP_Z0 = -300, MAP_W = Math.ceil(W + 280 - MAP_X0), MAP_H = Math.ceil(Math.max(H + 340, GL.z1 + 60) - MAP_Z0);
+const MAP_X0 = Math.min(-440, GL.x0 - 40), MAP_Z0 = -300, MAP_W = Math.ceil(W + 280 - MAP_X0), MAP_H = Math.ceil(Math.max(H + 340, GL.z1 + 60, PK.z + 260) - MAP_Z0);
 // faces for the people who talk to you (the portraits from the image shot list)
 const PORTRAITS = { Dee: 'P1', Juno: 'P2', Ivo: 'P3', Hollis: 'P4', Sal: 'P5', 'Desk sergeant': 'P6', Recruiter: 'P7', Armorer: 'P8', Medic: 'P9' };
 const _hv = new THREE.Vector3();
@@ -125,6 +125,7 @@ const HUD = {
     for (const r of City.ramps) { g.save(); g.translate(r.x, r.z); g.rotate(-r.h); g.fillRect(-3, -6, 6, 12); g.restore(); }
     // (V66: the Bay Loop, a pale band over its streets: 02w_bayloop.js)
     if (typeof BayLoop !== 'undefined') BayLoop.drawMap(g);
+    if (typeof Causeway !== 'undefined') Causeway.drawMap(g);
     if (typeof Metro !== 'undefined' && Metro.path.length) {
       g.strokeStyle = '#3f7fe8'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
       g.beginPath(); Metro.path.forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.stroke();
@@ -264,6 +265,12 @@ const HUD = {
       g.fillStyle = 'rgba(255,70,60,0.09)'; g.fill();
       g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,90,80,0.65)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
     }
+    // (V163) a bounty's search area: where they were last seen
+    { const A = typeof Bounty !== 'undefined' && Bounty.area(); if (A) {
+      g.beginPath(); g.arc(A.x - px, A.z - pz, A.r, 0, TAU);
+      g.fillStyle = 'rgba(255,181,71,0.08)'; g.fill();
+      g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,181,71,0.7)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
+    } }
     // police sight while wanted: a cone per car and officer, the helicopter's light as a circle
     if (Police.heatLevel > 0) {
       for (const e of Police.eyes) {
@@ -808,14 +815,18 @@ const HUD = {
     this.el.hint.textContent = text;
     this.hintT = 7; this.hintCur = [key, text];
   },
-  radio(name) {
+  radio(name, sub, secs = 2.6) {
     this.el.radio.hidden = false;
     this.el.radio.innerHTML = '';
     const sp = document.createElement('span'); sp.textContent = name;
     this.el.radio.append(document.createTextNode('Radio · '), sp);
+    // (V162: what's playing, or what the DJ's saying, under it)
+    if (sub) { const sm = document.createElement('small'); sm.textContent = sub; this.el.radio.append(sm); secs = Math.max(secs, 4); }
     clearTimeout(this.radioTO);
-    this.radioTO = setTimeout(() => { this.el.radio.hidden = true; }, 2600);
+    this.radioTO = setTimeout(() => { this.el.radio.hidden = true; }, secs * 1000);
   },
+  // the DJ, the ads, the news, the talk show's voices: on the plate while they're said
+  radioSay(text, secs) { const st = Save.d.settings.station; if (st > 0) this.radio(STATIONS[st], text, secs); },
   bankPulse() { const b = this.el && this.el.bank; if (!b) return; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); },
   // ---------- per-frame ----------
   update(dt) {
@@ -1201,7 +1212,7 @@ const HUD = {
       ['Map', [['Drag', 'Move around'], ['Pinch', 'Zoom'], ['Tap a place', 'Set a waypoint there (tap it again to clear)']]],
     ] : [
       ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look around'], ['Shift', 'Sprint (uses stamina)'], ['Space', 'Jump, or vault over something low'], ['Ctrl', 'Crouch'], ['Click', 'Punch, or fire a gun'], ['R', 'Reload (punch when unarmed)'], ['Right-click', 'Aim (snaps to the nearest target), or block'], ['Q', 'Take cover / leave cover (kick in a fist fight)'], ['Tab (hold)', 'Weapon wheel'], ['1–6 or mouse wheel', 'Switch weapons'], ['G', 'Throw a grenade'], ['F or E', 'Get in a car'], ['B', 'Ski mask on or off (once you have one)']]],
-      ['Driving', [['W / S', 'Gas, brake and reverse'], ['A / D', 'Steer'], ['Space', 'Handbrake'], ['Shift', 'Turbo (after the upgrade)'], ['Right-click + click', 'Shoot from the window (pistol or SMG)'], ['E', 'Horn'], ['H', 'Headlights: auto, high beam, off'], ['Z', 'Hydraulics, once a tuning garage fits them: tap to hop, hold with a direction to lift a corner'], ['C (hold)', 'Look behind'], ['R or Q', 'Change radio station'], ['F', 'Get out']]],
+      ['Driving', [['W / S', 'Gas, brake and reverse'], ['A / D', 'Steer'], ['Space', 'Handbrake'], ['Shift', 'Turbo (after the upgrade)'], ['Right-click + click', 'Shoot from the window (pistol or SMG)'], ['E', 'Horn'], ['H', 'Headlights: auto, high beam, off'], ['Z', 'Hydraulics, once a tuning garage fits them: tap to hop, hold with a direction to lift a corner'], ['C (hold)', 'Look behind'], ['R / Q', 'Next / previous radio station'], ['F', 'Get out']]],
       ['Swimming', [['W A S D', 'Swim (under water, the way you look)'], ['Shift', 'A fast crawl (uses stamina)'], ['Ctrl', 'Dive; hold it to go deeper'], ['Space', 'Come up, or climb out at a pool edge'], ['F', 'Climb into a boat']]],
       ['Anywhere', [['Caps Lock or X', 'Focus: slow time down (fills with headshots, near misses, drifts)'], ['Y', 'Talk to someone (walk up to them): chat them up, small talk, ask the way, swap numbers, be rude'], ['I', 'Your phone: call someone, ask them out, answer'], ['V', 'Camera: normal, far, close (and a hood view in a car)'], ['M', 'City map and waypoints'], ['T', 'Taxi fares (in a cab)'], ['Esc or P', 'Pause: settings, controls, replays, the log']]],
       ['Map', [['Drag or W A S D', 'Move around'], ['Mouse wheel or + −', 'Zoom'], ['Click', 'Set a waypoint (on a place, it snaps to it)'], ['Right-click or Delete', 'Clear the waypoint'], ['C', 'Back to where you are']]],

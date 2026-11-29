@@ -280,7 +280,8 @@ float hV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   ships() {
     const pb = new PBRBuilder(), R = mulberry32(77);
     // (off the shore. V66: the one that lay at (2300, SEA_Z + 900) would be on the new land: off the south coast now)
-    const at = [[1700, SEA_Z + 1300, 0.3], [2300, H + 650, 0.25], [900, SEA_Z + 2100, 0.35], [2900, SEA_Z + 1800, 0.2], [400, SEA_Z + 2900, 0.4], [3400, SEA_Z + 400, 0.3]];
+    // (V161: two moved off the Palm Key causeway's line)
+    const at = [[2000, SEA_Z + 1300, 0.3], [2300, H + 650, 0.25], [900, SEA_Z + 2250, 0.35], [2900, SEA_Z + 1800, 0.2], [400, SEA_Z + 2900, 0.4], [3400, SEA_Z + 400, 0.3]];
     for (const [x, z, rot] of at) {
       const L = 220 + R() * 90, Wd = 32 + R() * 8;
       const c = Math.cos(rot), s = Math.sin(rot);

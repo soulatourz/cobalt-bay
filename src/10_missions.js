@@ -546,6 +546,8 @@ const Missions = {
     if (obj) b.push({ x: obj.x, z: obj.z, glyph: '', color: '#ffb547', target: true, name: obj === Game.waypoint ? null : 'Objective', desc: m ? HUD.el.mObj.textContent : '' });
     if (m && m.target && !m.target.dead && !m.target.isPlayer && !m.hideTarget) b.push({ x: m.target.x, z: m.target.z, glyph: '', color: '#ff5a4f', target: true, car: true, name: 'Target' });
     b.push(...Events.blips());
+    if (typeof Bounty !== 'undefined') b.push(...Bounty.blips());
+    if (typeof Pelican !== 'undefined') b.push(...Pelican.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());

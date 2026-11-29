@@ -60,7 +60,8 @@ const Fishing = {
     const fx = Math.sin(P.h), fz = Math.cos(P.h);
     const at = (d) => { const x = P.x + fx * d, z = P.z + fz * d, ws = waterSurfaceAt(x, z); return ws > -50 ? { x, z, ws, dep: ws - groundHeight(x, z) } : null; };
     // (you're not in it: dry where you stand)
-    const here = waterSurfaceAt(P.x, P.z); if (here > -50 && here - groundHeight(P.x, P.z) > 0.05) return null;
+    // (V165: up on a deck over it, the causeway's rail, you can: the line drops to the water)
+    const here = waterSurfaceAt(P.x, P.z); if (here > -50 && here - groundHeight(P.x, P.z) > 0.05 && P.y < here + 1.5) return null;
     const a = at(3), b = at(9);
     if (!a || !b || b.dep < 0.7) return null;
     const kind = typeof nearGlades === 'function' && nearGlades(b.x, b.z) ? 'glades' : Math.hypot(b.x - POND.x, b.z - POND.z) < POND.r ? 'pond' : 'sea';

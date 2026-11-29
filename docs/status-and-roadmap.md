@@ -6,6 +6,46 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V166: booked (November 2026)
+- **Cuffed out in the city, you're booked**: no more walking out of Police HQ with a fine. You come round in a cell in the jail at the back of the station, sometimes with a cellmate who wants to know what you're in for. The cash you were carrying is still kept as evidence.
+- **Bail, time, or the slim jim**: at the cell door, post bail (what it costs goes with how wanted you were: $400 for one star up to $9,000 for six, out of your cash and the bank); or lie down on the bench and serve your time (two hours for one star, up to sixteen); or, if they missed the slim jim in your sock, work the cell's lock for a few seconds and slip out. Walk out like you belong there: they notice soon enough, and escaping custody is two stars.
+- On a story job it's the retry screen as before; going out with a police officer still gets you off with a word at the station.
+- Tested: the jail test 4/4 (booked at two stars into a cell with the cash kept; bail out of the bank and back outside; serving the time on the bench; the slim jim out of the cell, then two stars); no errors.
+
+### V165: Pelican Key (November 2026)
+- **An island halfway out along the causeway**: the bridge comes down onto Pelican Key and the road runs across it at ground level for 170 m before climbing back up over the water, the way the old roads through the Keys do. Sand all round, palms, grass on the level ground, a gravel lot by the road, old pilings off the west beach with pelicans standing on them. A green PELICAN KEY sign at the south end.
+- **The Salty Pelican**: an open-sided tiki bar and grill under a thatched roof, a barman and a few regulars at the counter from eleven in the morning till two at night: E for a fish sandwich and a cold one ($14, and it puts you back on your feet).
+- **Bait & Tackle** kiosk on the island (rods, and selling your catch), and **fishing off the causeway**: stand at the rail anywhere along the bridge and cast down to the sea.
+- The causeway's traffic drives across the island too; the map shows it; the place name reads Pelican Key.
+- Tested: the Pelican Key test 4/4 (the ground, the bridge down onto the island and back up, driving across, the bar, the bait kiosk, fishing off the rail) and the causeway test 6/6 again; smoke test clean; no errors.
+
+### V164: the stock market (November 2026)
+- **The Bayline Exchange, on your phone**: eight of the city's companies, MRLW Marlow Motors, HFSH Harbor Fresh, GLDT Gilded Tide Resorts, CRWN Coral Crown Hotels, PKAR Palm Key Air, GULF Gulfside Insurance, IRON Ironclad Locks and FLSH Flash (the app you post on), their prices moving every game hour; a chart of the last two days for each; buy 10, 100 or all you can afford, sell 10 or all; what you own and what you've made.
+- **You move the market**: rob stores and Harbor Fresh falls while Ironclad Locks climbs (and the insurer pays out); steal cars and the lock maker's up, the insurer down; a body count scares the tourists off the hotel; go viral and Flash goes up; a hurricane coming ashore knocks the insurer down 16%, the hotel and the airline with it, and the lock maker climbs as the city boards up.
+- **Reports and rumours**: each morning a company or two reports, and its price jumps 4 to 12% one way or the other; now and then the feed carries a rumour about tomorrow's, right about seven times in ten. The big moves are on the feed and on the radio's news.
+- Tested: the stock market test 5/5 (hourly moves; buying, and a robbery moving the grocer and the lock maker; a hurricane on the feed and the radio; a rumoured report; the phone app, its chart, selling); no errors.
+
+### V163: bounty hunting (November 2026)
+- **Second Chance Bail Bonds**, a booth on the sidewalk beside Police HQ: Rosa Quill has the people who skipped bail on her. E at the booth takes the next one: a name, what they're wanted for (from a jet ski stolen off Sandline beach to an armored van robbery), what they're wearing, where they were last seen (an area on the map), and what it pays: $700 to $4,600 alive, depending on the charge.
+- **Find them**: they're going about their day in the area. Get close and they know you're coming: some run, some fight, and the ones on the serious charges are armed. A gun held on them from close sometimes makes them give up; hurt badly, the fighters give up too.
+- **Bring them in**: bring them down (a tackle, a punch, the taser), cuff them (E); they come with you and get in the passenger seat when you get in a car. Drive them to the booth, or walk them there, and Rosa pays. If they die, a photo on your phone (E) gets you a third. Let a runner get away, or leave a cuffed one behind, and the job's gone.
+- Tested: the bounty test 7/7 (the booth and the job; the fugitive in the area; seeing you and running, brought down and cuffed; walking with you and into the car; paid at the booth; an armed one giving up; a photo for a third); no errors.
+
+### V162: the radio (November 2026)
+- **Six stations and a talk show**, each with its own sound and its own DJ: Bayline FM (synthwave, Nina Vale), Dock 9 Radio (lo-fi, Sol), Ritmo 104 (reggaeton, Carla Luz), The Heat 97.3 (trap, Marcus Dunn), Pulse 88 (house, Jules Okafor), and Tidewater Talk, a call-in show with Morgan Reyes and the city's callers (the causeway, gators, streamers, parking downtown, hurricane season). R for the next station, Q for the one before.
+- **Songs**: the music is made as it plays, and every song has its own key, tempo and changes, and its own made-up title and artist, on the radio plate when it starts and when you tune in.
+- **DJs, ads and the news**: every couple of songs the DJ comes in and the music dips under them: the station's name, the time, something about the city; or an ad (Marlow Motors, Gator Hole Camp, the Gilded Tide, Palm Key Air, Orbit Bowl, and things nobody needs: Sunburn Cola, Gulfside Insurance, SlumberSea mattresses); or the news, on the hour too. The news knows what's going on: a police chase (and which neighbourhood, and the colour and make of the car seen leaving), a hurricane coming in, rain, a streamer who keeps turning up where they shouldn't.
+- Spoken in the browser's voices, and shown on the radio plate as it's said (so it's there with the voices off); out of the car it stops.
+- Tested: the radio test 5/5 (the stations and songs on the plate; a new song and the DJ over the music; the news leading with a chase and where; each station playing, the talk show's host and callers; the station keys, and out of the car); no errors.
+
+### V161: the Palm Key Causeway (November 2026)
+- **Drive to Palm Key**: a two-lane bridge two kilometres out over the open sea. It leaves the coast road in Keel Yards (at the cross street between the Bay Loop's piers, a green PALM KEY CAUSEWAY sign at the turn), climbs a ramp over the quay and runs out on single columns six metres above the water: south for 800 m, round a long curve to the west, and along to the island's east beach, where an embankment brings it down onto a turning circle with parking cut into the slope behind the beach. A WELCOME TO PALM KEY sign at the end (COBALT BAY · CITY on its back).
+- **A lane each way**: a double yellow line down the middle, white edge lines, concrete parapets that keep you up on the deck (scrape along one in the curve and it steers you round), lamp posts every 64 m that come on with the city's lights.
+- **Its own traffic**: cars out to the island, round the turning circle and back, slowing for the turns at either end; back at the coast road they join the city's traffic.
+- **The sea under it is real water now**: south of the coast's quay it used to be the quay's floor under the waves; now it's deep water, so off the side you're swimming. Boats can follow the causeway all the way out to Palm Key.
+- The map shows the causeway and the island; the place name reads Palm Key Causeway out on the bridge. Two container ships at anchor moved off its line.
+- Tested: the causeway test 6/6 (the deck six metres over water all the way round; driving up the ramp from the coast road and out; the parapets in the curve; down onto the turning circle; its traffic up on the deck and moving; swimming beside it); the freeway and smoke tests clean; no errors.
+
 ### V160: fishing (November 2026)
 - **A rod and a line**: Bait & Tackle stands on the beach by the pier and at Gator Hole Camp sell a rod ($45). Walk to the water's edge (the pier's end, the beach, the camp's landing stage, the Glades' banks, the park pond) and E casts; the float rides the swell.
 - **The bite**: wait, and when the float goes under you have a moment to strike (E). Miss it and you wait for the next one.
@@ -1371,7 +1411,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); next, a causeway out to Palm Key over the water, then a car radio with stations.
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); next, dirt bikes on Coyote Ridge.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
