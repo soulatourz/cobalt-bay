@@ -572,6 +572,7 @@ const Missions = {
     if (typeof FightNight !== 'undefined') b.push(...FightNight.blips());
     if (typeof Hopp !== 'undefined') b.push(...Hopp.blips());
     if (typeof Repo !== 'undefined') b.push(...Repo.blips());
+    if (typeof Blimp !== 'undefined') b.push(...Blimp.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
