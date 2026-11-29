@@ -3124,3 +3124,4 @@ export { mudview } from './mudview.mjs';
 export { scratchview } from './scratchview.mjs';
 export { motelview } from './motelview.mjs';
 export { papview } from './papview.mjs';
+export { courseview } from './courseview.mjs';
