@@ -156,8 +156,10 @@ const ResortLife = {
         return s ? { text: 'Play the slots', fn: () => Casino.openGame('slots', s) } : { text: 'Play the slots (standing)', fn: () => Casino.openGame('slots') };
       }
     }
-    for (const [x, z] of RS.bj) if (d2(P.x, P.z, x, z + 0.6) < 2.1 * 2.1) {
+    for (const [i, [x, z]] of RS.bj.entries()) if (d2(P.x, P.z, x, z + 0.6) < 2.1 * 2.1) {
       const s = this.freeSeat('bj', P.x, P.z, 2.2);
+      // (V183: the fourth table deals Texas Hold'em)
+      if (i === 3 && typeof Poker !== 'undefined') return { text: s ? 'Play Texas Hold\'em' : 'Play Texas Hold\'em (the stools are taken)', fn: () => Casino.openGame('poker', s) };
       return { text: s ? 'Play blackjack' : 'Play blackjack (the stools are taken)', fn: () => Casino.openGame('blackjack', s) };
     }
     for (const [x, z] of RS.rl) if (Math.abs(P.x - x) < 1.9 && P.z > z + 0.5 && P.z < z + 2.0) return { text: 'Play roulette', fn: () => this.toTable(x - 0.2, z + 1.05, Math.PI, () => Casino.openGame('roulette')) };
