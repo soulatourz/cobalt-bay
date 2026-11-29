@@ -579,6 +579,7 @@ const Missions = {
     if (typeof Motels !== 'undefined') b.push(...Motels.blips());
     if (typeof Paps !== 'undefined') b.push(...Paps.blips());
     if (typeof Course !== 'undefined') b.push(...Course.blips());
+    if (typeof Oddities !== 'undefined') b.push(...Oddities.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
