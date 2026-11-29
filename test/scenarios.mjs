@@ -3101,3 +3101,4 @@ export { regattaview } from './regattaview.mjs';
 export { newsview } from './newsview.mjs';
 export { tennisview } from './tennisview.mjs';
 export { waterskiview } from './waterskiview.mjs';
+export { cougarview } from './cougarview.mjs';
