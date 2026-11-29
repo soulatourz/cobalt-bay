@@ -573,6 +573,7 @@ const Missions = {
     if (typeof Hopp !== 'undefined') b.push(...Hopp.blips());
     if (typeof Repo !== 'undefined') b.push(...Repo.blips());
     if (typeof RoadRage !== 'undefined') b.push(...RoadRage.blips());
+    if (typeof MudPit !== 'undefined') b.push(...MudPit.blips());
     if (typeof Quads !== 'undefined') b.push(...Quads.blips());
     if (typeof Blimp !== 'undefined') b.push(...Blimp.blips());
     b.push(...Dating.blips());

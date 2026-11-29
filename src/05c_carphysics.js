@@ -179,6 +179,8 @@ const SURF = { road: { mu: 1.0, roll: 0.012, bump: 0 }, grass: { mu: 0.72, roll:
 function surfaceAt(x, z) {
   if (typeof inBaseArea === 'function' && inBaseArea(x, z) && x < -64) return baseSurface(x, z);
   if (typeof onRoad === 'function' && onRoad(x, z)) return SURF.road;
+  // (V208: the Mud Pit)
+  if (typeof MudPit !== 'undefined' && MudPit.site && MudPit.at(x, z)) return SURF.mud;
   // (V167: Coyote Ridge's slopes are dirt and grass, not the beach's sand)
   if (x < -360 && z > 975 && z < 1480 && typeof nearRidge === 'function' && nearRidge(x, z) && ridgeGround(x, z) > WATER_Y + 1.2) return SURF.dirt;
   if (z > SEA_Z + HR + SW && x < JX0) return SURF.sand;
