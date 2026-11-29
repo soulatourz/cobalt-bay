@@ -6,6 +6,13 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V162: the radio (November 2026)
+- **Six stations and a talk show**, each with its own sound and its own DJ: Bayline FM (synthwave, Nina Vale), Dock 9 Radio (lo-fi, Sol), Ritmo 104 (reggaeton, Carla Luz), The Heat 97.3 (trap, Marcus Dunn), Pulse 88 (house, Jules Okafor), and Tidewater Talk, a call-in show with Morgan Reyes and the city's callers (the causeway, gators, streamers, parking downtown, hurricane season). R for the next station, Q for the one before.
+- **Songs**: the music is made as it plays, and every song has its own key, tempo and changes, and its own made-up title and artist, on the radio plate when it starts and when you tune in.
+- **DJs, ads and the news**: every couple of songs the DJ comes in and the music dips under them: the station's name, the time, something about the city; or an ad (Marlow Motors, Gator Hole Camp, the Gilded Tide, Palm Key Air, Orbit Bowl, and things nobody needs: Sunburn Cola, Gulfside Insurance, SlumberSea mattresses); or the news, on the hour too. The news knows what's going on: a police chase (and which neighbourhood, and the colour and make of the car seen leaving), a hurricane coming in, rain, a streamer who keeps turning up where they shouldn't.
+- Spoken in the browser's voices, and shown on the radio plate as it's said (so it's there with the voices off); out of the car it stops.
+- Tested: the radio test 5/5 (the stations and songs on the plate; a new song and the DJ over the music; the news leading with a chase and where; each station playing, the talk show's host and callers; the station keys, and out of the car); no errors.
+
 ### V161: the Palm Key Causeway (November 2026)
 - **Drive to Palm Key**: a two-lane bridge two kilometres out over the open sea. It leaves the coast road in Keel Yards (at the cross street between the Bay Loop's piers, a green PALM KEY CAUSEWAY sign at the turn), climbs a ramp over the quay and runs out on single columns six metres above the water: south for 800 m, round a long curve to the west, and along to the island's east beach, where an embankment brings it down onto a turning circle with parking cut into the slope behind the beach. A WELCOME TO PALM KEY sign at the end (COBALT BAY · CITY on its back).
 - **A lane each way**: a double yellow line down the middle, white edge lines, concrete parapets that keep you up on the deck (scrape along one in the curve and it steers you round), lamp posts every 64 m that come on with the city's lights.
@@ -1379,7 +1386,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); next, the car radio as GTA does it: more stations, DJs, ads and the news.
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); next, bounty hunting, then a stock market on the phone.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

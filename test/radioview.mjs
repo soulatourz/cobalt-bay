@@ -19,7 +19,7 @@ export async function radioview({ ev, shot, step }) {
   await ev(() => { const cb = window.__cb, R = cb.Audio.rad; R.songEnd = R.bar + 1; cb.Radio.songs = 1; window.__said = []; cb.Radio.heard = []; });
   await step(1);
   // (the radio runs on the audio clock, in real time: give it a few seconds)
-  for (let k = 0; k < 20; k++) { await new Promise(r => setTimeout(r, 500)); if (await ev(() => window.__cb.Radio.heard.length > 0)) break; }
+  for (let k = 0; k < 40; k++) { await step(0.5); if (await ev(() => window.__cb.Radio.heard.length > 0)) break; }
   const b = await ev(() => { const cb = window.__cb, R = cb.Audio.rad, el = document.getElementById('radio'); return { title: R.title, heard: cb.Radio.heard.slice(), said: window.__said.slice(), duck: cb.Radio.duck(), plate: el && !el.hidden ? el.textContent : null }; });
   ok('a new song, then the DJ over the music (it dips), the line on the plate', b.title && b.title !== a.title && b.heard.length >= 1 && b.duck < 1 && b.plate && b.plate.includes(b.heard[0].slice(0, 20)), b);
   // the news knows what's going on: a chase, and where
