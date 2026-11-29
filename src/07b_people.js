@@ -762,7 +762,7 @@ class Ped {
       if (Math.abs(rel) < 1.9) ly = clamp(rel, -1.15, 1.15); else { back = true; ly = clamp(wrapAngle(rel - Math.PI), -1.15, 1.15); }
     }
     a.legYaw = damp(a.legYaw, ly, 8, dt); a.back = back;
-    const canShoot = this.los && d < W.range && !P.rag && !this.crouched && this.stun <= 0 && !running;
+    const canShoot = this.los && d < W.range && !P.rag && !this.crouched && this.stun <= 0 && !running && !(typeof Shield !== 'undefined' && Shield.holdFire(this));
     this.aimW = damp(this.aimW, this.reloadT > 0 ? 0.4 : canShoot || (this.los && d < W.range + 20) ? 1 : 0.15, 9, dt);
     // reloading
     if (this.reloadT > 0) {
@@ -1313,12 +1313,12 @@ const Peds = {
     for (let i = 0; i < L.length; i++) L[i]._li = i;
     for (let i = 0; i < L.length; i++) {
       const a = L[i];
-      if (a.rag) continue;
+      if (a.rag || a.shield) continue;
       // (each pair once: only those binned near, and later in the list)
       const cells = Bins.pedsNear(a.x, a.z, 0.7, _sepCells);
       for (let ci = 0; ci < cells.length; ci++) for (const b of cells[ci]) {
         if (b._li <= i || b.removed || L[b._li] !== b) continue;
-        if (b.rag) continue;
+        if (b.rag || b.shield) continue;
         // (a barber close round the chair, and whoever's in it, keep their places)
         if (a.noSep && b.noSep) continue;
         const dx = b.x - a.x, dz = b.z - a.z, dd = dx * dx + dz * dz;
@@ -1587,6 +1587,8 @@ const Player = {
     // wading: the deeper the water, the slower the going
     const wd = this.wadeDepth || 0;
     if (wd > 0.3) top *= 1 - 0.55 * clamp((wd - 0.3) / 0.9, 0, 1);
+    // (V201: someone held in front of you: a walk)
+    if (typeof Shield !== 'undefined' && Shield.p) top = Math.min(top, SHIELD.top);
     let tvx = wx * top, tvz = wz * top;
     if (this.coverGo || this.cover) { const cv = this.coverMove(dt, wx, wz, wl, can); if (cv) { tvx = cv[0]; tvz = cv[1]; } }
     if (this.chute) {

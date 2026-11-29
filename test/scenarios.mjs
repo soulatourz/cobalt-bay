@@ -3113,3 +3113,5 @@ export { poolview } from './poolview.mjs';
 export { trapview } from './trapview.mjs';
 export { icecreamview } from './icecreamview.mjs';
 export { fightview } from './fightview.mjs';
+export { shieldview } from './shieldview.mjs';
+export { hoppview } from './hoppview.mjs';

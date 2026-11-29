@@ -570,6 +570,7 @@ const Missions = {
     if (typeof SpeedTraps !== 'undefined') b.push(...SpeedTraps.blips());
     if (typeof IceCream !== 'undefined') b.push(...IceCream.blips());
     if (typeof FightNight !== 'undefined') b.push(...FightNight.blips());
+    if (typeof Hopp !== 'undefined') b.push(...Hopp.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
