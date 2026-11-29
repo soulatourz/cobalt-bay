@@ -1153,6 +1153,7 @@ const HUD = {
       gun('marksman', 6500, 220, 'A scoped rifle for very long shots. Five rounds.', 9, 'Heavy Metal'),
       gun('rpg', 14000, 900, 'A rocket launcher: one rocket at a time, off your shoulder, and it goes off at whatever it hits. Comes with four rockets.', 9, 'Heavy Metal'),
       ...(typeof GunMods !== 'undefined' ? GunMods.items() : []),
+      ...(typeof Tags !== 'undefined' ? Tags.items() : []),
       ...[[40, 'Light vest', 160], [70, 'Standard vest', 260], [100, 'Heavy vest', 360]].map(([amt, name, price]) => ({ id: 'vest', amt, name: `${name} (${amt}%)`, desc: Player.armor >= amt ? 'You\'re already wearing at least this much' : 'Soaks up most of the damage from bullets until it\'s shot through', price, ok: Player.armor < amt })),
       (() => { const lock = st < 6; const full = Arsenal.ammo('grenade') >= WEAPONS.grenade.max; return { id: 'grenade', name: 'Grenades × 3', desc: lock ? 'Sal will have some after "Return Fire"' : full ? 'You can\'t carry any more' : 'Press G to throw. They go off a couple of seconds after landing.', lock, price: 450, ok: !lock && !full }; })(),
     ];
