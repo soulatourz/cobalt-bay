@@ -3107,3 +3107,6 @@ export { gunclubview } from './gunclubview.mjs';
 export { scooterview } from './scooterview.mjs';
 export { pickview } from './pickview.mjs';
 export { cabview } from './cabview.mjs';
+export { hitchview } from './hitchview.mjs';
+export { arcadeview } from './arcadeview.mjs';
+export { poolview } from './poolview.mjs';
