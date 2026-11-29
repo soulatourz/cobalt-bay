@@ -97,6 +97,7 @@ const Beach = {
       if (typeof WEDDING !== 'undefined' && Math.abs(x - WEDDING.x) < 9) continue;
       if (typeof SURFING !== 'undefined' && Math.abs(x - SURFING.shack.x) < 8) continue;
       if (typeof GOLF !== 'undefined' && x > GOLF.x - 10 && x < GOLF.x + GOLF.mats * GOLF.gap + 4) continue;
+      if (typeof QUADS !== 'undefined' && Math.abs(x - QUADS.beach.x) < 10) continue;
       const g = r(i, 2);
       this.spots.push({ kind: 'sun', x, z: lerp(BEACH_Z0 + 2.6, SHORE_Z - 3.8, r(i, 3)), n: g < 0.36 ? 1 : g < 0.84 ? 2 : 3, umb: r(i, 4) < 0.55, at: r(i, 5), seed: i, people: [] });
       if (r(i, 6) < 0.13 && !byDeck) this.spots.push({ kind: 'wade', x: x + r(i, 7) * 4, z: SHORE_Z + 4.5 + r(i, 8) * 6, n: r(i, 9) < 0.5 ? 2 : 1, at: r(i, 10), seed: i + 5000, people: [] });

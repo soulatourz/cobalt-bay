@@ -572,6 +572,8 @@ const Missions = {
     if (typeof FightNight !== 'undefined') b.push(...FightNight.blips());
     if (typeof Hopp !== 'undefined') b.push(...Hopp.blips());
     if (typeof Repo !== 'undefined') b.push(...Repo.blips());
+    if (typeof RoadRage !== 'undefined') b.push(...RoadRage.blips());
+    if (typeof Quads !== 'undefined') b.push(...Quads.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());

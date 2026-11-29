@@ -3116,3 +3116,6 @@ export { fightview } from './fightview.mjs';
 export { shieldview } from './shieldview.mjs';
 export { hoppview } from './hoppview.mjs';
 export { repoview } from './repoview.mjs';
+export { rageview } from './rageview.mjs';
+export { tdview } from './tdview.mjs';
+export { quadview } from './quadview.mjs';

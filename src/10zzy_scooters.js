@@ -88,13 +88,14 @@ const Scooters = {
     }
     // the meter
     const v = P0.vehicle;
-    if (v && v.rental && (!this.ride || this.ride.v !== v)) this.start(v);
+    // (only a Zipp: the other hires (dirt bikes, jet skis, airboats, the seaplane) run their own meters)
+    if (v && v.rental && v.t.scoot && (!this.ride || this.ride.v !== v)) this.start(v);
     if (this.ride) {
       if (P0.vehicle !== this.ride.v) this.stop();
       else { this.ride.t += dt; if ((this.ride.hud -= dt) <= 0) { this.ride.hud = 1; const m = Math.ceil(this.ride.t / 60); HUD.mission('Zipp', `${m} min · $${SCOOT.unlock + m * SCOOT.perMin} so far · step off to end the ride`); } }
     }
     // (left lying about far from anyone: back to the depot)
-    if ((this.sweepT = (this.sweepT || 0) - dt) <= 0) { this.sweepT = 10; for (const q of Vehicles.list) if (q.rental && !q.isPlayer && !q.dock && d2(q.x, q.z, P0.x, P0.z) > 350 * 350) q.remove(); }
+    if ((this.sweepT = (this.sweepT || 0) - dt) <= 0) { this.sweepT = 10; for (const q of Vehicles.list) if (q.rental && q.t.scoot && !q.isPlayer && !q.dock && d2(q.x, q.z, P0.x, P0.z) > 350 * 350) q.remove(); }
   },
   start(v) {
     if (!Money.pay(SCOOT.unlock)) { HUD.toast(`It's $${SCOOT.unlock} to unlock: you don't have it`); Game.exitVehicle(true); return; }
