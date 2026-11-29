@@ -314,7 +314,7 @@ const Shots = {
           if (t >= 0 && t < R.t) { R.t = t; R.kind = 'body'; R.who = who; R.part = H[4]; R.mul = H[3]; R.joint = H[1]; R.car = null; }
         }
       };
-      for (const p of Peds.list) if (p !== skip && !p.removed && p.slot >= 0) test(p.rig, p);
+      for (const p of Peds.list) if (p !== skip && !p.removed && p.slot >= 0 && !(p.shield && skip === Player)) test(p.rig, p);
       if (skip !== Player) test(Player.rig, Player);
       for (const v of Vehicles.list) {
         if (v.drv && v !== skipCar) test(v.drv.rig, { rider: v, seat: 'drv', rig: v.drv.rig });

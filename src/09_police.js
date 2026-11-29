@@ -503,8 +503,9 @@ const Police = {
       ai.searchT -= dt;
       tx = ai.search.x; tz = ai.search.z; dist = Math.hypot(tx - v.x, tz - v.z);
     } else if (!Player.vehicle && dist > 1) {
-      // a suspect on foot gets approached, not run over: aim for a spot short of them
-      const back = Math.min(dist, 9); tx = tgt.x - (tgt.x - v.x) / dist * back; tz = tgt.z - (tgt.z - v.z) / dist * back;
+      // a suspect on foot gets approached, not run over: aim for a spot short of them (V201: well short, with a
+      // hostage in front of them)
+      const back = Math.min(dist, typeof Shield !== 'undefined' && Shield.p ? 16 : 9); tx = tgt.x - (tgt.x - v.x) / dist * back; tz = tgt.z - (tgt.z - v.z) / dist * back;
     }
     ai.repath -= dt;
     // direct line?
@@ -552,7 +553,13 @@ const Police = {
     if (!ai.los && ai.path && ai.turnType) target = Math.min(target, Math.sqrt(11 * 11 + 2 * 7 * Math.max(0, ai.turnDist - 6)));
     let hb = false;
     if (searching) { /* cruising, looking */ }
-    else if (!npc && !Player.vehicle) { target = Math.min(target, Math.max(0, (dist - 11) * 0.9)); if (dist < 14 && v.speed > 3) hb = true; }
+    else if (!npc && !Player.vehicle) {
+      // (V201: a speed it can stop from before it gets to them, on grass or sand too; with a hostage in front of
+      // them, well back)
+      const stop = typeof Shield !== 'undefined' && Shield.p ? 18 : 11;
+      target = Math.min(target, Math.max(0, (dist - stop) * 0.9), Math.sqrt(9 * Math.max(0, dist - stop)));
+      if (dist < stop + 3 && v.speed > 3) hb = true;
+    }
     else {
       // close in and match speed rather than shoving the suspect down the road; stop to box them in
       const pv = (npc || Player.vehicle).speed;

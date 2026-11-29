@@ -6,6 +6,39 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V202: Hopp, the rideshare app (November 2026)
+- **Going online**: in any car with a seat beside you, open the phone (I) and pick "Hopp: drive". Requests come in on their own, each with a name, their rating, how far they are and what the ride pays. Press T to take one before it goes to another driver.
+- **The pickup**: they're waiting on the pavement, on your map with your GPS set. Pull up beside them and they walk round to the passenger door and get in. Then it's across town to their stop. There's no meter and no clock, but they notice how you drive.
+- **Your stars**: a crash, slamming on the brakes, going flat out or getting air all cost you stars, and they say so. A smooth ride (and a quick one) gets five stars and a tip.
+- **When it goes wrong**: if the police come after you, they want out: one star and nothing paid. Your rating is the average of your last twenty rides. Let it drop under 4.2 and Hopp takes you off the app till tomorrow.
+- **Fares**: $6 plus about $1.15 a hundred metres. Late at night, in the rush hours and in the rain they're busier and pay more.
+- Tested: the Hopp test 6/6, plus the smoke test with no errors. It covered:
+  - going online from the phone;
+  - a request, and taking it;
+  - the pickup and boarding;
+  - a smooth five-star drop-off with a tip;
+  - a ride with two crashes ending at three stars;
+  - the police bail, and being taken off the app.
+
+### V201: a human shield (November 2026)
+- **Taking a hostage**: with a gun out, walk up close to someone and press H. You get an arm round their neck and the gun beside their head, and they're in front of you with their hands up. It needs a free hand, so you switch to your pistol or SMG if you have one. It's always called in: two stars.
+- **The standoff**:
+  - The police hold their fire while you've got them. Officers draw on you, keep their distance and shout at you to let them go.
+  - Patrol cars stop well back. (Cars chasing anyone on foot now come in at a speed they can stop from, even on grass or sand, so they don't plough into you.)
+  - You walk, not run. You can still shoot over their shoulder, and your own shots don't hit them.
+  - Gang members don't care who's in the way, and the person you're holding takes whatever they fire.
+- **How it ends**:
+  - Press H again and you shove them away; they run.
+  - They break free with an elbow if you hold them too long (sooner if you crouch), or if you get hit, knocked down, put your gun away or get in a car.
+  - Once you let go, the police are free to shoot again.
+- Tested: the human shield test 6/6 (three runs in a row), the surrender, heat and wanted tests, plus the smoke test with no errors. The shield test covered:
+  - grabbing someone and the two stars;
+  - walking with them in front;
+  - two officers drawing and holding fire while telling you to let them go;
+  - your shots going past them;
+  - letting go;
+  - breaking free.
+
 ### V200: fight night (November 2026)
 - **Where and when**: every night from 10 till 4, bare-knuckle fights in an Ironworks truck yard. A ring is sprayed on the asphalt with a crowd round it. Two old cars are nosed in with their headlights on it, there's a fire going in an oil drum, and the bookie stands by his crate. It's on your map at night.
 - **The card**: six fighters, each tougher than the last. They run from Pauly "Pockets" Sands (soft hands, all talk) up to Bishop, the champion, who covers up and counters. Each fighter has their own toughness, hand speed, guard and punching power.
@@ -1739,7 +1772,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
