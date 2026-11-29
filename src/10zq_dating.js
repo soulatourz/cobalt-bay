@@ -356,6 +356,8 @@ const Dating = {
     if (code === 'KeyY') {
       // (V62: riding with your driver: let me out here)
       if (Staff.ride) { Staff.letOut(); return true; }
+      // (V194: in a cab: let me out here)
+      if (typeof Cabs !== 'undefined' && Cabs.ride) { Cabs.letOut(); return true; }
       const p = this.near();
       if (p) { this.startTalk(p); return true; }
       // (V60: Sal, who buys jewellery)
@@ -841,6 +843,8 @@ const Dating = {
       JobPlan.phoneRow(this, P, opt);
       // (V62: people you hire)
       Staff.phoneRow(this, P, opt);
+      // (V194: a cab)
+      Cabs.phoneRow(this, P, opt);
       // (businesses you own, or could)
       Biz.phoneRow(this, P, opt);
       // (V164: the stock market)

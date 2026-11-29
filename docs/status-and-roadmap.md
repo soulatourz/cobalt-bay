@@ -6,6 +6,32 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V194: taking a cab (November 2026)
+- **Cobalt Cabs** is in your phone: call one and a yellow cab pulls up at the curb near you, its light on the roof. It shows on the map, and the driver has a name.
+- **Riding in the back**: E at its back door and pick where to: the waypoint on your map, home, or the places you go, each with the fare shown. You ride in the back through the traffic, watching the city go by, with the meter on the screen. E skips ahead and you pay the whole fare; Y gets you let out where you are and you pay what's on the meter.
+- **Fares**: $4, then $1.25 a hundred metres. If you're short, the driver lets it go with a look. Then the cab pulls away into the traffic for its next fare.
+- **Rules**: not with the police after you. Rides and spending are kept.
+- Tested: the cab test 7/7, plus the smoke test with no errors. It covered:
+  - calling one from the phone, and it waiting at the curb;
+  - E at the back door for the destinations;
+  - riding through the traffic with the meter running;
+  - skipping ahead for the whole fare;
+  - the cab leaving for its next fare;
+  - being let out early for what was on the meter;
+  - no cab with the police after you.
+
+### V193: pickpocketing (November 2026)
+- **Lifting wallets**: come up close behind someone in the street, at their back and not running, and E lifts their wallet with a quick hand into the pocket. Crouched, they're less likely to feel it. It doesn't work from in front of them.
+- **When it works**, which is most of the time, it's a few dollars to a good deal more, depending on how well off they look. Now and then they feel for it a few seconds later, shout that their wallet's gone, and someone calls it in.
+- **When you fumble it**, they turn round on you. Most yell and run off (or stand there on the phone), and it's called in; the tough ones swing at you.
+- **One try each**: you only get one go at anyone; they keep a hand on their pocket after that. Your lifts, takings and the times you were caught are kept.
+- Tested: the pickpocket test 5/5, plus the smoke test with no errors. It covered:
+  - the prompt from behind and not from in front;
+  - a clean lift for cash, quietly, and not twice;
+  - a fumble, with the person reacting and the police called;
+  - a tough one fighting;
+  - a late notice called in a few seconds after.
+
 ### V192: Zipp e-scooters (November 2026)
 - **E-scooters for hire**: Zipp docks stand on street corners round the city, in Downtown, Sandline, Mirador Park, the docks, the Old Quarter and Eastgate. Each has a low rail, a post with the green panel, and three lime-green scooters. They're on the map near you.
 - **Renting one**: F on a scooter and it unlocks for $1, then it's a dollar a minute until you step off. The meter shows while you ride. When you step off, the ride is charged and the scooter stays where you left it. A docked scooter that's taken is replaced after a while, and ones left lying far from anyone go back to the depot. It's not yours, but it's not a crime either: no theft, and no fuel. No money on you and it won't unlock.
@@ -1624,7 +1650,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
