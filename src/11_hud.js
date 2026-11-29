@@ -273,6 +273,12 @@ const HUD = {
       g.fillStyle = 'rgba(255,181,71,0.08)'; g.fill();
       g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,181,71,0.7)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
     } }
+    // (V204) a repo's search area: the driveway's somewhere in here
+    { const A = typeof Repo !== 'undefined' && Repo.area(); if (A) {
+      g.beginPath(); g.arc(A.x - px, A.z - pz, A.r, 0, TAU);
+      g.fillStyle = 'rgba(255,181,71,0.08)'; g.fill();
+      g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,181,71,0.7)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
+    } }
     // police sight while wanted: a cone per car and officer, the helicopter's light as a circle
     if (Police.heatLevel > 0) {
       for (const e of Police.eyes) {
