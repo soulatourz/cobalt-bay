@@ -67,6 +67,9 @@ Object.assign(VTYPES, {
   // your own helicopter, on the pad at the house: the same light twin in gloss black with a champagne stripe, a
   // touch quicker without the police kit (the paint colour stays white: the scheme is in the model's colours)
   privheli: Object.assign({}, AIR_DUMMY, { name: 'Executive Helicopter', style: 'air', air: 'heli', L: 11.6, Wd: 2.0, mass: 2250, colors: ['#ffffff'], exec: true, rotorR: 5.4, vmax: 72, climb: 10.5, sink: 9, yawRate: 1.5, maxPitch: 0.32, maxRoll: 0.5 }),
+  // V175: a single-engine floatplane: takes off from and lands on the water (anywhere deep enough), no wheels: on land
+  // it just scrapes. Slow, forgiving, no guns
+  seaplane: Object.assign({}, AIR_DUMMY, { name: 'Bayhopper Floatplane', style: 'air', air: 'jet', L: 10.4, Wd: 2.0, mass: 1700, colors: ['#f2efe6'], civ: true, floats: true, prop: true, vmax: 64, vmil: 52, thrust: 3.7, stall: 23, rotate: 27, turnRate: 0.75, authV: 42, redline: 2800, cyl: 6 }),
 });
 // the city's ambulances and fire engines (Emergency, in 10l_emergency.js, sends them out): a high-roofed van in
 // white with a red band, and a red engine with a ladder on top. ems: which service (their own lights and lettering)

@@ -319,6 +319,47 @@ function buildAircraftModel(key) {
     M.nozzle = [0, 1.58, -7.8];
     M.seat = [0, 1.62, 3.15]; M.door = 2.6; M.roofY = 2.78;
     M.boxes = [[-1.18, 1.18, 1.04, 2.3, -7.7, 7.7], [-0.6, 0.6, 2.08, 2.78, 2.0, 4.95]];
+  } else if (key === 'seaplane') {
+    // V175: the floatplane: a high-wing single with a big-windowed cabin, a dark cowling and a teal spinner, the
+    // wing on struts, a swept teal fin, and two long floats on their struts and spreader bars (floats' bottoms at 0)
+    const teal = C(0x1aa8a0), cowl = C(0x2a3238);
+    const S = [
+      { z: 3.15, w: 0.44, y0: 1.72, y1: 2.58, e: 2.0 }, { z: 2.4, w: 0.62, y0: 1.5, y1: 2.82, e: 2.2 }, { z: 1.7, w: 0.74, y0: 1.38, y1: 3.0, e: 2.6, wt: 0.85 },
+      { z: 0.6, w: 0.78, y0: 1.36, y1: 3.04, e: 2.8, wt: 0.88 }, { z: -0.8, w: 0.74, y0: 1.4, y1: 2.98, e: 2.8, wt: 0.88 }, { z: -2.0, w: 0.54, y0: 1.7, y1: 2.8, e: 2.5 },
+      { z: -4.6, w: 0.26, y0: 2.12, y1: 2.58, e: 2.2 }, { z: -6.5, w: 0.09, y0: 2.32, y1: 2.5, e: 2 },
+    ];
+    const part = (z, x, y) => z > 2.45 ? 'd' : (z > -1.15 && z < 2.1 && y > 2.32 && y < 2.98 && !(z > 0.42 && z < 0.62)) ? 'g' : 'p';
+    rings = airLoft(G, S, 22, part, null, [true, true]);
+    // the spinner and the exhaust stub
+    G.d.addGeo(new THREE.ConeGeometry(0.2, 0.42, 12).rotateX(Math.PI / 2), teal, M4(0, 2.15, 3.36));
+    airTube(G.d, 0.36, 1.66, 2.3, 2.6, 0.05, 0.05, black, 6);
+    for (const sd of [1, -1]) {
+      // the high wing (a touch of taper), teal tips; the struts from the cabin's floor out to it
+      airFoil(G.p, [sd * 0.4, 3.08, 1.78, 0.18], [sd * 6.3, 3.14, 1.62, 0.42], 0.17, 0.1, white);
+      airBox(G.d, sd * 5.85 - 0.45, sd * 5.85 + 0.45, 3.06, 3.2, 0.4, 1.64, teal);
+      strut(G.d, sd * 0.7, 1.55, 0.95, sd * 2.75, 3.04, 0.95, 0.045, cowl);
+      strut(G.d, sd * 0.7, 1.55, 0.35, sd * 2.75, 3.04, 0.6, 0.04, cowl);
+      // the tailplane
+      airFoil(G.p, [sd * 0.12, 2.42, -5.25, -6.35], [sd * 2.05, 2.42, -5.65, -6.3], 0.09, 0.05, white);
+      // the floats: long, a pointed bow, tapering to the stern; a teal line along each; struts and spreaders
+      airTube(G.p, sd * 1.2, 0.32, -2.9, 2.3, 0.3, 0.3, white, 14);
+      airTube(G.p, sd * 1.2, 0.34, 2.3, 3.25, 0.3, 0.07, white, 14);
+      airTube(G.p, sd * 1.2, 0.36, -4.0, -2.9, 0.08, 0.3, white, 14);
+      airBox(G.d, sd * 1.2 - 0.31, sd * 1.2 + 0.31, 0.37, 0.43, -2.8, 2.4, teal);
+      for (const z of [1.45, -0.7]) strut(G.d, sd * 1.2, 0.56, z, sd * 0.55, 1.48, z, 0.045, cowl);
+    }
+    for (const z of [1.45, -0.7]) strut(G.d, -1.2, 0.6, z, 1.2, 0.6, z, 0.03, cowl);
+    // the fin, swept, teal
+    airFoil(G.d, [0, 2.46, -4.7, -6.5], [0, 3.95, -5.85, -6.6], 0.12, 0.06, teal, true);
+    // a stripe the length of the cabin, the door's outline
+    for (const sd of [1, -1]) {
+      const w = loftAt(rings, 0.6).w + 0.006;
+      airBox(G.d, sd * w - 0.005, sd * w + 0.005, 1.78, 1.86, -1.9, 2.3, teal);
+    }
+    light('navR', 6.3, 3.12, 1.0, 0.05, C(0xff2a20)); light('navG', -6.3, 3.12, 1.0, 0.05, C(0x30ff60)); light('beacon', 0, 4.0, -6.2, 0.05, C(0xff3020)); light('navW', 0, 2.45, -6.6, 0.05, C(0xffffff));
+    M.rotors.push({ p: [0, 2.15, 3.44], r: 1.0, n: 2, chord: 0.17, dir: 1, axis: 'z' });
+    M.seat = [0.36, 1.78, 0.95]; M.door = 0.9; M.roofY = 3.14;
+    M.boxes = [[-0.78, 0.78, 1.36, 3.04, -6.5, 3.4], [-6.3, 6.3, 3.0, 3.2, 0.18, 1.78], [-1.5, 1.5, 0.0, 0.66, -4.0, 3.25]];
   } else {
     // the police helicopter: a light twin with a big glass nose, skids, a searchlight and camera ball;
     // white with a dark blue lower half
@@ -443,6 +484,8 @@ function rotorGroup(R) {
   g.add(disc);
   // tail rotors turn on their side
   if (R.axis === 'x') g.rotation.z = Math.PI / 2;
+  // (a propeller turns face-on, about the nose)
+  else if (R.axis === 'z') g.rotation.x = Math.PI / 2;
   return { g, spin, disc };
 }
 
@@ -454,6 +497,8 @@ const Aircraft = {
     const m = v.model;
     v.spool = 0; v.pitchA = 0; v.rollA = 0; v.rollX = 0; v.vy = 0; v.climb = 0; v.thr = 0; v.gearDown = true; v.yawRate = 0;
     v.fp = 0; v.airSpeed = 0; v.hD = v.h; v.pD = 0; v.floorT = 0; v.floorY = groundHeight(v.x, v.z); v.rotorA = Math.random() * TAU; v.strikeT = 0;
+    // (V175: a floatplane put down on the water floats on it)
+    if (v.t.floats) { const ws = Boat.water(v.x, v.z), bed = Boat.floor(v.x, v.z); if (ws > -50 && ws - bed > 0.3) { v.onWater = true; v.onGround = true; v.floorY = ws - 0.22; v.y = v.floorY; } }
     v.rotors = [];
     for (const R of m.rotors || []) {
       const r = rotorGroup(R); r.g.position.set(R.p[0], R.p[1], R.p[2]); v.body.add(r.g);
@@ -488,7 +533,17 @@ const Aircraft = {
   step(v, T, dt) {
     // where the ground is: refreshed a few times a second (and every step close to it)
     v.floorT -= dt;
-    if (v.floorT <= 0 || v.y - v.floorY < 3) { v.floorT = 0.08; v.floorY = this.floor(v.x, v.z, v.y + 0.3); }
+    if (v.floorT <= 0 || v.y - v.floorY < 3) {
+      v.floorT = 0.08; v.floorY = this.floor(v.x, v.z, v.y + 0.3);
+      // (V175: a floatplane rides on the water wherever there's a foot of it under the floats)
+      // (Boat's water and bottom: in the port and the marina the game's floor is the quay's, but it's deep water;
+      // a pontoon or a jetty under the floats is what she sits on)
+      if (T.floats) {
+        const ws = Boat.water(v.x, v.z), bed = Boat.floor(v.x, v.z), g = groundHeight(v.x, v.z), top = v.floorY > g + 0.05 ? v.floorY : -1e9;
+        v.onWater = ws > -50 && ws - bed > 0.3 && top < ws;
+        if (v.onWater) v.floorY = ws - 0.22;
+      }
+    }
     const sp0 = Math.hypot(v.vx, v.vz, v.vy);
     if (T.air === 'jet') this.jet(v, T, dt); else this.heli(v, T, dt);
     this.collide(v, T, sp0);
@@ -582,23 +637,27 @@ const Aircraft = {
       }
     }
   },
+  // (V175: the floats' drag on the water: a hump as they climb onto the step, less once they're planing; throttle
+  // off and they settle back in and plough, which is what stops her after a landing)
+  floatDrag(sp, thr) { return 0.5 + 1.4 * Math.exp(-(((sp - 11) / 7) ** 2)) + sp * 0.02 + (thr < 0.2 && sp > 3 ? 1.2 : 0); },
   // ---------- the jet ----------
   jet(v, T, dt) {
     const pilot = (v.driver || v.ai) && !v.dead;
     v.spool = clamp(v.spool + (pilot ? dt / 3 : -dt / 6), 0, 1);
     if (pilot && !v.ai) v.thr = clamp(v.thr + v.throttle * dt * 0.55, 0, 1);
     else if (!pilot) v.thr = Math.max(0, v.thr - dt * 0.4);
-    const ab = pilot && v.boost && v.thr > 0.85;
+    const ab = pilot && v.boost && v.thr > 0.85 && !T.prop;
     v.ab = ab;
     const thrust = v.spool * (v.thr * T.thrust + (ab ? T.thrust * 0.6 : 0));
     const drag = T.thrust * 1.6 / (T.vmax * T.vmax);
     let sp = v.airSpeed;
     const air = !v.onGround;
-    const brake = v.handbrake && !air ? 9 : 0, rolling = air ? 0 : 0.35;
+    // (on the water the floats drag, more the faster they go; on land they just scrape)
+    const brake = v.handbrake && !air ? (T.floats ? 1.5 : 9) : 0, rolling = air ? 0 : T.floats ? (v.onWater ? this.floatDrag(Math.abs(sp), v.thr) : 5) : 0.35;
     sp += (thrust - drag * sp * sp * (v.handbrake && air ? 3 : 1) - GRAV * Math.sin(v.fp) * (air ? 1 : 0) - brake - rolling * Math.sign(sp)) * dt;
     if (!air) sp = Math.max(0, sp);
     sp = Math.max(-2, sp);
-    const auth = clamp(Math.abs(sp) / 95, 0.12, 1) * T.turnRate;
+    const auth = clamp(Math.abs(sp) / (T.authV || 95), 0.12, 1) * T.turnRate;
     if (air && !v.dead) {
       const eH = wrapAngle(v.hD - v.h), eP = clamp(v.pD, -1.35, 1.35) - v.fp;
       const yr = clamp(eH * 2.4, -auth, auth), pr = clamp(eP * 2.4, -auth, auth);
@@ -616,7 +675,8 @@ const Aircraft = {
     } else {
       // rolling: the nose wheel steers toward where you look (gently once it is going fast); past rotation
       // speed, look up and it lifts off
-      const eH = wrapAngle(v.hD - v.h), rate = sp < 25 ? 0.75 : 0.1;
+      // (V175: the floatplane's water rudder: A and D steer it too)
+      const eH = T.floats && Math.abs(v.steer) > 0.1 ? -v.steer * 0.9 : wrapAngle(v.hD - v.h), rate = sp < 25 ? 0.75 : T.floats ? 0.2 : 0.1;
       const yr = clamp(eH * 1.6, -rate, rate); v.h = wrapAngle(v.h + yr * dt); v.w = yr;
       if (sp > T.rotate && v.pD > 0.03) v.fp = Math.min(v.pD, 0.2, v.fp + 0.22 * dt); else v.fp = 0;
       v.rollA = damp(v.rollA, 0, 6, dt); v.rollX = 0;
@@ -632,20 +692,42 @@ const Aircraft = {
     const f = v.floorY;
     if (v.y <= f) {
       if (air) {
-        const vs = Math.max(0, -v.vy);
-        if (v.dead || !v.gearDown || vs > 7 || v.fp < -0.22 || Math.abs(v.rollA + v.rollX % TAU) > 0.6 || sp > 125) {
+        const vs = Math.max(0, -v.vy), roll = Math.abs(v.rollA + v.rollX % TAU);
+        // (a floatplane: on the water it wants it gentle and level, and not too fast; on land, the floats take a
+        // slow belly landing and not much more)
+        const bad = T.floats ? (vs > 6 || (sp > 15 && (v.fp < -0.3 || roll > 0.7)) || sp > (v.onWater ? 60 : 30)) : (!v.gearDown || vs > 7 || v.fp < -0.22 || roll > 0.6 || sp > 125);
+        v.touchVS = vs; v.touchT = Game.time; v.touchWater = !!v.onWater;
+        if (v.dead || bad) {
           v.y = f;
           if (!v.dead) v.explode();
           if (!v.wreckLanded) { v.wreckLanded = true; Game.blast(v.x, f + 1, v.z, 12, 1.2, v.isPlayer ? Player : null, v); }
           v.airSpeed *= 0.2; v.fp = 0;
+        } else if (T.floats) {
+          v.fp = 0; v.vy = 0;
+          if (v.onWater) { FX.splash(v.x, f + 0.2, v.z, 1.2 + vs * 0.4); Audio.splash(v.x, v.z, 0.6 + vs * 0.2); }
+          else { FX.sparks(v.x, f + 0.3, v.z, 10); Audio.hit(0.6, v.x, v.z); v.damage(sp * 10, null); }
         } else { v.fp = 0; v.vy = 0; FX.tire(v.x, f, v.z); Audio.hit(0.35, v.x, v.z); }
       }
       v.y = f; v.onGround = true; if (v.fp < 0) v.fp = 0;
     } else if (v.y > f + 0.08) v.onGround = false;
     // keep inside the map: past the edge it turns for home
-    const cx = 520, cz = 520, dd = Math.hypot(v.x - cx, v.z - cz);
-    if (dd > 2300 && air) { v.hD = Math.atan2(cx - v.x, cz - v.z); if (v.isPlayer && (!v.edgeT || Game.time - v.edgeT > 6)) { v.edgeT = Game.time; HUD.toast('Leaving the area: turning back'); } v.forceH = true; }
+    // (V175: a box round all of it, the islands and the open sea to the south included)
+    const cx = 700, cz = 1500, out = v.x < -1500 || v.x > 3000 || v.z < -900 || v.z > 3900;
+    if (out && air) { v.hD = Math.atan2(cx - v.x, cz - v.z); if (v.isPlayer && (!v.edgeT || Game.time - v.edgeT > 6)) { v.edgeT = Game.time; HUD.toast('Leaving the area: turning back'); } v.forceH = true; }
     else v.forceH = false;
+    // V175: the floatplane: its engine note (the engine sound reads rpm and gas) and spray off the floats on the water
+    if (T.prop) {
+      v.rpm = v.spool * (700 + v.thr * 2000); v.gas = v.thr; v.gear = 1;
+      if (v.onWater && !air && Math.abs(sp) > 3 && FX.smokeSys) {
+        const ws = v.floorY + 0.22, k = Math.min(1, Math.abs(sp) / 24), bx = -Math.sin(v.h), bz = -Math.cos(v.h);
+        const n = Math.random() < dt * 40 ? 1 + (k * 3 | 0) : 0;
+        for (let i = 0; i < n; i++) for (const sd of [1, -1]) {
+          const [sx, sz] = v.local(sd * rand(1.0, 1.45), rand(-2.2, 1.5) * (1 - k * 0.5)), up = rand(0.8, 2.4) * (0.3 + k), back = rand(1, 3) * k;
+          FX.smokeSys.emit(sx, ws + 0.08, sz, bx * back + sd * rand(0.3, 1.2) * Math.cos(v.h), up, bz * back - sd * rand(0.3, 1.2) * Math.sin(v.h), rand(0.35, 0.7), 0.07, 0.28, 0.95, 0.97, 1, 0.5, 1, 9);
+        }
+        if (Math.random() < 3 * dt) { const [fx2, fz2] = v.local(rand(-1.3, 1.3), -4 - rand(0, 3)); FX.smokeSys.emit(fx2, ws + 0.03, fz2, 0, 0.05, 0, rand(1.2, 2), 0.3, 0.9, 0.96, 0.98, 1, 0.35, 1, 0); }
+      }
+    }
     // afterburner flame and the heat shimmer of the exhaust
     if (v.ab && v.model.nozzle && Math.random() < 0.6) { const n = v.model.nozzle; const [x, z] = v.local(n[0], n[2] - 0.8); FX.fire(x, v.y + n[1], z, 0.6); }
   },
@@ -690,7 +772,7 @@ const Aircraft = {
     }
     g.updateMatrixWorld();
     // rotors: up to speed over a few seconds; the blur disc fades in as the blades smear
-    const rpm = v.spool * (T.air === 'heli' ? 28 : 0);
+    const rpm = v.spool * (T.air === 'heli' ? 28 : T.prop ? 26 + 30 * v.thr : 0);
     v.rotorA = (v.rotorA + rpm * dt) % (TAU * 1000);
     for (const ro of v.rotors) {
       const k = ro.R.axis ? 4.6 : 1;
@@ -729,7 +811,7 @@ const Aircraft = {
     const alt = S.aim && !v.wasAlt;
     v.wasAlt = S.aim;
     if (T.rockets && alt && v.wpn2T <= 0 && v.spool > 0.8) { v.wpn2T = 0.45; this.rockets(v, true); }
-    if (T.air === 'jet') {
+    if (T.air === 'jet' && !T.civ) {
       if (S.fire && v.wpnT <= 0 && v.spool > 0.8) { v.wpnT = 0.055; this.cannon(v, true); }
       if (alt && v.wpn2T <= 0 && v.spool > 0.8) { v.wpn2T = 1.1; this.missile(v, true); }
     }

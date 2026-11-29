@@ -3086,3 +3086,6 @@ export { yachtview } from './yachtview.mjs';
 export { driftview } from './driftview.mjs';
 export { sealifeview } from './sealifeview.mjs';
 export { surrenderview } from './surrenderview.mjs';
+export { seaplaneview } from './seaplaneview.mjs';
+export { skywaysview } from './skywaysview.mjs';
+export { dragview } from './dragview.mjs';

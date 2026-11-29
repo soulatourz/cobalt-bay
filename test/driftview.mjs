@@ -8,7 +8,7 @@ export async function driftview({ ev, shot, step }) {
   // a slide: sideways at speed, held; then straight: banked
   const slide = async (secs, ang) => {
     const n = Math.round(secs / 0.1);
-    for (let k = 0; k < n; k++) { await ev((a) => { const cb = window.__cb, v = cb.Player.vehicle, M = cb.DRIFT.meet, h = v.h, sp = 20, d = h + a; v.x = M.x - 20; v.z = M.z; v.vx = Math.sin(d) * sp; v.vz = Math.cos(d) * sp; }, ang); await step(0.1); }
+    for (let k = 0; k < n; k++) { const gone = await ev(() => { const cb = window.__cb; return cb.Player.vehicle ? null : { state: cb.Player.state, over: cb.Game.over, hp: cb.Player.health, wanted: cb.Police.level, toasts: window.__toasts.slice(-5) }; }); if (gone) { console.log('NO CAR', JSON.stringify(gone)); return; } await ev((a) => { const cb = window.__cb, v = cb.Player.vehicle, M = cb.DRIFT.meet, h = v.h, sp = 20, d = h + a; v.x = M.x - 20; v.z = M.z; v.vx = Math.sin(d) * sp; v.vz = Math.cos(d) * sp; }, ang); await step(0.1); }
   };
   await slide(3, 0.6);
   const mid = await ev(() => { const D = window.__cb.Drift; return { on: D.on, mult: D.mult, shown: D.el.style.display, txt: D.el.textContent }; });
@@ -25,7 +25,7 @@ export async function driftview({ ev, shot, step }) {
   const c = await ev(() => ({ best: window.__cb.Drift.S().best, crashed: window.__toasts.some(t => /Crashed: the chain/.test(t)) }));
   ok('hit something mid-chain and it\'s gone', c.crashed && c.best === before, c);
   // the meet at night: the crowd on the quay; a big chain in front of them wins the pot
-  const crowd = await ev(() => { const cb = window.__cb; if (!cb.Player.vehicle) { const M = cb.DRIFT.meet, v = cb.Vehicles.spawn('sports', M.x - 20, M.z, Math.PI / 2, {}); cb.Game.enterVehicle(v); } return cb.Drift.crowd.length; });
+  const crowd = await ev(() => { const cb = window.__cb, old = cb.Player.vehicle; if (old) { cb.Game.exitVehicle(true); old.remove(); } const M = cb.DRIFT.meet, v = cb.Vehicles.spawn('sports', M.x - 20, M.z, Math.PI / 2, {}); cb.Game.enterVehicle(v); return cb.Drift.crowd.length; });
   await step(0.5);
   await slide(20, 0.6);
   for (let k = 0; k < 15; k++) { await ev(() => { const cb = window.__cb, v = cb.Player.vehicle, M = cb.DRIFT.meet; v.x = M.x - 20; v.z = M.z; v.vx = Math.sin(v.h) * 12; v.vz = Math.cos(v.h) * 12; }); await step(0.1); }
