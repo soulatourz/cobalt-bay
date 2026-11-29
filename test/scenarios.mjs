@@ -3097,3 +3097,4 @@ export { gunmodview } from './gunmodview.mjs';
 export { pokerview } from './pokerview.mjs';
 export { danceview } from './danceview.mjs';
 export { cyclistview } from './cyclistview.mjs';
+export { regattaview } from './regattaview.mjs';

@@ -561,6 +561,7 @@ const Missions = {
     if (typeof Drags !== 'undefined') b.push(...Drags.blips());
     if (typeof Turf !== 'undefined') b.push(...Turf.blips());
     if (typeof Dive !== 'undefined') b.push(...Dive.blips());
+    if (typeof Regatta !== 'undefined') b.push(...Regatta.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
