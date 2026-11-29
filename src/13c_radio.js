@@ -136,6 +136,7 @@ const Radio = {
         const car = pv && pv.t && pv.t.name && !pv.t.boat ? ` A ${pv.color ? colorWord(pv.color) + ' ' : ''}${pv.t.name} was seen leaving the scene.` : '';
         return { urgent: true, text: `Police are chasing a suspect through ${where}.${car} Drivers should expect delays.` };
       }
+      if (typeof Bikers !== 'undefined') { const bp = Bikers.active(); if (bp) return { urgent: false, text: `The Rust Saints motorcycle club were seen riding through ${bp.where}. Give them room, and don't touch the bikes.` }; }
       if (typeof Stocks !== 'undefined' && Stocks.lastNews && Game.time - Stocks.newsT < 240) return { urgent: false, text: `On the Bayline Exchange: ${Stocks.lastNews}.` };
       if (Weather.rain > 0.35) return { urgent: false, text: 'Rain over Cobalt Bay tonight. The streets are slick: drive like you want to get home.' };
       if (typeof Live !== 'undefined' && Save.d.feed && Save.d.feed.followers > 50) return { urgent: false, text: `A local streamer with ${Save.d.feed.followers.toLocaleString()} followers keeps showing up in places they shouldn't. Police would like a word.` };

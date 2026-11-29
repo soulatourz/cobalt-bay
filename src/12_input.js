@@ -184,7 +184,7 @@ const Input = {
     this.wheel = 0;
     s.weaponSlot = -1;
     for (let i = 0; i < 7; i++) if (this.pressed.has('Digit' + (i + 1))) s.weaponSlot = i;
-    s.horn = (!onFoot && k.has('KeyE')) || !!T.held.tAct || (!!pb[2] && !pb[4]);
+    s.horn = (!onFoot && k.has('KeyE') && !(typeof Fishing !== 'undefined' && Fishing.holdE())) || !!T.held.tAct || (!!pb[2] && !pb[4]);
     s.enterPressed = this.pressed.has('KeyF') || (onFoot && this.pressed.has('KeyE')) || T.tapped.has('tEnter') || pp(3);
     if (pp(9)) Game.pause();
     if (pp(8)) Game.state === 'map' ? Game.closeMap() : Game.openMap();

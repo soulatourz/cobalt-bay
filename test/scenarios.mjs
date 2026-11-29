@@ -3078,3 +3078,7 @@ export { bountyview } from './bountyview.mjs';
 export { stockview } from './stockview.mjs';
 export { pelicanview } from './pelicanview.mjs';
 export { jailview } from './jailview.mjs';
+export { dirtview } from './dirtview.mjs';
+export { deepview } from './deepview.mjs';
+export { bikerview } from './bikerview.mjs';
+export { smuggleview } from './smuggleview.mjs';

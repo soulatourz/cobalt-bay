@@ -86,6 +86,10 @@ VTYPES.bus = { name: 'City Bus', style: 'bus', L: 11.8, Wd: 2.55, mass: 12500, d
 const MOTO_BASE = { L: 2.45, Wd: 0.95, drive: 'R', fw: 0.48, hcg: 0.62, redline: 8500, gears: [2.6, 1.9, 1.5, 1.25, 1.07, 0.92], final: 5.0, wr: 0.33, mu: 1.12, Bf: 9, Br: 9.5, rearGrip: 1.04, brake: 1.05, drag: 0.3, df: 0, steerMax: 0.42, cyl: 2, tireW: 0.17, ohF: 0.42, ohR: 0.42, moto: true };
 VTYPES.pmoto = Object.assign({}, MOTO_BASE, { name: 'Police Motorcycle', style: 'moto', mass: 420, tq: 150, colors: ['#f3f3ef'], police: true, rimCols: [0x2a2d33] });
 VTYPES.moto = Object.assign({}, MOTO_BASE, { name: 'Strada', style: 'moto', mass: 300, tq: 118, Wd: 0.8, colors: ['#c0392b', '#141416', '#2f5dff', '#e8a33a', '#f2efe6', '#2a8a5a'] });
+// (V169) the Rust Saints' choppers: long raked forks, high bars, low and heavy, a big slow twin
+VTYPES.chopper = Object.assign({}, MOTO_BASE, { name: 'Ironhorse 1200', style: 'moto', chopper: true, L: 2.7, Wd: 0.92, ohF: 0.3, ohR: 0.4, mass: 340, tq: 150, redline: 6000, gears: [2.4, 1.7, 1.3, 1.05, 0.88], final: 4.4, steerMax: 0.34, hcg: 0.56, colors: ['#141416', '#5a1a14', '#2a2c30', '#3a2a1a', '#6a5a48'] });
+// (V167) a dirt bike: light, tall, short-geared, knobblies that grip on grass, dirt and sand (06_vehicles.js: offroad)
+VTYPES.dirtbike = Object.assign({}, MOTO_BASE, { name: 'Ridgeback 250', style: 'moto', dirt: true, offroad: true, L: 2.15, ohF: 0.27, ohR: 0.27, Wd: 0.78, mass: 150, tq: 62, wr: 0.36, redline: 11000, gears: [3.1, 2.3, 1.8, 1.45, 1.22], final: 5.8, mu: 1.08, steerMax: 0.52, hcg: 0.7, colors: ['#e8701c', '#2f6fd8', '#e8d21c', '#1c9a4a', '#d81c2a'] });
 // boats: the harbor patrol's boat and a speedboat, moored off the beach (see Boat in 06e_moto)
 const BOAT_BASE = { tq: 900, redline: 5000, gears: [1], final: 1, wr: 0.3, mu: 1, Bf: 6, Br: 6, rearGrip: 1, brake: 1, drag: 1, df: 0, steerMax: 0.4, drive: 'R', fw: 0.5, hcg: 0.8, cyl: 8, boat: true };
 VTYPES.pboat = Object.assign({}, BOAT_BASE, { name: 'Harbor Patrol Boat', style: 'boat', L: 9.4, Wd: 2.9, mass: 5200, thrust: 6.2, dragQ: 0.017, turn: 0.75, vmax: 19, colors: ['#f3f3ef'], police: true, policeBoat: true });
@@ -164,6 +168,8 @@ const SURF = { road: { mu: 1.0, roll: 0.012, bump: 0 }, grass: { mu: 0.72, roll:
 function surfaceAt(x, z) {
   if (typeof inBaseArea === 'function' && inBaseArea(x, z) && x < -64) return baseSurface(x, z);
   if (typeof onRoad === 'function' && onRoad(x, z)) return SURF.road;
+  // (V167: Coyote Ridge's slopes are dirt and grass, not the beach's sand)
+  if (x < -360 && z > 975 && z < 1480 && typeof nearRidge === 'function' && nearRidge(x, z) && ridgeGround(x, z) > WATER_Y + 1.2) return SURF.dirt;
   if (z > SEA_Z + HR + SW && x < JX0) return SURF.sand;
   if (x < -HR - SW || z < -HR - SW) return SURF.grass;
   if (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1) return SURF.grass;

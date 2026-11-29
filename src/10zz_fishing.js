@@ -11,6 +11,8 @@ const FISH_KINDS = {
   sea: [['Red snapper', 1, 6, 8, 3], ['Spanish mackerel', 0.8, 3, 6, 3], ['Grouper', 3, 18, 9, 2], ['Barracuda', 2, 12, 6, 2], ['Bonefish', 1, 5, 10, 2], ['Tarpon', 12, 45, 5, 0.6]],
   glades: [['Largemouth bass', 0.8, 5, 9, 3], ['Channel catfish', 1, 10, 5, 3], ['Spotted gar', 1.5, 8, 4, 2], ['Snook', 2, 10, 12, 2], ['Peacock bass', 1, 4, 11, 1]],
   pond: [['Bluegill', 0.2, 0.8, 12, 3], ['Carp', 1, 8, 3, 2]],
+  // (V168: out in the deep water, from your boat)
+  deep: [['Mahi-mahi', 3, 18, 9, 3], ['King mackerel', 4, 20, 7, 3], ['Yellowfin tuna', 8, 60, 10, 2], ['Sailfish', 20, 50, 8, 0.8], ['Bull shark', 40, 180, 3, 0.6], ['Blue marlin', 60, 300, 6, 0.25]],
 };
 const FISHING = { rod: 45, stands: [{ key: 'pier', x: 817.5, z: 994.5, name: 'Bait & Tackle' }, { key: 'camp', x: -399.5, z: 1620.5, name: 'Bait fridge' }] };
 const Fishing = {
@@ -67,6 +69,19 @@ const Fishing = {
     const kind = typeof nearGlades === 'function' && nearGlades(b.x, b.z) ? 'glades' : Math.hypot(b.x - POND.x, b.z - POND.z) < POND.r ? 'pond' : 'sea';
     return { x: b.x, z: b.z, ws: b.ws, kind };
   },
+  // (V168: from a boat, stopped: over the side, the right-hand side, ten metres out)
+  boatOK() { const v = Player.vehicle; return !!(v && v.t.boat && !v.t.airboat && !v.t.jetski && !v.dead && v.speed < 1.5 && this.S().rod); },
+  boatWater() {
+    const v = Player.vehicle; if (!v) return null;
+    const rx = Math.cos(v.h), rz = -Math.sin(v.h), x = v.x + rx * 10, z = v.z + rz * 10, ws = Boat.water(x, z);
+    if (ws < -50 || ws - Boat.floor(x, z) < 0.7) return null;
+    const kind = typeof sharkWater === 'function' && sharkWater(x, z) ? 'deep' : typeof nearGlades === 'function' && nearGlades(x, z) ? 'glades' : 'sea';
+    return { x, z, ws, kind };
+  },
+  boatPrompt(key) { if (this.st || !this.boatOK()) return null; const W = this.boatWater(); return W ? `${key('E')} Cast a line over the side${W.kind === 'deep' ? ' · deep water: big fish' : ''}` : null; },
+  // (E is the horn in a boat: not while it's for the rod)
+  holdE() { return !!(this.st && this.st.boat) || (this.boatOK() && !!this.boatWater()); },
+  boatCheck() { if (Input.pressed.has('KeyE') && this.boatOK()) { const W = this.boatWater(); if (W) this.cast(W, true); } },
   stand() { for (const S of FISHING.stands) if (!Player.vehicle && d2(Player.x, Player.z, S.x, S.z) < 2.4 * 2.4) return S; return null; },
   value() { return this.S().cooler.reduce((s, f) => s + f.v, 0); },
   prompt(key) {
@@ -94,11 +109,11 @@ const Fishing = {
     this.cast(W);
     return true;
   },
-  cast(W) {
-    const P = Player;
-    W.D0 = Math.hypot(W.x - P.x, W.z - P.z);
-    this.st = { ph: 'cast', t: 0, W, fx: W.x, fz: W.z, D: W.D0, tension: 0, bite: rand(6, 22) * this.biteK(W), fish: null, pull: 0.4, pullT: 0 };
-    P.anim.over = POSES.fishHold; P.anim.overW = 1; P.keepOver = true;
+  cast(W, boat) {
+    const P = Player, o = boat ? P.vehicle : P;
+    W.D0 = Math.hypot(W.x - o.x, W.z - o.z);
+    this.st = { ph: 'cast', t: 0, W, fx: W.x, fz: W.z, D: W.D0, tension: 0, bite: rand(6, 22) * this.biteK(W), fish: null, pull: 0.4, pullT: 0, boat: !!boat };
+    if (!boat) { P.anim.over = POSES.fishHold; P.anim.overW = 1; P.keepOver = true; }
     Audio.whoosh ? Audio.whoosh(P.x, P.z) : Audio.click && Audio.click(0.5, 0.6);
   },
   // (dawn and dusk bite best; the Glades are full of fish)
@@ -118,20 +133,25 @@ const Fishing = {
   },
   update(dt) {
     const s = this.st, P = Player;
-    if (!s) return;
+    if (!s) { this.boatCheck(); return; }
     s.t += dt;
-    // walking off, getting in something, getting hit: the rod's away
-    const I = Input.state;
-    if (P.vehicle || P.state !== 'foot' || P.rag || Math.abs(I.moveX) > 0.2 || Math.abs(I.moveY) > 0.2) { this.stop(s.ph === 'reel' ? 'It got away' : null); return; }
-    P.anim.over = POSES.fishHold; P.anim.overW = 1;
-    const fx = Math.sin(P.h), fz = Math.cos(P.h), rx = Math.cos(P.h), rz = -Math.sin(P.h);
-    // the rod in your hands, its tip out over the water
-    const hx = P.x + fx * 0.32 + rx * 0.08, hz = P.z + fz * 0.32 + rz * 0.08, hy = P.y + 1.05;
-    this.rodM.visible = true; this.rodM.position.set(hx, hy, hz); this.rodM.rotation.set(s.ph === 'reel' ? 0.75 + Math.sin(s.t * 9) * 0.06 * s.pull : 0.95, P.h, 0, 'YXZ');
+    // walking off, getting in something, getting hit: the rod's away (in a boat: getting under way)
+    const I = Input.state, bv = s.boat ? P.vehicle : null;
+    if (s.boat ? (!bv || bv.dead || !bv.t.boat || bv.speed > 3) : (P.vehicle || P.state !== 'foot' || P.rag || Math.abs(I.moveX) > 0.2 || Math.abs(I.moveY) > 0.2)) { this.stop(s.ph === 'reel' ? 'It got away' : null); return; }
+    // the rod in your hands, its tip out over the water (in a boat: over the side)
+    let hx, hz, hy, rh;
+    if (bv) { const rx = Math.cos(bv.h), rz = -Math.sin(bv.h); hx = bv.x + rx * 0.9; hz = bv.z + rz * 0.9; hy = bv.y + 1.4; rh = bv.h + Math.PI / 2; }
+    else {
+      P.anim.over = POSES.fishHold; P.anim.overW = 1;
+      const fx = Math.sin(P.h), fz = Math.cos(P.h), rx = Math.cos(P.h), rz = -Math.sin(P.h);
+      hx = P.x + fx * 0.32 + rx * 0.08; hz = P.z + fz * 0.32 + rz * 0.08; hy = P.y + 1.05; rh = P.h;
+    }
+    const ox = bv ? hx : P.x, oz = bv ? hz : P.z;
+    this.rodM.visible = true; this.rodM.position.set(hx, hy, hz); this.rodM.rotation.set(s.ph === 'reel' ? 0.75 + Math.sin(s.t * 9) * 0.06 * s.pull : 0.95, rh, 0, 'YXZ');
     const tip = new THREE.Vector3(0, 2.6, 0).applyEuler(this.rodM.rotation).add(this.rodM.position);
     // the float: out where it landed (drawn in as you reel), riding the swell; under when something bites
-    const D = s.ph === 'reel' ? s.D : Math.hypot(s.fx - P.x, s.fz - P.z);
-    const ax = P.x + (s.fx - P.x) * D / Math.max(0.1, Math.hypot(s.fx - P.x, s.fz - P.z)), az = P.z + (s.fz - P.z) * D / Math.max(0.1, Math.hypot(s.fx - P.x, s.fz - P.z));
+    const D = s.ph === 'reel' ? s.D : Math.hypot(s.fx - ox, s.fz - oz);
+    const ax = ox + (s.fx - ox) * D / Math.max(0.1, Math.hypot(s.fx - ox, s.fz - oz)), az = oz + (s.fz - oz) * D / Math.max(0.1, Math.hypot(s.fx - ox, s.fz - oz));
     const castK = s.ph === 'cast' ? clamp(s.t / 0.8, 0, 1) : 1;
     const fy = s.W.ws + 0.03 + Math.sin(s.t * 1.7) * 0.03 - (s.ph === 'bite' ? 0.12 + Math.sin(s.t * 20) * 0.05 : 0) + (1 - castK) * Math.sin(castK * Math.PI) * 6;
     const flx = lerp(tip.x, ax, castK), flz = lerp(tip.z, az, castK);

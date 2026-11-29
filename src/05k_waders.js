@@ -13,6 +13,8 @@ const WADER_KINDS = [
   { key: 'spoon', name: 'Roseate spoonbill', h: 0.8, body: '#ec8aa4', head: '#e8e0d0', bill: '#8a9a88', legs: '#b04a50', bl: 'P', foldNeck: false, n: 2 },
   { key: 'ibis', name: 'White ibis', h: 0.62, body: '#f4f2ec', head: '#f4f2ec', bill: '#e8683a', legs: '#e8683a', bl: 'C', foldNeck: false, n: 4, band: true },
   { key: 'stork', name: 'Wood stork', h: 1.02, body: '#eeece6', head: '#5e5a52', bill: '#4e4a42', legs: '#3a3a36', bl: 'S', foldNeck: false, n: 1 },
+  // (V170: flamingos, in little flocks out on the open water)
+  { key: 'flamingo', name: 'American flamingo', h: 1.28, body: '#f07c6e', head: '#f2866e', bill: '#2a2420', legs: '#e47a7e', bl: 'C', foldNeck: false, n: 3, flock: true },
 ];
 const WADE = { N: 44, R: 210 };
 const Waders = {
@@ -87,7 +89,7 @@ const Waders = {
       if (d < 120 && Traffic.visible(s.x, s.z, 1)) continue;
       const kw = WADER_KINDS.map(K => K.n), tot = kw.reduce((a, b) => a + b, 0);
       let r = Math.random() * tot, ki = 0; while (r > kw[ki]) { r -= kw[ki]; ki++; }
-      const K = WADER_KINDS[ki], n = K.band ? 3 + (Math.random() * 6 | 0) : Math.random() < 0.6 ? 1 : 2 + (Math.random() * 2 | 0);
+      const K = WADER_KINDS[ki], n = K.band || K.flock ? 3 + (Math.random() * 6 | 0) : Math.random() < 0.6 ? 1 : 2 + (Math.random() * 2 | 0);
       for (let i = 0; i < n && this.list.length < WADE.N; i++) {
         const x = s.x + rand(-6, 6) * (i ? 1 : 0), z = s.z + rand(-6, 6) * (i ? 1 : 0);
         this.list.push({ k: ki, x, z, y: groundHeight(x, z), h: rand(0, TAU), s: K.h * rand(0.92, 1.08), state: 'stand', t: rand(0, 6), next: rand(2, 8), ph: rand(0, TAU), neck: 0, strike: 0, walk: 0, wing: 0 });

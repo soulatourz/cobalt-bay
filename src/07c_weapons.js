@@ -327,6 +327,8 @@ const Shots = {
     if (typeof Waders !== 'undefined' && !W.silent) Waders.scare(mx, mz, 110);
     if (typeof Wild !== 'undefined' && !W.silent) Wild.scare(mx, mz, 230);
     if (shooter === Player && typeof Live !== 'undefined') Live.shot();
+    // (V169: where you last fired from, and where at: the Rust Saints notice a shot near them)
+    if (shooter === Player) this.lastPlayerShot = { x: (mx + tx) / 2, z: (mz + tz) / 2, t: Game.time };
     let dx = tx - mx, dy = ty - my, dz = tz - mz;
     const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
     // two axes perpendicular to the shot for the spread cone
@@ -344,6 +346,16 @@ const Shots = {
         const A = Wild.ray(mx, my, mz, ex, ey, ez, R.t);
         if (A) {
           const out = Wild.shot(A.a, W.dmg * (shooter === Player ? 1 : 0.5));
+          hitSomeone = true; if (out === 2) killed = true;
+          if (p < 2 || Math.random() < 0.3) Tracers.add(mx + ex * 0.6, my + ey * 0.6, mz + ez * 0.6, mx + ex * A.t, my + ey * A.t, mz + ez * A.t, W.pellets > 1 ? 0.018 : 0.028);
+          continue;
+        }
+      }
+      // (V168: a shark in the way)
+      if (typeof Sharks !== 'undefined' && Sharks.list.length) {
+        const A = Sharks.ray(mx, my, mz, ex, ey, ez, R.t);
+        if (A) {
+          const out = Sharks.shot(A.s, W.dmg * (shooter === Player ? 1 : 0.5));
           hitSomeone = true; if (out === 2) killed = true;
           if (p < 2 || Math.random() < 0.3) Tracers.add(mx + ex * 0.6, my + ey * 0.6, mz + ez * 0.6, mx + ex * A.t, my + ey * A.t, mz + ez * A.t, W.pellets > 1 ? 0.018 : 0.028);
           continue;

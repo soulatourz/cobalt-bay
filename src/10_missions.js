@@ -1,6 +1,7 @@
 // ============================================================
 // Markers, story missions, side jobs, stunt jumps, cassettes
 // ============================================================
+function markerY(x, z) { const g = groundHeight(x, z), w = waterSurfaceAt(x, z); return w > -50 && w > g ? w : g; }
 const Markers = {
   list: new Map(), t: 0,
   init() {
@@ -28,13 +29,14 @@ const Markers = {
     const wall = new THREE.Mesh(this.cyl, m.wall); wall.scale.set(r, h, r);
     const ring = new THREE.Mesh(this.ring, m.ring); ring.scale.set(r, 1, r); ring.position.y = 0.06;
     g.add(wall, ring);
-    g.position.set(x, groundHeight(x, z), z);
+    // (V170: out on the water, on its surface, not down on the bottom)
+    g.position.set(x, markerY(x, z), z);
     g.renderOrder = 7;
     scene.add(g);
     this.list.set(id, { g, x, z, r, base: h });
     return g;
   },
-  move(id, x, z) { const m = this.list.get(id); if (m) { m.g.position.set(x, groundHeight(x, z), z); m.x = x; m.z = z; } },
+  move(id, x, z) { const m = this.list.get(id); if (m) { m.g.position.set(x, markerY(x, z), z); m.x = x; m.z = z; } },
   remove(id) { const m = this.list.get(id); if (m) { scene.remove(m.g); this.list.delete(id); } },
   clearPrefix(p) { for (const id of [...this.list.keys()]) if (id.startsWith(p)) this.remove(id); },
   update(dt) {
@@ -548,6 +550,8 @@ const Missions = {
     b.push(...Events.blips());
     if (typeof Bounty !== 'undefined') b.push(...Bounty.blips());
     if (typeof Pelican !== 'undefined') b.push(...Pelican.blips());
+    if (typeof Riders !== 'undefined') b.push(...Riders.blips());
+    if (typeof Smuggle !== 'undefined') b.push(...Smuggle.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
