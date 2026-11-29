@@ -367,7 +367,7 @@ function grassField(o) {
   tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const V = (c) => new THREE.Vector3(c[0], c[1], c[2]), B = o.band, C = o.cols;
   const U = {
-    tGlH: { value: tex }, uGlR: { value: new THREE.Vector4(o.x0, o.z0, 1 / (o.S * o.nx), 1 / (o.S * o.nz)) },
+    tGlH: { value: tex }, uGlR: { value: new THREE.Vector4(o.x0 - o.S / 2, o.z0 - o.S / 2, 1 / (o.S * o.nx), 1 / (o.S * o.nz)) },
     uGlTime: Atmos.U.uTime, uGlWind: Flora.wind, uGlBand: { value: new THREE.Vector4(B[0], B[1], B[2], B[3]) },
     uGlC0: { value: V(C[0]) }, uGlC1: { value: V(C[1]) }, uGlC2: { value: V(C[2]) }, uGlC3: { value: V(C[3]) }, uGlC4: { value: V(C[4]) },
   };

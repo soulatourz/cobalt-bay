@@ -17,7 +17,8 @@ export async function ridgeview({ ev, shot, step }) {
   await step(9);
   const pop = await ev(() => { const cb = window.__cb; const k = {}; for (const a of cb.Wild.list) k[a.kind] = (k[a.kind] || 0) + 1; return { n: cb.Wild.list.length, k, py: +cb.Player.y.toFixed(1) }; });
   ok('wildlife about: deer, boar, coyotes or jackrabbits', pop.n >= 6, pop);
-  const cam = async (px, py, pz, lx, ly, lz, s = 1) => { await ev(([a, b, c, d, e, f]) => { const cb = window.__cb; cb.CameraRig._u = cb.CameraRig._u || cb.CameraRig.update; cb.CameraRig.update = () => { const C = cb.camera; C.position.set(a, b, c); C.lookAt(d, e, f); }; }, [px, py, pz, lx, ly, lz]); await step(s); };
+  // (the camera never under the ground: at least a metre and a half above it where it stands)
+  const cam = async (px, py, pz, lx, ly, lz, s = 1) => { await ev(([a, b, c, d, e, f]) => { const cb = window.__cb; const by = Math.max(b, cb.groundHeight(a, c) + 1.5); cb.CameraRig._u = cb.CameraRig._u || cb.CameraRig.update; cb.CameraRig.update = () => { const C = cb.camera; C.position.set(a, by, c); C.lookAt(d, e, f); }; }, [px, py, pz, lx, ly, lz]); await step(s); };
   await cam(-560, 45, 1580, -680, 30, 1200, 1.5); await shot('ridge-from-glades');
   const tp = await ev(() => { const cb = window.__cb, R = cb.RIDGE, p = R.trail[20], q = R.trail[40]; return { x: p.x, z: p.z, y: cb.groundHeight(p.x, p.z), qx: q.x, qz: q.z, qy: cb.groundHeight(q.x, q.z) }; });
   await cam(tp.x, tp.y + 1.7, tp.z, tp.qx, tp.qy + 1.5, tp.qz, 1.2); await shot('trail');
