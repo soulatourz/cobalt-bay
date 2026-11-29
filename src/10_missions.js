@@ -552,6 +552,8 @@ const Missions = {
     if (typeof Pelican !== 'undefined') b.push(...Pelican.blips());
     if (typeof Riders !== 'undefined') b.push(...Riders.blips());
     if (typeof Smuggle !== 'undefined') b.push(...Smuggle.blips());
+    if (typeof Yacht !== 'undefined') b.push(...Yacht.blips());
+    if (typeof Drift !== 'undefined') b.push(...Drift.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());

@@ -6,6 +6,26 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V174: hands up (November 2026)
+- **Give yourself up**: wanted and on foot, press U and you put your hands up: you stand still, the police hold their fire and come over to cuff you. It goes easier on you: you're booked with bail and time halved (the Booked card says so). U again lowers your hands and it's back on; if no officer on foot comes for you within half a minute, you lower them.
+- Tested: the surrender test 1/1 (nothing to give up to when nobody's after you; hands up at two stars: the police stop shooting and cuff you; booked with bail $450 and two hours, controls back); no errors.
+
+### V173: dolphins and manatees (November 2026)
+- **Dolphins** out on the open water: pods of three to six, surfacing to breathe, now and then a leap. Run a boat past them at speed and they come over and ride off your bow, leaping clear alongside you.
+- **Manatees** in the Glades' channels and lakes: big slow grey backs just under the surface, drifting along; run an airboat at them and they sink away.
+- Tested: the sea life test 2/2 (a pod riding the bow and leaping clear; manatees in the Glades just under the surface).
+
+### V172: drifting (November 2026)
+- **Drift scoring**: put any car sideways at speed and the game counts it: points for every second you hold the slide, more the wider the angle and the faster you're going, a multiplier (up to ×5) that climbs as you hold it and carries while you chain slides together. Straighten up and it's banked; hit something hard and the chain's gone. Your best is kept; a big one goes on your feed, and on a stream the chat loves it.
+- **The drift meet**: 9 at night till 2, the drift crowd meets on the Keel Yards quay east of the Bay Loop's interchange (cars lined up, people watching). Bank a 5,000-point chain there while they're watching and the $2,500 pot is yours (once a night).
+- Tested: the drift test 3/3 (the counter and multiplier, banked on straightening up; a crash losing the chain; the meet's crowd and the pot); no errors.
+
+### V171: the superyacht job (November 2026)
+- **The Serenity**: 56 m of white superyacht at anchor off Palm Key's west side, a dark boot stripe and a band of dark windows along the hull, teak decks, a swim platform at the stern just above the water, a broad flight of steps up to the aft deck, the main salon (its door at the back) under a sun deck with loungers and a radar mast, a stair up. Its name on the stern. You can swim up to the platform and walk aboard.
+- **The job**: once you've done a night run for Shay, she has a bigger one (and again every third run): the owner keeps cash in a safe in the salon. Get out there by boat, get aboard past (or through) five armed guards on the decks, hold E at the safe for eight seconds: $30,000. The guards come if they see you (closer at night), hear a shot, find one of theirs down, or as the safe gives; once it's open the alarm's up regardless, and when you take to the water the harbor patrol comes after you (let them alongside five seconds and you're boarded and booked). 500 m out, or into the Glades, and you're clean away.
+- **Flamingos** in the Glades: little flocks of them out on the open water, with the egrets, herons, spoonbills, ibises and storks.
+- Tested: the yacht test 5/5 (the platform, the deck, the bow, the sun deck; Shay's offer after a run; aboard up the steps, five guards on two decks; the safe opened and the alarm; clean away by boat), the Glades test 5/5 and the smoke test; no errors.
+
 ### V170: night runs (November 2026)
 - **Smuggling**: after dark (8 at night till 4 in the morning) Shay's at the end of the bar in The Salty Pelican on Pelican Key, with work for anyone with a boat: a freighter out past Palm Key has dropped four packages in the sea, each on a little orange float. Pick them up (run the boat alongside) and get them into the Glades, to Gator Hole Camp: $1,500 a package, $6,000 for the lot.
 - **The harbor patrol**: pick up the second package and their boat comes out after you, lights and siren going, full ahead. Let them come alongside and stay there five seconds and they board you: the packages are gone and you're booked at three stars. Outrun them (400 m) or lose them in among the sawgrass of the Glades.
@@ -1434,7 +1454,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

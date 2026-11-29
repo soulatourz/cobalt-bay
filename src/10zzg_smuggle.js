@@ -16,6 +16,8 @@ const SMUGGLE = {
 const Smuggle = {
   job: null, shay: null, crates: null, patrol: null,
   S() { return Save.d.smuggle || (Save.d.smuggle = { runs: 0, earned: 0, lost: 0 }); },
+  // (V171: after the first run, and every third after, the yacht job instead)
+  yachtNext() { return typeof Yacht !== 'undefined' && Yacht.offer() && Yacht.S().done < Math.floor((this.S().runs + 2) / 3); },
   open() { const h = Time.hour; return h >= SMUGGLE.hours[0] || h < SMUGGLE.hours[1]; },
   spot() { const B = PELICAN.bar; return { x: B.x + 3.4, z: B.z - 1.6 }; },
   init() {
@@ -36,10 +38,14 @@ const Smuggle = {
   prompt(key) {
     if (!this.atShay()) return null;
     if (this.job) return 'Shay: "The packages, then Gator Hole Camp. Go."';
+    if (typeof Yacht !== 'undefined' && Yacht.job) return `Shay: "The ${YACHT.name}. Go."`;
+    if (this.yachtNext()) return `${key('E')} Shay has a bigger job: a safe on a superyacht · ${fmtMoney(YACHT.pay)}`;
     return `${key('E')} Shay has work: a night run in a fast boat · ${fmtMoney(SMUGGLE.pay * SMUGGLE.n)}`;
   },
   interact() {
     if (!this.atShay() || this.job) return false;
+    if (typeof Yacht !== 'undefined' && Yacht.job) return true;
+    if (this.yachtNext()) { Yacht.start(); return true; }
     this.start();
     HUD.say('Shay', pick(['A freighter left something in the water south of Palm Key. Four packages. Bring them to Gator Hole Camp in the Glades. Harbor patrol\'s out tonight, so don\'t dawdle.', 'You\'ve got a boat? Good. South of Palm Key there are four packages floating with orange buoys. Gator Hole Camp, in the Glades. Don\'t get boarded.']), 6);
     return true;
