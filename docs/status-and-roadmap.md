@@ -6,6 +6,59 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V211: scratch cards and the lottery (November 2026)
+- **At the counter**: in any corner store, mini mart, liquor or wine shop, the counter now sells three scratch cards and Cobalt Millions lines as well as the soda and chips. All the games are made up.
+- **Scratch cards**: the card comes up on screen under its silver coating. Scratch it off with the mouse (or a finger), or press Space to scratch the lot. Three matching amounts win that amount, and the winning three are ringed in gold.
+  - Lucky Gator: $2, top prize $5,000.
+  - Sunshine 7s: $5, top prize $50,000.
+  - Cobalt Gold: $20, top prize $500,000.
+  - Like the real thing, they pay back about seventy cents in the dollar, and about one card in four or five wins something. A big win (a thousand or more) goes on your feed.
+- **Cobalt Millions**: a quick-pick line of six numbers from 1 to 40 costs $2. The draw is on Saturdays at eight in the evening, by itself, wherever you are. Three, four or five right pay $10, $150 and $5,000. All six is the jackpot: two million to start, growing by $400,000 every week nobody wins it (and now and then somebody somewhere does). The odds are about one in 3.8 million.
+- Tested: the scratch card test 6/6, plus the smoke test with no errors. It covered:
+  - the payback and win rate of each card over 80,000 simulated cards;
+  - the counter menu;
+  - losing cards never showing three of anything, and winners showing exactly three;
+  - scratching a box with the mouse;
+  - scratching the rest and being paid;
+  - a four-number lottery win;
+  - Saturday's draw happening by itself.
+
+### V210: paparazzi work (November 2026)
+- **The tip**: the Daily Splash, a tabloid in your phone (I), tips you off about a celebrity out in the city. Vonnie, the editor, tells you three things:
+  - **Who**: Tiffani Vane the reality star, Jaxon Rae the pop singer, Dre Kalani the Breakers' point guard, Bastien Morel the TV chef or Marisol Quint the film star, each with their own look.
+  - **Roughly where**: a pink search circle on the map at a place they'd be: leaving the Coral Crown, at a boutique, at lunch outside a smart restaurant, at the marina, on the beach, or at a nightclub door after dark.
+  - **What she wants**: a clear shot of the face, the mystery date in the picture too, or something embarrassing.
+- **The scene**: the star with a date or an assistant, one or two bodyguards in dark suits, and a dark SUV with its driver at the nearest curb. On an "embarrassing" tip the star now and then stumbles, spills a drink, throws a tantrum or sneezes. After a couple of minutes they get in the SUV and go.
+- **The long lens**: on a job the phone camera (L) is held up at your eyes, or out of the window in a car. W/S zoom up to 6x, the aim slows as it zooms, and the top of the screen says whether you've got the picture or why not. A shot counts only if the star is in the frame, close enough for the face to show, in clear view and facing you. It pays $300 to $2,500, going on the size of the face, how squarely they face you, how central they are, the zoom, the light, and whether it's what Vonnie asked for.
+- **Being noticed**: get close or keep shooting and the bodyguards notice. First comes a warning ("No photos!"), one steps in between and the star turns away. Keep at it and they come at you with their fists (no guns; hitting back isn't a crime), while the star runs for the SUV and it pulls away fast. Catch it alongside and a shot through the window still counts, for less.
+- **Selling**: send your best shot to the Splash from the phone (once the star's gone, the Splash takes it on its own). It goes on your feed with its caption. If you're hurt in the scuffle or cuffed, the job's over, pictures and all.
+- Built by a helper agent working alongside the main session, then merged and re-tested with V208–V211. On the way it found and fixed a crash in placing a car at a curb space that was being skipped.
+- Tested: the paparazzi test 10/10, plus the smoke test with no errors, on the merged build. It covered:
+  - the tip and its search circle;
+  - the star, the date, the bodyguards and the SUV;
+  - a good long-lens shot paying well unnoticed, and three bad ones turned down;
+  - the warning, then the fist fight and the run for the SUV;
+  - a shot through the SUV's window;
+  - selling from the phone, with the feed post and the saved count;
+  - an embarrassing moment, and getting hurt ending the job.
+
+### V209: motel rooms (November 2026)
+- **Three roadside motels**: the Starlite Motor Inn on a Calder Flats strip, the Driftwood Motor Lodge among the Foundry Row yards and the Palm Court Motel in Las Palmas. Each is a two-storey row of numbered rooms along an open walkway, with a balcony rail upstairs and stairs at the end that you can climb. There's an ice machine and a soda machine, an office with a night window, OFFICE over the door and a clerk behind the counter, a tall roadside sign with the motel's name, its neon emblem and VACANCY, and a few old cars in the lot.
+- **Renting**: E at the office window gets you a room for a night ($60, till eleven next morning) or a week ($300). It's saved, and your motel shows on the map like a safehouse until checkout.
+- **Your room**: E at your door to sleep or change clothes. Sleeping dips to black and works as at the mansion: morning (or six hours on by day), health full, game saved. Changing clothes offers your outfits from home.
+- **Lying low**: with one or two wanted bars, ducking into your room unseen loses the police after a short wait. If they saw you go in, or at three bars or more, they're at the door.
+- **By night**: the neon, the signs, the door lamps, the lit curtains and the office glow, with a halo round the neon and pools of light on the walkway and the lot.
+- Built by a helper agent working alongside the main session, then merged and re-tested with V208–V211.
+- Tested: the motel test 13/13, plus the smoke test with no errors, on the merged build. It covered:
+  - three motels placed solid, flat and off the roads, each on the map, with the walkway and stairs walkable;
+  - the clerk and the cars;
+  - renting a night;
+  - sleeping;
+  - changing clothes;
+  - lying low clearing two bars unseen but not one bar seen or three bars;
+  - checkout;
+  - the neon at night.
+
 ### V208: the Mud Pit (November 2026)
 - **The pit**: out past the west edge of town, across the grass toward Fort Arroyo, there's a 60 m oval of deep churned brown mud with ruts and puddles, and four numbered flags round it (the start one chequered). It's on the map.
 - **Mud is mud**:
@@ -1861,7 +1914,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
