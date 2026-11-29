@@ -3125,3 +3125,6 @@ export { scratchview } from './scratchview.mjs';
 export { motelview } from './motelview.mjs';
 export { papview } from './papview.mjs';
 export { betview } from './betview.mjs';
+export { courseview } from './courseview.mjs';
+export { oddview } from './oddview.mjs';
+export { bayview } from './bayview.mjs';

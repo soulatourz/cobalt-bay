@@ -217,6 +217,7 @@ const Photo = {
     this.flashT = 0.15;
     this.ui();
     if (typeof Paps !== 'undefined') Paps.onPhoto(this);
+    if (typeof Oddities !== 'undefined') Oddities.onPhoto(this);
   },
   // what's in it, and how well it'll do
   score() {

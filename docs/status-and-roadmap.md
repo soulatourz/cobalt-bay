@@ -6,6 +6,30 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V215: Bayguard, cash in transit (November 2026)
+- **The vans**: in business hours (8 am to 6 pm, Monday to Saturday) the Bayguard armored vans do their rounds of the banks, the jeweller's and the corner stores.
+  - Each van is dark green with BAYGUARD down the sides and across the back and an amber beacon on the roof, with two guards up front.
+  - When one's about, it shows on the map as a $.
+- **A stop**: the van pulls up at the curb outside the stop with its hazards on and the beacon flashing. A guard climbs down on the curb side with a cash bag, walks it in, comes back out with another, and climbs back aboard; then it's off to the next stop, two stops to a round.
+- **The stick-up**: cover the guard between the van and the door (aim right at him) and he drops the bag and puts his hands up.
+  - Stand about with a gun out without covering him, and he draws on you.
+  - Then the driver either floors it and leaves him there, or climbs out shooting.
+- **Stopping the van**: it's armored, so ramming does more than bullets. Hurt it badly enough (or shoot the driver through the glass) and it stops, and both guards bail out shooting.
+  - Then E at the back to force the doors: two or three cash bags inside.
+  - Or take the van and open it somewhere quiet (its tracker calls it in).
+- **The money**: the guard's bag holds $2,500 to $6,000, and the bags in the back $3,000 to $8,000 each.
+- **The heat**: the guard's radio, the van's alarm or its tracker calls it in: three stars. A mask keeps your face out of it.
+- **After a hit**: Bayguard keeps its vans off the street for the rest of the day.
+- Tested: the Bayguard test 8/8, plus the smoke test with no errors. It covered:
+  - a van setting off for a stop near you, in its colours, with two guards up front and a $ on the map;
+  - pulling up at the stop with the hazards on and the guard climbing down on the curb side with a bag;
+  - the round: the bag walked in, another walked out, the guard back aboard, and the van on to its next stop;
+  - covering the guard: the bag dropped, his hands up, the radio call and three stars, and the driver either leaving or getting out;
+  - picking up the bag, the cash paid, and no more vans that day;
+  - hurting the van until it stops: both guards out with guns and the alarm;
+  - forcing the back doors and collecting the two or three bags inside;
+  - the hours: business hours Monday to Saturday, none while you're wanted, and none the day after a hit.
+
 ### V214: Bayline Bets, a sportsbook on your phone (November 2026)
 - **The board**: on the phone (I), Bayline Bets lists the next three Eastgate FC games at the stadium (Wednesdays, Fridays, Saturdays and Sundays at eight). Each game has:
   - who wins, or a draw;
@@ -22,6 +46,60 @@ Everything in it is invented: the city, its districts, the brands, the car makes
   - settling at full time, a winner paid and a loser not;
   - live odds moving with the score;
   - the game off the board after the whistle.
+
+### V213: the golf course (November 2026)
+- **Cobalt Dunes Golf Club**: a nine-hole, par-35 country-club course (about 2,000 yards) out west. It sits on the flats between the freeway wall and the hills north of Fort Arroyo, with two holes down the strip of grass between the fort's fence and the hills.
+  - The spot is picked when the game starts: the first place out of town where the whole layout lies on open, flat, free ground off the roads, with no hill drawn over it, well clear of the base, the Glades, the Ridge and the Mud Pit.
+  - The far-off backdrop houses and palms that stood there (scenery with nothing solid to them) are cleared away.
+- **The holes**: each has a tee box with markers, a bench and a sign (the number, par, yards and metres, and the hole's name), a striped fairway, a green with its collar, flag and cup, and bunkers.
+  - The 2nd (the par 5 along the north wall) and the 4th (a par 3 over a pond) have water.
+  - Cart paths run from each green to the next tee, and no grass blades or litter grow on the cut.
+- **The clubhouse**: white walls, a red tiled roof, tall windows, a veranda with tables and umbrellas, the club's sign and flag, and the pro shop window, with two carts parked beside it. A free shuttle runs from a stop on the verge outside the freeway wall to the clubhouse and back.
+- **Playing**: E at the pro shop window or on the 1st tee, 7 am to 7 pm, $100.
+  - Every shot is the driving range's swing (hold E, let go at the top) and its ball flight.
+  - Seven clubs from driver to wedge, plus a putter (Z and X, or 1 to 7; it picks one for the distance). A ring shows where a full shot comes down.
+  - The fairway lets the ball run; the rough grabs it and costs distance on the next shot; the sand stops it dead and is hard to get out of except with the wedge; the green is quick.
+  - Water is a penalty stroke and a drop, out of bounds is stroke and distance, and at double par plus two you pick it up. On the green the putter works like mini golf's.
+  - Between shots you ride the cart to your ball (a dip to black, the cart parked beside it). Q twice walks off the course.
+- **The card**: a scorecard on screen shows strokes against par, with birdies ringed and bogeys boxed.
+  - After the 9th comes the final card, and the best round is saved.
+  - There's $1,000 a stroke under par (up to $5,000) and $2,500 for a hole in one, and a feed post for two under or better or an ace.
+- **Around it**: a twosome plays a par 3 (one now and then shouting "Fore!"), and a groundskeeper goes from bunker to bunker on the 2nd.
+- Built by a helper agent working in its own branch alongside the main work, then merged and tested again.
+- Tested: the golf course test 9/9, plus the smoke test with no errors. It covered:
+  - the course on the map: nine holes, par 35, with every tee, green and fairway on open, flat, free ground off the roads and no hill over it, well away from the Mud Pit;
+  - the surfaces: fairway, rough, sand, green and water where they're drawn, with the ball running furthest on the green, then the fairway, held by the rough, stopped dead in the sand, and staying in the pond;
+  - starting a round at the pro shop ($100 paid, on the 1st tee with the driver, the scorecard up, other golfers out);
+  - a real held-E swing off the 1st tee going more than 150 m, then the 1st played out to the green and putted in, with the card showing the score against par and the next tee after;
+  - a shot into the 4th's pond: a penalty stroke and a drop on the dry;
+  - the 9th holed: the final card, the best round saved, the prize for under par, the feed post, and back at the clubhouse;
+  - the shuttle from the stop outside the wall to the clubhouse.
+
+### V212: street oddities (November 2026)
+- **The city's viral moments**: every few minutes of free roam (no mission or job on, nobody after you), something odd happens just ahead of you, in plain view, and never the same thing twice running.
+  - An alligator wanders out and lies down in the middle of the street, and the traffic stops both ways.
+  - A man rides a ride-on lawnmower down the curb lane with the traffic crawling behind him, then leaves it at the curb and strolls off.
+  - Sunny, a giant foam orange with a face, dances on the corner beside a juice bar's sign.
+  - A street preacher in a sandwich board (THE END IS NEAR, ish) shouts about shopping carts and pelicans.
+  - A man walks his pet pig, Pancake, on a lead.
+  - A shirtless man on a unicycle weaves up and down the sidewalk with his arms out.
+  - Two neighbours in their slippers shout across the street about a casserole dish.
+  - An old couple dances at the bus stop to a boom box.
+  - After dark only the night owls are out: the gator, the dancing (till 3 am) and the arguing (till 1:30).
+- **The crowd**: people stop to film it from a safe way off, some just watch, and a few say something.
+  - A minute or two later it ends of its own accord: they walk off, and the gator ambles back the way it came. What's left is tidied away once you look away.
+  - Someone posts it to Flash, and it shows on the map while it lasts.
+- **The gator**: it leaves you be unless you walk right up to it, and then it hisses and snaps.
+- **Going viral**: film it with the phone camera (L) while it's on, with it in the picture, and the post gets a big likes bonus and a caption that names it ("Only in Cobalt Bay: a man is mowing Del Mar Ave 🌴"). The first one you post of each does best.
+- Built by a helper agent working in its own branch alongside the main work, then merged and tested again.
+- Tested: the oddities test 29/29, plus the smoke test with no errors. It covered:
+  - each of the eight staged ahead of you, in plain view and drawn where it is (the gator with a car stopped short of it);
+  - a crowd of four to six filming it from a safe distance, off the road and off the track of anyone riding or walking up and down;
+  - each one ending, the performers leaving, and everything tidied away once you look away, or at once when you go off;
+  - no repeats in sixty picks in a row, and one starting on its own in free roam;
+  - none starting during a story mission or while you're wanted, and one already on breaking up;
+  - a photo of the mascot going viral with the right caption, against a plain photo that gets nothing;
+  - the gator's hiss and bite when you walk right up to it.
 
 ### V211: scratch cards and the lottery (November 2026)
 - **At the counter**: in any corner store, mini mart, liquor or wine shop, the counter now sells three scratch cards and Cobalt Millions lines as well as the soda and chips. All the games are made up.
@@ -1931,7 +2009,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); Bayline Bets, a sportsbook on the football (V214).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
