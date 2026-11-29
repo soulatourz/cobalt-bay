@@ -6,6 +6,54 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V197: pool at home (November 2026)
+- **The table in your lounge is real now**: sixteen balls racked on the felt, solids and stripes (the stripes with their white band). E at it and your partner racks them up for a game of eight-ball.
+- **Aiming and shooting**:
+  - A and D line up the cue (Shift for fine aim). You look down the cue from your own eyes, with a line on the felt showing where the cue ball goes and a ghost ball where it meets the first ball.
+  - Hold Space and the power swings up and back; let go to strike. The break hits harder.
+  - The balls roll and slow on the felt, click off each other and bounce off the cushions (but not across a pocket's mouth), and drop. The camera goes over the table while they run.
+- **The rules**:
+  - Pot one and that's your group. Keep potting yours and it's still your shot; miss and it's theirs.
+  - Scratch (the cue ball down, nothing hit, or theirs hit first) is a foul: their shot, with the cue ball back on the spot.
+  - Clear your group and sink the eight to win. Sink the eight early, or on a foul, and you've lost.
+- **Your partner** plays properly: they pick the easiest shot on (a clear line to the ball, a clear line to a pocket, not too thin a cut) with a hand that isn't perfect. Wins are kept. Q walks away.
+- Tested: the pool test 8/8, plus the arcade test and the smoke test with no errors. It covered:
+  - the racked table and the prompt;
+  - the break, scattering the rack;
+  - a pot giving you your group and another shot;
+  - a scratch;
+  - your partner's shot;
+  - winning on the eight, then the re-rack;
+  - losing on an early eight.
+
+### V196: BAY BLASTER at the pier arcade (November 2026)
+- **Arcade cabinets**: three of them stand against Beacon Pier's east rail by the funnel-cake stand, neon pink and lit. The BAY BLASTER marquee is on top, and the screens run the attract loop (INSERT COIN) when you're near.
+- **Playing**: E at one ($1) and the game comes up on the screen in front of you, an original shoot-'em-up in chunky pixels.
+  - Your ship runs along the bottom (A and D or the arrows; Space fires).
+  - Rows of drones slide in and sway. Now and then one swings out and dives at you, dropping shots. Shoot a diving one for double points.
+  - Clear a wave and the next is quicker.
+  - You have three ships. Lose them all and it's GAME OVER, with your score set against the cabinet's high-score table.
+- **Records and quitting**: your best is kept, and the top score goes on your feed. Q walks away.
+- Tested: the arcade test 6/6, plus the smoke test with no errors. It covered:
+  - the three cabinets and the prompt;
+  - a dollar in and the first wave on screen;
+  - moving and firing;
+  - points and the second wave;
+  - GAME OVER with your best kept, then stepping back;
+  - Q walking away.
+
+### V195: hitchhikers (November 2026)
+- **Thumbs out**: out driving anywhere but downtown, now and then someone is standing on the sidewalk up ahead on your side of the road with their thumb out. They show on the map.
+- **Giving a ride**: pull up beside them and stop, and they walk round and get in. Where they're headed (somewhere across town) goes on your map, and they chat on the way. Get them there and they pay what they can, $40 to $120, more for a longer ride.
+- **The wrong one**: now and then, a little way into the ride, one pulls a gun and wants your cash. Stop and hand it over (half of what's on you, up to $400), or stand on the brakes from speed and they go into the dash, the gun goes under the seat, and they bail out. Keep driving and after a while they lose their nerve and jump out.
+- **Getting out**: leave the car and the ride's over. Rides, earnings, robberies and foiled robberies are kept.
+- Tested: the hitchhiker test 5/5, plus the smoke test with no errors. It covered:
+  - one waiting up ahead on your side;
+  - pulling up and them getting in, with the destination on the map;
+  - getting them there and being paid;
+  - a robbery where you stop and pay;
+  - foiling one by braking hard from speed.
+
 ### V194: taking a cab (November 2026)
 - **Cobalt Cabs** is in your phone: call one and a yellow cab pulls up at the curb near you, its light on the roof. It shows on the map, and the driver has a name.
 - **Riding in the back**: E at its back door and pick where to: the waypoint on your map, home, or the places you go, each with the fare shown. You ride in the back through the traffic, watching the city go by, with the meter on the screen. E skips ahead and you pay the whole fare; Y gets you let out where you are and you pay what's on the meter.
@@ -1650,7 +1698,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

@@ -452,15 +452,10 @@ const Estate = {
       inn.box(x0 + 0.12, x1 - 0.12, ty, ty + 0.012, z0 + 0.12, z1 - 0.12, _c('#1f6a46'), [0.95, 0]);
       for (const [ax, bx, az, bz] of [[x0, x1, z0, z0 + 0.12], [x0, x1, z1 - 0.12, z1], [x0, x0 + 0.12, z0, z1], [x1 - 0.12, x1, z0, z1]]) inn.box(ax, bx, ty, ty + 0.05, az, bz, walnut, RM.wood);
       for (const [lx, lz] of [[x0 + 0.22, z0 + 0.22], [x1 - 0.22, z0 + 0.22], [x0 + 0.22, z1 - 0.22], [x1 - 0.22, z1 - 0.22]]) inn.box(lx - 0.08, lx + 0.08, UY, ty - 0.2, lz - 0.08, lz + 0.08, walnut, RM.wood);
-      const BALL = ['#f2c230', '#2d4fa1', '#c0392b', '#5a2a7a', '#e8762a', '#1f7a4a', '#7a1a1a', '#141414', '#f2c230', '#2d4fa1'];
-      let bi = 0;
-      for (let row = 0; row < 4; row++) for (let k = 0; k <= row; k++) { const bx = x1 - 0.75 + row * 0.05, bz = (z0 + z1) / 2 + (k - row / 2) * 0.058; inn.cyl(bx, bz, 0.028, 0.028, ty + 0.012, ty + 0.068, _c(BALL[bi++ % BALL.length]), [0.15, 0], 8, true); }
-      inn.cyl(x0 + 0.65, (z0 + z1) / 2, 0.028, 0.028, ty + 0.012, ty + 0.068, _c('#f6f4ef'), [0.15, 0], 8, true);
+      // (V197: the balls are Pool's own now, racked and ready to play: 10zzz5_pool.js)
       inn.box(x0 + 0.45, x1 - 0.45, UY + 1.8, UY + 1.9, -186.62, -186.38, blk, rmM);
       lights.box(x0 + 0.5, x1 - 0.5, UY + 1.79, UY + 1.8, -186.58, -186.42, _c('#fff0d0'), [0, 0]);
       for (const x of [x0 + 0.6, x1 - 0.6]) inn.box(x - 0.006, x + 0.006, UY + 1.9, TY, -186.506, -186.494, steel, rmM);
-      // a cue lying across the table
-      inn.box(x0 + 0.3, x0 + 1.75, ty + 0.06, ty + 0.085, z0 + 0.3, z0 + 0.325, teak, RM.wood);
     }
     // two armchairs facing the view through the glass, a side table between them, a floor lamp
     for (const x of [256.6, 259.0]) {
