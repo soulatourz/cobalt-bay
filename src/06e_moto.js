@@ -7,6 +7,7 @@ function buildMotoModel(key) {
   if (CarModels[key]) return CarModels[key];
   // (V178: a bicycle is built in 06i_bicycle.js)
   if (VTYPES[key].pedal) return buildBikeModel(key);
+  if (VTYPES[key].scoot) return buildScooterModel(key);
   const T = VTYPES[key], police = !!T.police;
   const G = { p: new IdxGeo(), g: new IdxGeo(), d: new IdxGeo() }, lit = new GeoBuilder();
   const white = C(0xffffff), dark = C(0x18191b), black = C(0x0d0e0f), chrome = C(0xb8bcc2), grey = C(0x5a5e64), seatC = C(0x141414);
