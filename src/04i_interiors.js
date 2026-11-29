@@ -894,7 +894,7 @@ const INTERIOR_FITS = {
       f.spots.push({ x: W - 1.1, z: -D + 2.0, r: 1.0, text: () => `Buy a gas can ($${FUEL.canPrice})${Save.d.gasCans ? ` (you have ${Save.d.gasCans})` : ''}`, fn: () => { if (!payOr(FUEL.canPrice)) return; Save.d.gasCans = (Save.d.gasCans || 0) + 1; HUD.toast(`A full gas can: ${FUEL.canGal} gallons for when you run dry. Press T in the empty car.`); } });
     }
     f.spots.push(pharm ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: 'Buy first aid ($30)', fn: () => buyHeal(30, 100, 'A first-aid kit. You patch yourself up.') }
-      : snack ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: 'Buy a snack ($3)', fn: buyFood(3, 12, 'A soda and a bag of chips.') }
+      : snack ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: typeof Scratch !== 'undefined' ? 'The counter: snacks, scratch cards, the lottery' : 'Buy a snack ($3)', fn: typeof Scratch !== 'undefined' ? () => Scratch.counter() : buyFood(3, 12, 'A soda and a bag of chips.') }
       : pawn ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: () => Loot.pawnText(), fn: () => Loot.pawnOpen() }
       : name === 'BIKES' && typeof BikeShop !== 'undefined' ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: 'Bikes: buy one, or take yours out', fn: (sp, shop) => BikeShop.open(shop || (sp && sp.rec && sp.rec.shop)) }
       : name === 'HARDWARE' ? { x: W - IN_DOOR_W - 0.9, z: -0.9, r: 1.5, text: () => CarTheft.has('slimjim') ? 'Browse' : `Buy a slim jim ($${THEFT.slimjim})`, fn: () => CarTheft.openTools('hardware') }

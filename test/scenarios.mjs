@@ -3121,3 +3121,4 @@ export { tdview } from './tdview.mjs';
 export { quadview } from './quadview.mjs';
 export { blimpview } from './blimpview.mjs';
 export { mudview } from './mudview.mjs';
+export { scratchview } from './scratchview.mjs';
