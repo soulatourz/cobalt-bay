@@ -179,6 +179,7 @@ const Photo = {
     const cy = Math.max(T.y + Math.sin(pitch) * dist, groundHeight(cx, cz) + 0.25);
     camera.position.set(cx, cy, cz);
     camera.lookAt(T.x, T.y, T.z);
+    if (typeof Paps !== 'undefined') Paps.lens(this, dt);
     const f = FEED_FILTERS[this.filter][1];
     renderer.domElement.style.filter = f;
     if (this.flashT > 0) { this.flashT -= dt; }
@@ -215,6 +216,7 @@ const Photo = {
     Audio.click && Audio.click();
     this.flashT = 0.15;
     this.ui();
+    if (typeof Paps !== 'undefined') Paps.onPhoto(this);
   },
   // what's in it, and how well it'll do
   score() {

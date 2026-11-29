@@ -279,6 +279,7 @@ const HUD = {
       g.fillStyle = 'rgba(255,181,71,0.08)'; g.fill();
       g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,181,71,0.7)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
     } }
+    if (typeof Paps !== 'undefined') Paps.drawMini(g, px, pz, zoom);
     // police sight while wanted: a cone per car and officer, the helicopter's light as a circle
     if (Police.heatLevel > 0) {
       for (const e of Police.eyes) {
