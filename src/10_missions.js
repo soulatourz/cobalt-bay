@@ -575,6 +575,7 @@ const Missions = {
     if (typeof RoadRage !== 'undefined') b.push(...RoadRage.blips());
     if (typeof Quads !== 'undefined') b.push(...Quads.blips());
     if (typeof Blimp !== 'undefined') b.push(...Blimp.blips());
+    if (typeof Motels !== 'undefined') b.push(...Motels.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
