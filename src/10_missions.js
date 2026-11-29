@@ -422,6 +422,8 @@ const Crews = {
       out.push(p);
     });
     v.gunner = null;
+    // (V179: a turf war's car: its crew join the wave)
+    if (v.turfWar) v.dropOut = out;
     const m = Missions.active;
     if (m) (m.enemies || (m.enemies = [])).push(...out);
     return out;
@@ -557,6 +559,7 @@ const Missions = {
     if (typeof Seaplane !== 'undefined') b.push(...Seaplane.blips());
     if (typeof Skyways !== 'undefined') b.push(...Skyways.blips());
     if (typeof Drags !== 'undefined') b.push(...Drags.blips());
+    if (typeof Turf !== 'undefined') b.push(...Turf.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());

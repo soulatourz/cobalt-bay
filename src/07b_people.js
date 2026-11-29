@@ -269,7 +269,8 @@ class Ped {
     // a paramedic or a firefighter under fire: the whole crew gets out of there
     if (this.job && this.job.C && !this.job.C.done) Emergency.end(this.job.C, true);
     // shooting back at someone who is shooting at you isn't something the police chase you for
-    const fair = this.hostile && !this.cop || (this.lastShotAtPlayer !== undefined && Game.time - this.lastShotAtPlayer < 10 && !this.cop);
+    // (V179: nor is a gang beef: the turf crews are fair game)
+    const fair = this.hostile && !this.cop || this.fairGame || (this.lastShotAtPlayer !== undefined && Game.time - this.lastShotAtPlayer < 10 && !this.cop);
     if (byPlayer && !fair) Police.crime(this.cop ? 'shootCop' : 'shootPed', this.x, this.z);
     if (this.hp <= 0) {
       this.die(dx, dy, dz, joint, W ? W.dmg * (W.pellets || 1) : 30);

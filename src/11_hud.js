@@ -265,6 +265,8 @@ const HUD = {
       g.fillStyle = 'rgba(255,70,60,0.09)'; g.fill();
       g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,90,80,0.65)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
     }
+    // (V179) the gangs' turf
+    if (typeof Turf !== 'undefined' && Turf.zones.length) Turf.drawMini(g, px, pz, zoom);
     // (V163) a bounty's search area: where they were last seen
     { const A = typeof Bounty !== 'undefined' && Bounty.area(); if (A) {
       g.beginPath(); g.arc(A.x - px, A.z - pz, A.r, 0, TAU);
@@ -595,6 +597,8 @@ const HUD = {
     g.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * (vw / 2 - V.cx * V.s), dpr * (vh / 2 - V.cz * V.s));
     g.imageSmoothingEnabled = true;
     this.drawCity(g);
+    // (V179: the gangs' turf, tinted)
+    if (typeof Turf !== 'undefined' && Turf.zones.length) Turf.drawMap(g);
     if (this.gps && this.gps.length > 1) {
       g.strokeStyle = '#ffb547'; g.lineWidth = 5 / V.s; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath();
       g.moveTo(this.gps[0].x, this.gps[0].z);
