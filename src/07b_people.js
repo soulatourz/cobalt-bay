@@ -1389,6 +1389,7 @@ const Peds = {
     a.update(dt, 0, r.rig.S);
     if (v.t.pedal && side > 0 && !dead) Bicycle.pose(a.p, v);
     if (v.t.scoot && side > 0 && !dead) Scooters.pose(a.p, v);
+    if (v.t.quad && side > 0 && !dead) Quads.pose(a.p, v);
     if (side < 0 && !dead) { a.p.aFl0 = -0.4; a.p.aFl1 = -0.4; a.p.eFl0 = -1.3; a.p.eFl1 = -1.3; a.p.aYw0 = 0.5; a.p.aYw1 = 0.5; a.p.nY = 0.25 * Math.sin(a.t * 0.3); }
     if (v.policeUnit && v.siren && !dead) a.p.nY += 0.2 * Math.sin(a.t * 2.1);
     if (gn && gn.aimW > 0.3) a.p.nY = clamp(wrapAngle(Math.atan2(gn.tx - v.x, gn.tz - v.z) - v.h), -1.2, 1.2) * 0.7;
@@ -2386,6 +2387,7 @@ const Player = {
     a.update(dt, 0, this.rig.S);
     if (v.t.pedal && !v.dead) Bicycle.pose(a.p, v);
     if (v.t.scoot && !v.dead) Scooters.pose(a.p, v);
+    if (v.t.quad && !v.dead) Quads.pose(a.p, v);
     if (db) { a.p.nY += clamp(wrapAngle(Math.atan2(this.aimDir.x, this.aimDir.z) - v.h), -1.2, 1.2) * 0.6; }
     this.rig.fk(a.p, seatRoot(this.rig.root, v, 1, this.rig.S));
     if (eat) DriveThru.eatIK(this, v, dt);
