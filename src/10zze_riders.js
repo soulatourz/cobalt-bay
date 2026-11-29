@@ -66,7 +66,8 @@ const Riders = {
     this.built = true; this.bikes = [];
     const s = this.site;
     for (let k = 0; k < 3; k++) {
-      const x = s.x + s.fx * (3 + k * 1.6) + s.rx * 2.2, z = s.z + s.fz * (3 + k * 1.6) + s.rz * 2.2;
+      // (nose to tail along the trail, with room between: they're 2.15 m long)
+      const x = s.x + s.fx * (3 + k * 2.5) + s.rx * 2.2, z = s.z + s.fz * (3 + k * 2.5) + s.rz * 2.2;
       const v = Vehicles.spawn('dirtbike', x, z, s.h + Math.PI / 2, { parked: true });
       v.missionCar = true; v.alarm = false; v.locked = true; v.rental = true; v.dirtHome = { x, z, h: s.h + Math.PI / 2 };
       this.bikes.push(v);
