@@ -115,7 +115,9 @@ const Bounty = {
     const p = J.p;
     J.cuffed = true; J.on = true;
     p.hostile = false; p.aggro = 0; if (p.gunType && Holster.drop) { try { Holster.drop(p); } catch (e) { /* ignore */ } } p.gunType = null;
-    p.state = 'idle'; p.timer = 9999; p.cuffed = true;
+    // (down: they get up first; standing: they stand still for the cuffs)
+    if (!p.rag && p.state !== 'fly' && p.state !== 'down' && p.state !== 'getup') { p.state = 'idle'; p.timer = 9999; }
+    p.cuffed = true;
     Audio.click && Audio.click(0.7, 0.7);
     if (Voices.street) Voices.street(p, pick(['Alright, alright. I\'m coming.', 'This is a misunderstanding.', 'Rosa sent you? Of course she did.', 'Can we at least stop for tacos?']), 'calm');
     HUD.toast(`${J.first}'s cuffed. Walk them to a car, or to the booth.`);
@@ -181,8 +183,9 @@ const Bounty = {
     if (J.dead) { this.show(J.photo ? 'Take the photo to the bail bonds booth' : `Take a photo of ${J.first}`); if (p.removed && !J.photo) this.drop('The body\'s gone.'); return; }
     const d = Math.hypot(p.x - P.x, p.z - P.z);
     if (J.cuffed) {
-      // (walking with you, a few steps behind)
-      if (!p.rag) { if (d > 2.6) { p.state = 'goto'; p.target = { x: P.x, z: P.z, run: d > 7 }; } else { p.state = 'idle'; p.timer = 9999; p.wantH = Math.atan2(P.x - p.x, P.z - p.z); } }
+      // (on the ground: you haul them up; then walking with you, a few steps behind)
+      if (p.rag && p.state === 'down') p.timer = Math.min(p.timer, 0.4);
+      if (!p.rag && p.state !== 'fly' && p.state !== 'down' && p.state !== 'getup') { if (d > 2.6) { p.state = 'goto'; p.target = { x: P.x, z: P.z, run: d > 4.5 }; } else { p.state = 'idle'; p.timer = 9999; p.wantH = Math.atan2(P.x - p.x, P.z - p.z); } }
       if (d > 60) { p.cuffed = false; this.drop(`You left ${J.first} behind: they slipped the cuffs and ran.`); return; }
       if (d2(p.x, p.z, BOUNTY.booth.x, BOUNTY.booth.z) < 5 * 5 && this.atBooth()) this.show('Hand them over to Rosa');
       else this.show(`Take ${J.first} to the bail bonds booth (or put them in a car)`);
@@ -220,7 +223,7 @@ const Bounty = {
     J.mode = m;
     if (m === 'run') { p.state = 'flee'; p.timer = 30; p.flee.x = Player.x; p.flee.z = Player.z; }
     else if (m === 'fight') { p.hostile = true; p.tough = true; p.state = 'fight'; p.aggro = 999; }
-    else if (m === 'gun') { p.hostile = true; Missions.kit(p, 'pistol', { acc: 0.85, dmg: 0.3 }); p.state = 'gunfight'; p.aggro = 999; }
+    else if (m === 'gun') { p.hostile = true; Crews.kit(p, 'pistol', { acc: 0.85, dmg: 0.3 }); p.state = 'gunfight'; p.aggro = 999; }
     else { p.state = 'handsup'; p.timer = 9999; }
     if (Voices.street) Voices.street(p, m === 'give' ? 'Okay, okay! You got me.' : m === 'run' ? 'Oh, no. No no no.' : 'You\'re making a big mistake.', m === 'give' ? 'calm' : 'angry');
   },

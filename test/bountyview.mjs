@@ -26,14 +26,14 @@ export async function bountyview({ ev, shot, step }) {
   ok('they see you and run; brought down, E cuffs them', r1.on && r1.mode === 'run' && r1.st === 'flee' && /Cuff/.test(c.pr || '') && c.cuffed, { r1, c });
   // they come with you, and into the passenger seat
   await ev(() => { const cb = window.__cb, P = cb.Player; P.place(P.x + 8, P.z, 0); });
-  await step(3);
+  await step(5);
   const f = await ev(() => { const cb = window.__cb, J = cb.Bounty.job, p = J.p, P = cb.Player; return { d: +Math.hypot(p.x - P.x, p.z - P.z).toFixed(1), st: p.state }; });
   await ev(() => { const cb = window.__cb, P = cb.Player, p = cb.Bounty.job.p; cb.CameraRig.update = () => { const C = cb.camera; C.position.set(P.x - 5, 2.4, P.z - 6); C.lookAt((P.x + p.x) / 2, 1.2, (P.z + p.z) / 2); }; });
   await step(0.5); await shot('cuffed');
   await ev(() => { const cb = window.__cb, P = cb.Player, v = cb.Vehicles.spawn('sedan', P.x + 3, P.z, 0, {}); cb.Game.enterVehicle(v); cb.CameraRig.update = cb.CameraRig._u; });
   await step(2);
   const car = await ev(() => { const cb = window.__cb, J = cb.Bounty.job, v = cb.Player.vehicle; return { inCar: !!J.inCar && J.inCar === v, pax: !!(v && v.paxLook) }; });
-  ok('cuffed, they walk with you, and get in beside you', f.d < 5 && car.inCar && car.pax, { f, car });
+  ok('cuffed, they walk with you, and get in beside you', f.d < 6.5 && car.inCar && car.pax, { f, car });
   // drive them to the booth: paid in full
   const pay = await ev(() => { const cb = window.__cb, B = cb.BOUNTY.booth, v = cb.Player.vehicle, J = cb.Bounty.job; v.x = B.x + 6; v.z = B.z - 9; v.vx = v.vz = 0; return { c0: cb.Save.d.cash, reward: J.reward }; });
   await step(2);
@@ -52,7 +52,7 @@ export async function bountyview({ ev, shot, step }) {
   const g2 = await ev(() => { const cb = window.__cb, J = cb.Bounty.job, p = J.p; cb.Player.place(p.x + 1.4, p.z, -Math.PI / 2); return { mode: J.mode, st: p.state, gun: p.gunType, pr: cb.Bounty.prompt(k => k) }; });
   ok('an armed one draws on you; hurt badly, they give up (hands up, gun gone)', g1.mode === 'gun' && g1.hostile && !!g1.gun && g2.mode === 'give' && g2.st === 'handsup' && !g2.gun && /Cuff/.test(g2.pr || ''), { g, g1, g2 });
   // dead: a photo, and Rosa pays a third
-  await ev(() => { const cb = window.__cb, p = cb.Bounty.job.p; p.hp = 0; if (p.die) p.die(); else p.dead = true; });
+  await ev(() => { const cb = window.__cb, p = cb.Bounty.job.p; p.die(1, 1, 0, 8, 60); });
   await step(0.6);
   const d = await ev(() => { const cb = window.__cb, J = cb.Bounty.job, p = J.p; cb.Player.place(p.x + 1.2, p.z, 0); const pr = cb.Bounty.prompt(k => k); cb.Bounty.interact(); const B = cb.BOUNTY.booth; cb.Player.place(B.x, B.z - 1.6, Math.PI); const pr2 = cb.Bounty.prompt(k => k), c0 = cb.Save.d.cash, reward = J.reward; cb.Bounty.interact(); return { dead: J.dead, pr, pr2, got: cb.Save.d.cash - c0, third: Math.round(reward / 3), job: !!cb.Bounty.job }; });
   ok('dead: E takes a photo, and Rosa pays a third for it', d.dead && /photo/.test(d.pr || '') && /Show Rosa the photo/.test(d.pr2 || '') && d.got === d.third && !d.job, d);

@@ -146,6 +146,8 @@ function groundBase(x, z) {
   // (V153: the Glades, the wetland out past the western hills)
   if (x < -100 && z > 1400) { const gl = gladesHeight(x, z); if (gl !== undefined) return gl; }
   if (x < JX0 && z > BEACH_Z0) return seaFloor(z);
+  // (V165: Pelican Key, halfway out along the causeway)
+  if (z > 2190 && z < 2540 && x > 1480 && x < 1730) { const pe = pelicanHeight(x, z); if (pe !== undefined) return pe; }
   // (V161: the open sea south of the south coast's quay, under the Palm Key causeway: deep water, not the quay's floor)
   if (z > QUAY_S2 + 4) return -BEACH_DEPTH - (SEA_DEEP - BEACH_DEPTH) * smooth01((z - QUAY_S2 - 4) / 60);
   if (PoolGrid.size) { const pl = poolAt(x, z); if (pl) return CURB - poolDepth(pl, x, z); }

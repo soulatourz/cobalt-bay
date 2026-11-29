@@ -93,7 +93,7 @@ const V66_NAMES = [
 // the name on the HUD: the district's, or for V28's columns to the east and V66's land, the neighbourhood's own
 function districtName(x, z) {
   // (out on the island)
-  try { if (nearPalmKey(x, z, 120)) return 'Palm Key'; if (z > QUAY_S2 + 20 && cwNear(x, z, 40)) return 'Palm Key Causeway'; } catch (e) { /* not set up yet */ }
+  try { if (nearPalmKey(x, z, 120)) return 'Palm Key'; if (nearPelican(x, z, 10)) return 'Pelican Key'; if (z > QUAY_S2 + 20 && cwNear(x, z, 40)) return 'Palm Key Causeway'; } catch (e) { /* not set up yet */ }
   if ((x > BAY_X - HR || z > SEA_Z - HR) && x < W + HR && z < H + HR && landAt(x, z)) {
     const i = clamp(Math.floor(x / P), 0, NX - 1), j = clamp(Math.floor(z / P), 0, NZ - 1);
     for (const [nm, i0, i1, j0, j1] of V66_NAMES) if (i >= i0 && i <= i1 && j >= j0 && j <= j1) return nm;

@@ -788,7 +788,8 @@ const Dating = {
     if (P.view === 'ring') { this.decline(); return; }
     if (P.busy) return;
     if ((P.view === 'acts' || P.view === 'msg' || P.view === 'call') && P.c && !P.direct && !P.c.gone) { P.view = 'contact'; this.renderPhone(); return; }
-    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff' || P.view === 'duo' || P.view === 'feed' || P.view === 'plan' || P.view === 'biz' || P.view === 'coop') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
+    if (P.view === 'stocks' && P.tk) { P.tk = null; this.renderPhone(); return; }
+    if ((P.view === 'contact' || P.view === 'msg' || P.view === 'staff' || P.view === 'duo' || P.view === 'feed' || P.view === 'plan' || P.view === 'biz' || P.view === 'coop' || P.view === 'stocks') && !P.direct) { P.view = 'list'; P.c = null; this.renderPhone(); return; }
     this.closePhone();
   },
   hearts(c) { const n = Math.round(clamp(c.rel, 0, 100) / 20), f = c.kind === 'friend'; return (f ? '★' : '♥').repeat(n) + (f ? '☆' : '♡').repeat(5 - n); },
@@ -819,7 +820,7 @@ const Dating = {
       add('phH', 'Contacts');
       const L = this.people.filter(q => q.stage !== 'ex').sort((a, b) => (b.stage === 'partner') - (a.stage === 'partner') || b.rel - a.rel);
       if (!L.length) add('phEmpty', 'No numbers yet. Walk up to someone on their own and press Y: chat them up and ask for their number, or just talk, get on well and swap numbers as friends.');
-      L.slice(0, this.date ? 4 : 5).forEach((q) => {
+      L.slice(0, this.date ? 3 : 4).forEach((q) => {
         const i = P.opts.length;
         P.opts.push({ text: q.name, fn: () => { P.c = q; P.view = 'contact'; this.renderPhone(); } });
         const b = document.createElement('button');
@@ -842,6 +843,8 @@ const Dating = {
       Staff.phoneRow(this, P, opt);
       // (businesses you own, or could)
       Biz.phoneRow(this, P, opt);
+      // (V164: the stock market)
+      Stocks.phoneRow(this, P, opt);
       // (friends playing in the city with you, V67)
       Coop.phoneRow(this, P, opt);
       if (this.date) opt({ text: `Call off the date with ${this.date.c.name}`, fn: () => { this.endDate('cancel'); this.closePhone(); } }, 'They won\'t like it');
@@ -888,6 +891,8 @@ const Dating = {
       Biz.phoneView(this, P, add, opt);
     } else if (P.view === 'coop') {
       Coop.phoneView(this, P, add, opt);
+    } else if (P.view === 'stocks') {
+      Stocks.phoneView(this, P, add, opt);
     } else if (P.view === 'msg') {
       add('phH', c ? c.name : 'Messages');
       for (const m of P.msgs) add('phMsg' + (m.me ? ' me' : ''), m.text);

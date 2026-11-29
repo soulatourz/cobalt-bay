@@ -3075,3 +3075,6 @@ export { fishview } from './fishview.mjs';
 export { causewayview } from './causewayview.mjs';
 export { radioview } from './radioview.mjs';
 export { bountyview } from './bountyview.mjs';
+export { stockview } from './stockview.mjs';
+export { pelicanview } from './pelicanview.mjs';
+export { jailview } from './jailview.mjs';

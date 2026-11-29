@@ -29,6 +29,9 @@ function cwNear(x, z, m = 0) {
 // the road's height along the centre line: up the ramp from the street, level out over the water, down to the pad
 function cwY(x, z) {
   if (z < CW.z0 + CW.up && Math.abs(x - CW.x) < 20) return CW.top * clamp((z - CW.z0) / CW.up, 0, 1);
+  // (V165: down across Pelican Key)
+  const K = PELICAN.road;
+  if (Math.abs(x - CW.x) < 20 && z > K.z0 - 76 && z < K.z1 + 76) return z < K.z0 ? lerp(CW.top, PELICAN.y, (z - (K.z0 - 76)) / 76) : z > K.z1 ? lerp(PELICAN.y, CW.top, (z - K.z1) / 76) : PELICAN.y;
   if (x < CW.xDown && Math.abs(z - CW.zW) < 20) return lerp(PK.pad.y, CW.top, clamp((x - PK.pad.x1) / (CW.xDown - PK.pad.x1), 0, 1));
   return CW.top;
 }
@@ -51,9 +54,14 @@ const Causeway = {
     const hw = CW.w / 2, o = { kind: 'causeway', pier: 'single', pierOk: (x, z) => z > QUAY_S2 + 6 };
     const run = CW.run = Highway.newRun('causeway', hw);
     const zU = CW.z0 + CW.up, pd = PK.pad;
-    // the north leg: up off the coast road over the quay, then out over the water
+    // the north leg: up off the coast road over the quay, then out over the water; down onto Pelican Key and across
+    // it at ground level (02vd_pelican.js), and up again
+    const K = PELICAN.road, dn = 76;
     Highway.piece(CW.x, CW.z0, CW.x, zU, 0, CW.top, hw, run, o);
-    Highway.piece(CW.x, zU, CW.x, CW.zS, CW.top, CW.top, hw, run, o);
+    Highway.piece(CW.x, zU, CW.x, K.z0 - dn, CW.top, CW.top, hw, run, o);
+    Highway.piece(CW.x, K.z0 - dn, CW.x, K.z0, CW.top, PELICAN.y, hw, run, o);
+    Highway.piece(CW.x, K.z1, CW.x, K.z1 + dn, PELICAN.y, CW.top, hw, run, o);
+    Highway.piece(CW.x, K.z1 + dn, CW.x, CW.zS, CW.top, CW.top, hw, run, o);
     // the curve round to the west, in four pieces (each its own run of boxes), on columns about 27 m apart
     const arcs = 4;
     for (let k = 0; k < arcs; k++) {
@@ -233,6 +241,12 @@ const Causeway = {
     g.fillStyle = '#b9ad86'; g.beginPath(); for (let k = 0; k <= 72; k++) { const th = k / 72 * TAU, r = pkCoast(th); g.lineTo(PK.x + Math.cos(th) * r, PK.z + Math.sin(th) * r); } g.fill();
     g.fillStyle = '#2f5a2a'; g.beginPath(); for (let k = 0; k <= 72; k++) { const th = k / 72 * TAU, r = pkCoast(th) - 28; g.lineTo(PK.x + Math.cos(th) * r, PK.z + Math.sin(th) * r); } g.fill();
     const pd = PK.pad; g.fillStyle = '#6a6e76'; g.fillRect(pd.x0, pd.z0, pd.x1 - pd.x0, pd.z1 - pd.z0);
+    // Pelican Key, halfway
+    const PE = PELICAN;
+    g.fillStyle = '#1d5866'; g.beginPath(); g.ellipse(PE.x, PE.z, PE.rx * 1.3, PE.rz * 1.25, 0, 0, TAU); g.fill();
+    g.fillStyle = '#b9ad86'; g.beginPath(); g.ellipse(PE.x, PE.z, PE.rx, PE.rz, 0, 0, TAU); g.fill();
+    g.fillStyle = '#2f5a2a'; g.beginPath(); g.ellipse(PE.x, PE.z, PE.rx * 0.68, PE.rz * 0.68, 0, 0, TAU); g.fill();
+    g.fillStyle = '#6a6e76'; g.fillRect(PE.lot.x0, PE.lot.z0, PE.lot.x1 - PE.lot.x0, PE.lot.z1 - PE.lot.z0);
     // the road out (as the Bay Loop's: a dark edge, the pale road)
     const line = () => { g.beginPath(); g.moveTo(CW.x, CW.z0); g.lineTo(CW.x, CW.zS); g.arc(CW.cx, CW.cz, CW.r, 0, Math.PI / 2); g.lineTo(pd.x1, CW.zW); };
     g.lineJoin = 'round'; g.lineCap = 'butt';
