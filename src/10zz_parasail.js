@@ -67,11 +67,11 @@ const Parasail = {
     return g;
   },
   isOpen() { const h = Time.hour; return h >= PARASAIL.open[0] && h < PARASAIL.open[1] && Weather.rain < 0.2; },
-  atBooth() { return this.askAt && !this.ride && !Player.vehicle && Player.state === 'foot' && Math.hypot(Player.x - this.askAt.x, Player.z - this.askAt.z) < 1.8; },
+  atBooth() { return this.askAt && !this.ride && !(typeof WaterSki !== 'undefined' && WaterSki.ride) && !Player.vehicle && Player.state === 'foot' && Math.hypot(Player.x - this.askAt.x, Player.z - this.askAt.z) < 1.8; },
   prompt(key) {
     if (!this.atBooth()) return null;
     if (!this.isOpen()) return 'Sandline Parasail: 10 till 6, when it\'s dry';
-    return `${key('E')} Parasailing: fifty metres up over the bay behind the boat ($${PARASAIL.price})`;
+    return `${key('E')} Parasailing: fifty metres up over the bay behind the boat ($${PARASAIL.price})${typeof WaterSki !== 'undefined' ? WaterSki.promptPart(key) : ''}`;
   },
   interact() {
     if (!this.atBooth() || !this.isOpen()) return false;
@@ -82,7 +82,7 @@ const Parasail = {
   },
   update(dt) {
     if (!this.boat) return;
-    if (!this.ride) { this.boat.position.y = WATER_Y + Math.sin(Game.time * 1.2) * 0.05; this.boat.rotation.z = Math.sin(Game.time * 0.9) * 0.02; }
+    if (!this.ride && !(typeof WaterSki !== 'undefined' && WaterSki.ride)) { this.boat.position.y = WATER_Y + Math.sin(Game.time * 1.2) * 0.05; this.boat.rotation.z = Math.sin(Game.time * 0.9) * 0.02; }
     void dt;
   },
   fly() {
