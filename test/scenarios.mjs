@@ -3112,5 +3112,4 @@ export { arcadeview } from './arcadeview.mjs';
 export { poolview } from './poolview.mjs';
 export { trapview } from './trapview.mjs';
 export { icecreamview } from './icecreamview.mjs';
-export { probe } from './probe.mjs';
 export { fightview } from './fightview.mjs';
