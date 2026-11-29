@@ -433,6 +433,15 @@ const Audio = {
     marksman: { crack: 0.65, cf: 3000, body: 0.7, bd: 0.14, lp: 3000, thump: 70, tv: 0.85, td: 0.24, tail: 0.2, tl: 1.2 },
   },
   gunshot(kind, x, z, mine) {
+    // (V182: suppressed: a cough and the action cycling, heard a few metres off)
+    if (kind === 'suppressed') {
+      Brain.hear('suppressed', x, z, { by: mine ? Player : null, sev: 0.3 });
+      if (!this.ready) return;
+      const v = mine ? 1 : clamp(1 - Math.hypot(x - camera.position.x, z - camera.position.z) / 60, 0, 1) ** 1.5; if (v < 0.01) return;
+      const t = this.ctx.currentTime;
+      this.noise(t, 0.05, 0.22 * v, 'bandpass', 1100, 0.9); this.tone(t, 150, 0.06, 0.18 * v, 'sine', null, 0.001, 70); this.noise(t + 0.03, 0.03, 0.08 * v, 'highpass', 3000, 0.7);
+      return;
+    }
     Brain.hear(kind === 'marksman' ? 'marksman' : 'gunshot', x, z, { by: mine ? Player : null });
     if (!this.ready) return;
     const G = this.GUNS[kind] || this.GUNS.pistol;

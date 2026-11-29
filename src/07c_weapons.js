@@ -10,8 +10,10 @@ const WEAPONS = {
   rifle: { key: 'rifle', name: 'Rifle', slot: 4, two: true, dmg: 31, rate: 0.1, auto: true, mag: 30, aimSpread: 0.005, hipSpread: 0.04, bloom: 0.007, range: 150, kick: 0.016, reload: 1.9, pellets: 1, max: 480, box: 60, muzzle: [0, 0.055, 0.57], sound: 'rifle', pref: 16 },
   marksman: { key: 'marksman', name: 'Marksman', slot: 5, two: true, dmg: 125, rate: 1.0, auto: false, mag: 5, aimSpread: 0.0006, hipSpread: 0.08, bloom: 0.03, range: 420, kick: 0.075, reload: 2.4, pellets: 1, max: 60, box: 10, muzzle: [0, 0.055, 0.83], sound: 'marksman', scope: true, pref: 30 },
   grenade: { key: 'grenade', name: 'Grenades', slot: 6, throw: true, max: 10, box: 3 },
+  // (V182: shoulder-fired, one rocket at a time: 07g_mods.js)
+  rpg: { key: 'rpg', name: 'Rocket Launcher', slot: 7, two: true, dmg: 0, rate: 1.4, auto: false, mag: 1, aimSpread: 0.002, hipSpread: 0.03, bloom: 0, range: 320, kick: 0.09, reload: 2.6, pellets: 1, max: 12, box: 2, muzzle: [0, 0.085, 0.8], sound: 'shotgun', rocket: true, pref: 0 },
 };
-const GUN_ORDER = ['fists', 'pistol', 'smg', 'shotgun', 'rifle', 'marksman'];
+const GUN_ORDER = ['fists', 'pistol', 'smg', 'shotgun', 'rifle', 'marksman', 'rpg'];
 
 // ---------- the player's weapons (saved with the game) ----------
 const Arsenal = {
@@ -19,13 +21,13 @@ const Arsenal = {
   init() {
     const A = Save.d.arms || (Save.d.arms = {});
     for (const k of Object.keys(WEAPONS)) if (k !== 'fists' && !A[k]) A[k] = { own: false, ammo: 0 };
-    for (const k of Object.keys(WEAPONS)) if (WEAPONS[k].mag) this.mag[k] = Math.min(WEAPONS[k].mag, A[k].ammo);
+    for (const k of Object.keys(WEAPONS)) if (WEAPONS[k].mag) this.mag[k] = Math.min(GunMods.mag(k), A[k].ammo);
     if (!this.owned(this.cur)) this.cur = 'fists';
   },
   owned(k) { return k === 'fists' || !!(Save.d.arms[k] && Save.d.arms[k].own); },
   ammo(k) { return Save.d.arms[k] ? Save.d.arms[k].ammo : 0; },
   reserve(k) { return this.ammo(k) - (this.mag[k] || 0); },
-  get w() { return WEAPONS[this.cur]; },
+  get w() { return typeof GunMods !== 'undefined' ? GunMods.of(this.cur) : WEAPONS[this.cur]; },
   get armed() { return this.cur !== 'fists'; },
   // returns true the first time a weapon is acquired
   give(k, ammo = 0) {
@@ -34,7 +36,7 @@ const Arsenal = {
     // (V129: a new long gun goes on your back; the one that was there goes in the trunk)
     if (first && this.long(k)) { const old = this.slung(); Save.d.carry = k; if (old && old !== k && typeof HUD !== 'undefined' && Game.started) HUD.toast(`The ${WEAPONS[k].name.toLowerCase()} goes on your back; the ${WEAPONS[old].name.toLowerCase()} goes in the trunk of your car.`); }
     this.addAmmo(k, ammo);
-    if (first && WEAPONS[k].mag) this.mag[k] = Math.min(WEAPONS[k].mag, a.ammo);
+    if (first && WEAPONS[k].mag) this.mag[k] = Math.min(GunMods.mag(k), a.ammo);
     if (first && !WEAPONS[k].throw && (!this.armed || WEAPONS[k].slot > this.w.slot)) this.select(k);
     return first;
   },
@@ -44,12 +46,12 @@ const Arsenal = {
     if (W.mag && !this.mag[k]) this.mag[k] = Math.min(W.mag, a.ammo);
   },
   spend(k) { this.mag[k] = Math.max(0, (this.mag[k] || 0) - 1); Save.d.arms[k].ammo = Math.max(0, Save.d.arms[k].ammo - 1); },
-  reload(k) { this.mag[k] = Math.min(WEAPONS[k].mag, this.ammo(k)); },
+  reload(k) { this.mag[k] = Math.min(GunMods.mag(k), this.ammo(k)); },
   // ---------- V129: what you can carry. A pistol and an SMG fit under a jacket or in a bag, grenades in a pocket; of
   // the long guns (shotgun, rifle, marksman) you carry one, slung. The rest wait in the trunk of your car (in it or
   // beside it, any of them come out) or the gun safe at home; your partner (V126) carries one of their own, and
   // hands it over when you ask.
-  LONG: ['shotgun', 'rifle', 'marksman'],
+  LONG: ['shotgun', 'rifle', 'marksman', 'rpg'],
   long(k) { return this.LONG.includes(k); },
   slung() { const c = Save.d.carry; if (c && this.owned(c)) return c; return (Save.d.carry = (this.long(this.cur) && this.owned(this.cur) ? this.cur : this.LONG.slice().reverse().find(q => this.owned(q))) || null); },
   partnerGun() { if (Save.d.carry2 === undefined) { const mine = this.slung(); Save.d.carry2 = this.LONG.slice().reverse().find(q => q !== mine && this.owned(q)) || null; } const c = Save.d.carry2; return c && c !== this.slung() && this.owned(c) && typeof Duo !== 'undefined' && Duo.withYou() ? c : null; },
@@ -93,6 +95,11 @@ function gunGeos() {
   g.shotgun = mergeGeos([B(-0.017, 0.017, -0.045, 0.05, -0.04, 0.04, wood, 0.2), B(-0.022, 0.022, 0.03, 0.09, -0.03, 0.16, black), Cy(0.015, 0.16, 0.66, 0.07, metal), Cy(0.012, 0.16, 0.56, 0.042, dark), Cy(0.023, 0.3, 0.45, 0.044, wood), B(-0.02, 0.02, -0.065, 0.06, -0.43, -0.04, wood, -0.12)]);
   g.rifle = mergeGeos([B(-0.016, 0.016, -0.07, 0.02, -0.02, 0.02, black, 0.3), B(-0.025, 0.025, 0.015, 0.09, -0.12, 0.2, dark), B(-0.028, 0.028, 0.02, 0.085, 0.2, 0.43, black), Cy(0.01, 0.43, 0.57, 0.055, metal), B(-0.014, 0.014, -0.16, 0.02, 0.06, 0.115, black, -0.18), B(-0.02, 0.02, -0.025, 0.075, -0.4, -0.12, black), B(-0.01, 0.01, 0.09, 0.12, -0.05, 0.15, metal)]);
   g.marksman = mergeGeos([B(-0.016, 0.016, -0.07, 0.02, -0.02, 0.02, black, 0.3), B(-0.025, 0.025, 0.015, 0.09, -0.12, 0.22, olive), Cy(0.011, 0.22, 0.83, 0.055, metal), Cy(0.022, -0.06, 0.24, 0.13, black, 10), B(-0.008, 0.008, 0.09, 0.11, -0.02, 0.02, black), B(-0.008, 0.008, 0.09, 0.11, 0.16, 0.2, black), B(-0.014, 0.014, -0.1, 0.02, 0.05, 0.1, black), B(-0.022, 0.022, -0.04, 0.08, -0.46, -0.12, olive)]);
+  // (V182) the rocket launcher: a long tube with its grips, a sight, the warhead out the front; and the attachments:
+  // a suppressor (its back end at the muzzle), a scope (centred over the receiver)
+  g.rpg = mergeGeos([B(-0.016, 0.016, -0.08, 0.02, -0.02, 0.02, black, 0.25), B(-0.016, 0.016, -0.08, 0.02, 0.3, 0.34, black, 0.2), Cy(0.048, -0.55, 0.62, 0.085, olive, 12), Cy(0.055, -0.62, -0.55, 0.085, dark, 12), Cy(0.052, 0.55, 0.62, 0.085, dark, 12), B(-0.012, 0.012, 0.13, 0.2, 0.05, 0.16, black), { geo: new THREE.ConeGeometry(0.058, 0.2, 10).rotateX(Math.PI / 2), mat: M4(0, 0.085, 0.72), col: C(0x6a6e3a) }]);
+  g.sup = mergeGeos([Cy(0.017, 0, 0.17, 0, black, 10)]);
+  g.scope = mergeGeos([Cy(0.017, -0.11, 0.11, 0, black, 10), Cy(0.022, 0.08, 0.13, 0, black, 10), Cy(0.02, -0.13, -0.09, 0, black, 10), B(-0.006, 0.006, -0.035, 0, -0.04, -0.02, black), B(-0.006, 0.006, -0.035, 0, 0.04, 0.06, black)]);
   g.grenade = mergeGeos([{ geo: new THREE.SphereGeometry(0.042, 8, 6), mat: M4(0, 0, 0), col: C(olive) }, B(-0.008, 0.008, 0.035, 0.06, -0.01, 0.03, metal)]);
   return g;
 }
@@ -142,14 +149,16 @@ const Holster = {
   place(a, hide) {
     const k = a.gunType, g = a.rig.ik;
     if (!k || a.gunSlot < 0) return;
-    if (hide || !g) { _gm.makeScale(0, 0, 0); GunMeshes.write(k, a.gunSlot, _gm); return; }
+    if (hide || !g) { _gm.makeScale(0, 0, 0); GunMeshes.write(k, a.gunSlot, _gm); if (a === Player && typeof GunMods !== 'undefined') GunMods.place(a, null, null); return; }
     _ge.set(g.gx, g.gy, g.gz);
     _gt.set(g.gx + g.bx, g.gy + g.by, g.gz + g.bz);
     _gm.lookAt(_gt, _ge, _gu);
     _gm.setPosition(_ge);
-    const m = WEAPONS[k].muzzle;
+    const m = (a === Player && typeof GunMods !== 'undefined' ? GunMods.of(k) : WEAPONS[k]).muzzle;
     a.muzzle.set(m[0], m[1], m[2]).applyMatrix4(_gm);
     GunMeshes.write(k, a.gunSlot, _gm);
+    // (V182: your attachments on it)
+    if (a === Player && typeof GunMods !== 'undefined') GunMods.place(a, k, _gm);
   },
   drop(a) { this.set(a, null); },
 };

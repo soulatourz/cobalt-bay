@@ -100,7 +100,7 @@ const Armor = {
           const l = Math.hypot(s.dx, s.dy, s.dz) || 1; s.dx /= l; s.dy /= l; s.dz /= l;
         }
       }
-      const R = Shots.cast(s.x, s.y, s.z, s.dx, s.dy, s.dz, step, null, s.v);
+      const R = Shots.cast(s.x, s.y, s.z, s.dx, s.dy, s.dz, step, s.shooter || null, s.v);
       if (R.kind || s.t > s.life || prox) {
         const hx = R.kind ? R.x : s.x + s.dx * step, hy = R.kind ? R.y : s.y + s.dy * step, hz = R.kind ? R.z : s.z + s.dz * step;
         const by = s.byPlayer ? Player : null;
