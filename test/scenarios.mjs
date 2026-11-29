@@ -3105,3 +3105,5 @@ export { cougarview } from './cougarview.mjs';
 export { tagsview } from './tagsview.mjs';
 export { gunclubview } from './gunclubview.mjs';
 export { scooterview } from './scooterview.mjs';
+export { pickview } from './pickview.mjs';
+export { cabview } from './cabview.mjs';
