@@ -3119,3 +3119,4 @@ export { repoview } from './repoview.mjs';
 export { rageview } from './rageview.mjs';
 export { tdview } from './tdview.mjs';
 export { quadview } from './quadview.mjs';
+export { blimpview } from './blimpview.mjs';
