@@ -6,6 +6,22 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V186: you're on the news (November 2026)
+- **SkyCam 6**: get three bars and keep them a few seconds out in the open, and Cobalt Bay News sends up its helicopter, painted blue and white with the channel's 6 on the side. It flies in and circles off to one side of you, high up, with its camera trained on you.
+- **The live broadcast** appears in the corner of the screen. It shows what their camera sees, zoomed right in on you, with a little grain and wobble. If you go under the freeway or behind a tower, they lose you like anyone would.
+- **The chyron and ticker**: the box carries the LIVE bug and BREAKING NEWS. The headline follows what you're doing: a police chase in whichever district you're in, a manhunt once you're on foot, a chase on the bay, or a stolen aircraft. The ticker gives what they know: your car and its colour, how many units are on you, how fast you've gone, how many police helicopters are up, and how long they've been on air.
+- **The anchor** talks over the pictures now and then.
+- **How it ends**: the chyron changes to say the suspect got away, is in custody, or was taken to hospital. Then the picture goes and the helicopter heads back. The story goes up on the feed from @cobaltbaynews, and the radio news covers it for a while afterwards.
+- **Live streams**: if you're streaming at the time, your chat notices.
+- Tested: the news test 6/6:
+  - the helicopter and the broadcast come up after a few seconds at three bars, with the headline, ticker and anchor;
+  - it circles high off to one side with the camera on you, and the picture fills the box;
+  - on foot it becomes a manhunt;
+  - losing the cops gives the update, the feed post and the radio line;
+  - the box then goes and the helicopter leaves;
+  - in a second chase it comes straight back, and getting cuffed gives "in custody".
+  The smoke test passed with no errors.
+
 ### V185: the Bay Regatta (November 2026)
 - **A powerboat race round the bay**: by day there's a start line of white buoys off Lighthouse Marina. Bring a boat (your own, a rental, a speedboat you've taken), stop on the line and T: $250 in. Three rival speedboats line up abreast of you, three-two-one, and it's a lap of the bay through seven gates of orange buoys (the next pair lit green, and on the map) and back across the line.
 - **The rivals race it properly**: each holds its own line through the gates, opens it up on the straights and eases off for the tight turns, so you have to drive it well (boost on the straights) to beat them. First takes $1,500, second $700, third $300; your best time is kept, and a win goes on your feed.
@@ -1514,7 +1530,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

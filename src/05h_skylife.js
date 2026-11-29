@@ -192,7 +192,7 @@ const SkyHeli = {
   },
   update(dt) {
     if (typeof Heli === 'undefined') return;
-    const busy = Heli.list.length > 0 || (World.indoor || 0) > 0.5;
+    const busy = Heli.list.length > 0 || (World.indoor || 0) > 0.5 || (typeof News !== 'undefined' && !!News.list.length);
     if (!this.on) {
       this.list.length = 0;
       if ((this.next -= dt) <= 0) { this.next = rand(90, 240); const want = Time.night > 0.4 ? Math.random() < 0.7 : Math.random() < 0.35; if (want && !busy) this.start(); }
