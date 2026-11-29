@@ -6,6 +6,29 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V170: night runs (November 2026)
+- **Smuggling**: after dark (8 at night till 4 in the morning) Shay's at the end of the bar in The Salty Pelican on Pelican Key, with work for anyone with a boat: a freighter out past Palm Key has dropped four packages in the sea, each on a little orange float. Pick them up (run the boat alongside) and get them into the Glades, to Gator Hole Camp: $1,500 a package, $6,000 for the lot.
+- **The harbor patrol**: pick up the second package and their boat comes out after you, lights and siren going, full ahead. Let them come alongside and stay there five seconds and they board you: the packages are gone and you're booked at three stars. Outrun them (400 m) or lose them in among the sawgrass of the Glades.
+- Markers out on the water now sit on its surface (they used to be down on the bottom, out of sight).
+- Tested: the smuggling test 4/4 (Shay and the job; the packages aboard and the patrol coming; boarded and booked; a full run into Gator Hole Camp and paid), the biker test 3/3 and the smoke test; no errors.
+
+### V169: the Rust Saints MC (November 2026)
+- **A motorcycle club on the streets**: every few minutes a pack of three to five Rust Saints rides through, single file down the avenue at a steady thunder, a road captain out in front: black leather, beards, and Ironhorse 1200 choppers (long raked forks, ape-hanger bars, a big slow twin).
+- **Don't touch the bikes**: leave them be and they roll on by. Hit one, run one off the road, knock a rider off, or fire a shot near them, and the whole pack pulls over, gets off and comes for you with pistols and SMGs. Take them down and their choppers are standing there for the taking.
+- The radio's news warns when they're out ("give them room, and don't touch the bikes"); out past the coast the place name now reads Open sea.
+- Tested: the biker test 3/3 (a pack turning up out of sight, riding single file at their pace, on the news; hitting one bike and the whole pack getting off armed; the pack beaten and their bikes left), the deep-water test again and the smoke test; no errors.
+
+### V168: deep water (November 2026)
+- **Fishing from your boat**: stop any boat (not the airboat or a jet ski) with a rod aboard and E casts a line over the side instead of sounding the horn. Inshore it's the usual sea fish; out past the shelf (south of the coast, round the keys, along the causeway) it's deep water: mahi-mahi, king mackerel, yellowfin tuna, sailfish, the odd bull shark and, rarely, a blue marlin of up to 300 kg (worth $1,800 at the stand, if the line holds). The fight is the same: hold E to reel, ease off before it snaps; get under way and it's gone.
+- **Sharks**: a few bull sharks cruise the deep water, a fin breaking the surface now and then. Swim out there and one comes to look: it circles, closer each lap, then comes in fast and bites. Get out of the water. Shoot one and it bleeds and dives; enough and it's dead.
+- Tested: the deep-water test 3/3 (casting over the side in deep water, not the horn; a fish landed from the boat; a shark circling in, biting, and shot), the fishing test 4/4 again, and the smoke test; no errors.
+
+### V167: dirt bikes on Coyote Ridge (November 2026)
+- **Ridge Riders**, a trailer beside the trail a little way up from the landing: three Ridgeback 250 dirt bikes for hire ($60, yours till you leave it; $400 if you wreck it). Light, tall and short-geared, on knobblies that grip a third better than road tyres anywhere off the tarmac: grass, dirt, sand.
+- **The Ridge Run**: ride through the orange start gate at the foot of the trail on a dirt bike and you're on the clock, up the zigzags through eight checkpoints to the lookout. Gold, silver and bronze times; cash for a better medal than you've had ($150, $300, $600); your best time kept and shown at the trailer and on the map.
+- The Ridge's slopes now count as dirt to anything on wheels (they used to be as slippery as the beach), and the place name reads Coyote Ridge up there and The Glades out on the marsh.
+- Tested: the dirt bike test 3/3 (the trailer, the bikes, hiring one; the grip off the road; the Ridge Run through its checkpoints to a gold time and its pay), the Ridge test 6/6 and the smoke test; no errors.
+
 ### V166: booked (November 2026)
 - **Cuffed out in the city, you're booked**: no more walking out of Police HQ with a fine. You come round in a cell in the jail at the back of the station, sometimes with a cellmate who wants to know what you're in for. The cash you were carrying is still kept as evidence.
 - **Bail, time, or the slim jim**: at the cell door, post bail (what it costs goes with how wanted you were: $400 for one star up to $9,000 for six, out of your cash and the bank); or lie down on the bench and serve your time (two hours for one star, up to sixteen); or, if they missed the slim jim in your sock, work the cell's lock for a few seconds and slip out. Walk out like you belong there: they notice soon enough, and escaping custody is two stars.
@@ -1411,7 +1434,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); next, dirt bikes on Coyote Ridge.
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

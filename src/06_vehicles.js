@@ -149,7 +149,7 @@ class Vehicle {
       // shredded tyres: running on the rims, sliding and shaking
       const b = this.burst;
       // (all-terrain tyres bite on dirt, grass and sand)
-      this.surfMu = s.mu * (b ? 0.6 : 1) * (s.mu > 0.9 ? Weather.gripK() : 1) * (this.tireKind === 'offroad' && s.mu < 0.9 ? 1.18 : 1); this.surfRoll = s.roll + (b ? 0.045 : 0); this.surfBump = Math.max(s.bump, b ? 0.3 : 0);
+      this.surfMu = s.mu * (b ? 0.6 : 1) * (s.mu > 0.9 ? Weather.gripK() : 1) * (this.tireKind === 'offroad' && s.mu < 0.9 ? 1.18 : 1) * (this.t.offroad && s.mu < 0.9 ? 1.34 : 1); this.surfRoll = s.roll + (b ? 0.045 : 0); this.surfBump = Math.max(s.bump, b ? 0.3 : 0);
       if (b && this.speed > 4 && this.onGround) { const [wx, wz] = this.local(this.t.Wd / 2 - 0.2, this.t.L / 2 - 1); FX.sparks(wx, this.y + 0.1, wz, 2); }
     }
     const perks = this.isPlayer ? Save.d.perks : null;

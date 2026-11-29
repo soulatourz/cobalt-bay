@@ -15,7 +15,7 @@ function buildMotoModel(key) {
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L));
     g.addGeo(new THREE.CylinderGeometry(r, r, L, 8), col, new THREE.Matrix4().compose(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), q, new THREE.Vector3(1, 1, 1)));
   };
-  const zF = 0.8, zR = -0.8, wr = T.wr;
+  const zF = T.chopper ? 1.05 : 0.8, zR = -0.8, wr = T.wr, barY = T.chopper ? 1.42 : 1.12;
   // the frame, the engine and its cylinders, the swingarm, the forks
   tube(G.d, 0, 1.0, 0.62, 0, 0.52, -0.22, 0.04, dark); tube(G.d, 0, 1.0, 0.62, 0, 0.32, 0.25, 0.035, dark);
   airBox(G.d, -0.17, 0.17, 0.26, 0.6, -0.18, 0.42, grey);
@@ -25,11 +25,14 @@ function buildMotoModel(key) {
   // the tank, the seat (with a passenger pad behind), fenders
   airLoft(G, [{ z: 0.56, w: 0.06, y0: 0.86, y1: 0.95, e: 2 }, { z: 0.48, w: 0.17, y0: 0.74, y1: 1.0, e: 2.4 }, { z: 0.12, w: 0.2, y0: 0.72, y1: 1.0, e: 2.6 }, { z: -0.05, w: 0.13, y0: 0.74, y1: 0.86, e: 2.4 }], 14, null);
   airBox(G.d, -0.17, 0.17, 0.74, 0.86, -0.62, -0.02, seatC); airBox(G.d, -0.14, 0.14, 0.86, 0.9, -0.62, -0.32, seatC);
-  airBox(G.p, -0.09, 0.09, wr + 0.3, wr + 0.34, zF - 0.28, zF + 0.3, white);
-  airBox(G.p, -0.11, 0.11, 0.64, 0.7, -1.16, -0.55, white);
+  // (V167: a dirt bike's fenders ride high, clear of the mud)
+  if (T.dirt) { airBox(G.p, -0.08, 0.08, 1.0, 1.03, zF - 0.12, zF + 0.46, white); airBox(G.p, -0.1, 0.1, 0.94, 0.98, -1.08, -0.45, white); }
+  else { airBox(G.p, -0.09, 0.09, wr + 0.3, wr + 0.34, zF - 0.28, zF + 0.3, white); airBox(G.p, -0.11, 0.11, 0.64, 0.7, -1.16, -0.55, white); }
   // handlebars with grips and mirrors
-  tube(G.d, -0.38, 1.12, 0.5, 0.38, 1.12, 0.5, 0.018, chrome);
-  for (const s of [-1, 1]) { airBox(G.d, s * 0.38 - 0.05, s * 0.38 + 0.05, 1.1, 1.14, 0.48, 0.52, black); tube(G.d, s * 0.3, 1.12, 0.52, s * 0.36, 1.32, 0.56, 0.01, black); airBox(G.d, s * 0.36 - 0.06, s * 0.36 + 0.06, 1.3, 1.38, 0.54, 0.58, black); }
+  tube(G.d, -0.38, barY, 0.5, 0.38, barY, 0.5, 0.018, chrome);
+  // (V169: a chopper's ape-hangers: the bars up on risers)
+  if (T.chopper) for (const s of [-1, 1]) tube(G.d, s * 0.08, 1.05, 0.56, s * 0.3, barY, 0.5, 0.016, chrome);
+  for (const s of [-1, 1]) { airBox(G.d, s * 0.38 - 0.05, s * 0.38 + 0.05, barY - 0.02, barY + 0.02, 0.48, 0.52, black); tube(G.d, s * 0.3, barY, 0.52, s * 0.36, barY + 0.2, 0.56, 0.01, black); airBox(G.d, s * 0.36 - 0.06, s * 0.36 + 0.06, barY + 0.18, barY + 0.26, 0.54, 0.58, black); }
   // the exhaust down the right side
   tube(G.d, -0.12, 0.42, 0.3, -0.2, 0.3, -0.2, 0.035, chrome); tube(G.d, -0.2, 0.3, -0.2, -0.24, 0.42, -1.05, 0.045, chrome);
   if (police) {
@@ -44,6 +47,11 @@ function buildMotoModel(key) {
     light('head', 0, 0.94, 0.91, 0.1, C(0xfff4d0)); light('drl', 0, 0.8, 0.88, 0.05, C(0xffffff));
     light('tail', 0, 1.06, -1.005, 0.08, C(0xff2a20)); light('tail', 0, 0.68, -1.17, 0.05, C(0xff2a20));
     for (const s of [-1, 1]) { light(s > 0 ? 'indL' : 'indR', s * 0.36, 0.82, 0.86, 0.035, C(0xffa020)); light(s > 0 ? 'indL' : 'indR', s * 0.2, 0.7, -1.12, 0.035, C(0xffa020)); }
+  } else if (T.dirt) {
+    // a number plate up front and on each side, a small lamp, a tail light under the fender
+    airBox(G.p, -0.13, 0.13, 0.9, 1.12, 0.84, 0.87, white); airBox(G.d, -0.1, 0.1, 0.96, 1.06, 0.87, 0.875, dark);
+    for (const s of [-1, 1]) airBox(G.p, Math.min(s * 0.12, s * 0.135), Math.max(s * 0.12, s * 0.135), 0.76, 0.94, -0.78, -0.42, white);
+    light('head', 0, 1.0, 0.88, 0.05, C(0xfff4d0)); light('tail', 0, 0.9, -1.0, 0.04, C(0xff2a20));
   } else {
     // a small headlight cowl and a sporty tail
     airLoft(G, [{ z: 0.86, w: 0.04, y0: 0.94, y1: 0.98, e: 2 }, { z: 0.8, w: 0.15, y0: 0.82, y1: 1.12, e: 2.4 }, { z: 0.66, w: 0.17, y0: 0.82, y1: 1.15, e: 2.6 }], 12, null);
