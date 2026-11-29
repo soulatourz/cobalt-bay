@@ -3093,3 +3093,4 @@ export { bikeview } from './bikeview.mjs';
 export { turfview } from './turfview.mjs';
 export { dartsview } from './dartsview.mjs';
 export { diveview } from './diveview.mjs';
+export { gunmodview } from './gunmodview.mjs';

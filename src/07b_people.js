@@ -2100,17 +2100,21 @@ const Player = {
     const m = this.muzzle, p = this.aimPt;
     const spread = this.spreadNow || W.hipSpread;
     this.bloom = Math.min((this.bloom || 0) + W.bloom, W.bloom * 4);
-    Shots.fire(Player, W, m.x, m.y, m.z, p.x, p.y, p.z, spread, { fromCar: this.vehicle || null });
+    // (V182: the rocket launcher fires a rocket; everything else, bullets)
+    if (W.rocket) GunMods.rocket(this, W);
+    else Shots.fire(Player, W, m.x, m.y, m.z, p.x, p.y, p.z, spread, { fromCar: this.vehicle || null });
     this.rec = Math.min(1.2, (this.rec || 0) + (W.two ? 0.7 : 1));
     this.anim.jolt(-0.6 * W.kick * 30, 0, 0, -0.25 * W.kick * 30, 0, 0);
     CameraRig.kick(W.kick * (this.aiming ? 0.8 : 1.1) * (1.1 - 0.35 * Skills.get('shooting') / 100) * (this.crouch || this.cover ? 0.8 : 1));
     // spent brass out of the right side
     const g = this.rig.ik;
-    if (g && W.key !== 'shotgun') { FX.casing(m.x - g.bx * 0.3, m.y - g.by * 0.3 + 0.03, m.z - g.bz * 0.3, -g.bz, g.bx); Audio.shellDrop(); }
+    if (g && W.key !== 'shotgun' && !W.rocket) { FX.casing(m.x - g.bx * 0.3, m.y - g.by * 0.3 + 0.03, m.z - g.bz * 0.3, -g.bz, g.bx); Audio.shellDrop(); }
     // gunfire empties the street and brings the police
     this.lastShot = Game.time;
+    // (V182: suppressed, it's a cough: only someone close by notices, and it isn't called in unless it's seen)
+    if (W.silent) { if (!this.scareT || Game.time - this.scareT > 0.8) { this.scareT = Game.time; Peds.scare(this.x, this.z, 8, 6, null, true); } return; }
     if (!this.crimeT || Game.time - this.crimeT > 3) { this.crimeT = Game.time; Police.crime('shots', this.x, this.z); }
-    if (!this.scareT || Game.time - this.scareT > 0.8) { this.scareT = Game.time; Peds.scare(this.x, this.z, W.key === 'marksman' ? 70 : 45, 8, null, true); }
+    if (!this.scareT || Game.time - this.scareT > 0.8) { this.scareT = Game.time; Peds.scare(this.x, this.z, W.key === 'marksman' || W.rocket ? 70 : 45, 8, null, true); }
   },
   releaseGrenade() {
     if (Arsenal.ammo('grenade') <= 0) return;

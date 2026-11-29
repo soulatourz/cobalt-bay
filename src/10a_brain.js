@@ -21,7 +21,7 @@
 // ============================================================
 const BRAIN_R = 120;                         // full thinking within this distance of the player
 const SIGHT_COS = Math.cos(70 * Math.PI / 180);
-const HEAR_R = { gunshot: 80, marksman: 110, explosion: 110, crash: 40, shout: 15, scream: 25, horn: 16, alarm: 40 };
+const HEAR_R = { suppressed: 10, gunshot: 80, marksman: 110, explosion: 110, crash: 40, shout: 15, scream: 25, horn: 16, alarm: 40 };
 // what each kind of incident by the player means: how frightening it is (0..1), what it does to opinion
 // (seeing it and being on the end of it), how readily people call it in, and the crime it is when called in
 const BRAIN_INC = {
