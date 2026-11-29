@@ -387,6 +387,8 @@ const Traffic = {
     if (!['I', 'K'].includes(dch) && Math.random() < 0.07 && Vehicles.list.filter(o => o.t.bus && !o.dead).length < 2) type = 'bus';
     // (a patrol now and then: as many about as ever, however busy the streets)
     if (Math.random() < 0.06 / Math.max(1, Crowds.carK()) && Police.heatLevel === 0) { type = pick(['police', 'police', 'psuv', 'psuv', 'interceptor', 'ppickup', 'pmoto']); patrol = true; }
+    // (V178: now and then someone on a bike, keeping to the lane at their own pace; never many about)
+    if (!patrol && type !== 'bus' && Math.random() < 0.05 && !['I', 'K'].includes(dch) && Vehicles.list.filter(o => o.t.pedal && o.traffic && !o.dead).length < 3) type = pick(['roadbike', 'roadbike', 'bmx']);
     const old = dch === 'L' && !patrol && type !== 'taxi' && Math.random() < 0.55;
     const v = Vehicles.spawn(type, x, z, Math.atan2(d.x, d.z), old ? { color: this.FADED[(Math.random() * this.FADED.length) | 0] } : undefined);
     if (old && Math.random() < 0.5) this.beater(v);
@@ -396,6 +398,7 @@ const Traffic = {
     // a patrol unit has an officer at the wheel; whoever rides a bike wears a helmet, not a hat
     if (patrol) { v.ai.mode = 'patrol'; v.policeUnit = true; v.ai.look = fillLook(Object.assign({}, LOOK_COP, { fem: Math.random() < 0.28, skin: undefined })); }
     if (v.t.moto) v.ai.look.hat = false;
+    if (v.t.pedal) { v.ai.cruise = rand(5, 7.5); v.vx = Math.sin(v.h) * 5; v.vz = Math.cos(v.h) * 5; }
     v.traffic = true;
   },
   update(dt) {

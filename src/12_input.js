@@ -133,6 +133,8 @@ const Input = {
     const k = this.keys, s = this.state, T = this.touch;
     let mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
     let my = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+    // (V184: dancing to the arrows: the keys are the lanes, not your feet)
+    if (typeof DanceOff !== 'undefined' && DanceOff.on) { mx = 0; my = 0; }
     const keyMx = mx, keyMy = my;
     mx += T.x; my += T.y;
     // gamepad
