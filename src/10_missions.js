@@ -560,6 +560,7 @@ const Missions = {
     if (typeof Skyways !== 'undefined') b.push(...Skyways.blips());
     if (typeof Drags !== 'undefined') b.push(...Drags.blips());
     if (typeof Turf !== 'undefined') b.push(...Turf.blips());
+    if (typeof Dive !== 'undefined') b.push(...Dive.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
