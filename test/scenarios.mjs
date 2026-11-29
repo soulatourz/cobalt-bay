@@ -3090,3 +3090,5 @@ export { seaplaneview } from './seaplaneview.mjs';
 export { skywaysview } from './skywaysview.mjs';
 export { dragview } from './dragview.mjs';
 export { bikeview } from './bikeview.mjs';
+export { turfview } from './turfview.mjs';
+export { dartsview } from './dartsview.mjs';

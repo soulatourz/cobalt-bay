@@ -709,6 +709,8 @@ const INTERIOR_FITS = {
     f.staff.push({ x: 0.7, z: -D * 0.55, h: Math.PI / 2, role: 'bartender', look: { shirt: '#141416' } });
     f.spots.push({ x: bx1 + 0.6, z: -D * 0.55, r: 1.6, text: 'Order a drink ($6)', fn: sp => Meals.order(sp, sp && sp.rec, 'drink', 6) });
     for (let z = -D + 1.4; z < -2.0; z += 1.5) f.stands.push({ x: bx1 + 0.42, z, h: -Math.PI / 2 });
+    // (V180: a dartboard on the back wall of the pubs and sports bars, if there's room)
+    if (!lounge && D >= 5 && W >= 4.2 && typeof Darts !== 'undefined') Darts.fit(B, W, D, f);
     // TVs over the bar, booths or high tables on the right, a neon sign
     if (sports || R() < 0.5) { FK.screen(B, ATLAS_CELL.tvSport, W - 0.05, 2.35, -D * 0.35, 1.3, 0.75, '-x'); FK.screen(B, R() < 0.5 ? ATLAS_CELL.tvSport : ATLAS_CELL.tvNews, W - 0.05, 2.35, -D * 0.72, 1.3, 0.75, '-x'); }
     for (let z = -D + 1.2; z < -1.4; z += 1.9) {
