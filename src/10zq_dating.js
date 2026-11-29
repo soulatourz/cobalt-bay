@@ -849,6 +849,7 @@ const Dating = {
       Hopp.phoneRow(this, P, opt);
       // (V204: repo work)
       Repo.phoneRow(this, P, opt);
+      Paps.phoneRow(this, P, opt);
       // (businesses you own, or could)
       Biz.phoneRow(this, P, opt);
       // (V164: the stock market)
