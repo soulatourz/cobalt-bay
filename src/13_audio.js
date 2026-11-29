@@ -1,7 +1,8 @@
 // ============================================================
-// Audio: synthesized engine, sirens, impacts and two procedural radio stations
+// Audio: synthesized engine, sirens, impacts and the radio's procedural stations (V162: 13c_radio.js)
 // ============================================================
-const STATIONS = ['Off', 'Bayline FM', 'Dock 9 Radio'];
+// (V162: six stations and a talk station: 13c_radio.js)
+const STATIONS = ['Off', 'Bayline FM', 'Dock 9 Radio', 'Ritmo 104', 'The Heat 97.3', 'Pulse 88', 'Tidewater Talk'];
 const Audio = {
   ctx: null, ready: false,
   init() {
@@ -595,7 +596,8 @@ const Audio = {
     this.siren.g.gain.setTargetAtTime(sv, t, 0.1);
     // radio only plays in a vehicle
     const radioOn = playing && v && Save.d.settings.station > 0;
-    this.music.gain.setTargetAtTime(radioOn ? this.musicVol * 0.55 : 0, t, 0.25);
+    // (V162: under the DJ's voice, a dip)
+    this.music.gain.setTargetAtTime(radioOn ? this.musicVol * 0.55 * Radio.duck() : 0, t, 0.25);
     this.radioTick(radioOn);
     this.partyTick(this.partyOn && Game.state === 'play' ? (this.partyLevel || 0) : 0);
     this.loungeTick(playing ? (this.loungeLevel || 0) : 0);
@@ -797,32 +799,43 @@ const Audio = {
   radioInit() {
     this.rad = { step: 0, next: 0, station: -1, bar: 0, crackle: null, seed: 1 };
   },
-  nextStation() {
+  nextStation(dir = 1) {
     const s = Save.d.settings;
-    s.station = (s.station + 1) % STATIONS.length;
+    s.station = ((s.station || 0) + dir + STATIONS.length) % STATIONS.length;
     Save.write();
-    HUD.radio(STATIONS[s.station]);
-    if (this.rad) this.rad.next = 0;
+    // (the song that's on: shown with the station's name, once its first bar has picked one)
+    const R = this.rad;
+    HUD.radio(STATIONS[s.station], R && R.station === s.station && R.title && s.station !== 6 ? `${R.title} — ${R.artist}` : null);
+    if (R) R.next = 0;
   },
   radioTick(on) {
     if (!this.ready || !this.rad) return;
     const R = this.rad, c = this.ctx;
     const st = Save.d.settings.station;
-    if (!on) { if (R.crackle) { try { R.crackle.stop(); } catch (e) { /* ignore */ } R.crackle = null; } R.next = 0; return; }
-    if (st !== R.station) { R.station = st; R.step = 0; R.bar = 0; R.next = 0; if (R.crackle) { try { R.crackle.stop(); } catch (e) { /* ignore */ } R.crackle = null; } }
+    if (!on) { if (R.crackle) { try { R.crackle.stop(); } catch (e) { /* ignore */ } R.crackle = null; } R.next = 0; Radio.tick(false); return; }
+    if (st !== R.station) { R.station = st; R.step = 0; R.bar = 0; R.next = 0; if (R.crackle) { try { R.crackle.stop(); } catch (e) { /* ignore */ } R.crackle = null; } Radio.newSong(R, st, true); R.genre = RADIO.st[st] && RADIO.st[st].genre; HUD.radio(STATIONS[st], st !== 6 && R.title ? `${R.title} — ${R.artist}` : null); }
+    Radio.tick(true, st);
     if (st === 2 && !R.crackle) {
       const s = c.createBufferSource(); s.buffer = this.crackleBuf; s.loop = true;
       const g = c.createGain(); g.gain.value = 0.5; s.connect(g); g.connect(this.musicIn); s.start(); R.crackle = s;
     }
     const now = c.currentTime;
     if (R.next < now) R.next = now + 0.05;
-    const bpm = st === 1 ? 100 : 82;
+    const S = RADIO.st[st] || RADIO.st[1], bpm = S.bpm * (R.tempo || 1);
     const sixteenth = 60 / bpm / 4;
     while (R.next < now + 0.25) {
-      if (st === 1) this.synthwaveStep(R, R.next, sixteenth);
-      else this.lofiStep(R, R.next, sixteenth);
+      // (each song in its own key)
+      this.tr = R.key || 0;
+      const g = S.genre;
+      if (g === 'synth') this.synthwaveStep(R, R.next, sixteenth);
+      else if (g === 'lofi') this.lofiStep(R, R.next, sixteenth);
+      else if (g === 'dembow') this.dembowStep(R, R.next, sixteenth);
+      else if (g === 'trap') this.trapStep(R, R.next, sixteenth);
+      else if (g === 'house') this.houseStep(R, R.next, sixteenth);
+      else this.talkStep(R, R.next, sixteenth);
+      this.tr = 0;
       R.step++;
-      if (R.step % 16 === 0) R.bar++;
+      if (R.step % 16 === 0) { R.bar++; Radio.onBar(R, st); }
       R.next += sixteenth;
     }
   },
@@ -839,7 +852,7 @@ const Audio = {
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff; f.Q.value = 3;
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     f.connect(g); g.connect(out);
-    const o = c.createOscillator(); o.type = type; o.frequency.value = this.mtof(midi); o.detune.value = detune;
+    const o = c.createOscillator(); o.type = type; o.frequency.value = this.mtof(midi + (this.tr || 0)); o.detune.value = detune;
     o.connect(f); o.start(t); o.stop(t + dur + 0.05);
   },
   // an original synth-pop loop in A minor: Am - F - C - G

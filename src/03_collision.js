@@ -146,6 +146,8 @@ function groundBase(x, z) {
   // (V153: the Glades, the wetland out past the western hills)
   if (x < -100 && z > 1400) { const gl = gladesHeight(x, z); if (gl !== undefined) return gl; }
   if (x < JX0 && z > BEACH_Z0) return seaFloor(z);
+  // (V161: the open sea south of the south coast's quay, under the Palm Key causeway: deep water, not the quay's floor)
+  if (z > QUAY_S2 + 4) return -BEACH_DEPTH - (SEA_DEEP - BEACH_DEPTH) * smooth01((z - QUAY_S2 - 4) / 60);
   if (PoolGrid.size) { const pl = poolAt(x, z); if (pl) return CURB - poolDepth(pl, x, z); }
   return CURB;
 }
@@ -201,6 +203,7 @@ function waterSurfaceAt(x, z) {
   const pdx = x - POND.x, pdz = z - POND.z;
   if (pdx * pdx + pdz * pdz < POND.r * POND.r) return -0.12;
   if (x < JX0 && z > BEACH_Z0) return z > 990.0 && z < 1084.0 && x > 804.0 && x < 859.0 && pierDeckY(x, z) !== undefined ? -99 : WATER_Y + seaLiftAt(z);
+  if (z > QUAY_S2 + 4) return WATER_Y + seaLiftAt(z);
   return -99;
 }
 function rampAt(x, z, pad = 0) {

@@ -93,7 +93,7 @@ const V66_NAMES = [
 // the name on the HUD: the district's, or for V28's columns to the east and V66's land, the neighbourhood's own
 function districtName(x, z) {
   // (out on the island)
-  try { if (nearPalmKey(x, z, 120)) return 'Palm Key'; } catch (e) { /* not set up yet */ }
+  try { if (nearPalmKey(x, z, 120)) return 'Palm Key'; if (z > QUAY_S2 + 20 && cwNear(x, z, 40)) return 'Palm Key Causeway'; } catch (e) { /* not set up yet */ }
   if ((x > BAY_X - HR || z > SEA_Z - HR) && x < W + HR && z < H + HR && landAt(x, z)) {
     const i = clamp(Math.floor(x / P), 0, NX - 1), j = clamp(Math.floor(z / P), 0, NZ - 1);
     for (const [nm, i0, i1, j0, j1] of V66_NAMES) if (i >= i0 && i <= i1 && j >= j0 && j <= j1) return nm;
@@ -506,7 +506,7 @@ function genCity() {
   // (V66: and along the bay's east quay and the south coast's)
   if (BAY_EAST) {
     for (let z = QUAY_S + 6; z < QUAY_S2 - 4; z += 12) cyl(BAY_QX + 1.2, z, 0.3, 0, 0.8, '#2a2d33', 6);
-    for (let x = BAY_QX + 6; x < QUAY_E - 4; x += 12) cyl(x, QUAY_S2 - 1.2, 0.3, 0, 0.8, '#2a2d33', 6);
+    for (let x = BAY_QX + 6; x < QUAY_E - 4; x += 12) if (Math.abs(x - CW.x) > CW.w / 2 + 1.5) cyl(x, QUAY_S2 - 1.2, 0.3, 0, 0.8, '#2a2d33', 6);
   }
 
   // ----- world boundary & water edges -----

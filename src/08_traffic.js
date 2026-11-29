@@ -188,6 +188,8 @@ const Traffic = {
     else if (ai.mode === 'air') Aircraft.autopilot(v, dt);
     // (V66: on the Bay Loop, along its lanes: 08b_freeway.js)
     else if (ai.mode === 'hwy') Freeway.drive(v, ai, dt);
+    // (V161: out along the Palm Key causeway: 02vc_causeway.js)
+    else if (ai.mode === 'cway') Causeway.drive(v, ai, dt);
     // (V68: racing at a street race meet: 10zy_srace.js)
     else if (ai.mode === 'srace') StreetRace.drive(v, ai, dt);
   },
@@ -352,6 +354,8 @@ const Traffic = {
     if (best) best.remove();
   },
   trySpawn() {
+    // (V161: out on the causeway, its own traffic)
+    if (typeof Causeway !== 'undefined' && Causeway.near()) { Causeway.trySpawn(); return; }
     // (V66: near the Bay Loop some of the new traffic starts on it: 08b_freeway.js)
     if (typeof Freeway !== 'undefined' && Math.random() < Freeway.share() && Freeway.trySpawn()) return;
     const px = Player.x, pz = Player.z;

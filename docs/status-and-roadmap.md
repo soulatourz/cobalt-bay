@@ -6,6 +6,14 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V161: the Palm Key Causeway (November 2026)
+- **Drive to Palm Key**: a two-lane bridge two kilometres out over the open sea. It leaves the coast road in Keel Yards (at the cross street between the Bay Loop's piers, a green PALM KEY CAUSEWAY sign at the turn), climbs a ramp over the quay and runs out on single columns six metres above the water: south for 800 m, round a long curve to the west, and along to the island's east beach, where an embankment brings it down onto a turning circle with parking cut into the slope behind the beach. A WELCOME TO PALM KEY sign at the end (COBALT BAY · CITY on its back).
+- **A lane each way**: a double yellow line down the middle, white edge lines, concrete parapets that keep you up on the deck (scrape along one in the curve and it steers you round), lamp posts every 64 m that come on with the city's lights.
+- **Its own traffic**: cars out to the island, round the turning circle and back, slowing for the turns at either end; back at the coast road they join the city's traffic.
+- **The sea under it is real water now**: south of the coast's quay it used to be the quay's floor under the waves; now it's deep water, so off the side you're swimming. Boats can follow the causeway all the way out to Palm Key.
+- The map shows the causeway and the island; the place name reads Palm Key Causeway out on the bridge. Two container ships at anchor moved off its line.
+- Tested: the causeway test 6/6 (the deck six metres over water all the way round; driving up the ramp from the coast road and out; the parapets in the curve; down onto the turning circle; its traffic up on the deck and moving; swimming beside it); the freeway and smoke tests clean; no errors.
+
 ### V160: fishing (November 2026)
 - **A rod and a line**: Bait & Tackle stands on the beach by the pier and at Gator Hole Camp sell a rod ($45). Walk to the water's edge (the pier's end, the beach, the camp's landing stage, the Glades' banks, the park pond) and E casts; the float rides the swell.
 - **The bite**: wait, and when the float goes under you have a moment to strike (E). Miss it and you wait for the next one.
@@ -1371,7 +1379,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); next, a causeway out to Palm Key over the water, then a car radio with stations.
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); next, the car radio as GTA does it: more stations, DJs, ads and the news.
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

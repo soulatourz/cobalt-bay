@@ -3072,3 +3072,6 @@ export { petsview } from './petsview.mjs';
 export { liveview } from './liveview.mjs';
 export { incidentview } from './incidentview.mjs';
 export { fishview } from './fishview.mjs';
+export { causewayview } from './causewayview.mjs';
+export { radioview } from './radioview.mjs';
+export { bountyview } from './bountyview.mjs';
