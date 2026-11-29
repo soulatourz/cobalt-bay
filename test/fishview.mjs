@@ -25,11 +25,11 @@ export async function fishview({ ev, shot, step }) {
   await step(0.3);
   const bt = await ev(() => window.__cb.Fishing.st && window.__cb.Fishing.st.ph);
   await ev(() => { const cb = window.__cb, s = cb.Fishing.st; if (s) s.fish = { name: 'Red snapper', kg: 2.4, v: 19, k: 0.4 }; });
-  for (let k = 0; k < 14; k++) {
+  for (let k = 0; k < 90; k++) {
     const st = await ev(() => { const s = window.__cb.Fishing.st; return s ? { ph: s.ph, tension: s.tension, D: s.D } : null; });
     if (!st) break;
-    if (st.ph === 'reel' && k === 2) await shot('reeling');
-    await step(st.tension > 0.7 ? 0.5 : 0.8, st.tension > 0.7 ? [] : ['KeyE']);
+    if (st.ph === 'reel' && k === 6) await shot('reeling');
+    await step(0.25, st.tension > 0.6 ? [] : ['KeyE']);
   }
   const f = await ev(() => { const cb = window.__cb, F = cb.Fishing.S(); return { cooler: F.cooler.slice(), st: !!cb.Fishing.st, toasts: window.__toasts.slice(-3) }; });
   ok('a bite, strike, play it in without snapping the line: a fish in the cooler', bt === 'bite' && f.cooler.length === 1 && !f.st, { bt, f });

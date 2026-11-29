@@ -9,7 +9,7 @@
 // ============================================================
 const FISH_KINDS = {
   sea: [['Red snapper', 1, 6, 8, 3], ['Spanish mackerel', 0.8, 3, 6, 3], ['Grouper', 3, 18, 9, 2], ['Barracuda', 2, 12, 6, 2], ['Bonefish', 1, 5, 10, 2], ['Tarpon', 12, 45, 5, 0.6]],
-  glades: [['Largemouth bass', 0.8, 5, 9, 3], ['Channel catfish', 1, 10, 5, 3], ['Florida gar', 1.5, 8, 4, 2], ['Snook', 2, 10, 12, 2], ['Peacock bass', 1, 4, 11, 1]],
+  glades: [['Largemouth bass', 0.8, 5, 9, 3], ['Channel catfish', 1, 10, 5, 3], ['Spotted gar', 1.5, 8, 4, 2], ['Snook', 2, 10, 12, 2], ['Peacock bass', 1, 4, 11, 1]],
   pond: [['Bluegill', 0.2, 0.8, 12, 3], ['Carp', 1, 8, 3, 2]],
 };
 const FISHING = { rod: 45, stands: [{ key: 'pier', x: 817.5, z: 994.5, name: 'Bait & Tackle' }, { key: 'camp', x: -399.5, z: 1620.5, name: 'Bait fridge' }] };
@@ -149,8 +149,8 @@ const Fishing = {
     // the fight: hold E to reel in; the tension climbs while you do and the fish pulls; ease off before it snaps
     const k = s.fish.k, hold = Input.keys.has('KeyE');
     if ((s.pullT -= dt) <= 0) { s.pullT = rand(0.6, 1.8); s.pull = rand(0.15, 0.5 + k * 0.6); }
-    if (hold) { s.D -= (1.9 - s.pull * 1.3) * dt; s.tension += (0.28 + k * 0.5 + s.pull * 0.55) * dt; }
-    else { s.D += s.pull * 1.1 * dt; s.tension -= 0.7 * dt; }
+    if (hold) { s.D -= (2.4 - s.pull * 1.2) * dt; s.tension += (0.16 + k * 0.35 + s.pull * 0.4) * dt; }
+    else { s.D += s.pull * 0.8 * dt; s.tension -= 0.9 * dt; }
     s.tension = clamp(s.tension, 0, 1.2);
     if (Math.random() < dt * 2) FX.splash && FX.splash(flx, s.W.ws, flz, 0.15 + k * 0.3);
     const bar = $('fishBar'); bar.style.width = `${Math.min(100, s.tension * 100)}%`; bar.style.background = s.tension > 0.8 ? '#ff4a3a' : s.tension > 0.55 ? '#f2c12e' : '#5be07a';
