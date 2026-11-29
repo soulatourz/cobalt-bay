@@ -6,6 +6,21 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V188: water skiing off Sandline beach (November 2026)
+- **Water skiing**: the Sandline Parasail booth does it too. Press T and pay $60, and you're up on a pair of skis on an 18 m line behind the same speedboat, as it runs its oval out past the surf line.
+- **Cutting the wake**: A and D cut you out across the wake and back, with the spray coming off the skis. Hit the wake hard and it throws you up off the water; the faster you cross it, the higher you go.
+- **Spins**: press Space in the air to spin a full turn. If you're still turning when you come down, you're in.
+- **Scoring**: every jump scores by its air time, and a spin's worth more. Jumps one after another build a combo.
+- **Wipeouts**: lean too hard and you catch an edge, and the run's over. E lets go of the rope.
+- **After the run**: you're back on the beach with your score. Your best run, jumps and spins are kept, and a big run goes on your feed.
+- Tested: the water-ski test 6/6, plus the smoke test with no errors. It covered:
+  - the T option at the booth;
+  - paying and getting up on the skis behind the boat;
+  - a wake jump going out with D;
+  - a spin coming back with A and Space, landed for a combo;
+  - catching an edge, which ends the run and puts you back on the beach with your best kept;
+  - a whole run round the oval.
+
 ### V187: tennis in Mirador Park (November 2026)
 - **A tennis court** in the corner of Mirador Park: a blue hard court with green round it, full lines, a net and a chain-link fence with a gate on the park side.
 - **The regulars**: by day one of the club's regulars waits by the bench with a racket. E and it's a set, first to four games, with $200 on it. Beat Marco and next time it's Dana, then Teo, the best player at the club. Beating Teo goes on your feed.
@@ -1551,7 +1566,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
