@@ -6,6 +6,22 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V191: the Ridge Gun Club (November 2026)
+- **A shooting range** at the foot of Coyote Ridge, just up from the landing. A covered firing line with a counter and five places shoots uphill into the slope. Downrange are a steel-plate rack at twelve metres, pop-up targets out to sixty, and a trap house off to the right for clays. The range officer is at the hut with the RIDGE GUN CLUB sign.
+- **Three challenges**, $50 each, with the gun and ammo lent to you (your own guns go back to how they were afterwards):
+  - **Plates**: a pistol and eight steel plates, against the clock. They ring and fall when you hit them.
+  - **Long range**: a rifle and six targets popping up one at a time, three seconds each, out to sixty metres.
+  - **Clays**: a shotgun and ten clays thrown across in front of you. They burst in the air in an orange puff.
+- **Medals**: bronze, silver and gold. Each pays the first time you reach it ($100, $250, $500 in all), and every run raises your shooting skill. Gold on all three goes on your feed.
+- **Rules**: shots on the line don't bring the police. Walk off the line and the challenge is over. The ridge's trees and boulders are kept off the range.
+- Tested: the gun club test 6/6, plus the Coyote Ridge test and the smoke test with no errors. It covered:
+  - the officer and the prompt by day;
+  - plates with the lent pistol (gold), the gun handed back with your arms as they were;
+  - no police for shots on the line;
+  - long range with all six hit (gold);
+  - clays, ten of ten (gold);
+  - walking off the line.
+
 ### V190: tags (November 2026)
 - **The gangs mark their turf**: orange RUST LINE pieces on the walls of the Ironworks, Calder Flats and Foundry Row, and blue TIDE ones round the docks, the Port and the Keel Yards. There are four to a zone and thirty-two in all, on walls facing the street. Each is a proper piece, with bubble letters, an outline, a drop shadow and drips.
 - **Spray paint**: Rook Outfitters' counter sells six cans for $30. With paint on you, the tags still to do show on the map.
@@ -1595,7 +1611,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
