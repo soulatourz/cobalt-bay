@@ -3127,3 +3127,4 @@ export { papview } from './papview.mjs';
 export { betview } from './betview.mjs';
 export { courseview } from './courseview.mjs';
 export { oddview } from './oddview.mjs';
+export { bayview } from './bayview.mjs';

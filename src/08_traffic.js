@@ -417,8 +417,9 @@ const Traffic = {
       const dd = d2(v.x, v.z, px, pz);
       if ((v.traffic || v.ai) && !(v.ai && v.ai.mode === 'air')) {
         // (gone once well out of sight, sooner when not in view: the traffic stays round the player)
-        // (V61: not a tow truck on its way to a car: it sets off out of sight, up to 240 m off, and went at once)
-        const far = dd > 270 * 270 || (dd > 165 * 165 && !this.visible(v.x, v.z, 0.2) && !v.towJob);
+        // (V61: not a tow truck on its way to a car: it sets off out of sight, up to 240 m off, and went at once; V215:
+        // nor a Bayguard van on its rounds)
+        const far = dd > 270 * 270 || (dd > 165 * 165 && !this.visible(v.x, v.z, 0.2) && !v.towJob && !v.bayguard);
         const stuckGone = v.ai && v.ai.stuckCount > 3 && dd > 60 * 60 && !this.visible(v.x, v.z, 0.2);
         if ((far || stuckGone) && !(v.ai && v.ai.mode === 'pursuit')) { v.remove(); continue; }
       }
