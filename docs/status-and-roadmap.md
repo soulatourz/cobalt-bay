@@ -6,6 +6,27 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V187: tennis in Mirador Park (November 2026)
+- **A tennis court** in the corner of Mirador Park: a blue hard court with green round it, full lines, a net and a chain-link fence with a gate on the park side.
+- **The regulars**: by day one of the club's regulars waits by the bench with a racket. E and it's a set, first to four games, with $200 on it. Beat Marco and next time it's Dana, then Teo, the best player at the club. Beating Teo goes on your feed.
+- **Playing it**:
+  - Serve with E. It goes cross-court into the service box, alternating sides each point. A fault now and then; two in a row is a double fault.
+  - In a rally a ring shows where the ball's coming down on your side. Get there and press E as it comes to you; the best time is about waist height after the bounce.
+  - By default your shot goes away from your opponent. Hold A or D to aim to that side, W for a flat drive, S for a lob.
+  - A late or stretched shot can catch the net or go long or wide.
+- **Your opponent** reads the ball, runs it down and plays it back. The better players move quicker, miss less and hit harder and deeper.
+- **Scoring**: the ball has to land in, it can only bounce once, and the net counts. Real scoring: love, 15, 30, 40, deuce, advantage. The camera looks down the court from behind you. Walk off (or Q) and they keep the stake.
+- Tested: the tennis test 9/9:
+  - the court is flat and clear, with the regular there by day;
+  - the prompt at the gate;
+  - the set starting, with both players on their baselines;
+  - the scoring calls;
+  - the net and the lines;
+  - hitting a ball back with E;
+  - a whole set played out, with rallies of up to 30 shots, and paid;
+  - walking off gives them the stake.
+  The smoke test passed with no errors.
+
 ### V186: you're on the news (November 2026)
 - **SkyCam 6**: get three bars and keep them a few seconds out in the open, and Cobalt Bay News sends up its helicopter, painted blue and white with the channel's 6 on the side. It flies in and circles off to one side of you, high up, with its camera trained on you.
 - **The live broadcast** appears in the corner of the screen. It shows what their camera sees, zoomed right in on you, with a little grain and wobble. If you go under the freeway or behind a tower, they lose you like anyone would.
@@ -1530,7 +1551,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

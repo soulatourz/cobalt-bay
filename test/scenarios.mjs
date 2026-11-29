@@ -3099,3 +3099,4 @@ export { danceview } from './danceview.mjs';
 export { cyclistview } from './cyclistview.mjs';
 export { regattaview } from './regattaview.mjs';
 export { newsview } from './newsview.mjs';
+export { tennisview } from './tennisview.mjs';

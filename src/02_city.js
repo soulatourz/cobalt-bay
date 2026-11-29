@@ -630,6 +630,7 @@ function genCity() {
         const x = r3(M.x0 + 6, M.x1 - 6), z = r3(M.z0 + 6, M.z1 - 6), rad = Math.hypot(x - cx, z - cz);
         if (Math.abs(x - cx) < 4 || Math.abs(z - cz) < 4) continue;          // the paths across
         if (Math.abs(rad - 48) < 4 || rad < 22) continue;                    // the ring path, the plaza
+        if (x > cx - 65 && x < cx - 28 && z > cz + 45 && z < cz + 67) continue;  // (V187: the tennis court, 10zzu_tennis.js)
         tree(x, z, r3(0.9, 1.5), 0, R3);
       }
       // the fountain: a stone basin and its water, a column, a bowl on top

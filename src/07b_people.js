@@ -536,6 +536,8 @@ class Ped {
       case 'remote': Coop.pedAi(this, dt); if (this.removed) return; break;
       // (V69: playing beach volleyball: 10zz_volley.js)
       case 'vb': Volley.pedAi(this, dt); break;
+      // (V187: tennis in Mirador Park: 10zzu_tennis.js)
+      case 'tennis': Tennis.pedAi(this, dt); break;
       // (V70: in the band on the stage at Eastgate Stadium: 10zz_concert.js)
       case 'gig': Concert.pedAi(this, dt); break;
       // (V71: in the sky with you: 10zz_skydive.js moves them)
