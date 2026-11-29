@@ -509,6 +509,8 @@ const Audio = {
       if (T.prop) lvl *= 1.3;
       // (V178: a bicycle has no engine)
       if (T.pedal) lvl = 0;
+      // (V192: an e-scooter: a quiet whine)
+      if (T.scoot) lvl *= 0.16;
       // out of gas: the engine's dead; nearly out, it coughs
       if (Fuel.dead(v)) lvl = 0; else if (Fuel.sput > 0) lvl *= 0.3;
       e.g.gain.setTargetAtTime(lvl, t, 0.04);
