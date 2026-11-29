@@ -17,7 +17,7 @@ export async function snorkel({ ev, shot, step }) {
   const s0 = await ev(() => ({ prompt: document.getElementById('prompt').textContent, heads: window.__cb.Snorkel.heads.length, built: window.__cb.Snorkel.built }));
   ok('on Palm Key: the snorkel hut, coral out in the lagoon', /mask and fins/.test(s0.prompt) && s0.heads > 60 && s0.built, s0);
   await shot('snorkel-hut');
-  await ev(() => window.__cb.Snorkel.interact());
+  await ev(() => { const cb = window.__cb; cb.Snorkel.interact(); const it = cb.HUD.shopOpen && (cb.HUD.shopItems || []).find(i => i.id === 'snork'); if (it) cb.HUD.buy(it); if (cb.HUD.shopOpen) cb.HUD.closeShop(); });
   const s1 = await ev(() => ({ gear: window.__cb.Snorkel.gear, cash: window.__cb.Save.d.cash }));
   ok('mask and fins ($20)', s1.gear && s1.cash === 4980, s1);
   // out over a coral head, in the water

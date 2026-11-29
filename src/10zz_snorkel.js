@@ -107,12 +107,18 @@ const Snorkel = {
   },
   // ---------- the hut ----------
   atHut() { return this.hutAsk && this.built && !Player.vehicle && Player.state === 'foot' && Math.hypot(Player.x - this.hutAsk.x, Player.z - this.hutAsk.z) < 2; },
-  prompt(key) { if (!this.atHut()) return null; return this.gear ? `${key('E')} Hand the mask and fins back` : `${key('E')} A mask and fins for the lagoon ($${SNORKEL.price})`; },
+  prompt(key) { if (!this.atHut()) return null; return this.gear ? `${key('E')} Hand the mask and fins back` : `${key('E')} The snorkel hut: a mask and fins ($${SNORKEL.price}), or scuba for the wrecks ($${DIVE.price})`; },
   interact() {
     if (!this.atHut()) return false;
     if (this.gear) { this.gear = false; HUD.toast('Mask and fins back on the rack'); return true; }
-    if (!Money.pay(SNORKEL.price)) { HUD.toast('Not enough money'); return true; }
-    Audio.cash && Audio.cash();
+    // (V181: or a scuba kit, for the wrecks)
+    HUD.openShop('custom', { title: 'The snorkel hut', sub: 'Mask and fins for the lagoon, or a tank for the wrecks out past the reef.', items: () => [
+      { id: 'snork', name: 'A mask and fins', desc: 'Three times as long under, and faster: for the coral off the beach', price: SNORKEL.price, custom: () => this.lend() },
+      Dive.item('the snorkel hut'),
+    ] });
+    return true;
+  },
+  lend() {
     this.gear = true;
     const S = Save.d.palmkey = Save.d.palmkey || { trips: 0, nights: 0 }; S.snorkel = (S.snorkel || 0) + 1; Save.write();
     HUD.toast('Mask on, fins on. Wade in off the beach and dive (Ctrl): the coral\'s just out there');

@@ -90,12 +90,12 @@ const Swim = {
     // speed: a fast crawl costs stamina like sprinting does
     P.updateStamina(dt, can && inp.sprint && wl > 0.1 && !sw.under);
     const fast = P.sprinting && !sw.under;
-    const top = sw.under ? SWIM.under * (Snorkel.gear ? 1.5 : 1) : fast ? SWIM.fast : SWIM.slow;
+    const top = sw.under ? SWIM.under * (Snorkel.gear ? 1.5 : 1) * (typeof Dive !== 'undefined' && Dive.scuba ? 1.15 : 1) : fast ? SWIM.fast : SWIM.slow;
     const tvx = wx * top, tvz = wz * top;
     const acc = wl > 0.1 ? (fast ? 2.4 : 1.8) : 1.1;
     P.vx = damp(P.vx, tvx, acc, dt); P.vz = damp(P.vz, tvz, acc, dt);
     // out at sea, past the shelf: the current pushes you back toward the beach
-    if (W.sea && P.z > BEACH_Z1 + SWIM.seaOut && !nearPalmKey(P.x, P.z, 250)) {
+    if (W.sea && P.z > BEACH_Z1 + SWIM.seaOut && !nearPalmKey(P.x, P.z, 250) && !(typeof Dive !== 'undefined' && Dive.nearSite(P.x, P.z))) {
       P.vz -= dt * 2.2 * clamp((P.z - BEACH_Z1 - SWIM.seaOut) / 15, 0.2, 1.5);
       HUD.hint('current', 'The current is too strong out here. Head back toward the beach.');
     }
@@ -129,7 +129,8 @@ const Swim = {
     sw.pelvis = Math.max(sw.pelvis, floorP);
     P.y = sw.pelvis - 0.96 * S;
     // breath: it runs down under water (longer with stamina), and comes back fast at the surface
-    const airSec = SWIM.air * (1 + (Save.d.skills.stamina || 0) / 100) * (Snorkel.gear ? 3 : 1);
+    // (V181: a scuba tank: about five minutes)
+    const airSec = SWIM.air * (1 + (Save.d.skills.stamina || 0) / 100) * (typeof Dive !== 'undefined' && Dive.scuba ? DIVE.airK : Snorkel.gear ? 3 : 1);
     if (sw.under) {
       sw.breath = Math.max(0, sw.breath - dt / airSec);
       if (sw.breath <= 0) { P.hurt(dt * 9, 'drown'); if (Game.over) return; HUD.hint('drown', 'Out of air! Space to get up to the surface.'); }
@@ -163,7 +164,7 @@ const Swim = {
     a.swim = damp(a.swim, 1, 6, dt);
     a.swimUnder = damp(a.swimUnder, sw.under ? 1 : 0, 3, dt);
     a.swimFast = damp(a.swimFast, fast ? 1 : 0, 4, dt);
-    a.swimFins = damp(a.swimFins || 0, typeof Snorkel !== 'undefined' && Snorkel.gear ? 1 : 0, 3, dt);
+    a.swimFins = damp(a.swimFins || 0, (typeof Snorkel !== 'undefined' && Snorkel.gear) || (typeof Dive !== 'undefined' && Dive.scuba) ? 1 : 0, 3, dt);
     a.swimSp = sp;
     a.swimPitch = damp(a.swimPitch || 0, sw.under ? clamp((sw.pelvisV || 0) * -0.6, -0.7, 0.7) : 0, 4, dt);
     sw.pelvisV = (sw.pelvis - (sw.lastPelvis === undefined ? sw.pelvis : sw.lastPelvis)) / Math.max(dt, 1e-4);
@@ -328,7 +329,7 @@ const Underwater = {
     if (!this.ceiling) this.init();
     const cp = camera.position, W = swimWater(cp.x, cp.z);
     const below = !!W && cp.y < W.ws - 0.04 && cp.y > W.floor - 0.5;
-    this.sea = !!(W && W.sea);
+    this.sea = !!(W && W.sea) || (typeof Dive !== 'undefined' && !!Dive.site && !!W);
     // (Palm Key's lagoon is clear like a pool: light and blue-green, and you see a long way)
     this.pool = !!(W && W.pool) || (this.sea && nearPalmKey(cp.x, cp.z, 120));
     this.set(below);

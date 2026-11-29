@@ -168,6 +168,8 @@ const Marina = {
       const T = VTYPES[B.type], berth = this.freeBerth(B.type);
       return { id: 'mb_' + B.type, name: `The ${T.name}`, desc: `${fmtMoney(B.price)} · ${B.desc}${berth === null ? (B.type === 'b_yacht' ? ' · You have a yacht already.' : ' · Your three slips are full.') : ''}`, price: berth === null ? 0 : B.price, ok: berth !== null, btnText: berth === null ? 'No berth' : 'Buy her', custom: () => this.buy(B) };
     });
+    // (V181: a scuba kit for the wrecks)
+    if (!only && typeof Dive !== 'undefined') items.push(Dive.item('the harbormaster'));
     if (!only && S.boats.length) {
       items.push({ id: 'mb_home', name: 'Bring my boats home', desc: `The yard fetches whatever you left out and puts it back in its berth. Yours: ${mine.join(', ')}.`, price: 0, btnText: 'Fetch', custom: () => this.fetchAll() });
       for (const rec of S.boats) {
