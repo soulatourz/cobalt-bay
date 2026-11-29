@@ -54,9 +54,11 @@ function ridgeBuild() {
     if (y < WATER_Y + 1.5) continue;
     if (RIDGE.trail.some(p => Math.abs(p.x - x) < 3 && Math.abs(p.z - z) < 3)) continue;
     const gul = 1 - Math.abs(glN(x / 70 + 2.1, z / 140 - 1.3, 3) * 2 - 1), rk = glN(x / 90 + 6, z / 90 + 1, 2);
-    if (rk > 0.62 && R() < 0.8) RIDGE.rocks.push({ x, z, y, s: 0.6 + R() * 1.8, r: R() * TAU });
-    else if (gul > 0.75 && R() < 0.85) RIDGE.trees.push({ x, z, kind: 9, s: 0.8 + R() * 0.6 });
-    else if (R() < 0.55) RIDGE.trees.push({ x, z, kind: 5, s: 1.2 + R() * 1.4 });
+    // (V191: the gun club's range kept clear: 10zzx_range.js; the stream drawn the same either way)
+    const keep = !(x > -637 && x < -602 && z > 1327 && z < 1399);
+    if (rk > 0.62 && R() < 0.8) { const o = { x, z, y, s: 0.6 + R() * 1.8, r: R() * TAU }; if (keep) RIDGE.rocks.push(o); }
+    else if (gul > 0.75 && R() < 0.85) { const o = { x, z, kind: 9, s: 0.8 + R() * 0.6 }; if (keep) RIDGE.trees.push(o); }
+    else if (R() < 0.55) { const o = { x, z, kind: 5, s: 1.2 + R() * 1.4 }; if (keep) RIDGE.trees.push(o); }
   }
 }
 function ridgeGround(x, z) {

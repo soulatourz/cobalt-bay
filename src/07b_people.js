@@ -2115,6 +2115,8 @@ const Player = {
     this.lastShot = Game.time;
     // (V182: suppressed, it's a cough: only someone close by notices, and it isn't called in unless it's seen)
     if (W.silent) { if (!this.scareT || Game.time - this.scareT > 0.8) { this.scareT = Game.time; Peds.scare(this.x, this.z, 8, 6, null, true); } return; }
+    // (V191: on the gun club's line, shooting is what you're there for)
+    if (typeof GunClub !== 'undefined' && GunClub.on) return;
     if (!this.crimeT || Game.time - this.crimeT > 3) { this.crimeT = Game.time; Police.crime('shots', this.x, this.z); }
     if (!this.scareT || Game.time - this.scareT > 0.8) { this.scareT = Game.time; Peds.scare(this.x, this.z, W.key === 'marksman' || W.rocket ? 70 : 45, 8, null, true); }
   },

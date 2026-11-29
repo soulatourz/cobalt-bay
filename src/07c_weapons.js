@@ -350,6 +350,11 @@ const Shots = {
       let ex = dx + ux * ca + vx * sa, ey = dy + vy * sa, ez = dz + uz * ca + vz * sa;
       const el = Math.hypot(ex, ey, ez); ex /= el; ey /= el; ez /= el;
       const R = this.cast(mx, my, mz, ex, ey, ez, W.range, shooter, opts.fromCar || null);
+      // (V191: a target on the gun club's range)
+      if (typeof GunClub !== 'undefined' && GunClub.on && shooter === Player) {
+        const A = GunClub.ray(mx, my, mz, ex, ey, ez, R.t);
+        if (A) { GunClub.hit(A); hitSomeone = true; if (p < 2 || Math.random() < 0.3) Tracers.add(mx + ex * 0.6, my + ey * 0.6, mz + ez * 0.6, mx + ex * A.t, my + ey * A.t, mz + ez * A.t, W.pellets > 1 ? 0.018 : 0.028); continue; }
+      }
       // (V156: a deer, a boar, a coyote in the way)
       if (typeof Wild !== 'undefined' && Wild.list.length) {
         const A = Wild.ray(mx, my, mz, ex, ey, ez, R.t);

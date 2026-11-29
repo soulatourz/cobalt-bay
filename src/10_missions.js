@@ -564,6 +564,7 @@ const Missions = {
     if (typeof Regatta !== 'undefined') b.push(...Regatta.blips());
     if (typeof Tennis !== 'undefined') b.push(...Tennis.blips());
     if (typeof Tags !== 'undefined') b.push(...Tags.blips());
+    if (typeof GunClub !== 'undefined') b.push(...GunClub.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
