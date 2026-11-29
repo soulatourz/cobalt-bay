@@ -6,6 +6,23 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V190: tags (November 2026)
+- **The gangs mark their turf**: orange RUST LINE pieces on the walls of the Ironworks, Calder Flats and Foundry Row, and blue TIDE ones round the docks, the Port and the Keel Yards. There are four to a zone and thirty-two in all, on walls facing the street. Each is a proper piece, with bubble letters, an outline, a drop shadow and drips.
+- **Spray paint**: Rook Outfitters' counter sells six cans for $30. With paint on you, the tags still to do show on the map.
+- **Tagging**:
+  - Walk up to one and press E. You spray over it with your own purple BAY KING piece: arm up, can hissing, a purple mist, and theirs going under yours. That takes a can and a couple of seconds.
+  - Stop part way (E) and their tag's still there, with the can not used up.
+  - Each one pays $150. Do all thirty-two for $5,000, and the news starts asking who BAY KING is.
+- **Gang reaction**: do it with their crew on the corner and they come for you.
+- Tested: the tags test 7/7, plus the turf test and the smoke test with no errors. It covered:
+  - four tags in each of the eight zones, on open walls;
+  - the prompt with no paint;
+  - buying paint, after which the map shows the tags;
+  - tagging one, for a can and $150;
+  - stopping part way;
+  - the crew coming for you;
+  - the last one paying the $5,000.
+
 ### V189: a mountain lion on Coyote Ridge (November 2026)
 - **A predator**: now and then a mountain lion is out on Coyote Ridge. It's rare by day and more likely after dark, always alone, and never more than one at a time. It's a long, tawny cat, low-slung, with a long tail.
 - **It hunts you**: once it notices you on foot it doesn't run like the deer. It stalks you: low to the ground, slow, straight at you through the brush, and you get a warning. From about a dozen metres it springs. It hits hard (a third of your health), backs off, then comes round again.
@@ -1578,7 +1595,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
