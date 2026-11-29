@@ -139,6 +139,8 @@ function groundBase(x, z) {
   if (z > 999.0 && z < 1063.5 && x > 883.5 && x < 1049.5) { const my = marinaDeckY(x, z); if (my !== undefined) return my; }
   // (the pier's deck: ground over the sand and the sea)
   if (z > 990.0 && z < 1084.0 && x > 804.0 && x < 859.0) { const py = pierDeckY(x, z); if (py !== undefined) return py; }
+  // (V171: the Serenity, at anchor off Palm Key: its decks)
+  if (z > 3150 && z < 3190 && x > -40 && x < 30) { const yh = yachtHeight(x, z); if (yh !== undefined) return yh; }
   // (V86: Palm Key, out at sea: its sand, its hill, its lagoon and its jetty)
   if (z > 2500) { const pk = palmKeyHeight(x, z); if (pk !== undefined) return pk; }
   // (V156: Coyote Ridge, the walkable hills above the Glades)

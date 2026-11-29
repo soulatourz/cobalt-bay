@@ -3082,3 +3082,7 @@ export { dirtview } from './dirtview.mjs';
 export { deepview } from './deepview.mjs';
 export { bikerview } from './bikerview.mjs';
 export { smuggleview } from './smuggleview.mjs';
+export { yachtview } from './yachtview.mjs';
+export { driftview } from './driftview.mjs';
+export { sealifeview } from './sealifeview.mjs';
+export { surrenderview } from './surrenderview.mjs';

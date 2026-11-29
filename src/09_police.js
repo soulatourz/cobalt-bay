@@ -140,6 +140,8 @@ const Police = {
   // when officers stop trying to cuff you and start shooting
   lethal() {
     const L = this.heatLevel;
+    // (V174: hands up: nobody shoots)
+    if (typeof Surrender !== 'undefined' && Surrender.on) return false;
     if (L >= 3) return true;
     if (L < 1) return false;
     // (V125: a reckless criminal gets shot at from the first bar)

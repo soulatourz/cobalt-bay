@@ -18,9 +18,10 @@ const JAIL = {
 const Jail = {
   on: null,
   // called by Game.busted: the bail and the time by how wanted you were
-  book(lvl) {
-    const k = clamp(Math.round(lvl) || 1, 1, 6);
-    this.on = { lvl: k, bail: JAIL.bail[k], hours: JAIL.hours[k], t: 0, pick: 0, said: false };
+  book(lvl, gaveUp) {
+    const k = clamp(Math.round(lvl) || 1, 1, 6), f = gaveUp ? 0.5 : 1;
+    // (V174: hands up and it goes easier: half the bail, half the time)
+    this.on = { lvl: k, bail: Math.round(JAIL.bail[k] * f), hours: Math.max(1, Math.round(JAIL.hours[k] * f)), t: 0, pick: 0, said: false, gave: !!gaveUp };
     return this.spot();
   },
   cellRect() { return PHQ.cells[JAIL.cell]; },
@@ -73,7 +74,7 @@ const Jail = {
     const J = this.on;
     if (!J || Game.over) return;
     J.t += dt;
-    if (!J.said && J.t > 1.5) { J.said = true; HUD.mission('Booked', `Bail ${fmtMoney(J.bail)} at the cell door, or ${J.hours} hours on the bench`); const mate = Peds.list.find(p => !p.cop && !p.removed && p.state === 'sit' && d2(p.x, p.z, Player.x, Player.z) < 4 * 4); if (mate && Voices.street) Voices.street(mate, pick(['What are you in for?', 'Welcome to the Ritz.', 'Don\'t touch the bench. Trust me.', 'First time? It shows.']), 'calm'); }
+    if (!J.said && J.t > 1.5) { J.said = true; HUD.mission('Booked', `Bail ${fmtMoney(J.bail)} at the cell door, or ${J.hours} hours on the bench${J.gave ? ' (you gave yourself up: halved)' : ''}`); const mate = Peds.list.find(p => !p.cop && !p.removed && p.state === 'sit' && d2(p.x, p.z, Player.x, Player.z) < 4 * 4); if (mate && Voices.street) Voices.street(mate, pick(['What are you in for?', 'Welcome to the Ritz.', 'Don\'t touch the bench. Trust me.', 'First time? It shows.']), 'calm'); }
     // the lock: E started it; stand at the door and it gives
     if (J.pick > 0) {
       if (!this.atDoor()) { J.pick = 0; HUD.toast('You let go of the lock'); }
