@@ -6,6 +6,81 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V226: the Cobalt Bay Day parade (November 2026)
+- **Sunday afternoons**: from noon till four, a parade comes down the beach boulevard west from the Coral Crown, and it's on the map. It forms up while you're a little way off, so you come upon it.
+- **The parade**, front to back, all in the westbound lane at a walk:
+  - a patrol car leading with its lights going;
+  - two people carrying the COBALT BAY DAY banner;
+  - the marching band, four rows of three in navy jackets, white trousers and caps;
+  - three floats on trucks hung with bunting: a giant pink flamingo, a sun with its rays turning, and a leaping marlin, with confetti flying off them;
+  - dancers in bright colours, and three candy-painted lowriders on wire wheels and whitewalls, hopping now and then;
+  - a patrol car at the back.
+- **The band**: a marching cadence you hear blocks off, the bass drum on the one and three and the horns over the top.
+- **The road's closed**: barriers across the side streets and both ends, nobody parks along it, and the traffic doesn't turn onto it; anything already on it is sent off it.
+- **The crowd**: people line both curbs, a lot of them filming, and they cheer as the floats go by.
+- **The end**: it turns off at the end of the boulevard, the barriers come down and the road reopens, the crowd drifts away, and it isn't on again that day.
+- Tested: the parade test 5/5, plus the smoke test with no errors. It covered:
+  - the parade forming up on a Sunday afternoon with its patrol cars, banner, band, three floats, lowriders and dancers, the crowd along both curbs (many filming), and the barriers;
+  - the boulevard closed: no traffic choosing to turn onto it, and none in among the parade;
+  - the parade moving down the boulevard at a walk with everyone in their places;
+  - the end: the road reopened, the barriers gone, and no second parade that day;
+  - Sunday afternoons only.
+
+### V225: valet at the Coral Crown (November 2026)
+- **The stand**: evenings from four till one, the Coral Crown's valet stand at the curb under the canopy wants a hand (on the map with a key). E at the stand starts a shift: six cars.
+- **A car in**: a guest pulls up under the canopy in something nice, gets out, hands you the keys and goes into the hotel, the hazards left on.
+  - Get in (you've the keys: no breaking in), and the stand gives you a space at a curb round the block, marked on the map.
+  - Pull in square and stop, get out, and run back to the stand (E).
+- **A car out**: a guest comes out wanting theirs, and the ticket says which; it's marked on the map.
+  - Fetch it and pull up under the canopy, then get out and hand over the keys.
+  - They walk round to the driver's door, get in and drive off.
+- **Tips**: on how quick you were and the shape their car's in. A scrape costs you most of it, and a bad one all of it ("What did you DO to it?").
+- **Joyriding**: take a guest's car more than about 400 m from the hotel and they report it stolen: the police are told, and you're fired.
+- **The pay**: six cars and the shift's over: $60 for the shift and the tips. Shifts, cars and the best night's tips are kept.
+- Tested: the valet test 8/8 (twice), plus the smoke test with no errors. It covered:
+  - starting a shift at the stand;
+  - a guest pulling up, handing over the keys and going in;
+  - parking in the given space, back at the stand, and the tip;
+  - a guest wanting their car: fetched, handed over, the tip, and the guest driving off;
+  - a scrape costing the tip;
+  - a joyride reported stolen, with you fired and the police told;
+  - the shift's pay at six cars;
+  - the hours.
+
+### V224: skateboarding and the skatepark (November 2026)
+- **A board of your own**: an old one leans on the challenge board at the skatepark, free to take, and every SURF SHOP has a wall of decks at the back (the Bay Street deck $90, the Brinejack Cruiser $220). Whichever you have stays in your stuff.
+- **Riding**: Z drops it at your feet on a road, a sidewalk or the skatepark (not grass or sand) and you're on it: side-on, knees bent, arms out.
+  - W pushes, a kick of the back foot along the ground each time: quicker than running, slower than a bike (about 23 km/h on the Bay Street deck).
+  - A and D carve (tighter the slower you go) and you lean into the turn; S drags a foot; Shift holds a manual, up on the back wheels.
+  - Grass slows you to a crawl and pushing won't get you going; sand and dirt stop you dead, and onto them fast you're thrown.
+  - Into a curb, a ledge or a wall fast and you're off; slowly, it just stops you. F or Z picks the board up.
+- **Tricks**: Space ollies; in the air Q (or a click) kickflips, R pop shove-its, A and D spin a 180 or a 360.
+  - Come down lined up with a curb, a bench, a ledge or a rail and you grind it: a 50-50 along it or a boardslide across it, with sparks and the scrape; Space pops off.
+  - Fast enough up a quarter pipe or the bowl's wall and you go straight up off the coping and come round back down it; too slow and it's a kickturn under the lip.
+- **Bails**: land crooked, with the board still flipping, across a slope or too hard and you go down (the ragdoll), a little hurt. The board rolls off and lies where it stops (on the map) until you pick it up, or it's back in your stuff if you walk off.
+- **Lines**: tricks chained without a bail make a line, shown on screen as you go. The points add up and are multiplied by how many tricks were in it. Roll a moment without a trick and it's landed; bail and it's gone.
+- **Mirador Skatepark**: original concrete, on free, flat ground in Mirador Park, on the map.
+  - A bowl up on a plinth with a deck round it, blue tile under steel coping, and a bank up to it.
+  - Two quarter pipes, a funbox with a rail along it and down its ramp, two steel-edged ledges, a platform with a stair set and a handrail, a flat rail, and graffiti on the walls.
+  - Locals: one riding a street line (a 50-50 down the low ledge, a kickflip over the funbox), one carving the bowl, one going quarter pipe to quarter pipe with an air at each end, two sitting on the ledge watching, and one filming.
+- **The challenge board**: by the way in, ticked as you go, with your best line on it. Land a line in the park worth 1,000 ($100), 2,500 ($250), 5,000 ($500 and the Brinejack Pro) or 10,000 ($1,000 and the Gold Coping, the best board in the bay), or grind the stair handrail ($150).
+- **In town**: the police don't mind a board on the sidewalk, but run into somebody and you both go down; a car hits you as it would on foot.
+- **On a phone**: the enter button drops and picks up the board, Jump ollies, the action button kickflips and Run holds a manual (no shove-its or spins on touch).
+- Built by a helper agent working in its own branch alongside the main work, then merged and tested again.
+- Tested: the skateboarding test 24/24, plus the smoke test with no errors. It covered:
+  - the skatepark on the map on free flat ground, with its bowl, quarter pipes, funbox and ramps, ledges, stairs and four rails;
+  - taking the old board at the challenge board, and buying the Bay Street deck at a SURF SHOP;
+  - the locals: three riding (a grind and a kickflip, up the bowl's wall, an air off a quarter pipe), two on the ledge and one filming;
+  - Z dropping the board on a street and W pushing up to a cruise between running and a bike, with both feet on the deck and one down to push;
+  - a manual, carving with the lean, and F picking the board up;
+  - an ollie with a kickflip clearing a curb onto the Central Green, and the grass slowing you to a crawl;
+  - the sand stopping the board dead, and throwing you when you're going fast;
+  - a line chaining ollies, a kickflip and a shove-it, then a crooked landing: the bail, the ragdoll and the line lost;
+  - getting up and picking the board back up where it rolled;
+  - an ollie and kickflip into a 50-50 on a park ledge with sparks, the line landing and the challenge board paying $100;
+  - an air off the quarter pipe, round and back down it;
+  - running into somebody and both going down, and the board back in your stuff when you walk off.
+
 ### V223: building fires (November 2026)
 - **A shop goes up**: every so often in free roam, a shop within a few hundred metres catches fire.
   - The room behind the glass glows orange and flickers, flames fill the front windows and lick out over the top of them, and embers fly.
@@ -2203,7 +2278,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215); burglary in Northridge (V216); the Blue Heron water taxis round the bay (V217); the harbor patrol, police boats on the water (V218); the Cobalt & Coyote freight line, with level crossings (V219); lowrider night and the hop-off (V220); driving a bus for Bay Transit (V221); building fires, and building calls on the fire job (V223).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215); burglary in Northridge (V216); the Blue Heron water taxis round the bay (V217); the harbor patrol, police boats on the water (V218); the Cobalt & Coyote freight line, with level crossings (V219); lowrider night and the hop-off (V220); driving a bus for Bay Transit (V221); building fires, and building calls on the fire job (V223); skateboarding and the Mirador Skatepark (V224); valet at the Coral Crown (V225); the Cobalt Bay Day parade (V226).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

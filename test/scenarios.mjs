@@ -3135,3 +3135,6 @@ export { taxiview } from './taxiview.mjs';
 export { transitview } from './transitview.mjs';
 export { freightview } from './freightview.mjs';
 export { blazeview } from './blazeview.mjs';
+export { skateview } from './skateview.mjs';
+export { valetview } from './valetview.mjs';
+export { paradeview } from './paradeview.mjs';

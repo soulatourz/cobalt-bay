@@ -27,7 +27,8 @@ function buildLanePath(route, offset) {
   return pts;
 }
 function chooseNext(prev, cur) {
-  const opts = nodeNeighbors(cur[0], cur[1]).filter(n => !(n[0] === prev[0] && n[1] === prev[1]));
+  // (V226: not onto the boulevard while the parade's on it: 10zzzy_parade.js)
+  const opts = nodeNeighbors(cur[0], cur[1]).filter(n => !(n[0] === prev[0] && n[1] === prev[1]) && !(typeof Parade !== 'undefined' && Parade.closed && Parade.closedEdge(cur, n)));
   if (!opts.length) return prev;
   const d = segDir(prev, cur);
   const weights = opts.map(n => { const d2 = segDir(cur, n); return d2.x === d.x && d2.z === d.z ? 2.2 : 1; });

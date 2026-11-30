@@ -578,6 +578,7 @@ const Missions = {
     if (typeof Blimp !== 'undefined') b.push(...Blimp.blips());
     if (typeof Motels !== 'undefined') b.push(...Motels.blips());
     if (typeof Paps !== 'undefined') b.push(...Paps.blips());
+    if (typeof Skate !== 'undefined') b.push(...Skate.blips());
     if (typeof Course !== 'undefined') b.push(...Course.blips());
     if (typeof Oddities !== 'undefined') b.push(...Oddities.blips());
     if (typeof Bayguard !== 'undefined') b.push(...Bayguard.blips());
@@ -587,6 +588,8 @@ const Missions = {
     if (typeof Transit !== 'undefined') b.push(...Transit.blips());
     if (typeof Freight !== 'undefined') b.push(...Freight.blips());
     if (typeof Blaze !== 'undefined') b.push(...Blaze.blips());
+    if (typeof Valet !== 'undefined') b.push(...Valet.blips());
+    if (typeof Parade !== 'undefined') b.push(...Parade.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
