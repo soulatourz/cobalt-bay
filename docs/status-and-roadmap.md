@@ -6,6 +6,84 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V220: lowrider night and the hop-off (November 2026)
+- **Saturday nights**: from seven till midnight the lowrider clubs take over the nearest big car park to Slow Roll Customs (a burger drive-in's lot in the Old Quarter), and it shows on the map.
+  - A dozen lowriders park nose out: candy paint and metal flake, pinstripes and flames, wire wheels and whitewalls, chrome bumpers, slammed on hydraulics, some sitting three-wheel with a corner up on the rams.
+  - People stand about among the cars, some filming the pit, a couple dancing.
+  - Every so often one of the clubs' cars hops in the pit and the caller calls the height in inches ("Big Mike (Bay Royals) 31 inches: tonight's best").
+- **A hop**: the rams fire the front of the car up off the ground and it pivots on its back wheels, then drops back down.
+- **The hop-off**: roll into the pit in anything with hydraulics (Slow Roll Customs fits them) and press T ($100).
+  - You get twenty seconds. Tap Z just as the front wheels come back down and each hop goes higher than the last.
+  - Tap too soon (in the air) or too late and the rhythm's gone, and you're back to little hops.
+  - Beat the night's best and it's $1,500, the trophy, and a feed post; your best height is kept. Drive out of the pit and the hop-off's over.
+  - No hydraulics, no hop: you're sent to Slow Roll.
+- Tested: the lowrider night test 7/7, plus the smoke test with no errors. It covered:
+  - the lot on a Saturday night: the lowriders (every one on hydraulics, in lowrider paint, wheels and whitewalls), the crowd, the dancers and the pit;
+  - one of the clubs' cars hopping and its height called;
+  - a car without hydraulics turned away;
+  - a hop-off with the switch tapped right on every landing: past 50 inches, the night's best beaten, $1,500 and the trophy;
+  - a hop-off tapped off the beat: small hops and no prize;
+  - leaving the pit ending it;
+  - Saturdays from seven till midnight only.
+
+### V218: the harbor patrol, police on the water (November 2026)
+- **Taking to the water**: with the police after you, get out on the water (a boat, a jet ski, or swimming for it) and the patrol cars can only line up along the shore. The harbor patrol comes out for you instead.
+  - One boat at one or two stars, two at three or four, three after that, lights and sirens going, from somewhere out of sight.
+  - They come round the islands and the piers, never over land, flat out until they're close.
+  - From three stars an officer in the stern shoots (an SMG, a rifle at four).
+- **Seen across the water**: the boat crews can see you a long way across open water, and that keeps the chase on with nobody on land. The islands, the Glades and the piers are where you lose them.
+- **Caught**: dawdle and let one come alongside (it eases off and pulls up next to you) and they board you and you're cuffed. Swim for it and they haul you out of the water. Flat out, they can't board you.
+- **Ashore, or the heat's off**: no boats come out while you're on dry land. Lose the heat and they switch off their lights and head back out to sea.
+- Tested: the harbor patrol test 9/9, plus the smoke test with no errors. It covered:
+  - a boat coming out for you at two stars, from out of sight, lights going;
+  - the boat closing on you across the water without ever running aground;
+  - its crew seeing you and keeping the chase on;
+  - being boarded when you sit still alongside;
+  - two boats, each with a gunner, at three stars;
+  - outrunning a boarding flat out;
+  - the boats heading home and going when the heat's off;
+  - being hauled out of the water when swimming;
+  - no boats while you're wanted on dry land.
+
+### V216: burglary in Northridge (November 2026)
+- **Houses worth a look**: from ten at night till five, eight Northridge houses a night show on the map as small houses: a few near you, the rest spread across the hills at least 240 m apart, a fresh set each night.
+  - A house you've done is left alone for a week.
+  - Some have the family asleep (their car in the drive), some are away for the weekend (the drive empty).
+- **Casing**: walk up to one and a card says what you can tell from the street: lights out or a light on, a car in the drive or not, an alarm box on the wall or not, and whether there's money. The windows have their blinds down; once someone's up, one is lit.
+- **Getting in**: round the back, at the back door or a ground-floor side window.
+  - Pick it: a timing game where you press Space or click when the pick is in the green, three pins (four in the big houses). A slip scrapes and makes noise, and three slips snap the pick.
+  - Or force it: a kick, or an elbow through the glass, in at once and loud.
+- **Inside**: the house is built for real within its own walls when you go in, and taken down when you leave.
+  - A hall (stairs up in a two-storey house), a living room, a kitchen and a bedroom, all furnished; the wider houses add a study and a dining room, and the garage is shut off.
+  - Lights off, the sky shut out, moonlight through the windows and in patches on the floor.
+  - Out by the back door, the front door or the window.
+- **Noise**: a NOISE meter on the HUD.
+  - Walking adds up; running, bumping into furniture, vaulting, smashing glass, dropping the TV and gunshots add more. Crouched, you make next to nothing, and noise counts twice in the room where someone's asleep.
+  - Past the house's threshold someone wakes: a light goes on and they come down with a flashlight to look where they heard you, then round the house. If they find nothing they go back to bed and sleep lighter.
+  - If they find you, they phone the police: two bars, and in the ski mask they can't describe you. Most back off to make the call, some square up, a few draw a gun. Crouched behind something waist-high, they can miss you.
+- **Alarms**: a panel inside the front door. You have twenty seconds to reach it and key in the code it flashes (two tries). Miss it and the siren goes, the box outside flashes, and the alarm company calls the police.
+- **Dawn**: still inside at half past five and the house wakes up anyway, or the neighbours notice if the family's away.
+- **The take**:
+  - cash and jewellery from the drawers, nightstands, jewellery boxes and the key bowl (cash straight into your pocket, jewellery and the good silver as goods);
+  - small electronics (laptop, games console, camera, tablet) in your bag, up to four;
+  - the TV and the paintings take both hands, at a walk, out to a car's trunk: a sedan takes 6, a van 16, a sports car 3. Get knocked down carrying one and it smashes; cuffed or out cold, the goods on you are gone.
+- **Fencing**: the pawn shops buy what's on you and what's in a car within 30 m.
+  - At the counter by day he pays 30% of what it's worth while it's hot (taken in the last twelve hours) and 45% once it's cooled off.
+  - After hours you knock at the door and he pays four fifths of that. The pawn shops show on the map while you have goods.
+- **Kept in the save**: houses done, the take, the best haul, and what's in your pockets.
+- Built by a helper agent working in its own branch alongside the main work, then merged and tested again.
+- Tested: the burglary test 22/22, plus the smoke test with no errors. It covered:
+  - no houses by day; a handful at night, all in Northridge, far apart, on the map; the casing card;
+  - picking a lock (a slip's noise, the pins, getting in) and forcing a window (far louder);
+  - the interior built, solid and free to walk, with the sky shut out; creeping versus walking noise;
+  - small loot into your pockets, and a nightstand or dresser giving up cash and jewellery;
+  - the TV carried at a walk out of the back door (the interior taken down, the house solid again) and loaded into a sedan's trunk;
+  - waking a resident (a light, a flashlight, a bark), being found while masked, and the police called at two bars without your face;
+  - an alarm keyed off at the panel, and one left to go off and called in;
+  - dawn waking the house, and an armed resident drawing a gun;
+  - fencing at the pawn counter by day (hot and cooled-off prices, goods from the car outside) and at the door after hours;
+  - the stats in the save, and no houses in the morning.
+
 ### V215: Bayguard, cash in transit (November 2026)
 - **The vans**: in business hours (8 am to 6 pm, Monday to Saturday) the Bayguard armored vans do their rounds of the banks, the jeweller's and the corner stores.
   - Each van is dark green with BAYGUARD down the sides and across the back and an amber beacon on the roof, with two guards up front.
@@ -2009,7 +2087,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215); burglary in Northridge (V216); the harbor patrol, police boats on the water (V218); lowrider night and the hop-off (V220).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).

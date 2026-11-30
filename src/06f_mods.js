@@ -949,7 +949,8 @@ const Mods = {
     const n = Math.max(Time.night || 0, (World.indoor || 0) * 0.85);
     for (const k in ModMats.neon) ModMats.neon[k].opacity = 0.3 + 0.6 * smooth01((n - 0.1) / 0.5);
     const v = Player.vehicle;
-    if (v && v.hydro && Player.state === 'car') this.hydraulics(v, dt);
+    // (V220: not while you're in the hop pit, where the hop-off runs the rams: 10zzzs_lowride.js)
+    if (v && v.hydro && Player.state === 'car' && !(typeof Lowride !== 'undefined' && Lowride.hop)) this.hydraulics(v, dt);
   },
   // hydraulics: tap Z to hop, hold it with a direction to lift a corner (the car keeps driving underneath)
   hydraulics(v, dt) {

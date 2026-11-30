@@ -551,9 +551,10 @@ class Vehicle {
       else this.airPitch = damp(this.airPitch, 0, 6, d);
     }
     const g = this.group;
-    g.position.set(this.x, this.y, this.z);
+    // (V220: a hop in the hop pit: the nose up off the ground, pivoting on the back wheels: 10zzzs_lowride.js)
+    g.position.set(this.x, this.y + (this.hopY || 0), this.z);
     if (T.moto) Moto.sync(this, d);
-    g.rotation.set(this.onGround ? this.slope : this.airPitch, this.h, T.moto ? this.lean : 0, 'YXZ');
+    g.rotation.set((this.onGround ? this.slope : this.airPitch) - (this.hopP || 0), this.h, T.moto ? this.lean : 0, 'YXZ');
     // (ride height from the springs or a lift kit, and the hydraulics' rams)
     const hy = this.hydro;
     const sg = this.wear && this.wear.sag ? Wear.sag(this) : null;
