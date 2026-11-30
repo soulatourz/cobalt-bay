@@ -581,6 +581,8 @@ const Missions = {
     if (typeof Course !== 'undefined') b.push(...Course.blips());
     if (typeof Oddities !== 'undefined') b.push(...Oddities.blips());
     if (typeof Bayguard !== 'undefined') b.push(...Bayguard.blips());
+    if (typeof Burglary !== 'undefined') b.push(...Burglary.blips());
+    if (typeof Lowride !== 'undefined') b.push(...Lowride.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());

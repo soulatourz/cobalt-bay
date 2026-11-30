@@ -1585,6 +1585,7 @@ const Player = {
     if (this.state === 'getup') top = 0;
     if (pushing) top = Math.min(top, Market.pushBack ? MKT.backTop : MKT.cartTop);
     else if (typeof Market !== 'undefined' && Market.carry) top = Math.min(top, 3.6);
+    if (typeof Burglary !== 'undefined' && Burglary.carry) top = Math.min(top, BURGLARY.carryTop);
     // wading: the deeper the water, the slower the going
     const wd = this.wadeDepth || 0;
     if (wd > 0.3) top *= 1 - 0.55 * clamp((wd - 0.3) / 0.9, 0, 1);

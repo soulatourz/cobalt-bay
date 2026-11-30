@@ -300,6 +300,8 @@ const Police = {
       if (!p.cop || p.dead || p.rag || p.removed || p.offDuty || p.state === 'leavecar') continue;
       add(p.x, p.z, Math.sin(p.h), Math.cos(p.h), SIGHT.foot, 'foot', p, (p.y || 0) + 1.6);
     }
+    // (V218: the harbor patrol's boats, out on the open water: 10zzzq_harbor.js)
+    if (typeof Harbor !== 'undefined') for (const b of Harbor.boats) if (!b.dead && !b.removed && !b.harborLeave && b.driver === 'npc') add(b.x, b.z, Math.sin(b.h), Math.cos(b.h), SIGHT.boat, 'boat', b, WATER_Y + 2.2);
     for (const h of Heli.list) {
       if (h.dead || h.leaving) continue;
       const e = { x: h.sx, z: h.sz, r: SIGHT.heli.radius * (low ? 0.75 : 1), kind: 'heli', who: h, sees: false };
