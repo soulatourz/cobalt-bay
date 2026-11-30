@@ -578,6 +578,7 @@ const Missions = {
     if (typeof Blimp !== 'undefined') b.push(...Blimp.blips());
     if (typeof Motels !== 'undefined') b.push(...Motels.blips());
     if (typeof Paps !== 'undefined') b.push(...Paps.blips());
+    if (typeof Freight !== 'undefined') b.push(...Freight.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());

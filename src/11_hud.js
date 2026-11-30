@@ -126,6 +126,7 @@ const HUD = {
     // (V66: the Bay Loop, a pale band over its streets: 02w_bayloop.js)
     if (typeof BayLoop !== 'undefined') BayLoop.drawMap(g);
     if (typeof Causeway !== 'undefined') Causeway.drawMap(g);
+    if (typeof Freight !== 'undefined') Freight.drawMap(g);
     if (typeof Metro !== 'undefined' && Metro.path.length) {
       g.strokeStyle = '#3f7fe8'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
       g.beginPath(); Metro.path.forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.stroke();
