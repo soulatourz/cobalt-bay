@@ -6,6 +6,25 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V221: driving for Bay Transit (November 2026)
+- **A bus**: get behind the wheel of a city bus, either one off the street or one Bay Transit leaves for you at a curb nearby when you ask on the phone (marked on the map).
+- **A route**: T in the bus starts one. Route numbers are made up; each has six stops round the neighbourhood, a short hop apart, and every stop is a bus stop's bench at the curb with a time it's due. The next stop is on the map with a marker.
+- **At a stop**: riders wait at the bench as you come up.
+  - Pull in tight to the curb with the front door by the bench, facing the way the route runs, and stop.
+  - The doors open: people who've got where they're going step off at the back and walk away, and whoever's waiting gets on at the front ($2.75 a head).
+  - The doors shut when everyone's aboard, and you're told whether you were on time, early or late. At the last stop everyone gets off.
+- **The ride**: drive like there are people standing in the aisle. A crash, slamming on the brakes or flying round a corner gets a complaint from the riders and costs the ride a star.
+- **The end of the line**: the fares, $40 for every stop you made on time, and a bonus for a smooth ride ($60 for five stars, $30 for four). Routes driven, riders carried and the best pay are kept.
+- **Pulled off**: the police after you, or leave the bus for more than twenty seconds, and the route's off.
+- Tested: the Bay Transit test 7/7, plus the smoke test with no errors. It covered:
+  - the city's bus stops found from its curbside benches (252), and a six-stop route planned with the stops 140 to 420 m apart;
+  - the phone row and a bus left at a curb near you, on the map;
+  - T in the bus starting a route, with the first stop due and on the map;
+  - riders waiting at the bench, the doors opening when you pull in by it, the riders boarding and paying, and the doors shutting on to the next stop;
+  - a crash, hard braking and a fast corner each getting a complaint and costing the ride;
+  - the whole route to the end of the line: everyone off, the fares, the on-time bonus and the pay;
+  - the route called off when the police come after you.
+
 ### V220: lowrider night and the hop-off (November 2026)
 - **Saturday nights**: from seven till midnight the lowrider clubs take over the nearest big car park to Slow Roll Customs (a burger drive-in's lot in the Old Quarter), and it shows on the map.
   - A dozen lowriders park nose out: candy paint and metal flake, pinstripes and flames, wire wheels and whitewalls, chrome bumpers, slammed on hydraulics, some sitting three-wheel with a corner up on the rams.
@@ -44,6 +63,42 @@ Everything in it is invented: the city, its districts, the brands, the car makes
   - the boats heading home and going when the heat's off;
   - being hauled out of the water when swimming;
   - no boats while you're wanted on dry land.
+
+### V217: the Blue Heron water taxis (November 2026)
+- **The line**: Blue Heron Water Taxi runs a loop round the bay with five landings:
+  - a float off the end of Beacon Pier, down a gangway through its end rail (for the beach);
+  - the old quay by Lighthouse Marina;
+  - Bayview Quay, south of the blimp's mast;
+  - a new jetty off Pelican Key's west beach;
+  - a landing beside the seaplane jetty on Palm Key.
+  - Each landing has the line's sign with its heron, a board listing the stops ahead and when the next boat's due, a bench, and a stop on the map.
+- **The boats**: three covered launches, the Egret, the Ibis and the Spoonbill, each about 11 m long.
+  - A teal hull with a yellow stripe, open sides under a white canopy with BLUE HERON round it, rows of benches, life rings and fenders.
+  - The pilot (Teo, Marisol or Dmitri) is at the wheel up front, and lamps under the canopy light up after dark.
+- **On the water**: they run the loop from 7 in the morning till 11 at night, spaced out round it.
+  - They cruise across the open water with a wake behind them, slow down near the landings, tie up alongside for half a minute, then toot and pull out.
+  - The route keeps to deep water, clear of the land, the piers, the quays, the pilings and the moored boats.
+  - A boat in their lane and they give way; one that's stopped there they go round once the water to the side is clear. A boat waits off a landing until it's free.
+- **Riding**: at a landing with a boat in, E opens a menu: any stop on round the loop, or the whole loop, for $4, or a $12 day pass.
+  - You sit on a bench aboard and the camera is yours.
+  - E under way skips ahead to your stop (a dip to black, the clock moved on by the trip). Tied up anywhere along the way, E gets you off. With no boat in, E waits for the next one.
+- **Passengers**: people wait on the landings and the benches, some with bags and backpacks, and tourists film the view. They step aboard and sit down, get off at their stops and walk away. The pilot calls the stops, and passengers chat now and then.
+- **Off hours and weather**: none at night, and none in a storm or hurricane: the boats tie up at a landing each, and the boards say the first boat is at seven, or that they're tied up until the weather clears.
+- **Trouble**: pull a gun aboard (the number keys or the weapon wheel), or hurt anyone aboard, and people panic.
+  - Some go over the side and swim for it (or jump onto a landing alongside and run), and the rest get down with their hands up.
+  - The pilot puts his hands up and radios the police (one star, two if he's hurt). The boat stops and he goes over the side, and E at the wheel makes the boat yours to drive.
+  - The line is a boat short until the next morning.
+- Built by a helper agent working in its own branch alongside the main work, then merged and tested again.
+- Tested: the water taxi test 16/16, plus the smoke test with no errors. It covered:
+  - the five landings on the map and walkable, with deep water alongside, a clear step-across spot, a way off onto land, and the gangway through the pier's rail;
+  - the whole route on deep water, clear of everything solid;
+  - three boats running the loop, spaced out, and a boat crossing the bay at speed with people aboard;
+  - giving way to your boat in her lane, and going round a stopped boat while staying on the water and clear of it;
+  - a boat coming in slowly and tying up at the marina, people getting off and walking away and others boarding and sitting down;
+  - the menu and a $4 ticket, riding and getting off at Bayview Quay, and E skipping ahead to Palm Key;
+  - none at night, and tied up in a storm, then running again when it clears;
+  - a gun pulled aboard: panic, people over the side, hands up, the radio call and the police;
+  - standing aboard, taking the wheel and driving off, and the pilot shot.
 
 ### V216: burglary in Northridge (November 2026)
 - **Houses worth a look**: from ten at night till five, eight Northridge houses a night show on the map as small houses: a few near you, the rest spread across the hills at least 240 m apart, a fresh set each night.
@@ -2087,7 +2142,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215); burglary in Northridge (V216); the harbor patrol, police boats on the water (V218); lowrider night and the hop-off (V220).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215); burglary in Northridge (V216); the Blue Heron water taxis round the bay (V217); the harbor patrol, police boats on the water (V218); lowrider night and the hop-off (V220); driving a bus for Bay Transit (V221).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
