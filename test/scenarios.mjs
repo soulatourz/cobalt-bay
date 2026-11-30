@@ -3131,3 +3131,4 @@ export { bayview } from './bayview.mjs';
 export { burgview } from './burgview.mjs';
 export { harborview } from './harborview.mjs';
 export { lowview } from './lowview.mjs';
+export { taxiview } from './taxiview.mjs';
