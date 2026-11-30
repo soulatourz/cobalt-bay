@@ -3133,3 +3133,5 @@ export { harborview } from './harborview.mjs';
 export { lowview } from './lowview.mjs';
 export { taxiview } from './taxiview.mjs';
 export { transitview } from './transitview.mjs';
+export { freightview } from './freightview.mjs';
+export { blazeview } from './blazeview.mjs';

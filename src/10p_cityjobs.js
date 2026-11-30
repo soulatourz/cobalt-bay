@@ -217,6 +217,8 @@ const CityJobs = {
   },
   // ----- fire calls -----
   newFire(j) {
+    // (V223: some calls are building fires: 10zzzv_blaze.js)
+    if (typeof Blaze !== 'undefined' && Math.random() < 0.4 && Blaze.callFor(j)) return;
     // a parked car gone up in flames, a few blocks away
     const px = Player.x, pz = Player.z;
     const spots = City.parking.filter(s => s.kind === 'curb' && !s.car && !s.tag && d2(s.x, s.z, px, pz) > 150 * 150 && d2(s.x, s.z, px, pz) < 420 * 420);
@@ -235,6 +237,7 @@ const CityJobs = {
     HUD.say('Dispatch', pick(['Engine nine, vehicle fire, fully involved.', 'Engine nine, car fire on the street. Caller reports heavy smoke.', 'Engine nine, respond to a vehicle fire.']), 4);
   },
   fire(j, v, dt) {
+    if (j.blaze) { Blaze.jobTick(j, v, dt); return; }
     const car = j.car;
     if (j.stage === 'wait') return;
     if (!car || car.removed) { this.nextFire(j); return; }

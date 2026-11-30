@@ -585,6 +585,8 @@ const Missions = {
     if (typeof Lowride !== 'undefined') b.push(...Lowride.blips());
     if (typeof WaterTaxi !== 'undefined') b.push(...WaterTaxi.blips());
     if (typeof Transit !== 'undefined') b.push(...Transit.blips());
+    if (typeof Freight !== 'undefined') b.push(...Freight.blips());
+    if (typeof Blaze !== 'undefined') b.push(...Blaze.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
