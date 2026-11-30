@@ -1497,6 +1497,7 @@ const Player = {
       case 'fly': case 'down': this.updateRagdoll(dt); break;
       case 'swim': Swim.update(this, dt); break;
       case 'act': this.updateAct(dt); break;
+      case 'skate': Skate.ride(dt); break;   // (V224: on a skateboard, 10zzzw_skate.js)
       default: this.updateFoot(dt);
     }
     // pulling the ski mask on or off: both hands up to the head and down again
