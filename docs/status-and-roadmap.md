@@ -6,6 +6,28 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V223: building fires (November 2026)
+- **A shop goes up**: every so often in free roam, a shop within a few hundred metres catches fire.
+  - The room behind the glass glows orange and flickers, flames fill the front windows and lick out over the top of them, and embers fly.
+  - Thick smoke pours out of the tops of the windows, and a black column rises up the face of the building and over the roofs, leaning with the wind. You see it from blocks away, and the fire's on the map.
+  - The people inside come running out, and a crowd gathers across the street, half of them filming on their phones.
+  - Left alone, the fire grows.
+- **Engine nine**: a fire engine comes in from out of sight with its siren going (down the middle of the road if it's held up) and pulls up outside.
+  - Three of the crew run out hoses and put arcs of water into the windows from the street until it's knocked down.
+  - The smoke goes white, they pack up, climb aboard and drive off.
+  - The shopfront's left black with soot for three days.
+- **On the fire job**: in a fire engine with fire calls on (T), some calls are now building fires.
+  - Pull up outside and hold E to put the roof cannon on the windows. It's more fire than a burning car, it grows while you're getting there, and it's quicker from close in.
+  - It pays more ($320 plus time left, with the streak bonus). Too slow and the building's gutted.
+- Tested: the building fire test 7/7, plus the smoke test with no errors. It covered:
+  - a shop going up: the people inside running out, the crowd across the street filming, the fire on the map and growing;
+  - the fire engine arriving, its crew of three out with hoses on the windows, and the fire going down;
+  - the fire knocked down, the smoke white, and the soot on the front for three days;
+  - the crew packing up and the engine driving off;
+  - a building call on the fire job: the roof cannon from outside, the fire out and $573 paid;
+  - a building gutted when you're too slow;
+  - the soot cleaned off a few days later.
+
 ### V221: driving for Bay Transit (November 2026)
 - **A bus**: get behind the wheel of a city bus, either one off the street or one Bay Transit leaves for you at a curb nearby when you ask on the phone (marked on the map).
 - **A route**: T in the bus starts one. Route numbers are made up; each has six stops round the neighbourhood, a short hop apart, and every stop is a bus stop's bench at the curb with a time it's due. The next stop is on the map with a marker.
@@ -44,6 +66,45 @@ Everything in it is invented: the city, its districts, the brands, the car makes
   - a hop-off tapped off the beat: small hops and no prize;
   - leaving the pit ending it;
   - Saturdays from seven till midnight only.
+
+### V219: the freight line (November 2026)
+- **The Cobalt & Coyote Railroad**: a single-track freight line from the hills to the port, shown on the map with its trains.
+  - It comes out of a tunnel in a grassy knoll at the west end of the strip between Crestline Drive and the sound wall, and runs east along the strip beside the Bay Loop on ballast and sleepers.
+  - Then it swings onto the east quay, turns off it and runs west through the container yards of the Port of Cobalt Bay into a covered cut at the Port Avenue end. In the port the rails are set in concrete.
+- **The quay yard**: a passing loop beside the main line, where trains going opposite ways meet, and a siding of nineteen parked cars of every kind up to a buffer stop.
+- **Level crossings**: four of them, where the line crosses the quay road under the freeway and the three avenues through the port.
+  - Each has crossbucks, flashing red lights, a bell, and gates that come down before a train and go up after it.
+  - Cars stop at the line and queue, and people on the sidewalks wait. The rails are flush with the road, so you drive over them without a bump.
+- **The trains**: two on the line, each with one or two diesels in cobalt blue with an orange band and the railroad's name on the hood.
+  - They pull 8 to 20 cars: boxcars, tank cars, covered hoppers, flatcars with containers, and well cars with containers stacked two high.
+  - They run at about 80 km/h along the strip, slow down for the quay, and crawl through the port at about 23 km/h.
+  - Each runs through to the tunnel at the far end, waits a while, and comes back with a new string of cars. Each crossing sees a train every few minutes.
+- **Sounds and lights**:
+  - The horn sounds for each crossing (two long, a short and a long, the last held until the engine is on the crossing).
+  - You hear the engine, the rumble and the da-dum of the wheels over the rail joints, and the brakes squeal in an emergency.
+  - The headlight and ditch lights are on, and the ditch lights flash while the horn sounds. There's a red light on the last car, and at night the track ahead is lit.
+- **Solid**:
+  - On foot, a moving train kills you.
+  - A car left on a crossing in front of one is smashed and shoved off the line.
+  - If a car is stopped on the line ahead, the engineer brakes (hard, horn blasting, if he has to) and stops short if he sees it in time. If it's left there, after a while he eases forward and shoves it off.
+- **Riding**: beside a slow train (up to about 25 km/h), E climbs you onto a flatcar's deck, a boxcar's or hopper's ladder, or a tank car's platform. E jumps off; off a fast train you hit the ground rolling and get hurt. You jump clear before a tunnel.
+- **Driving the engine**:
+  - At a stopped engine, E pulls the engineer out of the cab, and the police treat it as a car-jacking.
+  - W opens the throttle, S brakes, Space sounds the horn, and E climbs down once it's slow.
+  - The signals stop you at the tunnels, and a new crew takes the train on once you've gone.
+- **Drawn only near**: the trains and the line's scenery are drawn only within 800 m of the camera, so downtown costs no more to draw than before.
+- Built by a helper agent working in its own branch alongside the main work, then merged and tested again.
+- Tested: the freight test 19/19, plus the smoke test with no errors. It covered:
+  - the route sampled every metre, clear of buildings, the sea, the metro and anything solid;
+  - the four crossings found where the line meets the roads, none missed, and the yard's loop and parked cars;
+  - the lights and bell coming on, the gates down before the train arrives, and the horn before the crossing;
+  - the traffic both ways stopping at the line and people waiting on the sidewalk, then the gates going up and the waiting cars driving on;
+  - line speed on the strip, and slowing for the quay and the port;
+  - a car on a crossing hit, smashed and shoved off, and the engineer stopping short of a parked car, then shoving it off;
+  - climbing onto a flatcar, riding it and jumping off;
+  - pulling the engineer out and driving the engine;
+  - your car over a crossing with no bump, the lights at night, and a moving train being deadly on foot;
+  - the frame cost near the line and from downtown.
 
 ### V218: the harbor patrol, police on the water (November 2026)
 - **Taking to the water**: with the police after you, get out on the water (a boat, a jet ski, or swimming for it) and the patrol cars can only line up along the shore. The harbor patrol comes out for you instead.
@@ -2142,7 +2203,7 @@ Asked for: "keep building and make as realistic as GTA 6". One tested release at
 ## GTA 6's big features, ten days (requested November 28, 2026)
 Asked for: "You far away from the capabilities of GTA 6 please continue for the next 10 days non stop". Working through to December 8, one tested release at a time:
 - The Glades: a wetland with sawgrass, mangroves, airboats and a camp (V153); alligators and wading birds (V154); hurricane season (V155); Coyote Ridge, its wildlife, and hunting (V156); animals in the city (V157); going live from the phone (V158); street incidents (V159).
-- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215); burglary in Northridge (V216); the Blue Heron water taxis round the bay (V217); the harbor patrol, police boats on the water (V218); lowrider night and the hop-off (V220); driving a bus for Bay Transit (V221).
+- That's the plan's six done; the push carries on to December 8 with more of GTA 6's big features: fishing (V160); the Palm Key Causeway (V161); the radio: stations, DJs, ads and the news (V162); bounty hunting (V163); the stock market (V164); Pelican Key, a stop halfway along the causeway (V165); booked: the cell, bail, time served or the slim jim (V166); dirt bikes and the Ridge Run (V167); deep water: fishing from your boat, sharks (V168); the Rust Saints MC (V169); night runs: smuggling by boat into the Glades (V170); the superyacht job, and flamingos (V171); drifting and the drift meet (V172); dolphins and manatees (V173); hands up: giving yourself up (V174); the floatplane you fly yourself, with charters (V175); Skyways, an air race round the islands (V176); drags on the causeway (V177); bicycles (V178); gang turf and turf wars (V179); darts in the bars (V180); wreck diving with scuba (V181); gun attachments and a rocket launcher (V182); Texas Hold'em at the casino (V183); dancing to the beat in the clubs (V184); the Bay Regatta, a powerboat race round the bay (V185); live on the news when the police are after you (V186); tennis in Mirador Park (V187); water skiing behind the parasail boat (V188); a mountain lion that stalks you on Coyote Ridge (V189); spraying over the gangs' tags (V190); the Ridge Gun Club's shooting challenges (V191); Zipp e-scooters to hire on the street corners (V192); pickpocketing (V193); calling a cab and riding in the back (V194); hitchhikers, some of them trouble (V195); BAY BLASTER at the pier arcade (V196); eight-ball on the pool table at home (V197); speed-trap cameras on the long straights (V198); Frosty Pete's ice cream van (V199); bare-knuckle fight night in an Ironworks yard (V200); taking a hostage as a human shield (V201); driving for Hopp, the rideshare app (V202); quad bikes to hire on Coyote Ridge and the beach (V203); repo work for Bayline Recovery (V204); road rage and fender-benders (V205); stealth takedowns (V206); the Sunburst blimp over the city, with sightseeing flights (V207); the Mud Pit and the weekend Mud Club (V208); roadside motels to rent and lie low in (V209); paparazzi work for the Daily Splash (V210); scratch cards and the Cobalt Millions lottery (V211); street oddities, the city's viral moments (V212); Cobalt Dunes, a nine-hole golf course (V213); Bayline Bets, a sportsbook on the football (V214); Bayguard's cash-in-transit vans to rob (V215); burglary in Northridge (V216); the Blue Heron water taxis round the bay (V217); the harbor patrol, police boats on the water (V218); the Cobalt & Coyote freight line, with level crossings (V219); lowrider night and the hop-off (V220); driving a bus for Bay Transit (V221); building fires, and building calls on the fire job (V223).
 
 ## Next up
 - Next: the real-life experiences planned above (V69 on). Giving people rides and more ways to help was with a second Claude session; nothing of it has arrived since November 7. After that, ideas for the new half of the city: the metro out to it, story jobs and street races over there, places to go (a beach at Coral Shores, a market in Foundry Row), and a fire and ambulance station of its own. The map's plan, with what's still optional, is in docs/v65-plan.md (written when the map was going to be V65; the businesses were ready first).
