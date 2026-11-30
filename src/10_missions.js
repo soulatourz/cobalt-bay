@@ -588,6 +588,8 @@ const Missions = {
     if (typeof Transit !== 'undefined') b.push(...Transit.blips());
     if (typeof Freight !== 'undefined') b.push(...Freight.blips());
     if (typeof Blaze !== 'undefined') b.push(...Blaze.blips());
+    if (typeof Valet !== 'undefined') b.push(...Valet.blips());
+    if (typeof Parade !== 'undefined') b.push(...Parade.blips());
     b.push(...Dating.blips());
     b.push(...People.blips());
     b.push(...Loot.blips());
