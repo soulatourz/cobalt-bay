@@ -1,0 +1,65 @@
+Car models used in Cobalt Bay (all CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The packed .glb files
+come from One-Shot Games' asset catalog (github.com/gbouslov/one-shot-games, assets/CREDITS.md), which simplified the
+meshes, quantized the geometry and re-encoded the textures as WebP; Cobalt Bay then splits each model's wheels so
+they turn, swaps its window glass for a cheaper see-through material, and sizes a driving model to it.
+
+car-concept.glb        "Car Concept" by Eric Chadwick / Darmstadt Graphics Group GmbH (c) 2024, after the CC0 model
+                       "Free Concept Car 004" by Unity Fan.
+                       https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+                       Changes: logos removed; paint flake normals removed; wheel spin groups added; wipers omitted.
+                       In game: the Solenne GT.
+v12-goblin.glb         "Fictional supercar - V12 Goblin" by ollitei.
+                       https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786
+                       Changes: display shadow and opaque coat shell removed; clearcoat converted. In game: Goblin V12.
+gourami-saloon.glb     "Gourami - Luxury Saloon" by Fishboe.
+                       https://sketchfab.com/3d-models/bf29aca039c447ab913608e3f6818875
+                       Changes: display floor removed. In game: the Gourami.
+coupeox.glb            "Coupeox futuristic vehicle" by koleos3d.
+                       https://sketchfab.com/3d-models/f4eeef5af2804647b933207303461e84
+                       Changes: mesh simplified. In game: the Coupeo.
+wedge-concept-car.glb  "1970s wedge concept car (invented design)" by Daniel Zhabotinsky.
+                       https://sketchfab.com/3d-models/669ba2899b9c4c09a495620a78ef852c
+                       In game: the Wedge 77.
+
+Street furniture (CC0 1.0, public domain; credited with thanks):
+fire_hydrant.glb       "Fire Hydrant" by Gonçalo Felício, Poly Haven (https://polyhaven.com/a/fire_hydrant)
+metal_trash_can.glb    "Metal Trash Can", Poly Haven (https://polyhaven.com/a/metal_trash_can)
+                       Both packed into GLB by One-Shot Games; here the clean copy only, the hydrant's chain and the
+                       can's lid left out.
+exterior_aircon_unit.glb  "Exterior Aircon Unit", Poly Haven (https://polyhaven.com/a/exterior_aircon_unit); the clean
+                       and the rusted copies both used (the rusted one in the poorer streets).
+utility_box_02.glb     "Utility Box 02", Poly Haven (https://polyhaven.com/a/utility_box_02).
+                       Both CC0, packed into GLB by One-Shot Games.
+
+offroad-buggy.glb      "Buggy 2" by Rzyas (CC BY 4.0). https://sketchfab.com/3d-models/983dc960e4c34a2688456b3c31821cd9
+                       Changes (One-Shot Games): mesh simplified; quantized geometry and WebP textures. In game: the
+                       Dune Buggy.
+
+Everyday cars (CC BY 4.0). Prepared for a game by Sebastian Daniel Frenz (github.com/SebastianDanielFrenz/racing_game,
+data/models/imported); here the textures shrunk to at most 1024 px and re-encoded as WebP, and the number plates
+(which named real states) made plain.
+toyama_xr.glb          "Generic Toyama XR Sedan" by mk2design.
+                       https://sketchfab.com/3d-models/generic-toyama-xr-sedan-a161542c38ac44fca3b1c283f6d986bb
+generic_suv.glb        "Lowpoly Generic SUV" by mk2design. In game: the Ridgeway.
+                       https://sketchfab.com/3d-models/lowpoly-generic-suv-edc994ad28ed438cb365c0e0389ac177
+ace_11.glb             "Ace '11 - Low Poly model" by Daniel Zhabotinsky.
+fairheaven_lt80.glb    "Fairheaven LT '80 - Low poly model" by Daniel Zhabotinsky.
+kiri_86.glb            "Kiri '86 - Low poly model" by Daniel Zhabotinsky.
+lct_3000.glb           "LCT 3000 '95 - Low poly model" by Daniel Zhabotinsky.
+phoenix_455.glb        "Phoenix 455 '71 - Low poly model" by Daniel Zhabotinsky.
+shvan_92.glb           "Shvan '92 - Low poly model" by Daniel Zhabotinsky.
+                       (all at https://sketchfab.com/DanielZhabotinsky)
+
+Street and yard clutter (V133), packed by One-Shot Games (https://github.com/gbouslov/one-shot-games):
+cardboard_box_01.glb   "Cardboard Box 01" by Rahul Chaudhary, Poly Haven (CC0)
+plastic_crate_01.glb   "Plastic Crate 01" by PierreB3D, Poly Haven (CC0)
+Barrel_01.glb          "Barrel 01", Poly Haven (CC0)
+old_tyre.glb           "Old Tyre" by MP, Poly Haven (CC0)
+propane_tank.glb       "Propane Tank" by Slinc, Poly Haven (CC0)
+concrete_road_barrier.glb "Concrete Road Barrier" by Amal Kumar, Poly Haven (CC0)
+portable_generator.glb "Portable Generator" by James Ray Cock, Poly Haven (CC0)
+wooden_crate_01.glb    "Wooden Crate 01" by James Ray Cock, Poly Haven (CC0)
+cement_bag.glb         "Cement Bag", Poly Haven (CC0)
+pallet_a01.glb         "Pallet" by NVIDIA (SimReady), CC BY 4.0
+                       (https://huggingface.co/datasets/nvidia/simready-assets); converted from USD to glTF by Patch.
+(V149) cardboard_box_01, concrete_road_barrier, portable_generator, wooden_crate_01, propane_tank, fire_hydrant, metal_trash_can, exterior_aircon_unit and utility_box_02 simplified (meshoptimizer, through glTF-Transform) to a fifth to a tenth of their triangles; textures unchanged.

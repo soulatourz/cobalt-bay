@@ -1,0 +1,23 @@
+{
+  "name": "cobalt-bay",
+  "version": "1.0.0",
+  "description": "An open-city driving and crime game for the browser, built with three.js",
+  "scripts": {
+    "build": "node build.mjs --offline",
+    "start": "node serve.mjs",
+    "test": "node test/play.mjs smoke"
+  },
+  "author": "Mikele Soula",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "playwright": "^1.63.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

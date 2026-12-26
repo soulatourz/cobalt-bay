@@ -1,0 +1,7 @@
+node_modules/
+dist/
+wip/
+*.log
+.pub/
+__pycache__/
+*.pyc
