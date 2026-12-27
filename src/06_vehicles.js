@@ -925,6 +925,7 @@ const Vehicles = {
       this.collidePairs();
     }
     for (const v of this.list) { v.updateFx(dt); v.syncVisual(dt); }
+    Film.wheels(dt);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const v = this.list[i];
       if (v.dead && v.deadT > 30 && !v.isPlayer && d2(v.x, v.z, Player.x, Player.z) > 120 * 120) v.remove();

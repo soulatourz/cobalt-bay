@@ -280,6 +280,12 @@ const HUD = {
       g.fillStyle = 'rgba(255,181,71,0.08)'; g.fill();
       g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(255,181,71,0.7)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
     } }
+    // (V228) a bottle map's circle: somebody's cache is buried in here
+    { const A = typeof Detect !== 'undefined' && Detect.area(); if (A) {
+      g.beginPath(); g.arc(A.x - px, A.z - pz, A.r, 0, TAU);
+      g.fillStyle = 'rgba(200,160,64,0.1)'; g.fill();
+      g.lineWidth = 2 / zoom; g.strokeStyle = 'rgba(200,160,64,0.8)'; g.setLineDash([6 / zoom, 5 / zoom]); g.stroke(); g.setLineDash([]);
+    } }
     if (typeof Paps !== 'undefined') Paps.drawMini(g, px, pz, zoom);
     // police sight while wanted: a cone per car and officer, the helicopter's light as a circle
     if (Police.heatLevel > 0) {
@@ -1288,6 +1294,7 @@ const HUD = {
     fov.oninput = () => { s.fov = +fov.value; fovShow(); Save.write(); };
     shake.value = String(s.shake === undefined ? 1 : s.shake);
     if (shake.selectedIndex < 0) shake.value = '1';
+    { const film = $('optFilm'); film.value = s.film === false ? '0' : '1'; film.onchange = () => { s.film = film.value === '1'; Save.write(); }; }
     shake.onchange = () => { s.shake = +shake.value; Save.write(); };
     assist.checked = s.aimAssist !== false;
     assist.onchange = () => { s.aimAssist = assist.checked; Save.write(); };
