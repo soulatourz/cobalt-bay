@@ -212,6 +212,9 @@ function waterMaterial(col, deep, scale, shore) {
         float gz = smoothstep(${(GL.z0 - 20).toFixed(1)}, ${(GL.z0 + 60).toFixed(1)}, p.y) * (1.0 - smoothstep(${(GL.z1 - 300).toFixed(1)}, ${(GL.z1 - 40).toFixed(1)}, p.y));
         return gx * gz;
       }` : ''))
+      // (V229) a ripple tilted toward you sends its reflection down past the horizon, where there's only the stand-in
+      // ground (brown scraps all over the sea at sunset): what it would really show is more water, with the sky in it
+      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );', 'reflectVec.y = abs( reflectVec.y ) + 0.03; vec4 envMapColor = textureCubeUV( envMap, normalize( reflectVec ), roughness );'))
       // (V101) far off, the ripples' reflections blur together (a hair rougher), so they don't flash as white scraps
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.26, smoothstep(40.0, 420.0, length(vWw.xz - cameraPosition.xz)));' + (shore ? '\n roughnessFactor = mix(roughnessFactor, 0.17, glMask(vWw.xz));' : ''))
       .replace('#include <normal_fragment_maps>', `
@@ -258,7 +261,7 @@ function waterMaterial(col, deep, scale, shore) {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.88, 0.88), cap * 0.85);
         }` : ''}`);
   };
-  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '') + '5';
+  m.customProgramCacheKey = () => 'water-' + scale + (shore ? 's' : '') + '6';
   return m;
 }
 function makeMaterials() {

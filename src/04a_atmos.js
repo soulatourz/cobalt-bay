@@ -145,7 +145,7 @@ const Atmos = {
   },
 };
 THREE.Material.prototype.onBeforeCompile = function (sh) { Atmos.inject(sh, this); };
-THREE.Material.prototype.customProgramCacheKey = function () { return this.onBeforeCompile.toString() + (this.blending === THREE.AdditiveBlending ? '|add' : '') + (this.userData.noWet || this.transparent ? '|dry' : ''); };
+THREE.Material.prototype.customProgramCacheKey = function () { return this.onBeforeCompile.toString() + (this.blending === THREE.AdditiveBlending ? '|add' : '') + (this.userData.noWet || this.transparent ? '|dry' : '') + (this.userData.noFilm ? '|nf' : ''); };
 
 // ---------- time of day ----------
 // sRGB colours: zenith, horizon away from the sun, horizon toward the sun (the glow), sunlight; then sunlight
@@ -405,7 +405,7 @@ function updateTimeOfDay(dt, focus) {
   scene.fog.color.copy(k.hor);
   A.uFogSunCol.value.copy(k.haze);
   A.uFogSunDir.value.copy(sd);
-  A.uFogP.value.x = lerp(a.fog, b.fog, t);
+  A.uFogP.value.x = lerp(a.fog, b.fog, t) * Film.hazeK();
   A.uNight.value = Time.night;
   U.uSunDir.value.copy(sd);
   U.uMoonDir.value.copy(md);
@@ -461,7 +461,7 @@ function updateTimeOfDay(dt, focus) {
     CS.x = sd.x / sy; CS.y = sd.z / sy;
     CS.z = 0.62 * (1 - over) * smooth01((Time.sunEl - 0.02) / 0.1);
   }
-  renderer.toneMappingExposure = World.exposure * (Post.full ? 1 : 0.95);
+  renderer.toneMappingExposure = World.exposure * (Post.full ? 1 : 0.95) * Film.expK();
   World.lampOn = smooth01((Math.max(Time.night, gloom) - 0.22) / 0.4);
   // (V155: after a hurricane the power's out a while)
   if (typeof Hurricane !== 'undefined' && Hurricane.outage > 0) World.lampOn *= 1 - 0.96 * Math.min(1, Hurricane.outage * 1.5);
@@ -656,6 +656,7 @@ vec2 proj(vec3 q){ vec4 c = uProj * vec4(q, 1.0); return c.xy / c.w * 0.5 + 0.5;
 void main(){
   vec3 col = texture2D(tDiffuse, vUv).rgb;
   float d0 = texture2D(tDepth, vUv).x;
+  if (!(col.r + col.g + col.b < 1e5)) col = vec3(0.0);
   // ---- V146: heat haze. On a hot clear afternoon the air just over the ground shimmers: what's low down and some way off
   // (the far end of a street, the cars and the feet of the buildings down it) wavers, a few pixels, mostly up and down ----
   if (uHeat > 0.002 && uIndoor < 0.5 && d0 < 0.99999) {
@@ -757,6 +758,7 @@ const Post = {
     this.gradePass = new ShaderPass(GradeShader);
     this.vignette = this.gradePass;
     this.light = new ShaderPass(LightShader);
+    Film.init();
     // N8AO only asks its "scene" for fog: the occlusion fades out between ~90 and ~500 m, as the haze takes over
     this.aoScene = { fog: { isFog: true, near: 90, far: 520 }, traverse() {} };
     this.ao = new N8AOPass(this.aoScene, camera, 256, 256);
@@ -824,7 +826,7 @@ const Post = {
     if (U.uLens.value < 0.005) U.uLens.value = 0;
   },
   // V132: the light pass's inputs, each frame
-  lightOn() { const L = this.light && this.light.uniforms; if (!L || !this.beauty.depthTexture || this.lightForceOff) return false; return (typeof Weather !== 'undefined' && Weather.wet > 0.02 && (World.indoor || 0) < 0.5) || this.shaftK() > 0.002 || this.heatK() > 0.002; },
+  lightOn() { const L = this.light && this.light.uniforms; if (!L || !this.beauty.depthTexture || this.lightForceOff) return false; return Film.lightOn() || (typeof Weather !== 'undefined' && Weather.wet > 0.02 && (World.indoor || 0) < 0.5) || this.shaftK() > 0.002 || this.heatK() > 0.002; },
   // V146: how hot the ground is: a clear sky, the sun high, the middle of the day; none wet, indoors or at night
   heatK() {
     if (this.heatForceOff || (World.indoor || 0) > 0.5 || typeof Weather === 'undefined') return 0;
@@ -840,7 +842,7 @@ const Post = {
     const low = 0.35 + 0.65 * (1 - THREE.MathUtils.smoothstep(Time.sunEl, 0.08, 0.6));
     const over = typeof Weather !== 'undefined' ? 1 - 0.8 * Weather.over : 1;
     this._sunUV = [v.x * 0.5 + 0.5, v.y * 0.5 + 0.5];
-    return onS * low * over * (1 - Time.night) * 0.55;
+    return onS * low * over * (1 - Time.night) * (Film.on() ? 0.42 : 0.55);
   },
   lightUpdate() {
     const U = this.light.uniforms;
@@ -849,6 +851,7 @@ const Post = {
     U.uNear.value = camera.near; U.uFar.value = camera.far; U.uRes.value.set(this.w, this.h);
     U.uWet.value = typeof Weather !== 'undefined' ? Weather.wet : 0; U.uRain.value = typeof Weather !== 'undefined' ? Weather.rain : 0;
     U.uIndoor.value = World.indoor || 0; U.uTime.value = Game.time || 0;
+    Film.lightUpdate();
     const k = this.shaftK(); U.uShaft.value = k; U.uHeat.value = this.heatK();
     if (k > 0) { U.uSun.value.set(this._sunUV[0], this._sunUV[1], 1); U.uSunCol.value.copy(World.sun.color).multiplyScalar(0.6 + 0.4 * Math.min(1, World.sun.intensity / 3)); }
   },
@@ -876,22 +879,33 @@ const Post = {
     // (V186: SkyCam 6, the news helicopter's camera on you, 10zzt_news.js)
     if (typeof News !== 'undefined' && News.due()) News.render();
     Humans.cull(!special && (World.indoor || 0) < 0.5);
+    if (this.on && this.full) this.update();
+    if (this.on) Film.update(dt);
     // the main view: only the tiles of the city-wide meshes it can see
     Cull.view(camera);
     if (!this.on) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
     renderer.setRenderTarget(this.beauty);
     renderer.render(scene, camera);
     if (this.full) {
-      this.update();
       this.ao.render(renderer, this.rtA, this.beauty, dt, false);
       // (V132: wet-ground reflections and sun shafts, from the occluded picture and the depth)
       let src = this.rtA, dst = this.rtB;
       if (this.lightOn()) { this.lightUpdate(); this.light.renderToScreen = false; this.light.render(renderer, this.rtB, this.rtA); src = this.rtB; dst = this.rtA; }
+      // (V229: motion blur, before the bloom, so a streak glows as a light would)
+      const mb = Film.blurOn(dt); this.gradePass.uniforms.uMB.value = mb ? 1 : 0;
+      if (mb) { Film.blur.renderToScreen = false; Film.blur.render(renderer, dst, src); const t = src; src = dst; dst = t; }
       this.bloom.render(renderer, null, src, dt, false);
       this.output.renderToScreen = false;
       this.output.render(renderer, dst, src);
       this.gradePass.renderToScreen = true;
       this.gradePass.render(renderer, null, dst);
+    } else if (Film.on()) {
+      // (V229: Fast gets the grade as well; the edge of the screen in Focus or when hurt stays the page's own, 11_hud)
+      const U = this.gradePass.uniforms, f = U.uFocus.value, h = U.uHurt.value;
+      U.uTime.value = Game.time || 0; U.uNight.value = Time.night; U.uFocus.value = 0; U.uHurt.value = 0; U.uMB.value = 0;
+      this.output.renderToScreen = false; this.output.render(renderer, this.rtA, this.beauty);
+      this.gradePass.renderToScreen = true; this.gradePass.render(renderer, null, this.rtA);
+      U.uFocus.value = f; U.uHurt.value = h;
     } else {
       this.output.renderToScreen = true;
       this.output.render(renderer, null, this.beauty);

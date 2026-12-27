@@ -36,8 +36,8 @@ const LightCones = {
         varying float vV; varying float vEdge; varying float vD; varying vec3 vCol;
         void main() {
           // (the sides seen edge-on fade out, so it reads as a glow in the air rather than a shape)
-          float edge = pow(vEdge, 2.2);
-          float along = smoothstep(0.0, 0.12, vV) * pow(1.0 - vV * 0.7, 1.6) * smoothstep(1.0, 0.78, vV);
+          float edge = pow(max(vEdge, 0.0), 2.2);
+          float along = smoothstep(0.0, 0.12, vV) * pow(max(1.0 - vV * 0.7, 0.0), 1.6) * smoothstep(1.0, 0.78, vV);
           float near = smoothstep(1.5, 6.0, vD), far = 1.0 - smoothstep(uFar * 0.55, uFar, vD);
           float a = uK * edge * along * near * far;
           if (a < 0.002) discard;
@@ -85,7 +85,9 @@ const LightCones = {
         varying vec2 vUV; varying float vD; varying vec3 vCol;
         void main() {
           float across = exp(-vUV.x * vUV.x * 3.2);
-          float along = smoothstep(0.0, 0.04, vUV.y) * pow(1.0 - vUV.y, 1.8);
+          // (V229: never below nought: at an edge the picture's extra samples run a hair past the end, and a power of a
+          // negative is no number at all, which the bloom then spread over the whole screen: black nights)
+          float along = smoothstep(0.0, 0.04, vUV.y) * pow(max(1.0 - vUV.y, 0.0), 1.8);
           float a = uK * across * along * smoothstep(1.0, 4.0, vD) * (1.0 - smoothstep(uFar * 0.6, uFar, vD));
           if (a < 0.002) discard;
           gl_FragColor = vec4(vCol * a, 1.0);
@@ -124,7 +126,7 @@ const LightCones = {
   },
   update(dt) {
     if (!this.im) return;
-    const k = this.strength(); this.k.value = k;
+    const k = this.strength() * (Post.full && Film.on() ? 0.45 : 1); this.k.value = k;   // (V229: the light pass draws beams of its own)
     const indoor = (World.indoor || 0) > 0.5;
     if (k <= 0 || indoor) { this.im.count = 0; if (this.beams) this.beams.count = 0; return; }
     this.updateBeams(k);

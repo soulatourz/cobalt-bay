@@ -289,9 +289,12 @@ function foliageMat(map, o = {}) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
         // light coming through the leaves from behind
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          totalEmissiveRadiance += diffuseColor.rgb * uSunT * 0.22 * max(0.0, -dot(normalize(normal), normalize(uSunV)));`);
-      sh.fragmentShader = 'uniform vec3 uSunT; uniform vec3 uSunV;\n' + sh.fragmentShader;
-      sh.uniforms.uSunT = Flora.sunCol; sh.uniforms.uSunV = Flora.sunView;
+          totalEmissiveRadiance += diffuseColor.rgb * uSunT * 0.22 * max(0.0, -dot(normalize(normal), normalize(uSunV)));
+          // (V229: looking toward the sun, a leaf glows through, yellow-green)
+          { float thr = max(0.0, dot(-normalize(vViewPosition), normalize(uSunV)));
+            totalEmissiveRadiance += diffuseColor.rgb * vec3(1.15, 1.05, 0.5) * uSunT * uFilmL * (0.05 + 0.3 * thr * thr * thr); }`);
+      sh.fragmentShader = 'uniform vec3 uSunT; uniform vec3 uSunV; uniform float uFilmL;\n' + sh.fragmentShader;
+      sh.uniforms.uSunT = Flora.sunCol; sh.uniforms.uSunV = Flora.sunView; sh.uniforms.uFilmL = Atmos.U.uFilm;
     }
   };
   m.customProgramCacheKey = () => 'flora2-' + (trunk ? 't' : 'l') + sway + '-' + flutter + (m.alphaToCoverage ? 'a' : '');

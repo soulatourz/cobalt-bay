@@ -3139,3 +3139,4 @@ export { skateview } from './skateview.mjs';
 export { valetview } from './valetview.mjs';
 export { paradeview } from './paradeview.mjs';
 export { detectview } from './detectview.mjs';
+export { filmview } from './filmview.mjs';
