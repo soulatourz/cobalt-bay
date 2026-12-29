@@ -40,6 +40,16 @@ const head = readFileSync(new URL('00_head.html', dir), 'utf8');
 let js = files.filter(f => f.endsWith('.js')).map(f => `// ---- ${f} ----\n` + readFileSync(new URL(f, dir), 'utf8')).join('\n');
 // swap the dev imports (bare 'three' + add-ons) for one full-URL import and the inlined add-ons
 js = js.replace(/^import \* as THREE from 'three';\n((?:import .*\n)*)/m, () => `import * as THREE from '${THREE_URL}';\n${addons}`);
+// (V230) real quantum numbers, if there's a file of them (assets/quantum.txt: numbers 0-255, or hex): packed into the page
+{
+  let raw = null; try { raw = readFileSync(new URL('./assets/quantum.txt', import.meta.url), 'utf8'); } catch (e) { /* none yet */ }
+  if (raw) {
+    const t = raw.trim(), hex = /^[0-9a-f\s]+$/i.test(t) && (/[a-f]/i.test(t) || !/\s/.test(t));
+    const b = hex ? Buffer.from(t.replace(/\s+/g, ''), 'hex') : Buffer.from((t.match(/\d+/g) || []).map(Number).filter(n => n < 256));
+    js = js.replace('const Quantum = {', () => `const QUANTUM_NUMBERS = '${b.toString('base64')}';\nconst Quantum = {`);
+    console.log('quantum numbers packed in:', b.length, 'bytes');
+  }
+}
 const out = head + '\n<script type="module">\n' + js + '\n</script>\n';
 mkdirSync(new URL('./dist/', import.meta.url), { recursive: true });
 writeFileSync(new URL('./dist/cobalt-bay.html', import.meta.url), out);

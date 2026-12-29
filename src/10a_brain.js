@@ -90,7 +90,7 @@ const Brain = {
     if (!this.on || p.cop) return null;
     const tag = opts.tag !== undefined ? opts.tag : p.tag;
     if (tag && tag !== 'life' && tag !== 'shop' && !opts.force) return null;
-    const id = opts.reg || opts.id || ('t' + p.id + ':' + ((Math.random() * 1e9) | 0));
+    const id = opts.reg || opts.id || ('t' + p.id + ':' + ((Quantum.luck() * 1e9) | 0));
     const seed = brainHash(id);
     const r = mulberry32(seed);
     const tri = () => (r() + r()) / 2;
@@ -177,7 +177,7 @@ const Brain = {
       if (!M || p.dead || p.removed) continue;
       if (M.react) this.tendReaction(p, M, dt);
       if (now < M.next || budget <= 0) continue;
-      if (d2(p.x, p.z, px, pz) > R2) { M.next = now + 2 + Math.random() * 3; continue; }
+      if (d2(p.x, p.z, px, pz) > R2) { M.next = now + 2 + Quantum.luck() * 3; continue; }
       budget--;
       this.think(p);
     }
@@ -199,7 +199,7 @@ const Brain = {
   // ---------- thinking ----------
   think(p) {
     const M = p.mind;
-    M.next = Game.time + 2 + Math.random() * 3;
+    M.next = Game.time + 2 + Quantum.luck() * 3;
     this.stats.thinks++;
     this.drift(M);
     if (p.rag || p.cop || p.state === 'getup') return;
@@ -248,7 +248,7 @@ const Brain = {
     const u = n => { const v = clamp((0.74 - n) / 0.62, 0, 1); return v * v * (3 - 2 * v) * (1 + 0.8 * clamp((0.2 - n) / 0.2, 0, 1)); };
     const uh = u(N.hunger), ue = u(N.energy), uf = u(N.fun), us = u(N.social);
     let best = { kind: 'wander', score: 0.1 + (plan === 'free' || plan === 'walk' ? 0.06 : 0) };
-    const consider = (o) => { if (o.score > best.score) best = o; };
+    const all = [best], consider = (o) => { all.push(o); if (o.score > best.score) best = o; };
     // the timetable's own pull: work, the commute, going home
     // (starving people eat first, work or no work)
     if (plan === 'commute' || plan === 'work') consider({ kind: 'work', score: (plan === 'commute' ? 0.8 : 0.45) * (N.hunger < 0.12 ? 0.6 : 1) });
@@ -282,7 +282,8 @@ const Brain = {
     if (ue > 0.6) consider({ kind: 'home', score: ue * 0.55 });
     // lonely: look for a friend round about
     if (us > 0.3) consider({ kind: 'mingle', score: us * 0.32 * (0.6 + P.chatty) });
-    return best;
+    // (V230) everything nearly as good is open to them until they set off: 05c_quantum
+    return Quantum.on() ? Quantum.plan(M, all) : best;
   },
   start(p, M, best) {
     const G = { kind: best.kind, score: best.score, spot: best.spot || null, t0: Game.time, done: false };
@@ -293,10 +294,10 @@ const Brain = {
       case 'wander': if (p.state !== 'walk') { if (p.state === 'sit') p.standUp(); else if (p.state === 'idle' || p.state === 'stand') p.attachToRing(); } break;
       case 'cart': this.goTo(p, G.spot.ref.front.x - G.spot.ref.along[0] * 3, G.spot.ref.front.z - G.spot.ref.along[1] * 3, 'brain'); G.max = 120; break;
       case 'terrace': { const T = G.spot.ref, i = T.peds[0] ? 1 : 0, ch = T.chairs[i]; G.chair = i; this.goTo(p, ch.x - Math.sin(ch.h) * 0.6, ch.z - Math.cos(ch.h) * 0.6, 'brain'); G.max = 120; break; }
-      case 'bench': case 'sitpark': { const s = G.spot.ref; this.goTo(p, s.x + Math.sin(s.rot) * 0.6, s.z + Math.cos(s.rot) * 0.6, 'brain'); G.until = Game.time + 40 + Math.random() * 90; G.max = 200; break; }
+      case 'bench': case 'sitpark': { const s = G.spot.ref; this.goTo(p, s.x + Math.sin(s.rot) * 0.6, s.z + Math.cos(s.rot) * 0.6, 'brain'); G.until = Game.time + 40 + Quantum.luck() * 90; G.max = 200; break; }
       case 'shop': case 'food': case 'bar': { const s = G.spot.ref; this.goTo(p, s.out.x, s.out.z, 'brain'); G.max = 150; break; }
       case 'club': { const s = G.spot.ref; this.goTo(p, s.out.x - s.W.tx * 4, s.out.z - s.W.tz * 4, 'brain'); G.max = 150; break; }
-      case 'park': { const b = blockAt(PARK.cx, PARK.cz); G.until = Game.time + 60 + Math.random() * 120; if (p.block !== b) this.goTo(p, PARK.x0 + 4, PARK.cz, null); break; }
+      case 'park': { const b = blockAt(PARK.cx, PARK.cz); G.until = Game.time + 60 + Quantum.luck() * 120; if (p.block !== b) this.goTo(p, PARK.x0 + 4, PARK.cz, null); break; }
       case 'home': this.goHome(p, M, G); break;
       case 'work': this.goWork(p, M, G); break;
       case 'mingle': G.max = 30; if (p.state !== 'walk') p.attachToRing(); break;
@@ -311,7 +312,7 @@ const Brain = {
         const dx = hs.front > 0 ? hs.x0 + hs.doorU : hs.x1 - hs.doorU, dz = hs.front > 0 ? hs.z1 : hs.z0;
         const d = d2(dx, dz, p.x, p.z);
         if (d > 220 * 220) continue;
-        const sc = d * (0.6 + Math.random() * 0.8);
+        const sc = d * (0.6 + Quantum.luck() * 0.8);
         if (sc < bs) { bs = sc; best = { x: dx, z: dz + hs.front * 0.45, out: { x: dx, z: dz + hs.front * 1.6 }, house: hs }; }
       }
       h = M.home = best || { away: true };
@@ -334,11 +335,11 @@ const Brain = {
       }
       // (office workers: in at the lobby doors of the towers)
       let o = null;
-      if (M.role === 'worker' && typeof Offices !== 'undefined' && Offices.inited && Math.random() < 0.65) {
+      if (M.role === 'worker' && typeof Offices !== 'undefined' && Offices.inited && Quantum.luck() < 0.65) {
         const od = Offices.doors.filter(D => { const d = d2(D.x, D.z, p.x, p.z); return d > 25 * 25 && d < 260 * 260; });
-        if (od.length) o = od[Math.floor(Math.random() * od.length)];
+        if (od.length) o = od[Math.floor(Quantum.luck() * od.length)];
       }
-      const s = cands.length ? cands[Math.floor(Math.random() * cands.length)] : null;
+      const s = cands.length ? cands[Math.floor(Quantum.luck() * cands.length)] : null;
       w = M.work = o ? { x: o.x, z: o.z, inn: o.inn, office: o } : s ? { x: s.out.x, z: s.out.z, inn: s.inn, shop: s } : { away: true };
       void hr;
     }
@@ -427,7 +428,7 @@ const Brain = {
       case 'bench': case 'sitpark': {
         const s = K;
         if (s && s.alive && (s.sitters || 0) < 2) {
-          const side = (s.sitters || 0) === 0 ? (Math.random() < 0.5 ? -1 : 1) : -(s.lastSide || 1);
+          const side = (s.sitters || 0) === 0 ? (Quantum.luck() < 0.5 ? -1 : 1) : -(s.lastSide || 1);
           s.lastSide = side;
           const lx = side * 0.45, lz = -0.06, h = s.rot;
           const x = s.x + Math.cos(h) * lx + Math.sin(h) * lz, z = s.z - Math.sin(h) * lx + Math.cos(h) * lz;
@@ -470,7 +471,7 @@ const Brain = {
     if (M.managed === 'terrace') { this.feed(M, 'hunger', 0.3); this.feed(M, 'energy', 0.25); this.feed(M, 'social', 0.2); }
     M.managed = false;
     if (M.goal) M.goal.done = true;
-    M.next = Game.time + 0.5 + Math.random() * 1.5;
+    M.next = Game.time + 0.5 + Quantum.luck() * 1.5;
   },
   // ---------- what's around: an index of the everyday-life spots by area ----------
   buildSpots() {
@@ -524,7 +525,7 @@ const Brain = {
     } else if (M.op < -0.3) {
       M.hiT = t;
       p.anim.face = [0, 0.05, -0.85]; Game.later(2.2, () => { if (!p.removed) p.anim.face = null; });
-      if (Math.random() < 0.6) this.bark(p, this.line(p, 'avoid') || pick(['Not you again.', 'Keep walking.', 'I remember you.', 'Stay away from me.']), 2.4, 'angry');
+      if (Quantum.luck() < 0.6) this.bark(p, this.line(p, 'avoid') || pick(['Not you again.', 'Keep walking.', 'I remember you.', 'Stay away from me.']), 2.4, 'angry');
       // (and step back out of reach)
       if (d < 3.5 && (p.state === 'idle' || p.state === 'walk')) { const dx = p.x - Player.x, dz = p.z - Player.z, l = Math.hypot(dx, dz) || 1; p.shove(dx / l * 1.4, dz / l * 1.4); }
     }
@@ -576,7 +577,7 @@ const Brain = {
   },
   // pass on what they saw to the people round them (within ~20 m); the word thins as it goes
   tell(p, M) {
-    if (Math.random() > 0.35 + 0.5 * M.pers.chatty) return;
+    if (Quantum.luck() > 0.35 + 0.5 * M.pers.chatty) return;
     const K = M.knows && M.knows.sev >= 0.3 && this.now() - M.knows.t < 8 ? M.knows : null;
     const KM = M.maskSaw && M.maskSaw.sev >= 0.3 && this.now() - M.maskSaw.t < 3 ? M.maskSaw : null;
     if (!K && !KM) return;
@@ -689,7 +690,7 @@ const Brain = {
     let caller = false;
     if (S.mayCall && S.by === Player && S.inc && S.callers < (S.sev > 0.7 ? 2 : 1) && (sees || S.sound) && d > 4 && p.tag !== 'event') {
       const pc = S.inc.call * (0.45 + 0.55 * (1 - P.temper * 0.6)) * (P.brave < 0.2 ? 0.6 : 1) * (sees ? 1 : 0.6) * Crim.callK();
-      if (Math.random() < pc) { caller = true; S.callers++; }
+      if (Quantum.luck() < pc) { caller = true; S.callers++; }
     }
     if (posted && fear < 0.9) {
       // (they watch, and the ones who saw call)
@@ -700,7 +701,8 @@ const Brain = {
     // what to do: cower if it's right on top of them and they're timid; run if it's bad enough; film it if
     // they're curious and it's not too close; otherwise stop and look
     let r;
-    if (fear > 0.65 && d < 15 && P.brave < 0.35 && S.sev > 0.5) r = 'cower';
+    if (Quantum.on()) r = Quantum.reaction(p, M, S, fear, { cower: fear > 0.55 && d < 15 && P.brave < 0.42 && S.sev > 0.5, flee: true, film: sees && S.film && P.curious > 0.45 && P.brave > 0.25 && d > 9, watch: true });
+    else if (fear > 0.65 && d < 15 && P.brave < 0.35 && S.sev > 0.5) r = 'cower';
     else if (fear > 0.42) r = 'flee';
     else if (sees && S.film && P.curious > 0.55 && P.brave > 0.32 && d > 9) r = 'film';
     else r = 'watch';
@@ -708,7 +710,7 @@ const Brain = {
     // (whoever's at work behind a counter or at a post ducks down where they are, rather than run off)
     if (M.scripted && this.atPost(p) && (r === 'flee' || r === 'film')) r = fear > 0.42 ? 'cower' : 'watch';
     // (a car being taken in front of them: they say so)
-    if (sees && (S.kind === 'theft' || S.kind === 'carjack') && Math.random() < 0.45 && Game.time - M.saidT > 6) {
+    if (sees && (S.kind === 'theft' || S.kind === 'carjack') && Quantum.luck() < 0.45 && Game.time - M.saidT > 6) {
       M.saidT = Game.time;
       this.bark(p, S.kind === 'theft' ? pick(['Hey! Is he stealing that car?', 'That\'s not his car!', 'Somebody\'s stealing a car!', 'Hey! You!']) : pick(['He just pulled him out of his car!', 'Oh my God, they took his car!', 'Did you see that?!']), 2.3, 'alarm');
     }
@@ -732,13 +734,13 @@ const Brain = {
     const R = { kind: r, src: S, x: sx, z: sz, t0: Game.time, until: Game.time + 4, callAfter: (caller && r !== 'call' ? S : null) || (cur && cur.callAfter) || null };
     M.react = R;
     switch (r) {
-      case 'cower': p.state = 'cower'; p.timer = 5 + Math.random() * 7; R.until = Game.time + p.timer + 1; p.crouched = true; break;
+      case 'cower': p.state = 'cower'; p.timer = 5 + Quantum.luck() * 7; R.until = Game.time + p.timer + 1; p.crouched = true; break;
       case 'flee': {
-        p.state = 'flee'; p.timer = 5 + Math.random() * 6 + S.sev * 4; p.flee.x = sx; p.flee.z = sz;
-        p.panic = S.sev > 0.6 && Math.random() < 0.6; p.hands = false;
+        p.state = 'flee'; p.timer = 5 + Quantum.luck() * 6 + S.sev * 4; p.flee.x = sx; p.flee.z = sz;
+        p.panic = S.sev > 0.6 && Quantum.luck() < 0.6; p.hands = false;
         R.until = Game.time + p.timer + 1;
         // a shout as they go: the people round them hear it
-        if (S.sev >= 0.5 && Math.random() < 0.35 + 0.4 * M.pers.chatty && Game.time - M.saidT > 6) {
+        if (S.sev >= 0.5 && Quantum.luck() < 0.35 + 0.4 * M.pers.chatty && Game.time - M.saidT > 6) {
           M.saidT = Game.time;
           const gun = S.kind === 'shots' || S.kind === 'gunshot' || S.kind === 'shootPed' || S.kind === 'killPed' || S.kind === 'brandish' || S.kind === 'mugging';
           this.bark(p, gun ? pick(['He\'s got a gun!', 'Run!', 'Get down!', 'Gun! Gun!', 'Oh my God!']) : pick(['Run!', 'Look out!', 'Oh my God!', 'Somebody help!']), 2.2, 'alarm');
@@ -747,18 +749,18 @@ const Brain = {
         break;
       }
       case 'film':
-        p.state = 'film'; p.timer = 7 + Math.random() * 12; p.filmAt = { x: sx, z: sz }; R.until = Game.time + p.timer + 0.5;
+        p.state = 'film'; p.timer = 7 + Quantum.luck() * 12; p.filmAt = { x: sx, z: sz }; R.until = Game.time + p.timer + 0.5;
         if (S.by === Player) Feed.filmed(p, S);
-        if (Math.random() < 0.3) this.bark(p, pick(['This is crazy...', 'Are you seeing this?', 'I\'m getting this.', 'No way...']), 2.2, 'calm');
+        if (Quantum.luck() < 0.3) this.bark(p, pick(['This is crazy...', 'Are you seeing this?', 'I\'m getting this.', 'No way...']), 2.2, 'calm');
         break;
       case 'watch':
-        p.state = 'watch'; p.timer = 2 + Math.random() * 3; p.filmAt = { x: sx, z: sz }; R.until = Game.time + p.timer + 0.5;
+        p.state = 'watch'; p.timer = 2 + Quantum.luck() * 3; p.filmAt = { x: sx, z: sz }; R.until = Game.time + p.timer + 0.5;
         break;
       case 'admire': {
         // (a car worth a look: stop and stare at it as it goes, or film it; a parked one, some go over to)
         const v = S.car;
         if (S.closer) { p.state = 'ems'; p.timer = 1e9; p.job = { admire: v, t: 0, back: p.post || null }; if (p.post) p.post = null; R.until = Game.time + 40; break; }
-        p.state = Math.random() < 0.45 ? 'film' : 'watch'; p.timer = 4 + Math.random() * 5; p.filmAt = v; R.until = Game.time + p.timer + 0.5;
+        p.state = Quantum.luck() < 0.45 ? 'film' : 'watch'; p.timer = 4 + Quantum.luck() * 5; p.filmAt = v; R.until = Game.time + p.timer + 0.5;
         break;
       }
       case 'call':
@@ -776,7 +778,7 @@ const Brain = {
     if (R.callAfter && (p.state !== 'flee' || p.timer < 2.5) && p.state !== 'cower' && p.state !== 'handsup') { const S = R.callAfter; R.callAfter = null; this.startCall(p, M, S, 0.3); return; }
     if (!live || Game.time > R.until + 12) {
       if (p.state === 'cower') { p.crouched = false; }
-      M.react = null; M.goal = null; M.next = Game.time + 0.5 + Math.random();
+      M.react = null; M.goal = null; M.next = Game.time + 0.5 + Quantum.luck();
       // (taken back by the place they work at, or on their way back to it: whatever they were keeping is done with)
       if (p.post && p.state !== 'ems') { const B = p.post; p.post = null; if (B.job && p.job !== B.job) this.letGo(p); }
     }
@@ -825,7 +827,7 @@ const Brain = {
   // ---------- calling the police ----------
   startCall(p, M, S, delay) {
     if (this.calls.some(c => c.p === p)) return;
-    const C = { p, S, t: 8 + Math.random() * 6 + (delay || 0), t0: Game.time, crime: (S.inc && S.inc.crime) || S.kind, amt: S.amt, minL: S.minL || 0, x: S.x, z: S.z, said: false, masked: !!S.masked && !(M && M.knowsMask && Game.time - M.knowsMask < 900) };
+    const C = { p, S, t: 8 + Quantum.luck() * 6 + (delay || 0), t0: Game.time, crime: (S.inc && S.inc.crime) || S.kind, amt: S.amt, minL: S.minL || 0, x: S.x, z: S.z, said: false, masked: !!S.masked && !(M && M.knowsMask && Game.time - M.knowsMask < 900) };
     this.calls.push(C);
     this.stats.calls++;
     p.preCall = p.state === 'stand' || (p.state === 'idle' && p.timer > 100) ? { state: p.state, timer: p.timer } : null;
@@ -894,15 +896,15 @@ const Brain = {
       const d = Math.sqrt(dd);
       if (!this.sees(p, cx, cz, d, (v.y || 0) + 0.8)) continue;
       M.carT = now;
-      if (Math.random() > wow * (0.25 + 0.6 * M.pers.curious) * (1.15 - d / 26)) continue;
+      if (Quantum.luck() > wow * (0.25 + 0.6 * M.pers.curious) * (1.15 - d / 26)) continue;
       M.sawCar = { name: v.t.name, t: this.now() };
       // (a tank or an armoured truck: the timid get out of its way)
       if (mil && M.pers.brave < 0.4 && st !== 'sit') { this.setReaction(p, M, 'flee', { x: cx, z: cz, sev: 0.5, kind: 'car' }); this.bark(p, pick(['Is that a TANK?!', 'Get out of the way!', 'What the...']), 2.2, 'alarm'); continue; }
       // (sitting down or in the middle of a chat: a look and a word)
-      if (st === 'sit' || st === 'chat') { p.faceT = 3; if (Math.random() < 0.55) this.bark(p, this.carLine(v, mil), 2.4, 'calm'); continue; }
-      const closer = parked && !mil && d > 4 && Math.random() < 0.4;
+      if (st === 'sit' || st === 'chat') { p.faceT = 3; if (Quantum.luck() < 0.55) this.bark(p, this.carLine(v, mil), 2.4, 'calm'); continue; }
+      const closer = parked && !mil && d > 4 && Quantum.luck() < 0.4;
       this.setReaction(p, M, 'admire', { x: cx, z: cz, sev: 0, kind: 'admire', car: v, closer });
-      if (Math.random() < 0.7) this.bark(p, this.carLine(v, mil), 2.4, 'calm');
+      if (Quantum.luck() < 0.7) this.bark(p, this.carLine(v, mil), 2.4, 'calm');
       this.stats.admired = (this.stats.admired || 0) + 1;
       if (++n >= 5) break;
     }
@@ -925,12 +927,12 @@ const Brain = {
   admireStep(p, J, dt) {
     const v = J.admire;
     if (!v || v.removed || v.dead || v.speed > 3 || J.t > 25) { this.admireEnd(p, J); return; }
-    if (!J.spot) { const s = Math.random() < 0.5 ? 1 : -1, [x, z] = v.local(s * (v.t.Wd / 2 + 1.1), rand(-0.3, 0.3) * v.t.L); J.spot = { x, z }; }
+    if (!J.spot) { const s = Quantum.luck() < 0.5 ? 1 : -1, [x, z] = v.local(s * (v.t.Wd / 2 + 1.1), rand(-0.3, 0.3) * v.t.L); J.spot = { x, z }; }
     if (Emergency.walkTo(p, J.spot.x, J.spot.z, 1.3, dt)) {
       if (J.back) p.post = J.back;
-      p.job = null; p.state = Math.random() < 0.55 ? 'film' : 'watch'; p.timer = rand(5, 9); p.filmAt = v;
+      p.job = null; p.state = Quantum.luck() < 0.55 ? 'film' : 'watch'; p.timer = rand(5, 9); p.filmAt = v;
       if (p.mind) p.mind.react = { kind: 'admire', t0: Game.time, until: Game.time + p.timer + 0.5, x: v.x, z: v.z };
-      if (Math.random() < 0.6) this.bark(p, pick(['Look at the inside of it...', 'Unreal.', 'I have to send this to my brother.', 'What does something like this even cost?', 'Can I sit in it? Kidding. Kidding.']), 2.4, 'calm');
+      if (Quantum.luck() < 0.6) this.bark(p, pick(['Look at the inside of it...', 'Unreal.', 'I have to send this to my brother.', 'What does something like this even cost?', 'Can I sit in it? Kidding. Kidding.']), 2.4, 'calm');
     }
   },
   admireEnd(p, J) {
@@ -973,13 +975,13 @@ const Brain = {
     const C = p.chaseCall; p.chaseCall = null; p.chaseV = null;
     if (p.mind) p.mind.react = null;
     p.state = 'idle'; p.timer = rand(3, 5);
-    if (Math.random() < 0.6) this.bark(p, pick(['Unbelievable!', 'My car...', 'I\'m calling the cops!', 'You won\'t get far!']), 2.4, 'angry');
+    if (Quantum.luck() < 0.6) this.bark(p, pick(['Unbelievable!', 'My car...', 'I\'m calling the cops!', 'You won\'t get far!']), 2.4, 'angry');
     if (C && p.mind) this.startCall(p, p.mind, C, 0.8);
   },
   // now and then a parked car you take turns out to have its owner close by: out of a shop, back from lunch
   carOwner(v) {
     for (let k = 0; k < 10; k++) {
-      const a = Math.random() * TAU, r = rand(7, 16), x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r;
+      const a = Quantum.luck() * TAU, r = rand(7, 16), x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r;
       if (onRoad(x, z) || !pointFree(x, z, 0.45, CURB)) continue;
       const p = Peds.spawnAt(x, z, { h: Math.atan2(v.x - x, v.z - z), state: 'idle' });
       if (!p) return null;
@@ -1014,7 +1016,7 @@ const Brain = {
       } else if (M.aimT) {
         M.aimT = Math.max(0, M.aimT - 0.2);
         // (the gun's off them: they run, and the call, if they're making one, comes once they're clear)
-        if (M.aimT <= 0 && p.state === 'handsup') { p.state = 'flee'; p.timer = 6 + Math.random() * 4; p.flee.x = P.x; p.flee.z = P.z; }
+        if (M.aimT <= 0 && p.state === 'handsup') { p.state = 'flee'; p.timer = 6 + Quantum.luck() * 4; p.flee.x = P.x; p.flee.z = P.z; }
       }
     }
     // a gun out in the open: the people who see it get scared (once every few seconds)
@@ -1029,14 +1031,14 @@ const Brain = {
     const Pp = M.pers;
     if (p.state !== 'handsup') {
       // the very brave (and hot-headed) sometimes just run for it; the rest put their hands up
-      if (Pp.brave > 0.82 && Pp.temper > 0.6 && Math.random() < 0.3) { this.setReaction(p, M, 'flee', { x: Player.x, z: Player.z, sev: 0.8, kind: 'gunpoint' }); return; }
+      if (Pp.brave > 0.82 && Pp.temper > 0.6 && Quantum.luck() < 0.3) { this.setReaction(p, M, 'flee', { x: Player.x, z: Player.z, sev: 0.8, kind: 'gunpoint' }); return; }
       if (p.state === 'sit') p.standUp();
       if (p.group) p.leaveChat();
       p.nav = null; p.calling = false; p.state = 'handsup'; p.timer = 3; p.faceT = 3;
-      const threat = Math.random() < 0.3 + 0.4 * (1 - Pp.temper * 0.5) ? { kind: 'brandish', inc: BRAIN_INC.brandish, x: Player.x, z: Player.z, by: Player, mayCall: true, amt: 0.6, minL: 0, callers: 0, masked: Mask.on } : null;
+      const threat = Quantum.luck() < 0.3 + 0.4 * (1 - Pp.temper * 0.5) ? { kind: 'brandish', inc: BRAIN_INC.brandish, x: Player.x, z: Player.z, by: Player, mayCall: true, amt: 0.6, minL: 0, callers: 0, masked: Mask.on } : null;
       M.react = { kind: 'handsup', t0: Game.time, until: Game.time + 60, x: Player.x, z: Player.z, callAfter: threat };
       this.note(p, 'threatened');
-      if (Math.random() < 0.6) this.bark(p, pick(['Okay, okay!', 'Don\'t shoot!', 'Please, I\'ve got kids!', 'Easy, easy...', 'Take it, just take it!']), 2.2, 'alarm');
+      if (Quantum.luck() < 0.6) this.bark(p, pick(['Okay, okay!', 'Don\'t shoot!', 'Please, I\'ve got kids!', 'Easy, easy...', 'Take it, just take it!']), 2.2, 'alarm');
       this.stats.reactions.handsup = (this.stats.reactions.handsup || 0) + 1;
     }
     p.timer = Math.max(p.timer, 1.2); p.handsUpT = 0.6; p.faceT = 0.6;
@@ -1071,9 +1073,9 @@ const Brain = {
         this.note(p, 'nearmiss');
         // a jump back from the car
         const sg = Math.sign(-dx * fz + dz * fx) || 1, sx = -fz * sg, sz = fx * sg;
-        p.shove(sx * 1.8, sz * 1.8); p.anim.jolt(-2, 0, 0, 3, (Math.random() - 0.5) * 3, 0);
+        p.shove(sx * 1.8, sz * 1.8); p.anim.jolt(-2, 0, 0, 3, (Quantum.luck() - 0.5) * 3, 0);
         if (p.state === 'sit' || p.state === 'stand') continue;
-        if (M.pers.temper > 0.35 || Math.random() < 0.3) {
+        if (M.pers.temper > 0.35 || Quantum.luck() < 0.3) {
           p.faceT = 2.5; p.anim.face = [0, 0.15, -0.9]; p.anim.gest = 1;
           Game.later(2.4, () => { if (!p.removed) p.anim.face = null; });
           this.bark(p, pick(['Hey! Slow down!', 'Watch it!', 'Are you crazy?!', 'You almost hit me!', 'Learn to drive!']), 2.2, 'angry');
@@ -1089,7 +1091,7 @@ const Brain = {
     const twice = Game.time - M.bumpT < 8;
     M.bumpT = Game.time;
     this.note(p, 'bumped');
-    if (twice && p.tough && !p.tag && Math.random() < 0.7) {
+    if (twice && p.tough && !p.tag && Quantum.luck() < 0.7) {
       p.state = 'fight'; p.aggro = 14; p.faceT = 0;
       this.bark(p, pick(['You want a problem?', 'Do that again. I dare you.', 'Okay, that\'s it!']), 2.2, 'angry');
       this.stats.reactions.fight = (this.stats.reactions.fight || 0) + 1;
@@ -1138,7 +1140,7 @@ const Brain = {
         if (fp > 0.35 && fp * (1.3 - M.pers.brave) > 0.55 && d < 12) {
           this.setReaction(p, M, 'flee', { x: P.x, z: P.z, sev: 0.6, kind: 'sighting' });
           if (Game.time - M.saidT > 10) { M.saidT = Game.time; this.bark(p, anon ? pick(['He\'s wearing a mask!', 'Oh God, a mask...', 'It\'s the guy in the mask!']) : pick(['That\'s him!', 'It\'s that guy!', 'Oh no, not him...']), 2.2, 'alarm'); }
-          if (fp > 0.8 && Math.random() < 0.25 && (!this.sightCallT || Game.time - this.sightCallT > 90)) { this.sightCallT = Game.time; this.startCall(p, M, { kind: 'sighting', inc: { crime: 'sighting' }, x: P.x, z: P.z, amt: 0.6, minL: 0, masked: anon }, 2); }
+          if (fp > 0.8 && Quantum.luck() < 0.25 && (!this.sightCallT || Game.time - this.sightCallT > 90)) { this.sightCallT = Game.time; this.startCall(p, M, { kind: 'sighting', inc: { crime: 'sighting' }, x: P.x, z: P.z, amt: 0.6, minL: 0, masked: anon }, 2); }
           continue;
         } else if (fp > 0.35 && d < 8 && Game.time - (M.avoidT || -99) > 12) {
           // turn back the way they came, or turn away
@@ -1174,16 +1176,16 @@ const Brain = {
         M.knows = { sev: ms, t: now };
         if (M.reg) this.saveReg(M);
         if (!M.react) { p.faceT = 2.5; if (told < 2) { told++; this.bark(p, pick(['It\'s him! The guy in the mask!', 'I saw your face!', 'That was you!']), 2.4, 'alarm'); } }
-        if (Math.random() < 0.6 && (!this.faceCallT || Game.time - this.faceCallT > 45)) { this.faceCallT = Game.time; this.startCall(p, M, { kind: 'sighting', inc: { crime: 'sighting' }, x: P.x, z: P.z, amt: 0.6, minL: 0, masked: false }, 1.5); }
+        if (Quantum.luck() < 0.6 && (!this.faceCallT || Game.time - this.faceCallT > 45)) { this.faceCallT = Game.time; this.startCall(p, M, { kind: 'sighting', inc: { crime: 'sighting' }, x: P.x, z: P.z, amt: 0.6, minL: 0, masked: false }, 1.5); }
       } else if (on) {
         // someone pulling a ski mask on in front of you
         M.alert = Math.max(M.alert, 0.5);
         if (!M.react && !p.tag) {
           if (M.pers.brave < 0.4 || Arsenal.armed) this.setReaction(p, M, 'flee', { x: P.x, z: P.z, sev: Arsenal.armed ? 0.6 : 0.45, kind: 'sighting' });
           else { p.faceT = 2.5; }
-          if (told < 2 && Math.random() < 0.6) { told++; this.bark(p, pick(['Why are you putting on a mask?', 'Whoa, whoa...', 'Oh no. No no no.']), 2.4, 'alarm'); }
+          if (told < 2 && Quantum.luck() < 0.6) { told++; this.bark(p, pick(['Why are you putting on a mask?', 'Whoa, whoa...', 'Oh no. No no no.']), 2.4, 'alarm'); }
         }
-        if (Arsenal.armed && Math.random() < 0.35 && (!this.faceCallT || Game.time - this.faceCallT > 45)) { this.faceCallT = Game.time; this.startCall(p, M, { kind: 'brandish', inc: BRAIN_INC.brandish, x: P.x, z: P.z, amt: 0.5, minL: 0, masked: false }, 1.5); }
+        if (Arsenal.armed && Quantum.luck() < 0.35 && (!this.faceCallT || Game.time - this.faceCallT > 45)) { this.faceCallT = Game.time; this.startCall(p, M, { kind: 'brandish', inc: BRAIN_INC.brandish, x: P.x, z: P.z, amt: 0.5, minL: 0, masked: false }, 1.5); }
       }
     }
   },
@@ -1228,7 +1230,7 @@ const Brain = {
     const inx = Math.abs(Math.sin(_rp.h)) > 0.5 ? 0 : Math.sign(ix), inz = Math.abs(Math.sin(_rp.h)) > 0.5 ? Math.sign(iz) : 0;
     const cx = _rp.x + inx * 0.9, cz = _rp.z + inz * 0.9;
     const chat = (A.pers.chatty + B.pers.chatty) / 2;
-    const Gp = { m: [a, b], cx, cz, spk: 0, swapT: 1.5 + Math.random() * 2, t: 15 + Math.random() * 25 + chat * 30, laugh: 0, friends: true };
+    const Gp = { m: [a, b], cx, cz, spk: 0, swapT: 1.5 + Quantum.luck() * 2, t: 15 + Quantum.luck() * 25 + chat * 30, laugh: 0, friends: true };
     for (const [p, side] of [[a, -1], [b, 1]]) {
       p.nav = null; p.state = 'chat'; p.group = Gp; p.timer = 9999; p.block = blk; p.s = s; p.target = null; void side;
     }
@@ -1238,7 +1240,7 @@ const Brain = {
     Peds.groups.push(Gp);
     this.walks.push({ a, b, G: Gp, phase: 'chat', t: 0 });
     for (const p of [a, b]) { const M = p.mind; this.feed(M, 'social', 0.4); this.feed(M, 'fun', 0.1); M.goal = { kind: 'friend', score: 1, t0: Game.time, done: false, max: 300 }; }
-    if (Math.random() < 0.5) this.bark(a, pick(['Hey! Long time!', 'Look who it is!', 'Hey, you!', 'No way, hi!']), 2, 'calm');
+    if (Quantum.luck() < 0.5) this.bark(a, pick(['Hey! Long time!', 'Look who it is!', 'Hey, you!', 'No way, hi!']), 2, 'calm');
     return true;
   },
   walks: [],
@@ -1254,9 +1256,9 @@ const Brain = {
       if (Wk.phase === 'chat') {
         if (a.state === 'chat' || b.state === 'chat') continue;
         // the chat's over (updateGroups let them go): together, or each their own way
-        const together = Math.random() < 0.2 + 0.5 * (a.mind.pers.chatty + b.mind.pers.chatty) / 2 && a.state === 'walk' && b.state === 'walk' && a.block && a.block === b.block;
+        const together = Quantum.luck() < 0.2 + 0.5 * (a.mind.pers.chatty + b.mind.pers.chatty) / 2 && a.state === 'walk' && b.state === 'walk' && a.block && a.block === b.block;
         if (!together) { this.walks.splice(i, 1); continue; }
-        Wk.phase = 'walk'; Wk.t = 0; Wk.until = 40 + Math.random() * 70;
+        Wk.phase = 'walk'; Wk.t = 0; Wk.until = 40 + Quantum.luck() * 70;
         b.s = a.s; b.dir = a.dir; b.speed = a.speed = Math.min(a.speed, b.speed);
         a.partner = b; b.partner = a; a.pairSide = -1; b.pairSide = 1; a.pairT = 1; a.latR = -0.04; b.latR = 0.64;
         a.mind.goal = b.mind.goal = { kind: 'friend', score: 1, t0: Game.time, done: false, max: Wk.until + 10 };
@@ -1264,7 +1266,7 @@ const Brain = {
       }
       if (Wk.t > Wk.until || !a.partner || a.partner !== b) {
         if (a.partner === b) { a.partner = null; b.partner = null; a.anim.talk = b.anim.talk = false; }
-        if (Math.random() < 0.5) { a.waveT = 1; b.waveT = 1; }
+        if (Quantum.luck() < 0.5) { a.waveT = 1; b.waveT = 1; }
         for (const p of [a, b]) if (p.mind && p.mind.goal) p.mind.goal.done = true;
         b.dir = -a.dir;
         this.walks.splice(i, 1);
@@ -1298,7 +1300,7 @@ const Brain = {
       if (A.p || !near || !day || !CityLife.hidden(A.x, A.z, 40) || !CityLife.room()) continue;
       const id = 'ph:' + A.i;
       if (this.liveReg(id)) continue;
-      const look = this.regLook(id, { wealth: 0, carry: 'cup', backpack: Math.random() < 0.5, jacket: Math.random() < 0.5, phone: false, glasses: false });
+      const look = this.regLook(id, { wealth: 0, carry: 'cup', backpack: Quantum.luck() < 0.5, jacket: Quantum.luck() < 0.5, phone: false, glasses: false });
       const p = Peds.spawnAt(A.x, A.z, { h: A.h, look, state: 'idle', tag: 'life', reg: id });
       p.timer = 1e9; p.life = true; p.anim.stance = null;
       if (p.mind) { p.mind.goal = { kind: 'ask', score: 1, t0: Game.time, done: false, max: 1e9 }; p.mind.managed = 'ask'; }
@@ -1391,7 +1393,7 @@ const Brain = {
       return false;
     }
     this.note(st, 'bought');
-    if (M.op > 0.3 && Math.random() < 0.6) this.bark(st, this.line(st, 'regular') || pick(['The usual?', 'Good to see you again.', 'On the house next time. Maybe.']), 2.2, 'calm');
+    if (M.op > 0.3 && Quantum.luck() < 0.6) this.bark(st, this.line(st, 'regular') || pick(['The usual?', 'Good to see you again.', 'On the house next time. Maybe.']), 2.2, 'calm');
     return true;
   },
   // ---------- incidents: old ones go ----------
