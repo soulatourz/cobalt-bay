@@ -37,22 +37,22 @@ const Weather = {
   set(kind) {
     this.kind = kind;
     const K = WX[kind];
-    this.left = rand(K.h[0], K.h[1]);
-    this.windA = rand(0, TAU);
+    this.left = lerp(K.h[0], K.h[1], Quantum.luck());
+    this.windA = Quantum.luck() * TAU;
     Save.d.weather = { kind, left: this.left };
   },
   // what comes next: after rain it clears up; out of a clear spell, anything
   next() {
-    const k = this.kind, r = Math.random();
+    // (V230: as one quantum state, measured now: 05c_quantum)
+    const k = this.kind, Q = Quantum;
     if (k === 'hurricane') return typeof Hurricane !== 'undefined' && Hurricane.on ? 'hurricane' : 'cloudy';
-    if (k === 'rain' || k === 'storm') return r < 0.6 ? 'cloudy' : 'clear';
-    if (k === 'cloudy') return r < 0.42 ? 'clear' : r < 0.82 ? 'rain' : 'storm';
-    if (k === 'fog') return r < 0.75 ? 'clear' : 'cloudy';
+    if (k === 'rain' || k === 'storm') return Q.weather({ cloudy: 0.6, clear: 0.4 });
+    if (k === 'cloudy') return Q.weather({ clear: 0.42, rain: 0.4, storm: 0.18 });
+    if (k === 'fog') return Q.weather({ clear: 0.75, cloudy: 0.25 });
     // (the marine layer rolls in before dawn: a clear night turning over between three and seven, now and then)
-    if (k === 'clear' && Time.hour > 3 && Time.hour < 7 && r < 0.3) return 'fog';
-    let a = 0;
-    for (const n in WX) { a += WX[n].p; if (r < a) return n; }
-    return 'clear';
+    if (k === 'clear' && Time.hour > 3 && Time.hour < 7) return Q.weather({ fog: 0.3, clear: 0.2, cloudy: 0.22, rain: 0.19, storm: 0.09 });
+    const odds = {}; for (const n in WX) if (WX[n].p > 0) odds[n] = WX[n].p;
+    return Q.weather(odds);
   },
   // straight to a kind of weather (tests, and the setting): no build-up
   force(kind) {

@@ -1294,6 +1294,7 @@ const HUD = {
     fov.oninput = () => { s.fov = +fov.value; fovShow(); Save.write(); };
     shake.value = String(s.shake === undefined ? 1 : s.shake);
     if (shake.selectedIndex < 0) shake.value = '1';
+    { const q = $('optQuantum'), qi = $('quantumInfo'), say = () => { qi.textContent = Quantum.info(); }; q.value = s.quantum === false ? '0' : '1'; q.onchange = () => { s.quantum = q.value === '1'; Save.write(); say(); }; say(); setInterval(() => { if (qi.offsetParent) say(); }, 1000); }
     { const film = $('optFilm'); film.value = s.film === false ? '0' : '1'; film.onchange = () => { s.film = film.value === '1'; Save.write(); }; }
     shake.onchange = () => { s.shake = +shake.value; Save.write(); };
     assist.checked = s.aimAssist !== false;
