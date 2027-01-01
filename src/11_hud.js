@@ -1295,6 +1295,9 @@ const HUD = {
     shake.value = String(s.shake === undefined ? 1 : s.shake);
     if (shake.selectedIndex < 0) shake.value = '1';
     { const q = $('optQuantum'), qi = $('quantumInfo'), say = () => { qi.textContent = Quantum.info(); }; q.value = s.quantum === false ? '0' : '1'; q.onchange = () => { s.quantum = q.value === '1'; Save.write(); say(); }; say(); setInterval(() => { if (qi.offsetParent) say(); }, 1000); }
+    { const ph = $('optPhoto'), me = $('optPhotoMe'); ph.value = s.photo === false ? '0' : '1'; ph.onchange = () => { s.photo = ph.value === '1'; Save.write(); PhotoPeople.refresh(); };
+      const fill = () => { const cur = PhotoPeople.meId(); me.textContent = ''; for (const [v, n] of [['', 'My own clothes and hair'], ...Object.entries(PHOTO_CAST).filter(e => e[1].me).map(e => [e[0], e[1].me])]) { const o = document.createElement('option'); o.value = v; o.textContent = n; me.append(o); } me.value = cur; };
+      fill(); me.onfocus = fill; me.onpointerdown = fill; me.onchange = () => PhotoPeople.choose(me.value); PhotoPeople.fillMe = fill; }
     { const film = $('optFilm'); film.value = s.film === false ? '0' : '1'; film.onchange = () => { s.film = film.value === '1'; Save.write(); }; }
     shake.onchange = () => { s.shake = +shake.value; Save.write(); };
     assist.checked = s.aimAssist !== false;

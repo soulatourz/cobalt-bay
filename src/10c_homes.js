@@ -218,10 +218,11 @@ const Homes = {
     const was = Save.d.home.outfit, wasR = Save.d.home.dirt && Save.d.home.dirt[Laundry.keyOf(was)];
     const hamper = !quiet && was !== i && wasR && Laundry.state(wasR) === 'dirty' ? ((was === 'mine' ? 'Your own' : (OUTFITS[was] || OUTFITS[0]).name) + ' goes in the hamper') : '';
     Laundry.dress(look, Laundry.rec(Laundry.keyOf(i)));
+    Save.d.home.outfit = i;
+    PhotoPeople.home = look; PhotoPeople.me(look);
     if (Player.slot >= 0) Humans.release(Player.slot);
     Player.look = look;
     Player.slot = Humans.alloc(look);
-    Save.d.home.outfit = i;
     if (!quiet) { Save.write(); HUD.toast(`Changed into: ${o.name}${hamper ? '. ' + hamper : ''}`); }
   },
   // ---------- sleep, gym ----------

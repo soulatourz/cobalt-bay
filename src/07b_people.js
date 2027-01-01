@@ -1438,7 +1438,7 @@ const Player = {
   boostFuel: 1, hurtT: 0, stun: 0, rag: false, rd: null, seq: null,
   comboI: 0, comboWin: 0, queued: null, queuedT: 0, guardT: 0, lock: null, atkHit: false, gs: 0, turnRate: 0,
   init() {
-    this.look = fillLook(Object.assign({}, LOOK_PLAYER, OUTFITS[0].look));
+    this.look = PhotoPeople.home = fillLook(Object.assign({}, LOOK_PLAYER, OUTFITS[0].look));
     this.slot = Humans.alloc(this.look);
     this.rig = new Rig(this.look);
     this.anim = new Anim();

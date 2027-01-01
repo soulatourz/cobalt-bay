@@ -224,6 +224,11 @@ GradeShader.fragmentShader = GradeShader.fragmentShader
     vec3 cool = mix(vec3(0.0, 0.006, 0.016), vec3(-0.002, 0.004, 0.016), uGold), warm = mix(vec3(0.022, 0.008, -0.022), vec3(0.03, 0.008, -0.018), uGold);
     col += (cool * (1.0 - smoothstep(0.0, 0.45, l)) + warm * smoothstep(0.3, 0.9, l) * day) * uFilm;
     col = mix(col, 0.012 + col * 0.988, uFilm);
+    // (V231) nights as the detective game has them: lamps amber, the dark between them blue, deeper corners
+    float nk = uNight * uFilm;
+    col *= mix(vec3(1.0), mix(vec3(0.85, 0.96, 1.16), vec3(1.07, 1.0, 0.89), smoothstep(0.05, 0.42, l)), nk);
+    col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 1.0 + 0.16 * nk);
+    col *= 1.0 - dot(d, d) * 0.75 * nk;
     // and a little more bite than before: the haze and the fuller shade took some
     col = mix(col, col * col * (3.0 - 2.0 * col), 0.16 * uFilm);
     // highlights roll off to cream instead of clipping

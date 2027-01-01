@@ -63,3 +63,30 @@ cement_bag.glb         "Cement Bag", Poly Haven (CC0)
 pallet_a01.glb         "Pallet" by NVIDIA (SimReady), CC BY 4.0
                        (https://huggingface.co/datasets/nvidia/simready-assets); converted from USD to glTF by Patch.
 (V149) cardboard_box_01, concrete_road_barrier, portable_generator, wooden_crate_01, propane_tank, fire_hydrant, metal_trash_can, exterior_aircon_unit and utility_box_02 simplified (meshoptimizer, through glTF-Transform) to a fifth to a tenth of their triangles; textures unchanged.
+
+People (MIT License, Copyright (c) 2020 Microsoft; the full licence text is at the end of this file):
+photo_people.json, pp_*.webp   34 adults from the Microsoft Rocketbox Avatar Library
+                       (https://github.com/microsoft/Microsoft-Rocketbox). Changed for Cobalt Bay (tools/photo): fitted to
+                       the game's own skeleton, far versions simplified, pictures scaled and put on one sheet each.
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

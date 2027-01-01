@@ -27,6 +27,8 @@ const DRESSES = ['#141416', '#7a1a22', '#1f3a6a', '#e9e2d0', '#2f5a4a', '#c46a8a
 const TANKS = ['#f2efe6', '#141416', '#c46a8a', '#4a7ab8', '#d4892a', '#e0d6c2', '#3d5a3a', '#f5f4f0', '#16171a', '#8a8d92', '#e8d8c8'];
 function fillLook(src) {
   const l = Object.assign({}, src || {});
+  // (V231: somebody already made, one of the photo people: as they are)
+  if (l.photo && PhotoPeople.wears(l)) return l;
   const named = !!src && src.arms !== undefined;   // story characters spell out their clothes
   // story characters always come out the same: their randomness is seeded from their description
   let seed = 0;
@@ -190,6 +192,8 @@ function fillLook(src) {
     const u = !l.fem || named || l.cop ? 0 : src && src.seed !== undefined ? mulberry32((src.seed ^ 0x9e3779b9) >>> 0)() : Math.random();
     l.curvy = +(u * u * 0.55).toFixed(3);
   }
+  // (V231) an ordinary passer-by nobody asked any clothes of: one of the photo people (07h_photo.js)
+  PhotoPeople.roll(l, src);
   return l;
 }
 // cuts a fade goes with
