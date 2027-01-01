@@ -1491,6 +1491,8 @@ const Humans = {
   // which meshes a look wears
   dress(L) {
     const g = L.fem ? 'f' : 'm';
+    // (V231) the photo people are one mesh, hair, clothes and all; only what they carry is added
+    if (PhotoPeople.wears(L)) { const o = ['photo_' + L.photo]; if (!L.noPhone) o.push('phone_' + g); if (L.carry === 'cup') o.push('cup_' + g); if (L.carry === 'bag') o.push('bag_' + g); return o; }
     const out = ['body_' + g];
     let hs = hairStyleOf(L);
     // (a ski mask: the hair is tucked under it, no hat or glasses over it)
@@ -1619,6 +1621,7 @@ const Humans = {
     v4(24, L.cutK !== undefined ? L.cutK : 1, BEARD_CODE[L.beardPrev] || 0, L.beardK !== undefined ? L.beardK : 1, L.foam || 0);
     // how dirty the clothes are (V49): sweat, dust and grime, spots down the front, and where they fall
     v4(25, L.sweat || 0, L.grime || 0, L.stains || 0, L.dirtSeed || 0);
+    if (PhotoPeople.wears(L)) PhotoPeople.paint(D, o, L);
     this.dirty = true;
   },
   write(s, rig) {

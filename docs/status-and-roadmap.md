@@ -6,6 +6,20 @@ Everything in it is invented: the city, its districts, the brands, the car makes
 
 ## Releases
 
+### V231: photo people, and nights like the detective game (January 2027)
+- **Mikele asked for the graphics of the detective game ("A Night in Palermo") in Cobalt Bay.** What makes that game look the way it does: people made from photographs, light painted into the rooms beforehand, and a film-like finish with amber lamps and blue shadows. The people and the finish are here now. The painted light can't be: it needs a fixed night in a fixed house, and this city has moving sun, weather and lamps.
+- **34 photo people** (17 women, 17 men; Microsoft Rocketbox Avatar Library, MIT, modified; the same library the detective game uses) for ordinary passers-by, drivers and customers: real faces, hair and clothes, fingers that close, blinks, talking mouths, eyes that look.
+  - They use the game's own movements: each one was fitted offline to the 17-segment rig (tools/photo), so walking, sitting, driving, guns, fights and falls work as they did.
+  - Shirts, tops and suits come in other colours, so the same person isn't seen twice in the same clothes; some are a little stouter or slimmer. Somebody the city remembers always comes back as the same one.
+  - Police, staff, story people, dates and special outfits stay built from code (their uniforms and clothes need it).
+- **You too**: the blazer and jeans to start with; seventeen looks in Settings > Your character, or your own clothes and hair. Changing clothes at home or having your hair cut shows your own look again.
+- **Settings > People** switches everybody between the photo look and the drawn look.
+- **Nights**: lamps amber, the dark between them blue, deeper corners (part of Film look).
+- **Faces near you** get a little light from your side, so they can be read in the shade (the detective game does this in conversations).
+- **How it ships**: 69 files in models/ (pp_*.webp and photo_people.json, about 11 MB), loaded after the start; until they're in, people look as before. On Fast (phones): sixteen of them at half size. The offline copy has none and uses the drawn look.
+- Code: src/07h_photo.js, the night colours in src/04ac_film.js. To add people: a line in ids.txt and in PHOTO_CAST, then tools/photo/convert.mjs and textures.py.
+- Tested: test/photoview.mjs on High and Fast (all load, the settings, kits, everybody dressed in both looks); drawing steps in a busy street 1,208 against 1,198 before, with fewer triangles; the smoke test, barber, clothes shop, home, swimming, fights, dating, wedding, saving and co-op run with no errors. Five checks in them fail (home, dating, co-op, and two in the people test); the dating, co-op and people ones fail on V230 too, the home one looks for a welcome text that has since changed. Not measured on a real phone or computer.
+
 ### V230: quantum choices (December 2026)
 - **What people do next** (their plans, and how they take a shock) and **the weather** are decided as a quantum choice: every option has an amplitude, all are open at once, and one is left when they act.
   - Two sides of a person feed the same choice (need and fancy; calm and fright), and the amplitudes are added, so they can back each other up or cancel out. The angle they meet at turns with time, so the same person needn't do the same thing twice.

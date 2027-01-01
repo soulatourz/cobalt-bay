@@ -3140,4 +3140,5 @@ export { valetview } from './valetview.mjs';
 export { paradeview } from './paradeview.mjs';
 export { detectview } from './detectview.mjs';
 export { filmview } from './filmview.mjs';
+export { photoview } from './photoview.mjs';
 export { quantumview } from './quantumview.mjs';
